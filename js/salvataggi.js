@@ -1,0 +1,40 @@
+import { stato, $ } from './stato.js';
+import { P, DEF } from './parametri.js';
+import { AE, AU } from './audio.js';
+import { showF, showV, showG, showA } from './vista2d.js';
+
+/* =====================================================================
+   ASSETTI SALVATI (nel browser, con localStorage) e ultime regolazioni
+   Un assetto = tutti i valori di P (fisica, gomme, aiuti, stile). Le ultime regolazioni includono anche vista e audio.
+   ===================================================================== */
+const KS='banco.assetti.v1', KL='banco.ultimo.v1';
+export const setupNames={};                                     // numero assetto → nome, per la lista dei tempi
+export const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]===typeof DEF[k]) r[k]=o[k]; return r;};   // solo chiavi note, tipi giusti
+/* ---- LE MIE AUTO: come gli assetti, ma solo le chiavi dell'auto, in un elenco a parte ---- */
+const KC='banco.auto.v1';
+export function readCars(){ try{ const v=JSON.parse(localStorage.getItem(KC)||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.name==='string'&&x.C):[]; }catch(_){ return []; } }
+export function writeCars(list){ try{ localStorage.setItem(KC,JSON.stringify(list)); return true; }catch(_){ return false; } }
+export function readMine(){ try{ const v=JSON.parse(localStorage.getItem(KS)||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.name==='string'&&x.P):[]; }catch(_){ return []; } }
+export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(list)); return true; }catch(_){ return false; } }
+
+// ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
+let lastT=0, lastTimer=0;
+function snapshot(){ return {P:{...P},ui:{view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
+  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,vol:AU.vol,engine:AE.engine,cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked}}; }
+export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
+export function loadLast(){
+  let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
+  Object.assign(P,pickP(v.P)); const u=v.ui||{};
+  if(['ibrida','plastico','2d'].includes(u.view)) stato.view=u.view;
+  for(const [id,k] of [['warnS','warn'],['zoomS','zoom'],['suspX','susp'],['wheelS','wheels']]) if(u[k]!=null) $(id).value=u[k];
+  for(const [el,k] of [[showF,'showF'],[showV,'showV'],[showG,'showG'],[showA,'showA']]) if(typeof u[k]==='boolean') el.checked=u[k];
+  if(typeof u.vol==='number'){ AU.vol=u.vol; $('audVol').value=u.vol; }
+  if(['phys','rec','syn'].includes(u.engine)) AE.engine=u.engine; if([3,4,6,8].includes(u.cyl)) AE.cyl=u.cyl; if(typeof u.pipe==='number'){ AE.pipe=u.pipe; $('pipeS').value=u.pipe; }
+  if(typeof u.mine==='string'){ stato.mineOn=u.mine; setupNames[1]=u.mine; } if(typeof u.carOn==='string') stato.carOn=u.carOn;
+  if(u.telMini===true) $('tel').classList.add('mini'); if([0,1,2,3].includes(u.map)) stato.mapSize=u.map; if(u.hint===false) $('showH').checked=false;
+  return true;
+}
+// anche le regolazioni di vista e audio fanno scattare il salvataggio
+document.getElementById('panel').addEventListener('change',saveLast);
+document.getElementById('panel').addEventListener('click',e=>{ if(e.target.closest('button')) saveLast(); });

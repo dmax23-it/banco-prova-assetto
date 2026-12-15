@@ -1,0 +1,277 @@
+import { stato, G3, $, ganci } from './stato.js';
+import { P, CAR } from './parametri.js';
+import { WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
+import { HmR, HbR, Hm, Hall } from './terreno.js';
+import { lap } from './cronometro.js';
+import { car, tel, skids } from './fisica.js';
+import { speedState } from './assistenza.js';
+import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, zoomV, showG, showA } from './vista2d.js';
+
+/* =====================================================================
+   VISTA 3D (Three.js)
+   La fisica non cambia: qui si DISEGNA soltanto quello che la fisica ha calcolato.
+   Coordinate: fisica (x verso est, y verso nord) → Three.js (X = x, Z = −y, Y = in alto)
+   ===================================================================== */
+
+const tmapAt=(x,y)=>{const ix=((x-minX)*MPX)|0, iy=((maxY-y)*MPX)|0; return (ix<0||iy<0||ix>=MW||iy>=MH)?WALL:TMAP[iy*MW+ix];};
+function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }   // casuale ma ripetibile
+
+export function init3D(){
+  if(G3.tried) return G3.ok; G3.tried=true;
+  if(!window.THREE) return false;
+  const T=THREE, glc=document.getElementById('gl');
+  const LC=h=>new T.Color(h).convertSRGBToLinear();   // i colori esadecimali sono sRGB: vanno convertiti, altrimenti escono sbiaditi
+  let R; try{ R=new T.WebGLRenderer({canvas:glc,antialias:true}); }catch(e){ return false; }
+  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
+  R.outputEncoding=T.sRGBEncoding;
+  const S=new T.Scene(); S.background=LC(0x9fd6f2);
+  const C=new T.PerspectiveCamera(32,1,1,4000);
+  S.add(new T.HemisphereLight(0xeaf6ff,0x55703f,0.8));
+  const sun=new T.DirectionalLight(0xffffff,0.75); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.bias=-0.0005; S.add(sun); S.add(sun.target);
+
+  // ---- il plastico: la pista viene dipinta (stesso disegno della vista 2D) su una texture
+  // tela quadrata 2048×2048 (potenza di 2: la scheda video può farne le versioni ridotte e da lontano non "sfarfalla")
+  const bw=maxX-minX, bh=maxY-minY, cx=(minX+maxX)/2, cy=(minY+maxY)/2, TS=2048, PX=TS/Math.max(bw,bh);
+  const tc=document.createElement('canvas'); tc.width=TS; tc.height=TS;
+  const t2=tc.getContext('2d'), P3=makePAT(t2);
+  P3.gravel=tile(128,6,(x,n)=>{x.fillStyle='#d2bd92';x.fillRect(0,0,n,n); speck(x,1400,n,['#c4ae83','#ddc9a1','#bfa77c'],1);},t2);
+  P3.out=tile(256,16,(x,n)=>{x.fillStyle='#6f9a4c';x.fillRect(0,0,n,n); speck(x,6000,n,['#678f46','#79a555','#6a9449'],1);},t2);
+  t2.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX); t2.fillStyle=P3.out; t2.fillRect(minX,minY,bw,bh);
+  drawTrack(t2,P3,c=>c.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX),false);
+  const tex=new T.CanvasTexture(tc); tex.encoding=T.sRGBEncoding; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+  tex.repeat.set(bw*PX/TS,bh*PX/TS); tex.offset.set(0,1-bh*PX/TS);   // uso solo la parte di tela con la pista
+  // terreno: una griglia di punti ogni ~1 m, sollevata all'altezza del suolo (colline + asperità)
+  const gg=new T.PlaneGeometry(bw,bh,Math.round(bw/1.1),Math.round(bh/1.1)), gpa=gg.attributes.position;
+  let minH=0; for(let k=0;k<gpa.count;k++){ const h=HmR(cx+gpa.getX(k),cy+gpa.getY(k))+HbR(cx+gpa.getX(k),cy+gpa.getY(k)); gpa.setZ(k,h); minH=Math.min(minH,h); }
+  gg.computeVertexNormals();
+  const ground=new T.Mesh(gg,new T.MeshLambertMaterial({map:tex}));
+  ground.rotation.x=-Math.PI/2; ground.position.set(cx,0,-cy); ground.receiveShadow=true; S.add(ground);
+  // base del plastico (i bordi chiari che si vedono in GeneRally)
+  const baseTop=minH-0.6, baseMat=new T.MeshLambertMaterial({color:LC(0xe9e1cf),side:T.DoubleSide});
+  const base=new T.Mesh(new T.BoxGeometry(bw,3.4,bh),baseMat);
+  base.position.set(cx,baseTop-1.7,-cy); S.add(base);
+  // "gonna" del plastico: pareti dal bordo del terreno fino alla base, così non si vede il vuoto sotto le colline
+  { const v=[], ix=[]; const edge=(x0,y0,x1,y1)=>{ const n=60, st=v.length/3;
+      for(let k=0;k<=n;k++){ const x=x0+(x1-x0)*k/n, y=y0+(y1-y0)*k/n; v.push(x,HmR(x,y)+HbR(x,y),-y, x,baseTop,-y); }
+      for(let k=0;k<n;k++){ const a=st+2*k; ix.push(a,a+1,a+2, a+1,a+3,a+2); } };
+    edge(minX,minY,maxX,minY); edge(maxX,minY,maxX,maxY); edge(maxX,maxY,minX,maxY); edge(minX,maxY,minX,minY);
+    const sg=new T.BufferGeometry(); sg.setAttribute('position',new T.Float32BufferAttribute(v,3)); sg.setIndex(ix); sg.computeVertexNormals();
+    S.add(new T.Mesh(sg,baseMat)); G3.skirt=sg; }   // bordo chiaro del plastico, 0,6 m sotto il terreno: niente sfarfallio   // la base sta 0,6 m sotto il terreno: niente sfarfallio tra le due superfici
+
+  // ---- segni a terra: una seconda texture trasparente, aggiornata solo quando servono nuovi segni
+  const SKPX=3, skc=document.createElement('canvas'); skc.width=Math.round(bw*SKPX); skc.height=Math.round(bh*SKPX);
+  const sk2=skc.getContext('2d'); sk2.setTransform(SKPX,0,0,-SKPX,-minX*SKPX,maxY*SKPX);
+  sk2.strokeStyle='rgba(10,10,12,.65)'; sk2.lineWidth=0.24; sk2.lineCap='round';
+  const sktex=new T.CanvasTexture(skc); sktex.generateMipmaps=false; sktex.minFilter=T.LinearFilter;
+  const skm=new T.Mesh(gg,new T.MeshBasicMaterial({map:sktex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
+  skm.rotation.x=-Math.PI/2; skm.position.set(cx,0,-cy); S.add(skm);   // stessa forma del terreno, appena "sopra" grazie al polygonOffset
+
+  // ---- linea della velocità: un nastro sopra la linea centrale, colorato vertice per vertice
+  const NR=131, rib=new T.BufferGeometry(), rp=new Float32Array(NR*2*3), rc=new Float32Array(NR*2*3), ri=[];
+  for(let k=0;k<NR-1;k++){const a=2*k; ri.push(a,a+1,a+2, a+1,a+3,a+2);}
+  rib.setAttribute('position',new T.BufferAttribute(rp,3)); rib.setAttribute('color',new T.BufferAttribute(rc,3)); rib.setIndex(ri);
+  const ribbon=new T.Mesh(rib,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.5,depthWrite:false,side:T.DoubleSide}));
+  ribbon.frustumCulled=false; S.add(ribbon);
+
+  // ---- barriera di gomme: pile di gomme dove l'erba finisce
+  const r1=rnd(7), tyres=[];
+  for(let i=0;i<N;i+=2) for(const sd of [1,-1]){
+    const nx=-TAN[i][1]*sd, ny=TAN[i][0]*sd, o=HALF+KERBW+GRASSW;
+    const px=CL[i][0]+nx*(o+0.7), py=CL[i][1]+ny*(o+0.7);
+    if(tmapAt(px,py)===WALL && tmapAt(CL[i][0]+nx*(o-1),CL[i][1]+ny*(o-1))!==WALL) tyres.push([px,py,(i/2)%2]);
+  }
+  const ty=new T.InstancedMesh(new T.CylinderGeometry(0.5,0.5,0.9,10),new T.MeshLambertMaterial({color:0xffffff}),tyres.length);
+  const m4=new T.Matrix4(), col=new T.Color();
+  tyres.forEach((t,k)=>{ m4.makeTranslation(t[0],HmR(t[0],t[1])+0.45,-t[1]); ty.setMatrixAt(k,m4); ty.setColorAt(k,col.set(t[2]?0xe8e4dc:0x1b1b1e).convertSRGBToLinear()); });
+  ty.castShadow=true;
+
+  // ---- alberi fuori pista (posizioni casuali ma sempre uguali)
+  const r2=rnd(42), trees=[];
+  for(let k=0;k<9000 && trees.length<420;k++){
+    const x=minX+r2()*bw, y=minY+r2()*bh; if(tmapAt(x,y)!==WALL) continue;
+    let ok=true; for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]) if(tmapAt(x+dx,y+dy)!==WALL) ok=false;
+    if(ok) trees.push([x,y,1.0+r2()*1.1,r2()]);
+  }
+  const trunk=new T.InstancedMesh(new T.CylinderGeometry(0.35,0.45,2.2,6),new T.MeshLambertMaterial({color:LC(0x7a5536)}),trees.length);
+  const crown=new T.InstancedMesh(new T.ConeGeometry(2.4,5.5,7),new T.MeshLambertMaterial({color:0xffffff}),trees.length);
+  const q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
+  trees.forEach((t,k)=>{ const s=t[2];
+    const hb=HmR(t[0],t[1]);
+    m4.compose(pv.set(t[0],hb+1.1*s,-t[1]),q,sv.set(s,s,s)); trunk.setMatrixAt(k,m4);
+    m4.compose(pv.set(t[0],hb+(2.2+2.6)*s,-t[1]),q,sv.set(s,s,s)); crown.setMatrixAt(k,m4);
+    crown.setColorAt(k,col.setHSL(0.27+t[3]*0.07,0.55,0.26+t[3]*0.12).convertSRGBToLinear()); });
+  trunk.castShadow=crown.castShadow=true;
+
+  // ---- tutto l'arredo della pista sta in un gruppo, così sul piazzale si nasconde con un interruttore
+  const decor=new T.Group(); decor.add(ty,trunk,crown); S.add(decor);
+  // ---- tribuna accanto al traguardo, sul lato esterno: gradoni con pubblico, tettoia corta sui posti in alto
+  { const i=8, side=tmapAt(CL[i][0]-TAN[i][1]*30,CL[i][1]+TAN[i][0]*30)===WALL?1:-1;
+    const nx=-TAN[i][1]*side, ny=TAN[i][0]*side, o=HALF+KERBW+GRASSW+4;
+    const g=new T.Group(); g.position.set(CL[i][0]+nx*o,HmR(CL[i][0]+nx*o,CL[i][1]+ny*o),-(CL[i][1]+ny*o)); g.rotation.y=Math.atan2(TAN[i][1],TAN[i][0]);
+    const away=-side;                                   // +Z locale è la destra della pista: i gradoni salgono verso l'esterno
+    const blue=new T.MeshLambertMaterial({color:LC(0x2f6fd0)}), step=new T.MeshLambertMaterial({color:LC(0xd9d3c6)});
+    const LEN=26, ROWS=6;
+    for(let r=0;r<ROWS;r++){ const st=new T.Mesh(new T.BoxGeometry(LEN,0.8*(r+1),1.6),r%2?step:blue); st.position.set(0,0.4*(r+1),away*(0.8+r*1.6)); st.castShadow=st.receiveShadow=true; g.add(st); }
+    const back=new T.Mesh(new T.BoxGeometry(LEN,6.5,0.4),blue); back.position.set(0,3.25,away*(ROWS*1.6+0.2)); g.add(back);
+    const roof=new T.Mesh(new T.BoxGeometry(LEN+1,0.3,4.2),blue); roof.position.set(0,7.2,away*(ROWS*1.6-1.6)); roof.castShadow=true; g.add(roof);
+    for(const px of [-LEN/2+0.5,0,LEN/2-0.5]){ const post=new T.Mesh(new T.BoxGeometry(0.3,7.2,0.3),blue); post.position.set(px,3.6,away*(ROWS*1.6-3.5)); g.add(post); }
+    // pubblico: piccoli cubetti colorati sui gradoni
+    const r3=rnd(11), NP=ROWS*40, crowd=new T.InstancedMesh(new T.BoxGeometry(0.45,0.7,0.45),new T.MeshLambertMaterial({color:0xffffff}),NP);
+    const PAL=[0xd8322b,0xffd23f,0x3fd0ff,0xffffff,0x2f6fd0,0xff4fa3,0x6be38b,0x222222];
+    for(let k=0;k<NP;k++){ const r=k%ROWS; m4.makeTranslation(-LEN/2+0.6+r3()*(LEN-1.2),0.8*(r+1)+0.35,away*(0.8+r*1.6)+(r3()-0.5)*0.6); crowd.setMatrixAt(k,m4); crowd.setColorAt(k,col.set(PAL[(r3()*PAL.length)|0]).convertSRGBToLinear()); }
+    g.add(crowd); decor.add(g); }
+
+  // ---- cartelli di frenata (sempre rivolti verso la telecamera)
+  for(const b of BOARDS){
+    const c=document.createElement('canvas'); c.width=128; c.height=72; const x=c.getContext('2d');
+    x.fillStyle='#f4f1ea'; x.fillRect(0,0,128,72); x.strokeStyle='#d8322b'; x.lineWidth=8; x.strokeRect(4,4,120,64);
+    x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,64,39);
+    const tx=new T.CanvasTexture(c); tx.encoding=T.sRGBEncoding;
+    const sp=new T.Sprite(new T.SpriteMaterial({map:tx})); sp.scale.set(3.4,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
+  }
+
+  // ---- piazzale: fondo d'asfalto scuro con griglia ogni 5 m, skidpad e coni (come la vista 2D)
+  const plaza=new T.Group(); S.add(plaza);
+  { const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+    x.fillStyle='#2b2d31'; x.fillRect(0,0,128,128); speck(x,1500,128,['#26282c','#313338','#2e3035'],1);
+    x.strokeStyle='rgba(255,255,255,.10)'; x.lineWidth=2; x.strokeRect(0,0,128,128);
+    const gt=new T.CanvasTexture(c); gt.encoding=T.sRGBEncoding; gt.wrapS=gt.wrapT=T.RepeatWrapping; gt.repeat.set(120,120); gt.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+    const pg=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshLambertMaterial({map:gt})); pg.rotation.x=-Math.PI/2; pg.position.y=-0.01; pg.receiveShadow=true; plaza.add(pg);
+    const ring=new T.Mesh(new T.RingGeometry(19.8,20.2,96),new T.MeshBasicMaterial({color:LC(0xdddddd)})); ring.rotation.x=-Math.PI/2; ring.position.set(0,0.01,-40); plaza.add(ring);
+    const coneG=new T.ConeGeometry(0.35,0.75,12), coneM=new T.MeshLambertMaterial({color:LC(0xff7a1a)});
+    for(const [x0,y0] of cones){ const cn=new T.Mesh(coneG,coneM); cn.position.set(x0,0.375,-y0); cn.castShadow=true; plaza.add(cn); } }
+
+  // ---- segnaposto sopra l'auto, solo nel plastico intero (lì l'auto è di pochi pixel)
+  const mk=document.createElement('canvas'); mk.width=mk.height=64; { const x=mk.getContext('2d'); x.fillStyle='#ffd23f'; x.strokeStyle='#111'; x.lineWidth=5; x.beginPath(); x.moveTo(32,60); x.lineTo(8,16); x.lineTo(56,16); x.closePath(); x.fill(); x.stroke(); }
+  const mkt=new T.CanvasTexture(mk); mkt.encoding=T.sRGBEncoding;
+  const marker=new T.Sprite(new T.SpriteMaterial({map:mkt,depthTest:false})); marker.renderOrder=9; S.add(marker);
+  // ombra "a macchia" sotto l'auto in volo: resta a terra, si allarga e sbiadisce con l'altezza (fa capire quanto è in alto)
+  const blob=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.4,depthWrite:false}));
+  blob.rotation.x=-Math.PI/2; blob.renderOrder=2; blob.visible=false; S.add(blob); G3.blob=blob;
+  // scintille: punti arancio luminosi (non prendono luce né ombra)
+  { const pg=new T.BufferGeometry(); pg.setAttribute('position',new T.BufferAttribute(new Float32Array(160*3),3)); pg.setDrawRange(0,0);
+    pg.setAttribute('color',new T.BufferAttribute(new Float32Array(160*3),3));          // colore per scintilla: si spegne con la vita
+    const sc=document.createElement('canvas'); sc.width=sc.height=32; const sx=sc.getContext('2d'), rg=sx.createRadialGradient(16,16,0,16,16,16);
+    rg.addColorStop(0,'#fff'); rg.addColorStop(0.35,'rgba(255,255,255,.7)'); rg.addColorStop(1,'rgba(255,255,255,0)'); sx.fillStyle=rg; sx.fillRect(0,0,32,32);   // puntino tondo sfumato
+    const pm=new T.PointsMaterial({map:new T.CanvasTexture(sc),vertexColors:true,size:1.0,sizeAttenuation:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+    const pts=new T.Points(pg,pm); pts.frustumCulled=false; pts.renderOrder=8; S.add(pts); G3.sparks=pts; }
+
+  // ---- l'auto: ruote (non sospese) e carrozzeria (sospesa) separate, così si vede l'escursione
+  function buildCar(C,ghost){
+    const g=new T.Group(), body=new T.Group(), mats=[];
+    const M=c=>{const m=new T.MeshLambertMaterial({color:LC(ghost?0xffffff:c),transparent:ghost,opacity:ghost?0.5:1,depthWrite:!ghost}); mats.push(m); return m;};   // fantasma: tutto bianco e traslucido
+    const hx=s=>parseInt(s.slice(1),16), len=C.L+C.ovF+C.ovR, ox=(C.ovF-C.ovR)/2;   // la scocca è centrata tra gli assi + differenza degli sbalzi
+    const shell=new T.Mesh(new T.BoxGeometry(len,C.sh,C.wid),M(hx(C.col))); shell.position.set(ox,(C.sh-0.6)/2,0);
+    const cab=new T.Mesh(new T.BoxGeometry(C.cabL,C.cabH,C.cabW),M(C.roof==='#16171a'?0x1d2026:hx(C.roof))); cab.position.set(C.cabX,C.sh-0.3+C.cabH/2-0.03,0);
+    body.add(shell,cab);
+    if(C.roof!=='#16171a'){ const gl=new T.Mesh(new T.BoxGeometry(C.cabL+0.02,C.cabH*0.55,C.cabW+0.02),M(0x1d2026)); gl.position.copy(cab.position); gl.position.y-=C.cabH*0.12; body.add(gl); }   // vetri scuri sotto il tetto chiaro
+    if(C.style==='stripe'){ const st=new T.Mesh(new T.BoxGeometry(len+0.02,C.sh+0.02,0.26),M(hx(C.acc))); st.position.copy(shell.position); body.add(st); }
+    if(C.style==='twin') for(const z of [-0.18,0.18]){ const st=new T.Mesh(new T.BoxGeometry(len-0.02,C.sh+0.02,0.12),M(hx(C.acc))); st.position.set(ox,shell.position.y,z); body.add(st); }
+    if(C.style==='twin'){ const wing=new T.Mesh(new T.BoxGeometry(0.4,0.06,C.wid*0.95),M(0x16171a)); wing.position.set(ox-len/2+0.18,C.sh-0.3+0.34,0);
+      const p1=new T.Mesh(new T.BoxGeometry(0.1,0.3,0.06),M(0x16171a)); p1.position.set(wing.position.x,C.sh-0.3+0.17,0.5); const p2=p1.clone(); p2.position.z=-0.5; body.add(wing,p1,p2); }
+    if(C.style==='bonnet'){ const x0=C.cabX+C.cabL/2, x1=ox+len/2; for(const z of [-0.24,0.24]){ const st=new T.Mesh(new T.BoxGeometry(x1-x0+0.01,0.02,0.13),M(hx(C.acc))); st.position.set((x0+x1)/2,C.sh-0.3+0.005,z); body.add(st); } }
+    const lf=new T.Mesh(new T.BoxGeometry(0.06,0.16,0.34),M(0xfffbe8)); lf.position.set(ox+len/2,(C.sh-0.6)/2+0.05,C.wid/2-0.3); const lf2=lf.clone(); lf2.position.z=-lf.position.z;
+    body.add(lf,lf2); if(!ghost) body.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+    const tilt=new T.Group(); g.add(tilt); tilt.add(body);   // tilt: l'auto si inclina con la pendenza del terreno
+    const wheels=[];
+    for(let k=0;k<4;k++){
+      const hold=new T.Group(), spin=new T.Group();
+      const tyre=new T.Mesh(new T.CylinderGeometry(0.32,0.32,0.26,14),M(0x16171a)); tyre.rotation.x=Math.PI/2;
+      const hub=new T.Mesh(new T.CylinderGeometry(0.17,0.17,0.28,8),M(0xb9bcc2)); hub.rotation.x=Math.PI/2;
+      spin.add(tyre,hub); hold.add(spin); if(!ghost) tyre.castShadow=true; tilt.add(hold); wheels.push({hold,spin,tyre});
+    }
+    return {g,tilt,body,wheels,mats,roll:0};
+  }
+  const carM=buildCar(CAR(),false), ghostM=buildCar(CAR(),true);
+  S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
+  G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
+    G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; };
+  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,sk2,sktex,skDrawn:0,skT:0,cx,cy,bw,bh,ground,base});
+  return true;
+}
+
+function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null){
+  const g=M.g; g.position.set(x,air?air.z:Hm(x,y),-y); g.rotation.y=h;
+  // inclinazione col terreno: beccheggio lungo il muso, rollio lungo il fianco destro
+  const gx=(Hm(x+1,y)-Hm(x-1,y))/2, gy=(Hm(x,y+1)-Hm(x,y-1))/2, ch=Math.cos(h), sh=Math.sin(h);
+  if(air) M.tilt.rotation.set(0,0,air.ap);                     // in volo: l'assetto che ha preso sul labbro
+  else M.tilt.rotation.set(-Math.atan(gx*sh-gy*ch),0,Math.atan(gx*ch+gy*sh));
+  // carrozzeria: rollio attorno all'asse lungo, beccheggio attorno a quello trasversale (esagerati di "ex")
+  const ws=+($('wheelS')?$('wheelS').value:2), wr=0.32*ws, wz=Math.max(stato.T/2,0.81+0.13*Math.min(ws,2.5));
+  /* carrozzeria: la parte che SEGUE il suolo resta vera, si esagera solo il movimento della scocca RISPETTO alle ruote
+     (così le ruote non affondano nell'asfalto e non restano sospese) */
+  const rF=(rd[0]+rd[1])/2, rR=(rd[2]+rd[3])/2, rAvg=(rF+rR)/2;
+  const rr=((rd[1]-rd[0])+(rd[3]-rd[2]))/(2*stato.T), pr=(rF-rR)/stato.L;          // rollio e beccheggio imposti dal suolo
+  M.body.position.set((a-b)/2+0.05,0.68+wr-0.32+(P.clr-0.25)+rAvg+Math.max(-0.35,Math.min(0.5,(zb-rAvg)*ex)),0);   // esagerato, ma senza far entrare la scocca nell'asfalto
+  M.body.rotation.set(-rr+(phi+rr)*ex,0,-(-pr+(th+pr)*ex),'XYZ');
+  const wp=[[a,-stato.T/2],[a,stato.T/2],[-b,-stato.T/2],[-b,stato.T/2]];   // nel modello 3D +Z locale = destra dell'auto
+  M.wheels.forEach((w,i)=>{
+    w.hold.position.set(wp[i][0],wr+rd[i],Math.sign(wp[i][1])*wz);   // la ruota segue il suolo vero: sale sui dossi, scende nelle buche
+    w.hold.rotation.y=i<2?delta:0; w.hold.visible=showWheels;
+    w.spin.scale.set(ws,ws,Math.min(ws,2.5)); });   // il cilindro della ruota ha l'asse lungo Z: X e Y = raggio, Z = larghezza
+}
+
+let wheelRot=0;
+
+export function draw3D(dt){
+  const G=G3, T=G.T, t=tel; if(!t.out) return;
+  const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
+  poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null);
+  wheelRot-=Math.hypot(car.vx,car.vy)*Math.sign(t.vx||1)*dt/(0.32*(+$('wheelS').value||1)); G.carM.wheels.forEach(w=>w.spin.rotation.z=wheelRot);
+  // fantasma
+  const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active;
+  G.ghostM.g.visible=!!gv;
+  if(gv){ const gt=(stato.simT-lap.t0)/0.05, i=Math.floor(gt), gh=stato.best.ghost;
+    if(i+1<gh.length){ const f=gt-i,p0=gh[i],p1=gh[i+1]; poseCar(G.ghostM,p0[0]+(p1[0]-p0[0])*f,p0[1]+(p1[1]-p0[1])*f,p0[2]+(p1[2]-p0[2])*f,0,0,0,a,b,1,true); } else G.ghostM.g.visible=false; }
+  // il plastico c'è solo in pista
+  G.ground.visible=G.base.visible=G.decor.visible=stato.mode==='pista'; G.plaza.visible=stato.mode!=='pista';
+  G.S.background.set(stato.mode==='pista'?0x9fd6f2:0x1a1b1e).convertSRGBToLinear();
+  // nastro della velocità
+  const on=stato.mode==='pista' && showA.checked; G.ribbon.visible=on;
+  if(on){ const sp=Math.hypot(car.vx,car.vy), cols=[[0.02,1,0.14],[1,0.79,0],[1,0.02,0.01]];   // verde, giallo, rosso già in spazio lineare
+    for(let k=0;k<131;k++){ const i=(stato.trackIdx+k*2)%N, n=TAN[i], w=0.55, st=speedState(sp,i,k*2), c=cols[st];
+      const L=RL[i], x1=L[0]-n[1]*w, y1=L[1]+n[0]*w, x2=L[0]+n[1]*w, y2=L[1]-n[0]*w;
+      G.rp.set([x1,Hall(x1,y1)+0.1,-y1, x2,Hall(x2,y2)+0.1,-y2],k*6);
+      G.rc.set([c[0],c[1],c[2],c[0],c[1],c[2]],k*6); }
+    G.ribbon.geometry.attributes.position.needsUpdate=true; G.ribbon.geometry.attributes.color.needsUpdate=true; }
+  // segni a terra: disegno solo quelli nuovi, e ricarico la texture al massimo 4 volte al secondo
+  if(skids.length<G.skDrawn){ G.sk2.save(); G.sk2.setTransform(1,0,0,1,0,0); G.sk2.clearRect(0,0,G.sk2.canvas.width,G.sk2.canvas.height); G.sk2.restore(); G.skDrawn=0; G.sktex.needsUpdate=true; }
+  if(skids.length>G.skDrawn && performance.now()-G.skT>250){
+    G.sk2.beginPath(); for(let k=G.skDrawn;k<skids.length;k++){const s=skids[k]; G.sk2.moveTo(s[0],s[1]); G.sk2.lineTo(s[2],s[3]);} G.sk2.stroke();
+    G.skDrawn=skids.length; G.sktex.needsUpdate=true; G.skT=performance.now(); }
+  // telecamera: stessa inclinazione di GeneRally (~55°), orientata sempre a nord
+  const EL=55*Math.PI/180, vf=Math.tan(G.C.fov*Math.PI/360); let tx,ty,D,sx0,sy0;
+  const plast=stato.view==='plastico' && stato.mode==='pista';
+  if(plast){
+    // zona libera: a destra della telemetria se lo schermo è orizzontale, tra telemetria e tasti se è verticale
+    const tl=stato.HUD[0]||{l:0,t:0,r:0,b:0}, land=stato.W>stato.H*1.05;
+    const L0=land?tl.r+16:12, R0=stato.W-12, T0=land?12:stato.freeT+8, B0=(stato.freeB||stato.H)-12, aw=R0-L0, ah=B0-T0;
+    sx0=(L0+R0)/2; sy0=(T0+B0)/2;
+    D=Math.max(G.bh*0.6/vf*(stato.H/ah), G.bw*0.55/(vf*G.C.aspect)*(stato.W/aw));
+    tx=G.cx; ty=G.cy-G.bh*0.04;
+  } else { tx=cam.x; ty=cam.y; D=(stato.H>stato.W*1.2?100:85)/zoomV(); sx0=stato.VCX; sy0=stato.VCY; }
+  // sposto il punto guardato perché il bersaglio finisca al centro della zona libera, non al centro dello schermo
+  const ppm3=stato.H/(2*D*vf); G.ppm3=ppm3; G.ppm3y=ppm3*Math.sin(EL);
+  const lx=tx-(sx0-stato.W/2)/ppm3, ly=ty+(sy0-stato.H/2)/G.ppm3y;
+  const hy=plast?0:Hm(lx,ly);
+  G.C.position.set(lx,hy+D*Math.sin(EL),-ly+D*Math.cos(EL)); G.C.lookAt(lx,hy,-ly);
+  const nr=Math.max(1,D*0.25); if(Math.abs(G.C.near-nr)>0.5){ G.C.near=nr; G.C.far=D*4+600; G.C.updateProjectionMatrix(); }   // precisione di profondità adatta alla distanza
+  // segnaposto sopra l'auto nel plastico
+  if(G.sparks){ const arr=G.sparks.geometry.attributes.position.array, n=Math.min(160,SPARKS.length);
+    const col=G.sparks.geometry.attributes.color.array;
+    for(let i=0;i<n;i++){ const p=SPARKS[i], k=Math.min(1,p[6]/0.25); arr[i*3]=p[0]; arr[i*3+1]=p[2]+0.05; arr[i*3+2]=-p[1];
+      col[i*3]=1*k; col[i*3+1]=(0.42+0.35*k)*k; col[i*3+2]=0.1*k*k; }                      // giovane: giallo chiaro; vecchia: arancio che si spegne
+    G.sparks.geometry.setDrawRange(0,n); G.sparks.geometry.attributes.position.needsUpdate=true; G.sparks.geometry.attributes.color.needsUpdate=true; }
+  if(G.blob){ const hA=car.air?car.z-Hm(car.x,car.y):0; G.blob.visible=hA>0.05;
+    if(G.blob.visible){ const k=1+hA*0.35; const ox=car.x+hA*2.0, oy=car.y-hA*2.5; G.blob.position.set(ox,Hm(ox,oy)+0.08,-oy); /* spostata come la luce: più sei alto, più si stacca */ G.blob.rotation.z=car.h; G.blob.scale.set(2.3/k,1.1/k,1); G.blob.material.opacity=0.5/(1+hA*0.9); } }
+  G.marker.visible=plast; if(plast){ G.marker.position.set(car.x,Hm(car.x,car.y)+7,-car.y); const ms=D*0.03; G.marker.scale.set(ms,ms,1); }
+  // il sole segue la zona inquadrata, così le ombre restano nitide
+  const sr=plast?Math.max(G.bw,G.bh)*0.65:90, sc=G.sun.shadow.camera;
+  if(sc.right!==sr){ sc.left=-sr; sc.right=sr; sc.top=sr; sc.bottom=-sr; sc.far=600; sc.updateProjectionMatrix();
+    G.sun.shadow.normalBias=sr/120; G.sun.shadow.bias=-0.0008; }   // evita le righe d'ombra sul terreno ("shadow acne")
+  G.sun.target.position.set(lx,0,-ly); G.sun.position.set(lx-80,160,-ly+60);
+  G.R.render(G.S,G.C);
+}
+function size3D(){ if(!G3.ok) return; G3.R.setSize(stato.W,stato.H,false); G3.C.aspect=stato.W/stato.H; G3.C.updateProjectionMatrix(); }
+ganci.ridimensiona=size3D;

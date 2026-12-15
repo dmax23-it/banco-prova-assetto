@@ -1,0 +1,310 @@
+import { stato, G3, $, ganci } from './stato.js';
+import { P, DEF, SL, GROUPS, CAR_KEYS, STYLES, PRESETS, SURF, g, CARS, CAR, carPreset, D2R, tyre, TYRES } from './parametri.js';
+import { TERR, CL, N, TAN } from './pista.js';
+import { lap, laps, fmt } from './cronometro.js';
+import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
+import { VPROF, computeProfile, speedState } from './assistenza.js';
+import { AE, AU, buildModel, audioToggle } from './audio.js';
+import { size, cam, layoutView, camOff, hudOff, showA } from './vista2d.js';
+import { init3D } from './vista3d.js';
+import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
+
+function applyCar(){ stato.L=P.wb; stato.T=P.tr; const key=P.car+'|'+P.wb+'|'+P.tr; if(G3.ok && G3.carId!==key && G3.rebuildCars) G3.rebuildCars(key); }
+
+/* =====================================================================
+   TELEMETRIA
+   ===================================================================== */
+
+const deg=r=>(r*180/Math.PI);
+
+export function showTel(){
+  layoutView();
+  const t=tel; if(!t.out) return;
+  const o=t.out, kg=n=>Math.round(n/g)+' kg';
+  const aF=(Math.abs(o[0].alpha)+Math.abs(o[1].alpha))/2, aR=(Math.abs(o[2].alpha)+Math.abs(o[3].alpha))/2;
+  const gF=Math.max(o[0].use,o[1].use), gR=Math.max(o[2].use,o[3].use);
+  const sp=Math.hypot(t.vx,t.vy);
+  $('spd').textContent=Math.round(sp*3.6)+' km/h';
+  $('tLf').textContent=kg(Math.max(0,t.FzF)); $('tLr').textContent=kg(Math.max(0,t.FzR));   // un assale in aria pesa 0, non meno di 0
+  $('tAf').textContent=deg(aF).toFixed(1)+'°'; $('tAr').textContent=deg(aR).toFixed(1)+'°';
+  $('tGf').textContent=Math.round(gF*100)+'%'; $('tGr').textContent=Math.round(gR*100)+'%';
+  const bar=(el,v,col)=>{el.style.width=Math.min(100,v*100)+'%'; el.style.background=v>0.97?'#ff5a3c':col;};
+  bar($('bGf'),gF,'#3fd0ff'); bar($('bGr'),gR,'#ff4fa3');
+  const bal=$('bal'), diff=deg(aF-aR);
+  if(Math.max(gF,gR)<0.5||sp<3){bal.textContent=sp<0.5?'Ferma':'Tranquilla';bal.style.background='#333';bal.style.color='#eceae4';}
+  else if(diff>1){bal.textContent='Sottosterzo';bal.style.background='#3fd0ff';bal.style.color='#111';}
+  else if(diff<-1){bal.textContent='Sovrasterzo';bal.style.background='#ff4fa3';bal.style.color='#111';}
+  else {bal.textContent='Neutra';bal.style.background='#6be38b';bal.style.color='#111';}
+  const z=v=>(Math.abs(v)<0.005?0:v).toFixed(2);
+  // assistenza velocità: rispetto al limite di questo punto (che tiene già conto della frenata per la curva dopo)
+  if(stato.mode==='pista' && showA.checked){
+    $('lim').style.display='';
+    // il badge è il caso peggiore lungo i prossimi 260 m: stessa logica dei colori della linea
+    const vl=VPROF[stato.trackIdx], el=$('limS'); let worst=0;
+    for(let k=0;k<260;k+=2) worst=Math.max(worst,speedState(sp,(stato.trackIdx+k)%N,k));
+    el.textContent=['Velocità ok','Preparati','Frena ora'][worst];
+    el.style.background=['#6be38b','#ffd23f','#ff5a3c'][worst]; el.style.color='#111';
+    // prossima curva = punto più lento davanti, solo se è un minimo vero (non il bordo della finestra)
+    let mi=0, mv=1e9; for(let k=0;k<260;k++){const i=(stato.trackIdx+k)%N; if(VPROF[i]<mv){mv=VPROF[i];mi=k;}}
+    const narrow=stato.W<600;
+    $('limC').textContent=(mi<255 && mv<vl-1)?(narrow?`${Math.round(mv*3.6)} · ${mi} m`:`curva ${Math.round(mv*3.6)} km/h · ${mi} m`):`limite qui ${Math.round(vl*3.6)}${narrow?'':' km/h'}`;
+  } else $('lim').style.display='none';
+  $('gear').textContent=(stato.gear<0?'R':stato.gear+'ª')+' · '+(Math.round(stato.rpm/100)*100)+' giri';
+  $('escL').classList.toggle('on',stato.simT-aidT.esc<0.3); $('tcL').classList.toggle('on',stato.simT-aidT.tc<0.3);
+  drawTyre();
+  $('tM1').textContent=`Lat ${z(t.ay/g)} g · Long ${z(t.ax/g)} g`;
+  $('tM2').textContent=`Rollio ${deg(car.phi).toFixed(1)}° · Beccheggio ${deg(car.th).toFixed(1)}°`;
+  $('tM3').textContent=stato.mode==='pista'?'Sotto le ruote: '+[...new Set(o.map(w=>TERR[w.terr].name))].join(', '):'';
+  if(stato.mode==='pista'){ const sl=t.slope, parts=[];
+    if(Math.abs(sl)>=1) parts.push((sl>0?'Salita ':'Discesa ')+Math.abs(sl).toFixed(0)+' %');
+    if(t.lf<0.92) parts.push('alleggerita '+Math.round(t.lf*100)+' %'); else if(t.lf>1.08) parts.push('schiacciata '+Math.round(t.lf*100)+' %');
+    if(t.bump>0.03) parts.push('dossi ±'+Math.round(t.bump*100)+' cm');
+    const hit=stato.simT-EV.floorT<0.6?'Pianale a terra':stato.simT-EV.bumpT<0.6?'Tamponi':'';
+    if(car.air) parts.splice(0,parts.length,'In volo '+car.airT.toFixed(1)+' s · '+car.airH.toFixed(1)+' m da terra');
+    else if(stato.lastLand && stato.lastLand.t>0.25 && stato.simT-stato.lastLand.at<3) parts.splice(0,parts.length,`Salto ${stato.lastLand.t.toFixed(1)} s · ${stato.lastLand.h.toFixed(1)} m · `+(stato.lastLand.v<-6?'durissimo':stato.lastLand.v<-3.5?'duro':'morbido')+` ${(-stato.lastLand.v).toFixed(1)} m/s`);
+    if(hit && stato.lastLand && stato.lastLand.t>0.25 && stato.simT-stato.lastLand.at<3 && !car.air) parts.splice(0,parts.length,hit+' · atterraggio '+(stato.lastLand.v<-6?'durissimo':stato.lastLand.v<-3.5?'duro':'morbido'));
+    else if(hit) parts.unshift(hit);
+    $('tM4').textContent=parts.join(' · '); } else $('tM4').textContent='';
+  // cronometro
+  if(stato.mode==='pista'){
+    if(lap.active){
+      const lt=stato.simT-lap.t0; $('lapT').textContent=fmt(lt); $('lapT').style.color=lap.valid?'':'#ff5a3c';
+      // distacco dal migliore: confronto alla stessa distanza percorsa (dalla registrazione del fantasma)
+      if(stato.best && lap.valid){
+        let i=Math.min(stato.best.ghost.length-1,Math.floor(lt/0.05)); const target=lap.prog;
+        // cerca nel fantasma il tempo in cui aveva percorso la stessa distanza
+        const gp=stato.best.ghost; let lo=0,hi=gp.length-1; while(lo<hi){const mid=(lo+hi)>>1; if(gp[mid][3]<target) lo=mid+1; else hi=mid;}
+        const dd=lt-lo*0.05; if(Math.abs(dd)<0.005){$('lapD').textContent='±0.00'; $('lapD').style.color='#a3a29c';} else {$('lapD').textContent=(dd<0?'−':'+')+Math.abs(dd).toFixed(2); $('lapD').style.color=dd<0?'#6be38b':'#ff5a3c';}
+      } else { $('lapD').textContent=lap.valid?'':'non valido'; $('lapD').style.color='#ff5a3c'; }
+      $('lapS').textContent='Settore '+Math.min(3,lap.splits.length+1)+'/3';
+    } else { $('lapT').textContent='—'; $('lapD').textContent=''; $('lapS').textContent='Passa dal traguardo'; }
+    $('lapB').textContent='Migliore '+(stato.best?fmt(stato.best.time):'—');
+  }
+}
+export function renderLaps(){
+  const ul=$('laps');
+  if(!laps.length){ ul.innerHTML='<li class="empty">Ancora nessun giro completo.</li>'; return; }
+  ul.innerHTML=laps.map(l=>`<li class="${!l.valid?'inv':stato.best&&l.time===stato.best.time?'best':''}"><span>Giro ${l.n}</span><b>${fmt(l.time)}</b><span>${setupNames[l.setup]?esc(setupNames[l.setup]):'assetto '+l.setup}${l.mixed?' (cambiato)':''}</span></li>`).join('');
+}
+ganci.giroFinito=renderLaps;
+
+/* Controller (Gamepad API, mappatura standard Xbox):
+   levetta sinistra = sterzo, RT = gas, LT = freno/retro, A = freno a mano, Y = riparti.
+   I grilletti sono analogici: puoi parzializzare gas e freno, che con la tastiera è impossibile. */
+const DZ=0.10;                                   // zona morta della levetta
+let padName='', yWas=false;
+export function readPad(){
+  for(const k in pad) pad[k]=0;
+  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.connected);
+  if(!gp){ stato.padRef=null; if(padName){padName=''; padLabel();} return; }
+  stato.padRef=gp;
+  if(gp.id!==padName){padName=gp.id; padLabel();}
+  let x=gp.axes[0]||0;
+  // zona morta + curva: piccoli movimenti = correzioni fini, a fondo corsa = sterzo pieno
+  x=Math.abs(x)<DZ?0:Math.sign(x)*((Math.abs(x)-DZ)/(1-DZ))**1.6;
+  pad.left=Math.max(0,-x); pad.right=Math.max(0,x);
+  const trig=b=>{const v=b?b.value:0; return v<0.04?0:v;};
+  pad.gas=trig(gp.buttons[7]); pad.brake=trig(gp.buttons[6]);
+  pad.hand=gp.buttons[0]&&gp.buttons[0].pressed?1:0;
+  const y=gp.buttons[3]&&gp.buttons[3].pressed; if(y&&!yWas) resetCar(); yWas=y;
+}
+function padLabel(){
+  const el=document.getElementById('padInfo'); if(!el) return;
+  el.textContent=padName?'Controller collegato: levetta sterza, RT gas, LT freno, A mano, Y riparti':'Controller: premi un tasto per collegarlo';
+  el.style.color=padName?'#6be38b':'';
+}
+addEventListener('gamepadconnected',padLabel); addEventListener('gamepaddisconnected',()=>{padName='';padLabel();});
+
+/* =====================================================================
+   COMANDI
+   ===================================================================== */
+const KEYS={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'hand'};
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT' && e.target.type==='range') return;
+  // mentre scrivi in un campo di testo (nome dell'assetto, import) i tasti sono lettere, non comandi di guida
+  const tg=e.target, tt=tg.tagName;
+  if(tt==='TEXTAREA' || tg.isContentEditable || (tt==='INPUT' && !['range','checkbox','radio','button'].includes(tg.type))) return;
+  if(e.code==='KeyR'){resetCar();return;}
+  if(e.code==='KeyM'){audioToggle();return;}
+  if(e.code==='KeyT'){toggleTel();return;}
+  const k=KEYS[e.code]; if(k){kb[k]=1; e.preventDefault();}
+});
+addEventListener('keyup',e=>{const k=KEYS[e.code]; if(k) kb[k]=0;});
+addEventListener('blur',()=>{for(const k in kb){kb[k]=0;tch[k]=0;}});
+for(const btn of document.querySelectorAll('#pad button')){
+  const k=btn.dataset.k;
+  const on=e=>{e.preventDefault(); tch[k]=1; btn.classList.add('on'); try{btn.setPointerCapture(e.pointerId);}catch(_){}};
+  const off=()=>{tch[k]=0; btn.classList.remove('on');};
+  btn.addEventListener('pointerdown',on);
+  btn.addEventListener('pointerup',off); btn.addEventListener('pointercancel',off); btn.addEventListener('lostpointercapture',off);
+}
+// partenza: in pista 20 m prima del traguardo, sulla linea centrale; sul piazzale tra coni e skidpad
+export function resetCar(){
+  Object.assign(car,{vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0],rdOK:false,air:false,z:0,vz:0,ap:0,apr:0,airT:0,airH:0}); stato.prevW=null;
+  if(stato.mode==='pista'){ const i=N-20; car.x=CL[i][0]; car.y=CL[i][1]; car.h=Math.atan2(TAN[i][1],TAN[i][0]); stato.trackIdx=i; }
+  else { car.x=0; car.y=6; car.h=Math.PI/2; }
+  cam.x=car.x; cam.y=car.y; camOff.x=camOff.y=hudOff.x=hudOff.y=0;
+  lap.active=false;
+}
+$('reset').onclick=resetCar;
+$('clearSk').onclick=()=>{skids.length=0;};
+$('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
+
+/* ---- pannello regolazioni ---- */
+const groupsEl=$('groups');
+groupsEl.innerHTML=[6,5,0,1,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
+  (gi===6?`<div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
+  (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
+  SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
+  (gi===0?`<div class="seg" id="tyres">${Object.keys(TYRES).map(n=>`<button data-t="${n}">${n}</button>`).join('')}</div><canvas id="tyreCv" aria-label="Curva della gomma"></canvas><p class="why" id="tyreCap">Curva della gomma: in ciano dove sta lavorando l'anteriore, in magenta il posteriore. La linea tratteggiata è la gomma sportiva, per confronto.</p>`:'')+
+  (gi===3?`<p class="why" style="margin:10px 0 0">ABS. Senza, le ruote si bloccano (e con troppa frenata dietro l'auto gira); il classico frena forte ma in curva lascia poco grip per sterzare; quello con priorità alla curva fa girare l'auto ma frena meno.</p><div class="seg" id="absS"><button data-a="0">Spento</button><button data-a="1">Classico</button><button data-a="2">Priorità curva</button></div>`:'')+
+  (gi===6?`<p class="why" style="margin:10px 0 0">Trazione.</p><div class="seg" id="drv">${[['fwd','Anteriore'],['rwd','Posteriore'],['awd','Integrale']].map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
+  <p class="why" style="margin:14px 0 4px;color:var(--ink,#eee);font-weight:600">Le mie auto</p><p class="why" style="margin:0 0 6px">Salva solo l'auto (modello, passo, carreggiata, massa, pesi, baricentro, potenza, trazione). L'assetto resta quello che hai.</p>
+  <form id="carF" class="mysave"><input id="carName" type="text" maxlength="40" placeholder="Nome dell'auto, es. Corta leggera" autocomplete="off"><button type="submit">Salva</button></form>
+  <ul id="carList"></ul>`:'')
+).join('');
+export function syncUI(){
+  computeProfile();
+  document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
+  document.querySelectorAll('#tyres button').forEach(b=>{const t=TYRES[b.dataset.t]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
+  drawTyre();
+  for(const s of SL){ $('s_'+s[0]).value=P[s[0]]; $('o_'+s[0]).textContent=s[5](P[s[0]]); }
+  document.querySelectorAll('#absS button').forEach(b=>b.classList.toggle('on',+b.dataset.a===P.abs));
+  document.querySelectorAll('#drv button').forEach(b=>b.classList.toggle('on',b.dataset.d===P.drive));
+  applyCar(); syncCarInfo();
+  document.querySelectorAll('#surf button').forEach(b=>b.classList.toggle('on',+b.dataset.v===P.surface));
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===stato.mode));
+  $('lap').style.display=stato.mode==='pista'?'':'none'; $('tel').classList.toggle('plaza',stato.mode!=='pista'); $('msg').style.opacity=0;
+}
+// ogni modifica all'assetto crea un nuovo numero di assetto (una volta per gesto)
+let dirty=false;
+function setupChanged(){ computeProfile(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
+for(const s of SL){
+  const el=$('s_'+s[0]);
+  el.addEventListener('input',()=>{P[s[0]]=+el.value; if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
+  el.addEventListener('change',()=>el.blur());
+}
+$('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,carPreset(b.dataset.c)); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});
+$('drv').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.drive=b.dataset.d; markCar(null); syncUI(); markPreset(null); setupChanged();});
+$('surf').innerHTML=SURF.map(s=>`<button data-v="${s[1]}">${s[0]}</button>`).join('');
+$('surf').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.surface=+b.dataset.v; syncUI(); setupChanged();});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; stato.mode=b.dataset.m; skids.length=0; resetCar(); syncUI(); b.blur();});
+$('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-p="${n}">${n}</button>`).join('');
+export function markPreset(n){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));}
+$('presets').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const keep={surface:P.surface,esc:P.esc,tc:P.tc,steerRate:P.steerRate,abs:P.abs,csAssist:P.csAssist,steerFade:P.steerFade,wtScale:P.wtScale,spinGuard:P.spinGuard,spinAngle:P.spinAngle,loadSens:P.loadSens,tGrip:P.tGrip,tPeak:P.tPeak,tSlide:P.tSlide,tDrop:P.tDrop}; Object.assign(P,DEF,PRESETS[b.dataset.p],keep);
+  syncUI(); markPreset(b.dataset.p); setupChanged(); b.blur();
+});
+$('absS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.abs=+b.dataset.a; syncUI(); markPreset(null); setupChanged(); b.blur();});
+$('audBtn').addEventListener('click',()=>audioToggle());
+export function engUI(){document.querySelectorAll('#engS button').forEach(b=>b.classList.toggle('on',b.dataset.e===AE.engine));
+  document.querySelectorAll('#cylS button').forEach(b=>b.classList.toggle('on',+b.dataset.c===AE.cyl));
+  $('physOpts').style.display=AE.engine==='phys'?'':'none';
+  $('pipeO').textContent=(AE.pipe/44100*343).toFixed(2)+' m';}   // lunghezza in campioni → metri (velocità del suono 343 m/s)
+$('cylS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; AE.cyl=+b.dataset.c; buildModel(); engUI(); b.blur();});
+$('pipeS').addEventListener('input',e=>{AE.pipe=+e.target.value; engUI();});
+$('pipeS').addEventListener('change',e=>{buildModel(); e.target.blur();});
+$('engS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; AE.engine=b.dataset.e; engUI(); b.blur();}); engUI();
+$('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').textContent=Math.round(AU.vol*100)+' %'; if(AU.ctx&&AU.on) AU.master.gain.setTargetAtTime(AU.vol,AU.ctx.currentTime,0.05);});
+$('audVol').addEventListener('change',e=>e.target.blur());
+$('styleS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,STYLES[b.dataset.st]); syncUI(); setupChanged(); b.blur();});
+$('tyres').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,TYRES[b.dataset.t]); syncUI(); setupChanged(); b.blur();});
+
+/* grafico della curva gomma: forza (in "g", cioè forza/carico) contro deriva, con i punti dove lavorano i due assali */
+function drawTyre(){
+  const c=document.getElementById('tyreCv'); if(!c) return;
+  const w=c.clientWidth||300, h=160, dpr=Math.min(2,window.devicePixelRatio||1);
+  if(c.width!==Math.round(w*dpr)){ c.width=Math.round(w*dpr); c.height=h*dpr; }
+  const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h);
+  const muC=(P.muF+P.muR)/2*P.tGrip;
+  const L0=38,R0=16,T0=10,B0=24, pw=w-L0-R0, ph=h-T0-B0, XM=30, YM=Math.max(1.8,Math.ceil(muC*1.12/0.6)*0.6);
+  const px=d=>L0+d/XM*pw, py=v=>T0+ph-v/YM*ph;
+  x.font='12px Inter,sans-serif'; x.fillStyle='#a3a29c'; x.strokeStyle='#33363c'; x.lineWidth=1;
+  for(let v=0;v<=YM+1e-6;v+=0.6){x.beginPath();x.moveTo(L0,py(v));x.lineTo(w-R0,py(v));x.stroke(); x.textAlign='right'; x.fillText(v.toFixed(1),L0-5,py(v)+4);}
+  x.textAlign='center'; for(let d=0;d<=30;d+=10) x.fillText(d+'°',px(d),h-6);
+  const curve=(par,col,dash)=>{const save={...P}; Object.assign(P,par); const mu=(P.muF+P.muR)/2*P.tGrip;
+    x.strokeStyle=col; x.lineWidth=2.5; x.setLineDash(dash); x.beginPath();
+    for(let d=0;d<=XM;d+=0.25){const v=mu*tyre(d*D2R); d?x.lineTo(px(d),py(v)):x.moveTo(px(d),py(v));} x.stroke(); x.setLineDash([]);
+    Object.assign(P,save);};
+  curve({...TYRES['Sportive']},'#6b6e75',[4,4]);
+  curve({},'#ffd23f',[]);
+  const mu=(P.muF+P.muR)/2*P.tGrip;
+  { const ly=Math.max(T0+12,py(mu)-6), lx=px(P.tPeak)+6; x.fillStyle='rgba(24,25,28,.9)'; x.fillRect(lx-3,ly-12,40,16); x.fillStyle='#eceae4'; x.textAlign='left'; x.fillText('picco',lx,ly); }
+  const o=tel.out; if(o && Math.hypot(tel.vx,tel.vy)>1){
+    const dot=(al,m,col)=>{const d=Math.min(XM,Math.abs(al)/D2R); x.fillStyle=col; x.beginPath(); x.arc(px(d),py(m*P.tGrip*tyre(d*D2R)),5,0,7); x.fill();};
+    const ma=(P.muF+P.muR)/2;   // stessa scala della curva disegnata
+    dot((Math.abs(o[0].alpha)+Math.abs(o[1].alpha))/2,ma,'#3fd0ff');
+    dot((Math.abs(o[2].alpha)+Math.abs(o[3].alpha))/2,ma,'#ff4fa3');
+  }
+}
+new ResizeObserver(()=>drawTyre()).observe($('tyreCv'));
+
+export function viewUI(){ document.querySelectorAll('#viewS button').forEach(b=>b.classList.toggle('on',b.dataset.v===stato.view)); }
+$('viewS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; stato.view=b.dataset.v; if(stato.view!=='2d'&&!init3D()){ stato.view='2d'; $('viewNote').textContent='La grafica 3D non è disponibile su questo dispositivo: resto in 2D.'; } size(); viewUI(); b.blur();});
+$('wheelS').addEventListener('input',e=>{$('wheelO').textContent='× '+e.target.value;}); $('wheelS').addEventListener('change',e=>e.target.blur());
+$('suspX').addEventListener('input',e=>{$('suspO').textContent='× '+e.target.value;}); $('suspX').addEventListener('change',e=>e.target.blur());
+$('warnS').addEventListener('input',e=>{stato.WARN_T=+e.target.value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; saveLast();});
+$('zoomS').addEventListener('input',e=>{$('zoomO').textContent=Math.round(e.target.value*100)+' %';});
+$('zoomS').addEventListener('change',e=>e.target.blur());
+
+if('ontouchstart' in window||navigator.maxTouchPoints>0) document.documentElement.classList.add('touch');
+
+function markCar(n){ stato.carOn=n; renderCars(); }
+export function renderCars(){ const list=readCars(), ul=$('carList'); if(!ul) return;
+  if(!list.length){ ul.innerHTML='<li class="empty">Nessuna auto salvata.</li>'; return; }
+  ul.innerHTML=list.map((x,i)=>`<li><button class="ld${x.name===stato.carOn?' on':''}" data-i="${i}" type="button">${esc(x.name)}</button><button class="del" data-d="${i}" type="button" aria-label="Elimina ${esc(x.name)}">×</button></li>`).join(''); }
+function syncCarInfo(){ const C=CAR(), el=$('carInfo'); if(el) el.textContent=`Carrozzeria ${C.name.toLowerCase()} · lunga ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(P.power*1.3596)).toFixed(1)} kg/CV`;
+  document.querySelectorAll('#carS button').forEach(b=>{const t=carPreset(b.dataset.c); b.classList.toggle('on',Object.keys(t).every(k=>typeof t[k]==='string'?P[k]===t[k]:Math.abs(P[k]-t[k])<1e-6));}); }
+
+function markMine(n){ stato.mineOn=n; renderMine(); }
+export function renderMine(){
+  const list=readMine(), ul=$('myList');
+  if(!list.length){ ul.innerHTML='<li class="empty">Nessun assetto salvato.</li>'; return; }
+  ul.innerHTML=list.map((x,i)=>`<li><button class="ld${x.name===stato.mineOn?' on':''}" data-i="${i}" type="button">${esc(x.name)}</button><button class="del" data-d="${i}" type="button" aria-label="Elimina ${esc(x.name)}">×</button></li>`).join('');
+}
+function applyP(obj,name){
+  // assetti nuovi (v2): solo l'assetto, l'auto resta la tua. Quelli salvati prima contengono tutto: li applico interi.
+  const p=pickP(obj); if(obj && obj.__v===2) for(const k of CAR_KEYS) delete p[k];
+  Object.assign(P,p); syncUI(); markPreset(null); setupChanged();
+  if(name){ setupNames[stato.setupN]=name; markMine(name); $('setupN').textContent=name; }
+}
+$('myF').addEventListener('submit',e=>{ e.preventDefault();
+  const name=$('myName').value.trim(); if(!name) { $('myName').focus(); return; }
+  const sp={...P,__v:2}; for(const k of CAR_KEYS) delete sp[k];          // l'assetto senza l'auto
+  const list=readMine().filter(x=>x.name!==name); list.unshift({name,P:sp,t:Date.now()});
+  if(!writeMine(list)){ $('myMsg').textContent='Questo browser non permette di salvare.'; return; }
+  setupNames[stato.setupN]=name; $('setupN').textContent=name; $('myName').value=''; $('myName').blur(); markMine(name); });
+$('carF').addEventListener('submit',e=>{ e.preventDefault();
+  const name=$('carName').value.trim(); if(!name){ $('carName').focus(); return; }
+  const C={}; for(const k of CAR_KEYS) C[k]=P[k];
+  const list=readCars().filter(x=>x.name!==name); list.unshift({name,C,t:Date.now()});
+  if(!writeCars(list)){ $('myMsg').textContent='Questo browser non permette di salvare.'; return; }
+  $('carName').value=''; $('carName').blur(); markCar(name); saveLast(); });
+$('carList').addEventListener('click',e=>{
+  const ld=e.target.closest('.ld'), del=e.target.closest('.del'), list=readCars();
+  if(ld){ const x=list[+ld.dataset.i]; if(x){ const p=pickP(x.C); for(const k in p) if(!CAR_KEYS.includes(k)) delete p[k]; Object.assign(P,p); syncUI(); markPreset(null); setupChanged(); markCar(x.name); } ld.blur(); }
+  if(del){ list.splice(+del.dataset.d,1); writeCars(list); renderCars(); }
+});
+$('myList').addEventListener('click',e=>{
+  const ld=e.target.closest('.ld'), del=e.target.closest('.del'), list=readMine();
+  if(ld){ const x=list[+ld.dataset.i]; if(x) applyP(x.P,x.name); ld.blur(); }
+  if(del){ list.splice(+del.dataset.d,1); writeMine(list); renderMine(); }
+});
+$('myCopy').addEventListener('click',async()=>{ const t=JSON.stringify({assetti:readMine(),auto:readCars()}); $('myTxt').value=t;
+  try{ await navigator.clipboard.writeText(t); $('myMsg').textContent='Copiato.'; }catch(_){ $('myTxt').select(); $('myMsg').textContent='Testo pronto nel riquadro: copialo a mano.'; } });
+$('myImp').addEventListener('click',()=>{ let v; try{ v=JSON.parse($('myTxt').value); }catch(_){ $('myMsg').textContent='Il testo non è valido.'; return; }
+  let cars=[]; if(v && !Array.isArray(v) && typeof v==='object'){ cars=Array.isArray(v.auto)?v.auto:[]; v=Array.isArray(v.assetti)?v.assetti:null; }
+  if(!Array.isArray(v)){ $('myMsg').textContent='Il testo non è valido.'; return; }
+  const addC=cars.filter(x=>x&&typeof x.name==='string'&&x.C).map(x=>({name:x.name.slice(0,40),C:pickP(x.C),t:x.t||Date.now()}));
+  { const nm=new Set(addC.map(x=>x.name)); writeCars(addC.concat(readCars().filter(x=>!nm.has(x.name)))); renderCars(); }
+  const add=v.filter(x=>x&&typeof x.name==='string'&&x.P).map(x=>({name:x.name.slice(0,40),P:pickP(x.P),t:x.t||Date.now()}));
+  const names=new Set(add.map(x=>x.name)), list=add.concat(readMine().filter(x=>!names.has(x.name)));
+  writeMine(list); renderMine(); $('myMsg').textContent=`Importati ${add.length} assetti`+(addC.length?` e ${addC.length} auto.`:'.'); });
+function toggleTel(){ const t=$('tel'), on=!t.classList.contains('mini'); t.classList.toggle('mini',on);
+  $('telT').textContent=on?'+':'–'; $('telT').setAttribute('aria-label',on?'Espandi la telemetria':'Riduci la telemetria ai soli tempi'); layoutView(); saveLast(); }
+$('telT').addEventListener('click',e=>{ toggleTel(); e.currentTarget.blur(); });
+export function mapUI(){ document.querySelectorAll('#mapS button').forEach(b=>b.classList.toggle('on',+b.dataset.m===stato.mapSize)); }
+$('mapS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; stato.mapSize=+b.dataset.m; mapUI(); layoutView(); b.blur();});
+export function hintUI(){ $('hint').classList.toggle('off',!$('showH').checked); }
+$('showH').addEventListener('change',hintUI);

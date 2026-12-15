@@ -1,0 +1,52 @@
+import { stato, G3, $ } from './stato.js';
+import { P, DT, TYRES } from './parametri.js';
+import { CL, N, TAN, RL_W, RL, terrainAt } from './pista.js';
+import { JMP } from './terreno.js';
+import { lap, laps } from './cronometro.js';
+import { car, tel, input, kb, tch, pad, aidT, step, EV } from './fisica.js';
+import { VPROF, speedState } from './assistenza.js';
+import { updateGear, AE, AU, audioToggle, audLabel, audioUpdate } from './audio.js';
+import { size, cam, updateCam, toS, BOARDS, SPARKS, drawOverlay, zoomV, draw, addSkids, updateSparks } from './vista2d.js';
+import { init3D, draw3D } from './vista3d.js';
+import { loadLast } from './salvataggi.js';
+import { showTel, renderLaps, readPad, resetCar, syncUI, markPreset, engUI, viewUI, renderCars, renderMine, mapUI, hintUI } from './interfaccia.js';
+
+/* =====================================================================
+   CICLO DI GIOCO: fisica a passo fisso, disegno a ogni fotogramma
+   Questo file sta in cima: importa tutti gli altri, nessuno lo importa. Ciclo, avvio e porta dei test (window.__sim).
+   ===================================================================== */
+let telT=0;
+let last=performance.now(), acc=0, recT=0;
+const ramp={gas:0,brake:0}; let last0=performance.now();
+function frame(now){
+  acc+=Math.min(0.1,(now-last)/1000); last=now; if(window.__freeze) acc=0;   // __freeze: solo per i test (fotografa un istante)
+  readPad();
+  // tastiera e tasti touch sono tutto-o-niente: gas e freno salgono in ~0,3 s (al rilascio tornano a zero subito)
+  const fdt0=Math.min(0.1,(now-last0)/1000); last0=now;
+  for(const k of ['gas','brake']){ const on=Math.max(kb[k],tch[k]); ramp[k]=on?Math.min(1,ramp[k]+fdt0/0.3):0; }
+  for(const k in input) input[k]=Math.max(kb[k],tch[k],pad[k]);
+  input.gas=Math.max(ramp.gas,pad.gas); input.brake=Math.max(ramp.brake,pad.brake);
+  while(acc>=DT){
+    step(DT); acc-=DT;
+    // registrazione del giro per il fantasma: posizione, direzione e distanza percorsa ogni 0,05 s
+    if(stato.mode==='pista' && lap.active && stato.simT-lap.t0>=lap.rec.length*0.05) lap.rec.push([car.x,car.y,car.h,lap.prog]);
+  }
+  const fdt=Math.min(0.1,(now-(frame.prev||now))/1000); frame.prev=now;
+  stato.ppm+=(stato.ppmBase*zoomV()-stato.ppm)*0.08;     // zoom fisso (scelto dal cursore), cambia solo in modo morbido
+  updateCam(fdt);
+  updateGear(fdt); audioUpdate(fdt); updateSparks(fdt);
+  addSkids();
+  if(stato.view!=='2d' && G3.ok){ draw3D(fdt); drawOverlay(); } else draw();
+  if(now-telT>80){showTel(); telT=now;}
+  requestAnimationFrame(frame);
+}
+
+/* ---- avvio ---- */
+const restored=loadLast();
+if(!init3D()){ stato.view='2d'; }
+size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI();
+if($('tel').classList.contains('mini')) $('telT').textContent='+';
+stato.WARN_T=+$('warnS').value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; $('zoomO').textContent=Math.round($('zoomS').value*100)+' %'; $('suspO').textContent='× '+$('suspX').value; $('wheelO').textContent='× '+$('wheelS').value; $('audVolO').textContent=Math.round(AU.vol*100)+' %';
+if(!restored) markPreset('Di serie'); else if(stato.mineOn) $('setupN').textContent=stato.mineOn;
+renderMine(); renderCars(); renderLaps(); requestAnimationFrame(frame);
+window.__sim={G3,setView:v=>{stato.view=v;viewUI();},VPROF,RL,RL_W,JMP,SPARKS,EV,updateSparks:dt=>updateSparks(dt),audioFrame:dt=>{updateGear(dt);audioUpdate(dt);},updateCam:dt=>updateCam(dt),speedStateTest:(a,b,c)=>speedState(a,b,c),get trackIdx(){return stato.trackIdx},AE,TYRES,AU,BOARDS,cam,toS:(x,y)=>toS(x,y),get HUD(){return stato.HUD},audioToggle,get gear(){return stato.gear},get rpm(){return stato.rpm},aidT,car,P,input,kb,tel,step,lap,laps,get best(){return stato.best},CL,TAN,N,terrainAt,setMode:m=>{stato.mode=m;resetCar();syncUI();},get simT(){return stato.simT}}; // per i test

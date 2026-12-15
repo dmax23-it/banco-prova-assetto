@@ -1,0 +1,107 @@
+/* =====================================================================
+   PARAMETRI REGOLABILI
+   Unità SI: metri, chili, newton, secondi, radianti.
+   ===================================================================== */
+export const P = {
+  muF:1.21, muR:1.10, loadSens:0.06,
+  tGrip:1.0, tPeak:7, tSlide:0.93, tDrop:25,   // gomma: grip mescola, picco (°), aderenza in strisciamento, distacco (°)
+  springF:30000, springR:30000,     // rigidezza molla alla ruota, N/m
+  arbF:22000, arbR:10000,           // barra antirollio, N·m/rad
+  dampF:3000, dampR:3000,           // ammortizzatore alla ruota, N·s/m
+  mass:1100, wf:0.55, cgH:0.50,     // massa, quota di peso davanti, altezza baricentro
+  power:110, bias:0.70, drive:'rwd', abs:1, surface:1.0, car:'classica', wb:2.5, tr:1.5, clr:0.25,
+  esc:0, tc:0.3, steerRate:2.2,      // aiuti alla guida: livello ESC e TC (0 = spenti), rapidità sterzo in rad/s
+  csAssist:0.6,                      // controsterzo assistito
+  steerFade:30, wtScale:0.6, spinGuard:1, spinAngle:32   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
+};
+export const DEF = {...P};
+
+export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, passo, formato, gruppo]
+  ['muF','Grip anteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
+  ['muR','Grip posteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
+  ['loadSens','Sensibilità al carico',0,0.3,0.01,v=>v.toFixed(2),0],
+  ['tGrip','Grip della mescola',0.7,1.5,0.01,v=>'× '+v.toFixed(2),0],
+  ['tPeak','Picco a',3,12,0.5,v=>v.toFixed(1)+'° di deriva',0],
+  ['tSlide','Aderenza in strisciamento',0.4,1,0.01,v=>Math.round(v*100)+' % del picco',0],
+  ['tDrop','Distacco dopo il picco',1,25,0.5,v=>(v<5?'di colpo · ':v>15?'progressivo · ':'')+v.toFixed(1)+'°',0],
+  ['springF','Molle anteriori',10000,90000,1000,v=>(v/1000)+' kN/m',1],
+  ['springR','Molle posteriori',10000,90000,1000,v=>(v/1000)+' kN/m',1],
+  ['arbF','Barra antirollio ant.',0,80000,1000,v=>(v/1000)+' kN·m/rad',1],
+  ['arbR','Barra antirollio post.',0,80000,1000,v=>(v/1000)+' kN·m/rad',1],
+  ['dampF','Ammortizzatori ant.',500,9000,100,v=>v+' N·s/m',1],
+  ['dampR','Ammortizzatori post.',500,9000,100,v=>v+' N·s/m',1],
+  ['clr','Altezza da terra',0.08,0.35,0.01,v=>Math.round(v*100)+' cm (tamponi da '+Math.round(v*72)+')',1],
+  ['wb','Passo (tra gli assi)',1.9,3.3,0.05,v=>v.toFixed(2)+' m',6],
+  ['tr','Carreggiata (tra le ruote)',1.3,1.9,0.01,v=>v.toFixed(2)+' m',6],
+  ['mass','Massa',600,1800,10,v=>v+' kg',6],
+  ['wf','Peso sull\'anteriore',0.35,0.70,0.01,v=>Math.round(v*100)+' %',6],
+  ['cgH','Altezza baricentro',0.25,0.80,0.01,v=>v.toFixed(2)+' m',6],
+  ['power','Potenza',40,700,5,v=>v+' kW · '+Math.round(v*1.3596)+' CV',6],
+  ['bias','Frenata sull\'anteriore',0.40,0.85,0.01,v=>Math.round(v*100)+' %',3],
+  ['esc','Controllo stabilità',0,1,0.05,v=>v?Math.round(v*100)+' %':'spento',4],
+  ['tc','Controllo trazione',0,1,0.05,v=>v?Math.round(v*100)+' %':'spento',4],
+  ['steerRate','Rapidità sterzo',0.8,4,0.1,v=>v.toFixed(1)+' rad/s',4],
+  ['steerFade','Sterzo ad alta velocità',8,40,1,v=>Math.round(100/(1+27.8/v))+' % a 100 km/h',5],
+  ['wtScale','Peso dei trasferimenti di carico',0.3,1,0.05,v=>Math.round(v*100)+' %'+(v>=0.999?' (fisica vera)':''),5],
+  ['spinGuard','Rete anti-testacoda: forza',0,1,0.05,v=>v?Math.round(v*100)+' %':'spenta',5],
+  ['spinAngle','Rete anti-testacoda: interviene da',15,70,1,v=>v+'° di traverso',5],
+  ['csAssist','Controsterzo assistito',0,1,0.05,v=>v?Math.round(v*100)+' %':'spento',4],
+];
+export const GROUPS = [
+  ['Gomme','Il grip massimo di ogni assale. La sensibilità al carico dice quanto il grip cresce meno del carico.'],
+  ['Sospensioni','Molle e barre decidono come si divide il trasferimento di carico tra gli assali; gli ammortizzatori contano solo nei transitori, per esempio sui cordoli.'],
+  ['Masse','Più peso davanti carica l\'anteriore; baricentro alto vuol dire più trasferimento di carico.'],
+  ['Freni','Quanta frenata va davanti e come lavora l\'ABS. Potenza e trazione sono nella sezione Auto.'],
+  ['Aiuti alla guida','Il controsterzo assistito gira le ruote davanti verso dove sta scivolando l\'auto. Il controllo stabilità confronta quanto gira l\'auto con quanto chiede lo sterzo e frena una sola ruota per raddrizzarla; il controllo trazione toglie spinta prima che le ruote motrici pattinino. Uno sterzo più lento aiuta molto con la tastiera.'],
+  ['Stile di guida','Arcade e Simulazione sono solo preimpostazioni: impostano i cursori qui sotto e, nel gruppo Gomme, grip anteriore e posteriore, sensibilità al carico, aderenza in strisciamento e distacco. Niente cambia di nascosto: tutto quello che fanno lo vedi muoversi.'],
+];
+GROUPS[6]=['Auto','Forma e meccanica dell\'auto, separate dall\'assetto: le salvi a parte in "Le mie auto". I tre modelli sono solo preimpostazioni: muovono i cursori qui sotto e cambiano la carrozzeria. Passo corto = l\'auto gira prima ed è più nervosa; carreggiata larga = meno carico si sposta sulle ruote esterne.'];
+export const CAR_KEYS=['car','wb','tr','mass','wf','cgH','power','drive'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
+export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
+  'Arcade':     {muF:1.21,muR:1.10,loadSens:0.06,tSlide:0.93,tDrop:25,steerFade:30,wtScale:0.6,spinGuard:1,spinAngle:32},
+  'Simulazione':{muF:1.10,muR:1.10,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,spinAngle:32},
+};
+export const PRESETS = {
+  'Di serie':{},
+  'Sottosterzante':{wf:0.62,arbF:45000,arbR:4000,drive:'fwd',muR:1.20},
+  'Sovrasterzante':{wf:0.47,arbF:6000,arbR:28000,muR:1.06,drive:'rwd',power:150},
+  'Da drift':{wf:0.50,arbR:30000,muR:0.92,drive:'rwd',power:240,springR:50000},
+};
+export const SURF = [['Asciutto',1.0],['Bagnato',0.7],['Ghiaccio',0.22]];
+
+/* =====================================================================
+   COSTANTI DEL MODELLO
+   ===================================================================== */
+export const g = 9.81;
+
+/* AUTO: cambia SOLO la geometria (passo, carreggiata, sbalzi, larghezza) e l'aspetto.
+   Massa, gomme, molle e tutto il resto restano i tuoi cursori: così vedi l'effetto della forma e basta.
+   - passo corto: meno inerzia a girare (Izz ∝ a·b), l'auto ruota prima e più nervosa
+   - carreggiata larga: meno trasferimento di carico laterale (ΔFz = m·ay·h/T), più grip totale in curva */
+export const CARS={
+  classica:{name:'Classica',L:2.5,T:1.5,set:{mass:1100,wf:0.55,cgH:0.50,power:110,drive:'rwd'},ovF:0.85,ovR:0.75,wid:1.62,col:'#ffd23f',acc:'#e4b500',roof:'#16171a',sh:0.6,cabL:1.9,cabH:0.5,cabX:-0.25,cabW:1.36,style:'stripe'},
+  corta:{name:'Corta',L:2.1,T:1.5,set:{mass:900,wf:0.60,cgH:0.52,power:95,drive:'fwd'},ovF:0.62,ovR:0.55,wid:1.62,col:'#e2412f',acc:'#f4f2ec',roof:'#f4f2ec',sh:0.72,cabL:1.5,cabH:0.6,cabX:-0.2,cabW:1.3,style:'bonnet'},
+  lunga:{name:'Lunga',L:2.9,T:1.65,set:{mass:1350,wf:0.52,cgH:0.45,power:220,drive:'rwd'},ovF:1.05,ovR:0.85,wid:1.80,col:'#2f6fe0',acc:'#f4f2ec',roof:'#16171a',sh:0.5,cabL:1.6,cabH:0.42,cabX:-0.6,cabW:1.4,style:'twin'},
+};
+/* la carrozzeria segue passo e carreggiata dei cursori: sbalzi e stile restano quelli del modello */
+export const CAR=()=>{ const C=CARS[P.car]||CARS.classica; return {...C, L:P.wb, T:P.tr, wid:C.wid+(P.tr-C.T)}; };
+export const carPreset=k=>{ const C=CARS[k]; return {car:k, wb:C.L, tr:C.T, ...C.set}; };
+
+export const DT = 1/240;                          // passo fisso della simulazione
+
+export const D2R=Math.PI/180;
+/* Curva della gomma, a tre parametri leggibili (forza laterale / forza massima, in funzione della deriva):
+   - fino al picco sale come un quarto di sinusoide: più il picco è vicino, più la gomma è "pronta"
+   - dopo il picco scende verso l'aderenza in strisciamento, con una curva esponenziale:
+     "distacco" piccolo = crolla di colpo (slick), grande = cala piano (gomma stradale) */
+export function tyre(alpha){
+  const x=Math.abs(alpha), ap=P.tPeak*D2R;
+  const f = x<=ap ? Math.sin(Math.PI/2*x/ap) : P.tSlide+(1-P.tSlide)*Math.exp(-(x-ap)/(P.tDrop*D2R));
+  return alpha<0?-f:f;
+}
+export const TYRES={ // tipi di gomma pronti
+  'Slick':       {tGrip:1.32,tPeak:4.5,tSlide:0.55,tDrop:2.5},
+  'Semi-slick':  {tGrip:1.18,tPeak:6,  tSlide:0.65,tDrop:6},
+  'Sportive':    {tGrip:1.00,tPeak:7,  tSlide:0.70,tDrop:12},
+  'Stradali':    {tGrip:0.88,tPeak:9.5,tSlide:0.86,tDrop:20},
+};

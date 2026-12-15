@@ -1,0 +1,45 @@
+/* =====================================================================
+   STATO: l'unico posto per ciò che CAMBIA ed è condiviso tra più moduli.
+   Un modulo può leggere una variabile importata da un altro, ma non può darle un valore nuovo: JavaScript lo vieta.
+   Le proprietà di un oggetto invece sì. Quindi: si importa "stato" e si scrive stato.mode='pista'.
+   Regola: se una cosa cambia e la usa un solo modulo, resta lì dentro. Se la usano in due, sta qui.
+   Questo file non importa nulla: è la base di tutti gli altri.
+   ===================================================================== */
+export const stato={
+  // pista e tempo
+  mode:'pista',          // 'pista' | 'piazzale'
+  trackIdx:0,            // punto della linea centrale più vicino all'auto
+  simT:0,                // tempo della simulazione, in secondi
+  // auto
+  L:2.5, T:1.5,          // passo e carreggiata: cambiano con l'auto scelta (li imposta applyCar)
+  prevW:null,            // posizione delle ruote al fotogramma prima, per i segni a terra
+  lastLand:null,         // ultimo atterraggio: {v, t, h, at}
+  // cronometro
+  best:null,             // giro migliore: {time, splits, ghost}
+  setupN:1,              // numero dell'assetto in uso
+  // schermo e telecamera
+  view:'ibrida',         // 'ibrida' | 'plastico' | '2d'
+  W:0, H:0,              // dimensioni della vista, in pixel
+  ppm:12, ppmBase:12,    // pixel per metro: attuale e di partenza
+  VCX:0, VCY:0, freeT:0, freeB:0, HUD:[],   // zona libera dello schermo: centro, bordo alto e basso, riquadri da evitare
+  mapSize:2,             // minimappa: 0 nascosta, 1 piccola, 2 media, 3 grande
+  // aiuti
+  WARN_T:1,              // anticipo dell'avviso di frenata, in secondi
+  // motore (solo suono e telemetria) e controller
+  gear:1, rpm:900,
+  padRef:null,           // il controller collegato, per la vibrazione
+  // nomi evidenziati negli elenchi salvati
+  carOn:null, mineOn:null,
+};
+
+/* GANCI: le dipendenze vanno in un verso solo (la fisica non conosce l'audio né il pannello).
+   Quando un modulo di base deve AVVISARE chi sta sopra, chiama un gancio; chi sta sopra ci appende la sua funzione.
+   Come un campanello: chi suona non sa chi c'è in casa. Se non c'è nessuno (default), non succede nulla. */
+export const ganci={
+  atterraggio(vrel){},   // dalla fisica, con la velocità verticale in m/s → audio: botto
+  giroFinito(){},        // dal cronometro → interfaccia: aggiorna l'elenco dei giri
+  ridimensiona(){},      // dalla vista 2D, quando cambia la finestra → vista 3D
+};
+
+export const G3={ok:false,tried:false};              // la scena 3D: la riempie vista3d.js, gli altri guardano se c'è
+export const $=id=>document.getElementById(id);
