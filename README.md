@@ -4,7 +4,8 @@ Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparar
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
 e 16 moduli JavaScript in `js/`.
 
-- Versione pubblicata (artifact): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
+- **Per giocare, anche dal telefono:** https://dmax23-it.github.io/banco-prova-assetto/ (GitHub Pages: si aggiorna a ogni push su `main`)
+- Versione vecchia (artifact, non aggiornata): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
 - Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (copia in `TODO.md`)
 - Storia delle modifiche: `STORIA.md`
 
