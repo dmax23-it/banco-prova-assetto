@@ -12,7 +12,8 @@ export const P = {
   power:110, bias:0.70, drive:'rwd', abs:1, surface:1.0, car:'classica', wb:2.5, tr:1.5, clr:0.25,
   esc:0, tc:0.3, steerRate:2.2,      // aiuti alla guida: livello ESC e TC (0 = spenti), rapidità sterzo in rad/s
   csAssist:0.6,                      // controsterzo assistito
-  steerFade:30, wtScale:0.6, spinGuard:1, spinAngle:32   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
+  steerFade:30, wtScale:0.6, spinGuard:1, spinAngle:32,   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
+  teMu:0.72, tePk:2, teSl:0.98         // terra battuta: grip rispetto all'asfalto, quanto si sposta il picco, aderenza in strisciamento
 };
 export const DEF = {...P};
 
@@ -24,6 +25,9 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['tPeak','Picco a',3,12,0.5,v=>v.toFixed(1)+'° di deriva',0],
   ['tSlide','Aderenza in strisciamento',0.4,1,0.01,v=>Math.round(v*100)+' % del picco',0],
   ['tDrop','Distacco dopo il picco',1,25,0.5,v=>(v<5?'di colpo · ':v>15?'progressivo · ':'')+v.toFixed(1)+'°',0],
+  ['teMu','Terra: grip rispetto all\'asfalto',0.4,1,0.01,v=>Math.round(v*100)+' %',7],
+  ['tePk','Terra: picco spostato',1,3,0.1,v=>'× '+v.toFixed(1)+' di deriva',7],
+  ['teSl','Terra: aderenza in strisciamento',0.6,1,0.01,v=>Math.round(v*100)+' % del picco',7],
   ['springF','Molle anteriori',10000,90000,1000,v=>(v/1000)+' kN/m',1],
   ['springR','Molle posteriori',10000,90000,1000,v=>(v/1000)+' kN/m',1],
   ['arbF','Barra antirollio ant.',0,80000,1000,v=>(v/1000)+' kN·m/rad',1],
@@ -56,6 +60,7 @@ export const GROUPS = [
   ['Stile di guida','Arcade e Simulazione sono solo preimpostazioni: impostano i cursori qui sotto e, nel gruppo Gomme, grip anteriore e posteriore, sensibilità al carico, aderenza in strisciamento e distacco. Niente cambia di nascosto: tutto quello che fanno lo vedi muoversi.'],
 ];
 GROUPS[6]=['Auto','Forma e meccanica dell\'auto, separate dall\'assetto: le salvi a parte in "Le mie auto". I tre modelli sono solo preimpostazioni: muovono i cursori qui sotto e cambiano la carrozzeria. Passo corto = l\'auto gira prima ed è più nervosa; carreggiata larga = meno carico si sposta sulle ruote esterne.'];
+GROUPS[7]=['Terra battuta','Come cambia la gomma sul fondo smosso. Il grip massimo è più basso, ma arriva a un angolo più grande e dopo non crolla: la gomma scava e si appoggia alla terra che sposta. Per questo di traverso l\'auto si tiene più facilmente che sull\'asfalto.'];
 export const CAR_KEYS=['car','wb','tr','mass','wf','cgH','power','drive'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
   'Arcade':     {muF:1.21,muR:1.10,loadSens:0.06,tSlide:0.93,tDrop:25,steerFade:30,wtScale:0.6,spinGuard:1,spinAngle:32},
@@ -94,9 +99,10 @@ export const D2R=Math.PI/180;
    - fino al picco sale come un quarto di sinusoide: più il picco è vicino, più la gomma è "pronta"
    - dopo il picco scende verso l'aderenza in strisciamento, con una curva esponenziale:
      "distacco" piccolo = crolla di colpo (slick), grande = cala piano (gomma stradale) */
-export function tyre(alpha){
-  const x=Math.abs(alpha), ap=P.tPeak*D2R;
-  const f = x<=ap ? Math.sin(Math.PI/2*x/ap) : P.tSlide+(1-P.tSlide)*Math.exp(-(x-ap)/(P.tDrop*D2R));
+/* terra=true: stessa curva, con il picco più lontano e lo strisciamento della terra battuta */
+export function tyre(alpha,terra){
+  const x=Math.abs(alpha), ap=P.tPeak*D2R*(terra?P.tePk:1), tSlide=terra?P.teSl:P.tSlide;
+  const f = x<=ap ? Math.sin(Math.PI/2*x/ap) : tSlide+(1-tSlide)*Math.exp(-(x-ap)/(P.tDrop*D2R));
   return alpha<0?-f:f;
 }
 export const TYRES={ // tipi di gomma pronti

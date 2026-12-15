@@ -1,6 +1,6 @@
 import { stato, $, ganci } from './stato.js';
 import { P, g, D2R, URTI, livello } from './parametri.js';
-import { KERB, GRASS, GRAVEL } from './pista.js';
+import { KERB, GRASS, GRAVEL, TERRA } from './pista.js';
 import { tel, input, EV } from './fisica.js';
 
 /* =====================================================================
@@ -285,6 +285,7 @@ export function audioUpdate(dt){
     oltre+=o.Fz*Math.max(o.spin?0.4:0,Math.min(1,Math.max(0,(x-1.3)/1.7))); }      // per la vibrazione: da 1,3 a 3 volte l'angolo di picco
   const sl=(wsum>0?Math.min(1,1.5*num/wsum):0)*Math.min(1,sp/8);
   const loose=t.out.filter(o=>o.terr===GRASS||o.terr===GRAVEL).length/4;
+  const terra=t.out.filter(o=>o.terr===TERRA).length/4, raspa=Math.min(1,Math.hypot(t.vy,0)/6);   // sulla terra la gomma non stride: gratta, e di più se vai di traverso
   const gravel=t.out.some(o=>o.terr===GRAVEL);
   const kerb=t.out.some(o=>o.terr===KERB);
   const wallHit=t.hitWall && stato.simT-lastWall>0.25; if(wallHit) lastWall=stato.simT;
@@ -292,7 +293,7 @@ export function audioUpdate(dt){
   AE.rpm=stato.rpm; AE.gas=input.gas; AE.shift=Math.max(0,AE.shift-dt);
   AE.sl=sl; AE.slPitch=Math.min(1,Math.max(0,(slide-1)/2));   // più è oltre il picco, più il tono sale
   AE.wind=Math.min(1,(sp/45)**2)*0.35;
-  AE.roll=Math.min(1,sp/30)*(0.05+loose*0.35); AE.rollTone=gravel?0.25:loose?0.05:0.02;
+  AE.roll=Math.min(1,sp/30)*(0.05+loose*0.35+terra*(0.14+0.2*raspa)); AE.rollTone=gravel?0.25:loose?0.05:terra?0.1:0.02;
   AE.kerbRate=kerb&&sp>2?sp/2:0;                   // una striscia ogni 2 m
   if(EV.bump>0){ const n=livello(EV.bump,URTI.fondocorsa); if(stato.simT-bumpT>0.12||n>bumpL){ AE.bump=n; bumpT=stato.simT; bumpL=n; } EV.bump=0; }
   /* il pianale può rimbalzare più volte in un decimo di secondo: è una botta sola, si ripete solo se la seconda è più forte */

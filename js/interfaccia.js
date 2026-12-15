@@ -172,7 +172,7 @@ $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
 
 /* ---- pannello regolazioni ---- */
 const groupsEl=$('groups');
-groupsEl.innerHTML=[6,5,0,1,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
+groupsEl.innerHTML=[6,5,0,7,1,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
   (gi===6?`<div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
@@ -214,7 +214,7 @@ $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-p="${n}">${n}</
 export function markPreset(n){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));}
 $('presets').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  const keep={surface:P.surface,esc:P.esc,tc:P.tc,steerRate:P.steerRate,abs:P.abs,csAssist:P.csAssist,steerFade:P.steerFade,wtScale:P.wtScale,spinGuard:P.spinGuard,spinAngle:P.spinAngle,loadSens:P.loadSens,tGrip:P.tGrip,tPeak:P.tPeak,tSlide:P.tSlide,tDrop:P.tDrop}; Object.assign(P,DEF,PRESETS[b.dataset.p],keep);
+  const keep={surface:P.surface,esc:P.esc,tc:P.tc,steerRate:P.steerRate,abs:P.abs,csAssist:P.csAssist,steerFade:P.steerFade,wtScale:P.wtScale,spinGuard:P.spinGuard,spinAngle:P.spinAngle,loadSens:P.loadSens,tGrip:P.tGrip,tPeak:P.tPeak,tSlide:P.tSlide,tDrop:P.tDrop,teMu:P.teMu,tePk:P.tePk,teSl:P.teSl}; Object.assign(P,DEF,PRESETS[b.dataset.p],keep);
   syncUI(); markPreset(b.dataset.p); setupChanged(); b.blur();
 });
 $('absS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.abs=+b.dataset.a; syncUI(); markPreset(null); setupChanged(); b.blur();});

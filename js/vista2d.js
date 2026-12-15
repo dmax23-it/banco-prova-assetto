@@ -1,6 +1,6 @@
 import { stato, G3, $, ganci } from './stato.js';
 import { P, g, CAR, URTI, livello } from './parametri.js';
-import { HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel } from './pista.js';
+import { PISTA, inTerra, pathTerra, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel } from './pista.js';
 import { JMP, HmR, HbR, Hm } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
 import { car, tel, skids, EV } from './fisica.js';
@@ -28,7 +28,7 @@ export function layoutView(){
   const rel=el=>{const r=el.getBoundingClientRect(); return {l:r.left-st.left,t:r.top-st.top,r:r.right-st.left,b:r.bottom-st.top};};
   const telEl=document.getElementById('tel'), tel=telEl.classList.contains('off')?{l:0,t:0,r:0,b:0}:rel(telEl);   // chiusa: non occupa spazio
   const bw=mapW(), mm=bw?{l:stato.W-bw-10,t:10,r:stato.W-10,b:10+bw*0.8}:null;
-  const mb=document.getElementById('mapBox'); mb.hidden=!bw; mb.style.width=bw+'px'; mb.style.height=bw*0.8+'px';   // la mappa è disegnata: questo riquadro vuoto le sta sopra e regge la ×
+  const mb=document.getElementById('mapBox'); mb.hidden=!bw||(stato.view==='plastico'&&stato.mode==='pista'); mb.style.width=bw+'px'; mb.style.height=bw*0.8+'px';   // la mappa è disegnata: questo riquadro vuoto le sta sopra e regge la ×
   const padEl=document.getElementById('pad'), pad=getComputedStyle(padEl).display!=='none'?rel(padEl):null;
   stato.HUD=[tel].concat(mm?[mm]:[]).concat(pad?[{l:0,t:pad.t+8,r:stato.W,b:stato.H}]:[]);
   const portrait=stato.H>stato.W*1.2;
@@ -73,6 +73,7 @@ export function makePAT(d){ return {
 },d),
   grass: tile(256,16,(x,n)=>{x.fillStyle='#3d7b38';x.fillRect(0,0,n,n/2); x.fillStyle='#478540';x.fillRect(0,n/2,n,n/2); speck(x,9000,n,['#36712f','#4f8c47','#3a7634'],1);},d),
   gravel: tile(64,4,(x,n)=>{x.fillStyle='#cbb58a';x.fillRect(0,0,n,n); speck(x,1100,n,['#b59f74','#dcc79c','#a8916a','#e6d6b2'],2);},d),
+  terra: tile(256,12,(x,n)=>{x.fillStyle='#a2673c';x.fillRect(0,0,n,n); speck(x,5000,n,['#93592f','#b0744a','#9a6036','#8a5430'],2);},d),
   out: tile(128,10,(x,n)=>{x.fillStyle='#1f2a22';x.fillRect(0,0,n,n); speck(x,2400,n,['#243026','#1a241c','#2a352b'],2);},d),
 }; }
 const PAT=makePAT(ctx);
@@ -94,6 +95,7 @@ export function nuovaPista2D(){                               // quando si cambi
       BOARDS.push({x:CL[i][0]+nx*off,y:CL[i][1]+ny*off,t:String(dist)});
     }
   }
+  for(const [i,t] of PISTA.cartelli||[]){ const off=HALF+KERBW+3; for(const l of [off,-off]) BOARDS.push({x:CL[i][0]-TAN[i][1]*l,y:CL[i][1]+TAN[i][0]*l,t,giallo:true}); }   // avvisi: gialli, su tutti e due i lati
 }
 let SHADE=null;                                               // ombreggiatura 2D, disegnata una volta per pista (drawShade)
 nuovaPista2D();
@@ -132,6 +134,38 @@ function drawShade(c){
     x.putImageData(im,0,0); }
   c.drawImage(SHADE,minX,minY,maxX-minX,maxY-minY);
 }
+/* striscia di pista tra due metri s0–s1 e due lati l0–l1 (in metri) */
+function striscia(c,s0,s1,l0,l1){
+  const q=(s,l)=>{ const i=Math.max(0,Math.min(N-1,Math.floor(s))), u=s-i; return [CL[i][0]+TAN[i][0]*u-TAN[i][1]*l, CL[i][1]+TAN[i][1]*u+TAN[i][0]*l]; };
+  c.beginPath(); c.moveTo(...q(s0,l0)); c.lineTo(...q(s0,l1)); c.lineTo(...q(s1,l1)); c.lineTo(...q(s1,l0)); c.fill();
+}
+function disegnaTerra(c,P){
+  c.lineCap='butt'; c.strokeStyle=P.terra; c.lineWidth=2*HALF+1.2; c.stroke(pathTerra);      // copre asfalto e righe bianche
+  c.strokeStyle='rgba(84,48,24,.30)'; for(const w of [11,4.5]){ c.lineWidth=w; c.stroke(pathTerra); }   // solchi scuri dove passano tutti
+  /* giunzione con l'asfalto: lingue di terra trascinate fuori dalle ruote, non un taglio netto */
+  c.fillStyle=P.terra; const [a,b]=PISTA.terra; for(let k=0;k<24;k++){ const l0=-HALF+k*HALF/12, f=q=>{const v=Math.sin(k*q)*43758.5; return 0.5+3*(v-Math.floor(v));}; striscia(c,a-f(12.9),a+0.5,l0,l0+HALF/12+0.05); striscia(c,b-0.5,b+f(78.2),l0,l0+HALF/12+0.05); }
+  c.lineCap='round';
+}
+/* vernice e asfalto rovinato sopra i rilievi: si devono VEDERE da lontano, l'ombra da sola non basta con la luce dall'alto */
+function segnaRilievi(c){
+  const L=HALF-0.4;
+  for(const r of PISTA.rilievi){
+    if(r.tipo==='dosso'){ for(let k=0;k<12;k++) for(let f=0;f<3;f++){ c.fillStyle=(k+f)%2?'#1a1a1a':'#ffd23f'; striscia(c,r.s+3+f*2.4,r.s+3+(f+1)*2.4,-L+k*L/6,-L+(k+1)*L/6); }
+      for(let u=0;u<r.giu;u+=0.5){ c.fillStyle=`rgba(8,8,12,${(0.5*Math.sin(Math.PI*Math.min(1,(u+0.25)/r.giu))).toFixed(3)})`; striscia(c,r.s+r.su+u,r.s+r.su+u+0.5,-L,L); }   // versante in discesa: in ombra
+      for(let u=0;u<3;u+=0.5){ c.fillStyle=`rgba(255,255,255,${(0.06+u*0.06).toFixed(3)})`; striscia(c,r.s+u,r.s+u+0.5,-L,L); }                                            // attacco della salita: prende luce
+      c.fillStyle='rgba(255,255,255,.75)'; striscia(c,r.s+r.su-0.3,r.s+r.su+0.3,-L,L); }                  // riga bianca: il punto più alto
+    if(r.tipo==='cunette') for(let s=r.s;s<r.fine;s+=r.passo){ c.fillStyle='rgba(12,12,14,.34)'; striscia(c,s-1.2,s+1.2,-L,L); c.fillStyle='rgba(255,255,255,.16)'; striscia(c,s+r.passo/2-1,s+r.passo/2+1,-L,L); }
+    /* conca: si legge dal contrasto, non dal buio. Una parete in ombra, quella di fronte in luce, e due righe chiare sui cigli */
+    if(r.tipo==='avvallamento'){ for(let u=0;u<r.lungo;u+=0.5){ const T=TAN[Math.floor(r.s+u)], verso=T[0]*0.45-T[1]*0.55>0?1:-1, pend=verso*Math.sin(2*Math.PI*(u+0.25)/r.lungo);   // il sole è a nord-ovest (come in drawShade): >0 parete in ombra, <0 in luce
+        c.fillStyle=pend>0?`rgba(6,6,10,${(0.62*pend).toFixed(3)})`:`rgba(235,235,225,${(-0.40*pend).toFixed(3)})`; striscia(c,r.s+u,r.s+u+0.5,-L,L); }
+      c.fillStyle='rgba(255,210,63,.85)'; for(let l=-L;l<L-0.5;l+=2.4) for(const s of [r.s-0.5,r.s+r.lungo+0.2]) striscia(c,s,s+0.35,l,Math.min(L,l+1.4)); }
+    if(r.tipo==='buche') for(const [s,l,ra] of r.lista){ const i=Math.floor(s), x=CL[i][0]-TAN[i][1]*l, y=CL[i][1]+TAN[i][0]*l;
+      /* contorno irregolare ma sempre uguale: il "caso" viene dalla posizione della buca, non da Math.random */
+      const macchia=(k,dx,dy,col)=>{ c.fillStyle=col; c.beginPath(); for(let a=0;a<14;a++){ const f=Math.sin(s*12.9+l*78.2+a*37.7)*43758.5, q=ra*k*(0.80+0.28*(f-Math.floor(f))), t=a/14*Math.PI*2; c.lineTo(x+dx+q*Math.cos(t),y+dy+q*Math.sin(t)); } c.closePath(); c.fill(); };
+      macchia(1.12,0,0,'rgba(170,160,140,.38)'); macchia(0.98,0,0,'#34353a');                              // ghiaino attorno, poi l'asfalto rotto
+      macchia(0.70,-0.12,0.14,'#191a1d'); macchia(0.34,0.30,-0.34,'rgba(150,140,122,.45)'); }              // fondo in ombra verso la luce, riflesso dal lato opposto
+  }
+}
 export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true){
   setT(c); c.lineJoin='round'; c.lineCap='round';
   // barriera di gomme al bordo dell'erba
@@ -144,6 +178,8 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true){
   // asfalto con linea bianca di bordo pista
   c.strokeStyle='#e9e6df'; c.lineWidth=2*HALF; c.stroke(pathAll);
   c.strokeStyle=P.asph; c.lineWidth=2*HALF-0.5; c.stroke(pathAll);
+  if(PISTA.terra) disegnaTerra(c,P);
+  if(PISTA.rilievi) segnaRilievi(c);
   // labbro del salto: fascia gialla e nera di traverso, come sulle rampe vere (ultimi 2 m prima dello stacco)
   if(JMP){ const L=JMP.L0+JMP.Lr, i0=L-2, i1=L, w=1.5;
     for(let k=0, y0=-HALF+0.4; y0<HALF-0.4-1e-6; k++, y0+=w){ const y1=Math.min(HALF-0.4,y0+w);
@@ -161,7 +197,7 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true){
   }
   // tacche dei settori
   c.strokeStyle='#ffd23f'; c.lineWidth=0.5;
-  for(const i of SECT){const [px,py]=CL[i],[qx,qy]=TAN[i]; c.beginPath(); c.moveTo(px-qy*(HALF-1.2),py+qx*(HALF-1.2)); c.lineTo(px-qy*HALF,py+qx*HALF); c.moveTo(px+qy*(HALF-1.2),py-qx*(HALF-1.2)); c.lineTo(px+qy*HALF,py-qx*HALF); c.stroke();}
+  for(const i of SECT){ if(inTerra(i)) continue; const [px,py]=CL[i],[qx,qy]=TAN[i]; c.beginPath(); c.moveTo(px-qy*(HALF-1.2),py+qx*(HALF-1.2)); c.lineTo(px-qy*HALF,py+qx*HALF); c.moveTo(px+qy*(HALF-1.2),py-qx*(HALF-1.2)); c.lineTo(px+qy*HALF,py-qx*HALF); c.stroke();}
 }
 function drawPlaza(light){
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -192,13 +228,14 @@ export function drawOverlay(){ ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(
 export function zoomV(){const z=document.getElementById('zoomS'); return z?+z.value:1;}
 function drawBoards(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const bw=Math.max(26,2.6*stato.ppm), bh=Math.max(16,1.5*stato.ppm);
+  const bw0=Math.max(26,2.6*stato.ppm), bh=Math.max(16,1.5*stato.ppm);
   ctx.font=`700 ${Math.round(bh*0.72)}px "Barlow Condensed",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
   for(const b of BOARDS){
     const [sx,sy]=toS(b.x,b.y); if(sx<-40||sy<-40||sx>stato.W+40||sy>stato.H+40) continue;
+    const bw=b.giallo?bw0*1.7:bw0;
     ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(sx-bw/2+3,sy-bh/2+3,bw,bh);
-    ctx.fillStyle='#f4f1ea'; ctx.fillRect(sx-bw/2,sy-bh/2,bw,bh);
-    ctx.strokeStyle='#d8322b'; ctx.lineWidth=2; ctx.strokeRect(sx-bw/2+1,sy-bh/2+1,bw-2,bh-2);
+    ctx.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; ctx.fillRect(sx-bw/2,sy-bh/2,bw,bh);
+    ctx.strokeStyle=b.giallo?'#111':'#d8322b'; ctx.lineWidth=2; ctx.strokeRect(sx-bw/2+1,sy-bh/2+1,bw-2,bh-2);
     ctx.fillStyle='#111'; ctx.fillText(b.t,sx,sy+1);
   }
   ctx.textBaseline='alphabetic';
@@ -281,7 +318,7 @@ function drawMinimap(){
   ctx.fillStyle='rgba(14,15,17,.94)'; roundRect(x0,y0,bw,bh,10); ctx.fill();
   const ox=x0+(bw-(maxX-minX)*sc)/2, oy=y0+(bh-(maxY-minY)*sc)/2;
   ctx.setTransform(DPR*sc,0,0,-DPR*sc,DPR*(ox-minX*sc),DPR*(oy+maxY*sc));
-  ctx.strokeStyle='#6b6e75'; ctx.lineWidth=2*HALF+2; ctx.lineJoin='round'; ctx.stroke(pathAll);
+  ctx.strokeStyle='#6b6e75'; ctx.lineWidth=2*HALF+2; ctx.lineJoin='round'; ctx.stroke(pathAll); if(PISTA.terra){ ctx.strokeStyle='#b0744a'; ctx.lineCap='butt'; ctx.stroke(pathTerra); }
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const mp=(x,y)=>[ox+(x-minX)*sc, oy+(maxY-y)*sc];
   const [fx,fy]=mp(CL[0][0],CL[0][1]); ctx.fillStyle='#fff'; ctx.fillRect(fx-1,fy-5,2,10);

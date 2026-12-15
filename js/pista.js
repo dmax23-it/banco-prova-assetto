@@ -8,7 +8,8 @@ import { PISTE } from './piste.js';
    3) disegnata UNA volta in una mappa del terreno a 2 pixel per metro:
       ogni pixel dice su cosa poggia la ruota (asfalto, cordolo, erba, ghiaia, barriera)
    ===================================================================== */
-export const ASPH=0, KERB=1, GRASS=2, GRAVEL=3, WALL=4;
+export const ASPH=0, KERB=1, GRASS=2, GRAVEL=3, WALL=4, TERRA=5;
+export const fuori=t=>t>=GRASS&&t!==TERRA;              // superfici che non sono pista: con quattro ruote qui il giro non vale
 // grip relativo, resistenza al rotolamento per ruota (N per m/s), nome
 export const TERR = [
   {mu:1.00, roll:0,   name:'asfalto'},
@@ -16,12 +17,14 @@ export const TERR = [
   {mu:0.55, roll:70,  name:'erba'},
   {mu:0.50, roll:220, name:'ghiaia'},
   {mu:0.50, roll:0,   name:'barriera'},
+  {mu:1.00, roll:6,   name:'terra battuta'},            // il suo grip è un cursore (P.teMu), come la forma della curva della gomma
 ];
 export const HALF=9, KERBW=1.6, GRASSW=10;        // mezza larghezza asfalto (carreggiata di 18 m, stile GeneRally), cordolo, erba (m)
 
 /* Qui sotto tutto è "let" e non "const": caricaPista() lo ricalcola quando si cambia pista.
    Chi ha importato questi nomi vede da solo il valore nuovo: negli import dei moduli il nome resta collegato all'originale. */
-export let PISTA, CL, N, TAN, CURV, RL, RL_DS, RCURV, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel, MW, MH, TMAP;
+export let PISTA, CL, N, TAN, CURV, RL, RL_DS, RCURV, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel, pathTerra, MW, MH, TMAP;
+export const inTerra=i=>!!PISTA.terra&&i>=PISTA.terra[0]&&i<=PISTA.terra[1];   // il metro i della linea centrale è in terra?
 
 export const MPX=2;                                     // pixel per metro della mappa del terreno
 const MARGIN=HALF+KERBW+GRASSW+15;                      // bordo attorno alla pista
@@ -96,10 +99,11 @@ minX-=MARGIN;minY-=MARGIN;maxX+=MARGIN;maxY+=MARGIN;
 // percorsi riusati sia per la mappa del terreno sia per il disegno a schermo
 pathAll=new Path2D(); CL.forEach((p,i)=>i?pathAll.lineTo(p[0],p[1]):pathAll.moveTo(p[0],p[1])); pathAll.closePath();
 pathKerb=new Path2D(); pathGravel=new Path2D();
+pathTerra=new Path2D(); if(PISTA.terra) for(let i=PISTA.terra[0];i<=PISTA.terra[1];i++) i>PISTA.terra[0]?pathTerra.lineTo(CL[i][0],CL[i][1]):pathTerra.moveTo(CL[i][0],CL[i][1]);
 { // cordoli dove il raggio di curva è sotto i 90 m, ghiaia all'esterno sotto i 55 m
   const hot=CURV.map(k=>Math.abs(k)>1/90); const ext=hot.map((_,i)=>{for(let k=-6;k<=6;k++) if(hot[(i+k+N)%N]) return true; return false;});
   let on=false;
-  for(let i=0;i<=N;i++){const j=i%N; if(ext[j]){ if(!on){pathKerb.moveTo(CL[j][0],CL[j][1]); on=true;} else pathKerb.lineTo(CL[j][0],CL[j][1]); } else on=false;}
+  for(let i=0;i<=N;i++){const j=i%N; if(ext[j]&&!inTerra(j-3)&&!inTerra(j+3)){ if(!on){pathKerb.moveTo(CL[j][0],CL[j][1]); on=true;} else pathKerb.lineTo(CL[j][0],CL[j][1]); } else on=false;}
   for(let i=0;i<N;i+=4){ const k=CURV[i]; if(Math.abs(k)<1/55) continue;
     const s=k>0?1:-1, nx=TAN[i][1]*s, ny=-TAN[i][0]*s, off=HALF+KERBW+6.5;   // resta dentro la barriera   // normale verso l'esterno
     const cx=CL[i][0]+nx*off, cy=CL[i][1]+ny*off; pathGravel.moveTo(cx+7,cy); pathGravel.arc(cx,cy,7,0,Math.PI*2); }
@@ -119,6 +123,10 @@ TMAP=new Uint8Array(MW*MH).fill(WALL);
     const r=d[i*4],gg=d[i*4+1],b=d[i*4+2],a=d[i*4+3];
     if(a<100) continue;                      // vuoto = barriera
     if(b>r&&b>gg) TMAP[i]=ASPH; else if(r>110&&gg>110) TMAP[i]=GRAVEL; else if(r>gg) TMAP[i]=KERB; else TMAP[i]=GRASS;
+  }
+  if(PISTA.terra){                           // la terra si stende DOPO e solo dove c'era asfalto, su una tela pulita: nessun colore da distinguere
+    o.globalCompositeOperation='copy'; o.lineCap='butt'; o.strokeStyle='#fff'; o.lineWidth=2*HALF+1; o.stroke(pathTerra);
+    const q=o.getImageData(0,0,MW,MH).data; for(let i=0;i<MW*MH;i++) if(q[i*4+3]>127&&TMAP[i]===ASPH) TMAP[i]=TERRA;
   }
 }
 }

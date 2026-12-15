@@ -1,6 +1,6 @@
 import { stato, ganci } from './stato.js';
 import { P, g, CAR, D2R, tyre } from './parametri.js';
-import { KERB, GRASS, WALL, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
+import { KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
 import { lap, lapProgress } from './cronometro.js';
 
@@ -153,8 +153,8 @@ export function step(dt){
   for(let i=0;i<4;i++){
     const front=i<2;
     // su cosa poggia questa ruota? (posizione nel mondo → mappa del terreno)
-    const terr=terrainAt(car.x+pos[i][0]*c-pos[i][1]*s, car.y+pos[i][0]*s+pos[i][1]*c), TR=TERR[terr];
-    const mu=(front?P.muF:P.muR)*P.tGrip*P.surface*TR.mu;
+    const terr=terrainAt(car.x+pos[i][0]*c-pos[i][1]*s, car.y+pos[i][0]*s+pos[i][1]*c), TR=TERR[terr], inT=terr===TERRA;
+    const mu=(front?P.muF:P.muR)*P.tGrip*P.surface*(inT?P.teMu:TR.mu);
     // grip massimo: cresce col carico ma MENO che in proporzione (sensibilità al carico)
     const Fmax=Math.max(0, mu*Fz[i]*Math.max(0.3,1-P.loadSens*(Fz[i]/Fz0-1)));
     const dw=front?d:0, cw=Math.cos(dw), sw=Math.sin(dw);
@@ -174,14 +174,14 @@ export function step(dt){
     //      2 = con priorità alla curva (prima la forza laterale che serve, poi frena con quello che avanza)
     if(P.abs && !(!front&&input.hand) && fx*wx<0){
       let lim=0.85*Fmax;
-      if(P.abs===2){ const lat=Math.min(0.9,Math.abs(tyre(alpha))); lim=Fmax*Math.min(0.92,Math.sqrt(Math.max(0,1-lat*lat))); }
+      if(P.abs===2){ const lat=Math.min(0.9,Math.abs(tyre(alpha,inT))); lim=Fmax*Math.min(0.92,Math.sqrt(Math.max(0,1-lat*lat))); }
       fx=Math.max(-lim,Math.min(lim,fx));
     }
     const spin=Math.abs(fx)>Fmax;
     fx=Math.max(-Fmax,Math.min(Fmax,fx));
     // cerchio d'attrito: il grip speso in spinta o frenata non è disponibile per curvare
     const room=Fmax>0?Math.sqrt(Math.max(0,1-(fx/Fmax)**2)):0;
-    const fy=-Fmax*tyre(alpha)*room;
+    const fy=-Fmax*tyre(alpha,inT)*room;
     // dalla ruota al telaio dell'auto, più la resistenza del fondo (erba, ghiaia)
     const gr=car.air?0:1, cx=fx*cw-fy*sw - gr*TR.roll*px, cy=fx*sw+fy*cw - gr*TR.roll*0.5*py;
     Fx+=cx; Fy+=cy; Mz+=pos[i][0]*cy-pos[i][1]*cx;
@@ -262,7 +262,7 @@ export function step(dt){
       car.vx*=0.8; car.vy*=0.8; car.r*=0.4; car.x+=nx*0.05; car.y+=ny*0.05;
     }
     // limiti della pista: tutte e quattro le ruote fuori da asfalto e cordoli = giro non valido
-    if(lap.active && out.every(o=>o.terr>=GRASS)) lap.valid=false;
+    if(lap.active && out.every(o=>fuori(o.terr))) lap.valid=false;
   }
   stato.simT+=dt;
 

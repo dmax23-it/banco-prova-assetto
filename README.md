@@ -2,7 +2,7 @@
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
-e 15 moduli JavaScript in `js/`.
+e 16 moduli JavaScript in `js/`.
 
 - Versione pubblicata (artifact): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
 - Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (copia in `TODO.md`)
@@ -46,8 +46,9 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 |---|---|
 | `stato.js` | **`stato`**: tutto ciò che cambia ed è condiviso tra moduli (modalità, tempo, passo e carreggiata, vista, giro migliore…). **`ganci`**: i campanelli con cui un modulo di base avvisa chi sta sopra. `G3` (scena 3D), `$` |
 | `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `tyre()` (curva della gomma), `DT`, `URTI` (soglie in m/s dei livelli di fondocorsa e sottoscocca) |
-| `pista.js` | `CTRL` (punti di controllo), superfici rasterizzate in `TMAP`, linea centrale `CL`/`TAN`/`CURV`/`N`, **traiettoria ideale** K1999 (`RL`, `RL_DS`, `RCURV`, `RL_W`), `terrainAt`, `nearestIdx` |
-| `terreno.js` | altezze: colline e salto (`HmR`, `JMP`), tratto ondulato (`HbR`), `Hm`/`Hb`/`Hall` |
+| `piste.js` | **`PISTE`**: i dati di ogni pista (punti, colline, rilievi, tratto in terra, cartelli). Per aggiungerne una basta un altro blocco |
+| `pista.js` | `caricaPista(id)` ricalcola tutto da `PISTE`: superfici rasterizzate in `TMAP`, linea centrale `CL`/`TAN`/`CURV`/`N`, **traiettoria ideale** K1999 (`RL`, `RL_DS`, `RCURV`, `RL_W`), `terrainAt`, `nearestIdx` |
+| `terreno.js` | altezze: colline, salto e dossi (`HmR`, `JMP`), tratto ondulato, cunette, buche e avvallamenti (`HbR`, `rilievo`), `Hm`/`Hb`/`Hall` |
 | `cronometro.js` | giri, settori, fantasma |
 | `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState` |
@@ -126,6 +127,9 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `stile_arcade_vs_simulazione.py` | deriva, testacoda, g laterali con i due stili | |
 | `salvataggi_auto_e_assetti.py` | salva/carica auto e assetti, incroci, ricarica pagina, esporta | |
 | `audio_clic.py [file] [scarico] [muti] [altezza]` | genera 25 s di audio di un giro e conta i clic (salti di un campione) | 0–4 al limite della soglia (erano 30 prima della correzione) |
+| `pista_dossi_e_terra.py` | dosso, conche, buche, terra battuta e giri sulla seconda pista | 80 km/h: volo 0,61 s a 24 cm; giri 42,8–44,3 s validi; terra 0,79 g contro 1,08 |
+| `cambio_pista.py` | tempi separati, scelta ricordata, memoria video stabile, fluidità | `A POSTO`, 60 fps |
+| `screenshot_piste.py` | foto della seconda pista nei punti che contano | da guardare |
 | `pausa_e_riquadri.py` | col mouse e coi tasti: in pausa è tutto fermo e muto, ogni riquadro si chiude, si riapre e resta come l'hai lasciato; nessuna sovrapposizione da 375 a 1440 px | `A POSTO` |
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |

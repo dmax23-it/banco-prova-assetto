@@ -88,3 +88,10 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Stop sicuro**: alla pausa e al collegamento del controller parte tre volte l'ordine "forza zero".
 - **Pagina in secondo piano**: l'audio si spegne (prima restava fisso sull'ultimo suono).
 - **Test**: non usano più il controller vero collegato al Mac.
+
+## Seconda pista: "Dossi e terra" (15 dicembre 2026)
+- **Scelta della pista** nel pannello, sezione "Dove". Tempi separati, ultima pista ricordata. L'originale è identica al bit.
+- **Tracciato** di 1.136 m con rettilineo di 325 m. Dosso da 80 cm: vola da circa 60 km/h, a 80 sta in aria 0,6 s.
+- **Curvone** con cunette (±8,5 cm) e 28 buche (8–12 cm); poi tre conche da 38, 46 e 54 cm.
+- **Terra battuta** (166 m): grip 72%, picco a un angolo doppio, strisciamento 98%. Tre cursori visibili.
+- Non fatto: polvere, sobbalzi propri della terra, giunzione asfalto/terra più morbida.

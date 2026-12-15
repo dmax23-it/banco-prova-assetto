@@ -139,12 +139,12 @@ function montaScena(R){
 
   // ---- cartelli di frenata (sempre rivolti verso la telecamera)
   for(const b of BOARDS){
-    const c=document.createElement('canvas'); c.width=128; c.height=72; const x=c.getContext('2d');
-    const scrivi=()=>{ x.fillStyle='#f4f1ea'; x.fillRect(0,0,128,72); x.strokeStyle='#d8322b'; x.lineWidth=8; x.strokeRect(4,4,120,64);
-    x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,64,39); }; scrivi();
+    const c=document.createElement('canvas'); const LG=b.giallo?220:128; c.width=LG; c.height=72; const x=c.getContext('2d');
+    const scrivi=()=>{ x.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; x.fillRect(0,0,LG,72); x.strokeStyle=b.giallo?'#111':'#d8322b'; x.lineWidth=8; x.strokeRect(4,4,LG-8,64);
+    x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,LG/2,39); }; scrivi();
     const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace;
     document.fonts.load('700 44px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});   // il carattere arriva da internet dopo l'avvio: quando c'è, si riscrive
-    const sp=new T.Sprite(new T.SpriteMaterial({map:tx})); sp.scale.set(3.4,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
+    const sp=new T.Sprite(new T.SpriteMaterial({map:tx})); sp.scale.set(3.4*LG/128,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
   }
 
   // ---- piazzale: fondo d'asfalto scuro con griglia ogni 5 m, skidpad e coni (come la vista 2D)
@@ -263,7 +263,7 @@ export function draw3D(dt){
     const tl=stato.HUD[0]||{l:0,t:0,r:0,b:0}, land=stato.W>stato.H*1.05;
     const L0=land?tl.r+16:12, R0=stato.W-12, T0=land?12:stato.freeT+8, B0=(stato.freeB||stato.H)-12, aw=R0-L0, ah=B0-T0;
     sx0=(L0+R0)/2; sy0=(T0+B0)/2;
-    D=Math.max(G.bh*0.6/vf*(stato.H/ah), G.bw*0.55/(vf*G.C.aspect)*(stato.W/aw));
+    D=Math.max(G.bh*0.6/vf*(stato.H/ah), G.bw*(G.bw>G.bh*1.5?0.63:0.55)/(vf*G.C.aspect)*(stato.W/aw));
     tx=G.cx; ty=G.cy-G.bh*0.04;
   } else { tx=cam.x; ty=cam.y; D=(stato.H>stato.W*1.2?100:85)/zoomV(); sx0=stato.VCX; sy0=stato.VCY; }
   // sposto il punto guardato perché il bersaglio finisca al centro della zona libera, non al centro dello schermo
