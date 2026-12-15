@@ -7,7 +7,7 @@ import { lap, laps, fmt, ricalcolaSettori } from './cronometro.js';
 import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, VIB, fermaVibrazione } from './audio.js';
-import { size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
+import { FUMO, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
 import { init3D, ricostruisci3D } from './vista3d.js';
 import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
 
@@ -66,7 +66,8 @@ export function showTel(){
     else if(stato.lastLand && stato.lastLand.t>0.25 && stato.simT-stato.lastLand.at<3) parts.splice(0,parts.length,`Salto ${stato.lastLand.t.toFixed(1)} s · ${stato.lastLand.h.toFixed(1)} m · `+(stato.lastLand.v<-6?'durissimo':stato.lastLand.v<-3.5?'duro':'morbido')+` ${(-stato.lastLand.v).toFixed(1)} m/s`);
     if(hit && stato.lastLand && stato.lastLand.t>0.25 && stato.simT-stato.lastLand.at<3 && !car.air) parts.splice(0,parts.length,hit+' · atterraggio '+(stato.lastLand.v<-6?'durissimo':stato.lastLand.v<-3.5?'duro':'morbido'));
     else if(hit) parts.unshift(hit);
-    $('tM4').textContent=parts.join(' · '); } else $('tM4').textContent='';
+    $('tM4').textContent=parts.slice(0,2).join(' · ');   // due al massimo: la terza usciva dal riquadro
+    } else $('tM4').textContent='';
   // cronometro
   if(stato.mode==='pista'){
     if(lap.active){
@@ -243,6 +244,8 @@ $('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').te
 export const ventoUI=()=>{ $('ventoS').value=AU.vento; $('ventoO').textContent=AU.vento?Math.round(AU.vento*100)+' %':'spento'; };
 $('ventoS').addEventListener('input',e=>{AU.vento=+e.target.value; ventoUI(); saveLast();});
 $('ventoS').addEventListener('change',e=>e.target.blur());
+export function fumoUI(){ document.querySelectorAll('[data-fumo]').forEach(e=>{ const k=e.dataset.fumo, v=FUMO[k]; e.value=v; $('fumoO_'+k).textContent=k==='q'?(v?Math.round(v*100)+' %':'spento'):k==='vita'?v.toFixed(1).replace('.',',')+' s':v+' kW'; }); }
+document.querySelectorAll('[data-fumo]').forEach(e=>{ e.addEventListener('input',()=>{ FUMO[e.dataset.fumo]=+e.value; fumoUI(); }); e.addEventListener('change',()=>e.blur()); });
 $('audVol').addEventListener('change',e=>e.target.blur());
 export function vibUI(){ $('vibF').value=VIB.forza; $('vibFO').textContent=Math.round(VIB.forza*100)+' %';
   document.querySelectorAll('[data-vib]').forEach(e=>{ const k=e.dataset.vib, v=VIB[k]; e.value=v; $('vibO_'+k).textContent=k==='soglia'?Math.round(v*100)+' % del grip':k==='oltre'?v.toFixed(1).replace('.',',')+' volte il limite':v?Math.round(v*100)+' %':'spenta'; }); }

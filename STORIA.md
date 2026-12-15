@@ -119,3 +119,8 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Vibrazioni**: ronzio vicino al limite, colpetti con l'ABS, piena con le ruote bloccate, scossa su cordoli e botte. Un cursore per ognuna.
 - **Riquadro in basso**: velocità (tolta dalla telemetria) e spia ABS. **Integrale**: ripartizione della coppia 0–100%.
 - Diventano cursori i valori che erano fissi nel codice: taglio dell'ABS, freno a mano, aderenza quando pattina. Di serie la guida è identica al bit.
+
+## Fumo delle gomme (15 dicembre 2026)
+- Lo decide il **calore**: forza × velocità con cui la gomma scivola, in kW (`kW` in `tel.out`, solo lettura). Parte da 10 kW ed è pieno a 55.
+- Esce con ruote bloccate, freno a mano, pattinata e traverso; non con ABS, controllo trazione o curva pulita. Solo su asfalto e cordoli.
+- Tre cursori in "Vista": quantità, durata, da quanti kW comincia. Al massimo 600 nuvolette. Pattinata: velocità della ruota stimata, finché non ci sono marce vere.

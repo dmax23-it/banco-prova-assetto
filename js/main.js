@@ -6,10 +6,10 @@ import { lap, laps } from './cronometro.js';
 import { car, tel, input, kb, tch, pad, aidT, step, EV, skids } from './fisica.js';
 import { VPROF, speedState, linea, aggiornaLinea } from './assistenza.js';
 import { updateGear, AE, AU, audioToggle, audLabel, audioUpdate, vibStato, VIB } from './audio.js';
-import { size, cam, updateCam, toS, BOARDS, SPARKS, drawOverlay, zoomV, draw, addSkids, updateSparks, showL } from './vista2d.js';
+import { size, cam, updateCam, toS, BOARDS, SPARKS, PUFF, FUMO, updateFumo, drawOverlay, zoomV, draw, addSkids, updateSparks, showL } from './vista2d.js';
 import { init3D, draw3D } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
-import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, ventoUI, lineaUI } from './interfaccia.js';
+import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, fumoUI, ventoUI, lineaUI } from './interfaccia.js';
 import { leggiStart, schermoUI, giraTelefono } from './schermo.js';
 import { aggiornaContagiri } from './contagiri.js';
 import { misura, gpuInizio, gpuFine } from './prestazioni.js';
@@ -40,7 +40,7 @@ function frame(now){
   const fdt=stato.pausa?0:Math.min(0.1,(now-(frame.prev||now))/1000); frame.prev=now;
   stato.ppm+=(stato.ppmBase*zoomV()-stato.ppm)*0.08;     // zoom fisso (scelto dal cursore), cambia solo in modo morbido
   updateCam(fdt);
-  if(!stato.pausa){ updateGear(fdt); audioUpdate(fdt); updateSparks(fdt); }
+  if(!stato.pausa){ updateGear(fdt); audioUpdate(fdt); updateSparks(fdt); updateFumo(fdt); }
   if(stato.mode==='pista') aggiornaLinea(Math.hypot(car.vx,car.vy),stato.trackIdx,fdt,showL.checked);
   aggiornaContagiri(fdt);
   const t2=performance.now();
@@ -56,9 +56,9 @@ function frame(now){
 const restored=loadLast();
 if(stato.pista!=='originale') montaPista(stato.pista);   // l'ultima usata, prima di accendere il 3D
 if(!init3D()){ stato.view='2d'; }
-size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI(); vibUI(); ventoUI(); schermoUI(); giraTelefono(true);
+size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI(); vibUI(); fumoUI(); ventoUI(); schermoUI(); giraTelefono(true);
 if($('tel').classList.contains('mini')) $('telT').textContent='+';
 lineaUI(); stato.WARN_T=+$('warnS').value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; $('zoomO').textContent=Math.round($('zoomS').value*100)+' %'; $('suspO').textContent='× '+$('suspX').value; $('wheelO').textContent='× '+$('wheelS').value; $('audVolO').textContent=Math.round(AU.vol*100)+' %';
 if(!restored) markPreset('Di serie'); else if(stato.mineOn) $('setupN').textContent=stato.mineOn;
 renderMine(); renderCars(); renderLaps(); requestAnimationFrame(frame);
-window.__sim={DEF,aggiornaContagiri,linea,aggiornaLinea,G3,stato,skids,addSkids,setView:v=>{stato.view=v;viewUI();},get VPROF(){return VPROF},get RL(){return RL},RL_W,get JMP(){return JMP},Hm,Hall,cambiaPista,get pista(){return stato.pista},SPARKS,EV,vibStato,VIB,updateSparks:dt=>updateSparks(dt),audioFrame:dt=>{updateGear(dt);audioUpdate(dt);},updateCam:dt=>updateCam(dt),speedStateTest:(a,b,c)=>speedState(a,b,c),get trackIdx(){return stato.trackIdx},AE,TYRES,AU,BOARDS,cam,toS:(x,y)=>toS(x,y),get HUD(){return stato.HUD},audioToggle,get gear(){return stato.gear},get rpm(){return stato.rpm},aidT,car,P,input,kb,tel,step,lap,laps,get best(){return stato.best},get CL(){return CL},get TAN(){return TAN},get N(){return N},terrainAt,setMode:m=>{stato.mode=m;resetCar();syncUI();},get simT(){return stato.simT}}; // per i test
+window.__sim={DEF,PUFF,FUMO,updateFumo:dt=>updateFumo(dt),aggiornaContagiri,linea,aggiornaLinea,G3,stato,skids,addSkids,setView:v=>{stato.view=v;viewUI();},get VPROF(){return VPROF},get RL(){return RL},RL_W,get JMP(){return JMP},Hm,Hall,cambiaPista,get pista(){return stato.pista},SPARKS,EV,vibStato,VIB,updateSparks:dt=>updateSparks(dt),audioFrame:dt=>{updateGear(dt);audioUpdate(dt);},updateCam:dt=>updateCam(dt),speedStateTest:(a,b,c)=>speedState(a,b,c),get trackIdx(){return stato.trackIdx},AE,TYRES,AU,BOARDS,cam,toS:(x,y)=>toS(x,y),get HUD(){return stato.HUD},audioToggle,get gear(){return stato.gear},get rpm(){return stato.rpm},aidT,car,P,input,kb,tel,step,lap,laps,get best(){return stato.best},get CL(){return CL},get TAN(){return TAN},get N(){return N},terrainAt,setMode:m=>{stato.mode=m;resetCar();syncUI();},get simT(){return stato.simT}}; // per i test

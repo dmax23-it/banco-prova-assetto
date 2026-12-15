@@ -224,7 +224,11 @@ export function step(dt){
     /* quanto sei vicino al massimo: fino a 1 è la parte di grip usata, oltre 1 di quanto hai superato il limite (angolo o spinta) */
     const x=Math.hypot(Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(inT?P.tePk:1)),Fmax>1?FxReq[i]*fx>0?Math.min(Math.abs(FxReq[i]),spin?1e9:Math.abs(fx))/Fmax:0:0);
     const uso=Fmax>1?Math.hypot(fx,fy)/Fmax:0;
-    out.push({blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT)*Math.min(1,sp/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
+    /* CALORE: kilowatt bruciati dalla gomma che striscia = forza × velocità con cui scivola sull'asfalto. Decide quanto fumo esce.
+       bloccata: scivola alla velocità dell'auto · di traverso: la parte di velocità laterale · pattina: stimata dalla spinta in eccesso, perché il
+       modello non ha ancora i giri della ruota. Con l'ABS o il controllo trazione la ruota quasi non scivola: niente fumo, come nella realtà */
+    const bl=!front&&input.hand?1:bloccata[i], scivola=Math.hypot(wx*bl,wy)+(spin&&FxReq[i]*wx>=0&&!bl?Math.min(20,4+25*(Math.abs(FxReq[i])/Math.max(Fmax,1)-1)):0);
+    out.push({kW:Math.hypot(fx,fy)*scivola/1000,blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT)*Math.min(1,sp/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
   }
   // resistenze: rotolamento e aria
   Fx += -(car.air?0:vx*14) - 0.42*vx*sp; Fy += -0.42*vy*sp;

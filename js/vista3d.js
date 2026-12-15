@@ -6,7 +6,7 @@ import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
 import { car, tel, skids } from './fisica.js';
 import { speedState, linea } from './assistenza.js';
-import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, zoomV, showG, showA, neroSegno} from './vista2d.js';
+import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno} from './vista2d.js';
 
 /* =====================================================================
    VISTA 3D (Three.js)
@@ -28,7 +28,7 @@ export function init3D(){                  // una volta sola: accende la scheda 
    forme, materiali e texture vanno restituiti uno per uno con dispose(). */
 export function ricostruisci3D(){
   if(!G3.ok) return;
-  G3.S.traverse(o=>{ if(o.geometry) o.geometry.dispose(); for(const m of [].concat(o.material||[])){ if(m.map) m.map.dispose(); m.dispose(); } if(o.isInstancedMesh||o.isLight) o.dispose(); });
+  G3.S.traverse(o=>{ if(o.geometry) o.geometry.dispose(); for(const m of [].concat(o.material||[])){ if(m.map) m.map.dispose(); if(m.uniforms&&m.uniforms.map) m.uniforms.map.value.dispose(); /* il fumo tiene la sua immagine nello shader */ m.dispose(); } if(o.isInstancedMesh||o.isLight) o.dispose(); });
   montaScena(G3.R); size3D();
 }
 function montaScena(R){
@@ -166,6 +166,13 @@ function montaScena(R){
   // ombra "a macchia" sotto l'auto in volo: resta a terra, si allarga e sbiadisce con l'altezza (fa capire quanto è in alto)
   const blob=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.4,depthWrite:false}));
   blob.rotation.x=-Math.PI/2; blob.renderOrder=2; blob.visible=false; S.add(blob); G3.blob=blob;
+  /* fumo delle gomme: un punto per nuvoletta, con dimensione, opacità e tono propri. Serve un piccolo programma per la scheda video (shader)
+     perché i punti normali di Three.js hanno tutti la stessa misura. Non scrive la profondità: le nuvolette si sovrappongono senza tagliarsi */
+  { const fg=new T.BufferGeometry(); fg.setAttribute('position',new T.BufferAttribute(new Float32Array(MAXPUFF*3),3)); fg.setAttribute('dati',new T.BufferAttribute(new Float32Array(MAXPUFF*3),3)); fg.setDrawRange(0,0);
+    const fm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{map:{value:new T.CanvasTexture(batuffolo)},scala:{value:1}},
+      vertexShader:'attribute vec3 dati; uniform float scala; varying vec2 v; void main(){ v=dati.yz; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=dati.x*scala/-p.z; }',
+      fragmentShader:'uniform sampler2D map; varying vec2 v; void main(){ float a=texture2D(map,gl_PointCoord).a*v.x; if(a<.004) discard; gl_FragColor=vec4(v.y,v.y,v.y*1.01,a); }'});
+    const fp=new T.Points(fg,fm); fp.frustumCulled=false; fp.renderOrder=7; S.add(fp); G3.fumo=fp; }
   // scintille: punti arancio luminosi (non prendono luce né ombra). Ognuna è una fila di 4 punti: testa chiara e coda che sfuma
   { const pg=new T.BufferGeometry(); pg.setAttribute('position',new T.BufferAttribute(new Float32Array(160*CODA*3),3)); pg.setDrawRange(0,0);
     pg.setAttribute('color',new T.BufferAttribute(new Float32Array(160*CODA*3),3));          // colore per scintilla: si spegne con la vita
@@ -282,6 +289,10 @@ export function draw3D(dt){
   G.C.position.set(lx,hy+D*Math.sin(EL),-ly+D*Math.cos(EL)); G.C.lookAt(lx,hy,-ly);
   const nr=Math.max(1,D*0.25); if(Math.abs(G.C.near-nr)>0.5){ G.C.near=nr; G.C.far=D*4+600; G.C.updateProjectionMatrix(); }   // precisione di profondità adatta alla distanza
   // segnaposto sopra l'auto nel plastico
+  if(G.fumo){ const A=G.fumo.geometry.attributes, n=PUFF.length;
+    for(let i=0;i<n;i++){ const p=PUFF[i], [r,a]=aspetto(p); A.position.setXYZ(i,p[0],p[2]+r*0.4,-p[1]); A.dati.setXYZ(i,2*r,a,p[10]); }
+    G.fumo.material.uniforms.scala.value=G.R.domElement.height/(2*vf);                  // da metri a pixel, alla distanza di ogni nuvoletta
+    G.fumo.geometry.setDrawRange(0,n); if(n) A.position.needsUpdate=A.dati.needsUpdate=true; }
   if(G.sparks){ const arr=G.sparks.geometry.attributes.position.array, n=Math.min(160,SPARKS.length);
     const col=G.sparks.geometry.attributes.color.array;
     for(let i=0;i<n;i++){ const p=SPARKS[i], vita=Math.min(1,p[6]/0.25);

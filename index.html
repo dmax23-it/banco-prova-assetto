@@ -108,6 +108,10 @@
   <h2>Vista</h2>
   <label class="chk"><input type="checkbox" id="showF" checked> Frecce delle forze per assale</label>
   <label class="chk"><input type="checkbox" id="showV" checked> Vettore velocità</label>
+  <div class="row"><label for="fumo_q">Fumo delle gomme</label><output id="fumoO_q"></output><input type="range" id="fumo_q" data-fumo="q" min="0" max="2" step="0.1"></div>
+  <div class="row"><label for="fumo_vita">Fumo: durata</label><output id="fumoO_vita"></output><input type="range" id="fumo_vita" data-fumo="vita" min="0.4" max="4" step="0.1"></div>
+  <div class="row"><label for="fumo_soglia">Fumo: comincia a</label><output id="fumoO_soglia"></output><input type="range" id="fumo_soglia" data-fumo="soglia" min="1" max="40" step="1"></div>
+  <p class="why">I kW sono il calore prodotto dalla gomma che striscia: una curva al limite ne fa circa 5, un'inchiodata a 100 km/h senza ABS oltre 50.</p>
   <p class="why" style="margin:10px 0 2px">Minimappa</p>
   <div class="seg" id="mapS"><button data-m="0">Nascosta</button><button data-m="1">Piccola</button><button data-m="2">Media</button><button data-m="3">Grande</button></div>
   <label class="chk"><input type="checkbox" id="showH" checked> Riquadro con i comandi da tastiera</label>

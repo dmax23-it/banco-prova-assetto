@@ -261,6 +261,8 @@ export function draw(){
     if(i+1<gh.length){ const f=gt-i, p0=gh[i], p1=gh[i+1]; carShape(p0[0]+(p1[0]-p0[0])*f, p0[1]+(p1[1]-p0[1])*f, p0[2]+(p1[2]-p0[2])*f, a,b,'#ffffff',0.35); }
   }
   const CC=CAR(), lenF=a+CC.ovF, lenR=b+CC.ovR, half=CC.wid*0.43;
+  // fumo: sotto l'auto, così nella vista dall'alto non la nasconde
+  if(PUFF.length){ ctx.save(); for(const p of PUFF){ const [r,a]=aspetto(p), [x,y]=toS(p[0],p[1]), d=r*stato.ppm; ctx.globalAlpha=a; ctx.drawImage(batuffolo,x-d,y-d,2*d,2*d); } ctx.restore(); }
   // ombra: spostata in coordinate SCHERMO (la luce non gira con l'auto)
   const [csx,csy]=toS(car.x,car.y);
   // in volo: l'ombra resta a terra e si allontana, l'auto "si avvicina" alla telecamera (più grande)
@@ -379,4 +381,35 @@ export function updateSparks(dt){
   for(let i=SPARKS.length-1;i>=0;i--) if(SPARKS[i][6]<=0) SPARKS.splice(i,1);
   if(SPARKS.length>160) SPARKS.splice(0,SPARKS.length-160);
 }
+/* FUMO DELLE GOMME: nuvolette [x,y,z, vx,vy,vz, età, vita, densità, raggio finale, tono].
+   Quante e quanto dense lo decide il calore della gomma (kW, vedi fisica.js): sotto la soglia niente, poi cresce fino al pieno 45 kW più su.
+   Nascono a terra dove tocca la ruota, seguono l'auto per un attimo, frenano nell'aria, salgono piano e si allargano sbiadendo. */
+export const FUMO={q:1, vita:2.2, soglia:10}, PUFF=[], MAXPUFF=600;      // cursori: quantità, durata in secondi, da quanti kW comincia
+const calda=[0,0,0,0], daFare=[0,0,0,0]; let primaF=null;
+export function updateFumo(dt){
+  const t=tel; if(!t.out||!dt) return;
+  const c=Math.cos(car.h), s=Math.sin(car.h), ora=[[t.a,stato.T/2],[t.a,-stato.T/2],[-t.b,stato.T/2],[-t.b,-stato.T/2]].map(([x,y])=>[car.x+x*c-y*s,car.y+x*s+y*c]);
+  if(!primaF||Math.hypot(ora[0][0]-primaF[0][0],ora[0][1]-primaF[0][1])>4) { primaF=ora; calda.fill(0); }      // auto riposizionata: niente scia tra i due punti
+  /* nasce mezzo metro DIETRO il punto di contatto, rispetto a dove va l'auto: dentro la ruota verrebbe tagliato in due, e davanti al muso sembrerebbe spinto */
+  const sp=Math.hypot(car.vx,car.vy), dx=sp>1?car.vx/sp:c, dy=sp>1?car.vy/sp:s;
+  t.out.forEach((o,i)=>{
+    /* la gomma si scalda in un decimo di secondo e fuma ancora per quasi mezzo: sui dossi, dove il carico va e viene, la scia resta continua */
+    const vero=Math.max(0,Math.min(1,(o.kW-FUMO.soglia)/45)); calda[i]+=(vero-calda[i])*(1-Math.exp(-dt/(vero>calda[i]?0.10:0.45)));
+    const f=o.terr<=1&&!car.air&&calda[i]>0.04?calda[i]:0; if(!f||!FUMO.q){ daFare[i]=0; return; }   // solo su asfalto e cordoli: la gomma non brucia sull'erba
+    const passo=Math.hypot(ora[i][0]-primaF[i][0],ora[i][1]-primaF[i][1]);
+    daFare[i]+=Math.max(dt*40,passo*4)*(0.35+0.65*f)*Math.min(1,FUMO.q);                  // a tempo se sta ferma sul posto, a metri se corre: così la scia non ha buchi
+    while(daFare[i]>=1){ daFare[i]--; const k=Math.random(), r=()=>Math.random()-0.5, x=primaF[i][0]+(ora[i][0]-primaF[i][0])*k+r()*0.35-dx*0.55, y=primaF[i][1]+(ora[i][1]-primaF[i][1])*k+r()*0.35-dy*0.55, tr=0.03+Math.random()*0.1;
+      PUFF.push([x,y,Hm(x,y)+0.15, car.vx*tr+r()*1.6,car.vy*tr+r()*1.6,0.5+Math.random()*0.7, 0,FUMO.vita*(0.5+0.5*f)*(0.7+Math.random()*0.6),
+        Math.min(1,(0.25+0.75*f)*FUMO.q), (1.0+1.3*f)*(0.75+Math.random()*0.5), 0.78+Math.random()*0.14]); } });
+  primaF=ora;
+  const fr=Math.exp(-dt*1.8); let n=0;
+  for(const p of PUFF){ p[6]+=dt; if(p[6]>=p[7]) continue; p[0]+=p[3]*dt; p[1]+=p[4]*dt; p[2]+=p[5]*dt; p[3]*=fr; p[4]*=fr; p[5]*=1-dt*0.5; PUFF[n++]=p; }
+  PUFF.length=n; if(n>MAXPUFF) PUFF.splice(0,n-MAXPUFF);
+}
+/* aspetto di una nuvoletta adesso: raggio in metri (cresce in fretta, poi piano) e opacità (compare in un lampo, svanisce lentamente) */
+export const aspetto=p=>{ const u=p[6]/p[7]; return [0.22+p[9]*Math.sqrt(u), 0.40*p[8]*Math.min(1,p[6]/0.1)*(1-u)**1.4]; };
+/* disegno della nuvoletta, uguale in 2D e in 3D: qualche batuffolo sovrapposto, così il bordo non è un cerchio perfetto */
+export const batuffolo=(()=>{ const k=document.createElement('canvas'); k.width=k.height=128; const x=k.getContext('2d');
+  for(const [a,b,r] of [[64,64,46],[44,54,32],[84,56,32],[56,84,31],[78,80,30],[66,42,30]]){ const g=x.createRadialGradient(a,b,0,a,b,r); g.addColorStop(0,'rgba(222,223,226,.55)'); g.addColorStop(0.55,'rgba(222,223,226,.28)'); g.addColorStop(1,'rgba(222,223,226,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); }
+  return k; })();
 export const showF=$('showF'), showV=$('showV'), showG=$('showG'), showA=$('showA'), showL=$('showL');
