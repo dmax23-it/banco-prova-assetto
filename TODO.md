@@ -5,7 +5,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 
 | # | Cosa | Area | Dettagli | Priorità | Stato |
 |---|---|---|---|---|---|
-| 0 | Dividere `index.html` in moduli | Struttura | prima di tutto in Claude Code, senza cambiare comportamento (test uguali prima e dopo) | Alta | Da fare |
+| 0 | Dividere `index.html` in moduli | Struttura | prima di tutto in Claude Code, senza cambiare comportamento (test uguali prima e dopo) | Alta | Fatto (15 dic 2026) |
 | 1 | Contatore prestazioni nascosto | Strumenti | fps, ms di fisica, audio e disegno, attivabile con un tasto | Alta | Da fare |
 | 2 | Tamponi di fine corsa realistici | Fisica | corsa in compressione, lunghezza del tampone (mm), rigidezza (N/mm), anteriore e posteriore separati | Alta | Da fare |
 | 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | il terreno è il 60% del costo della fisica | Media | Da fare |

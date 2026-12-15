@@ -55,3 +55,9 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Altezza da terra**, tamponi di fine corsa, **pianale che gratta** (spinta, attrito, meno carico sulle gomme),
   suoni del tampone e della strisciata, **scintille** in 2D e 3D, avvisi in telemetria.
 - Misure di prestazioni: 8 auto di fisica = ~3% di un core; l'audio del motore fisico è la parte costosa.
+
+## Moduli (15 dicembre 2026)
+- **`index.html` diviso in 13 moduli ES** più un foglio di stile. Stato condiviso in un oggetto unico (`stato.js`),
+  dipendenze in un verso solo, ganci per gli avvisi verso l'alto.
+- Fisica **identica al bit** alla versione a file unico (`tests/confronto_esatto.py`, 24 prove). Costo invariato.
+- Test su server locale; progetto sotto git.

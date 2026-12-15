@@ -37,13 +37,18 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 6. **Commenti in italiano** nel codice, che spieghino il *perché* fisico. Attenzione: un commento `//` messo
    sulla stessa riga prima di altro codice lo disattiva (è già successo due volte). Usa `/* */` o vai a capo.
 7. **Fisica a passo fisso 1/240 s**: non legare la fisica al frame rate.
-8. Non rompere `window.__sim`: è la porta dei test. Se dividi il file in moduli, mantienila.
+8. Non rompere `window.__sim` (la porta dei test) né `window.__freeze` (ferma il ciclo per fotografare un istante).
+   Stanno in `js/main.js`.
+9. **Dipendenze in un verso solo:** parametri → pista/terreno → fisica → audio, viste → interfaccia → main, mai import
+   all'indietro. Ciò che cambia ed è condiviso sta in `stato` (`js/stato.js`), niente funzioni setter; per avvisare chi
+   sta sopra si usano i `ganci`. Dopo ogni modifica agli import: `tests/dipendenze.py`.
+10. **Riscritture che non devono cambiare nulla:** `tests/confronto_esatto.py <versione vecchia>` deve dire
+    `IDENTICHE AL BIT`. Casualità ripetibile solo nella fisica.
 
 ## Primo lavoro proposto in Claude Code
 
-1. `git init` e primo commit dello stato attuale.
-2. Dividere `index.html` in moduli JS (vedi README, Limiti) **senza cambiare comportamento**: test prima e dopo
-   devono dare gli stessi numeri.
+1. ~~`git init` e primo commit dello stato attuale.~~ Fatto.
+2. ~~Dividere `index.html` in moduli JS senza cambiare comportamento.~~ Fatto il 15 dicembre 2026.
 3. Voce 1 della lista: contatore prestazioni nascosto (fps, ms di fisica, audio, disegno) attivabile con un tasto.
    Misura il Mac vero dell'utente (MacBook Air M2).
 4. Poi seguire `TODO.md` nell'ordine concordato con l'utente.

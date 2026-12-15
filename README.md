@@ -1,8 +1,8 @@
 # Banco prova assetto
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
-e come funziona la dinamica di un'auto. Oggi è una sola pagina HTML (`index.html`, circa 2050 righe) con
-fisica, audio, 2D, 3D e interfaccia tutti dentro.
+e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
+e 13 moduli JavaScript in `js/`.
 
 - Versione pubblicata (artifact): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
 - Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (copia in `TODO.md`)
@@ -12,8 +12,8 @@ fisica, audio, 2D, 3D e interfaccia tutti dentro.
 
 ## 1. Come si avvia
 
-Il gioco è un file solo, ma **va servito da un piccolo server locale**. Aperto come file funziona quasi tutto,
-ma il browser blocca il caricamento dei suoni registrati (`snd/`).
+**Va servito da un piccolo server locale.** Aperto con doppio clic non parte: il browser carica i moduli JavaScript
+(e i suoni in `snd/`) solo da un indirizzo `http://`.
 
 ```bash
 cd banco-prova-assetto
@@ -30,37 +30,36 @@ funziona con l'API Gamepad del browser (premi un tasto per collegarlo) e ha la v
 
 ---
 
-## 2. Com'è fatto `index.html`, sezione per sezione
+## 2. Com'è fatto il codice, modulo per modulo
 
-I numeri di riga sono quelli di oggi e cambieranno. Cercare i titoli delle sezioni: sono blocchi
-`/* ===== TITOLO ===== */`.
+`index.html` contiene solo la pagina (pannello, HUD, testi); lo stile è in `css/stile.css`; il gioco è in `js/`,
+diviso in **moduli ES**: ogni file dichiara in testa cosa usa dagli altri (`import`) e cosa offre (`export`).
 
-| Riga circa | Sezione | Cosa c'è |
-|---|---|---|
-| 1–213 | HTML e CSS | pannello regolazioni, HUD, telemetria, minimappa, comandi |
-| 214 | **PARAMETRI REGOLABILI** | `P` (tutti i parametri), `SL` (definizione dei cursori: chiave, etichetta, min, max, passo, formato, gruppo), `GROUPS`, `STYLES` (Arcade/Simulazione), `TYRES`, `PRESETS`, `CARS` (le tre auto), `CAR_KEYS` |
-| 285 | **COSTANTI DEL MODELLO** | `L`, `T` (passo e carreggiata, presi dai cursori), `applyCar()`, `tyre()` (curva della gomma) |
-| 321 | Pista | `HALF` (metà larghezza, 9 m), `CTRL` (punti di controllo), superfici (`ASPH`, `KERB`, `GRASS`, `GRAVEL`, `WALL`) rasterizzate in `TMAP` |
-| 340 | **TERRENO** | `HmR` (colline + salto), `HjR`/`jumpProf`/`JMP` (il salto), `HbR` (tratto ondulato), `Hm`/`Hb`/`Hall` |
-| 393 | `buildCenterline` | linea centrale Catmull-Rom ricampionata a 1 m → `CL`, `TAN`, `CURV`, `N` |
-| 419 | **TRAIETTORIA IDEALE** | algoritmo K1999 (Rémi Coulom) → `RL`, `RL_DS`, `RCURV`, `RL_W` (lascia il 10% della pista libero) |
-| 501–760 | **`step(dt)`: LA FISICA** | vedi sezione 3 |
-| 761 | CRONOMETRO | giri, settori, fantasma |
-| 803 | DISEGNO | camera (`updateCam`), texture della pista |
-| 902 | **ASSISTENZA VELOCITÀ** | `computeProfile` → `VPROF` (velocità massima per punto, con frenata all'indietro), `speedState`, `WARN_T` (anticipo dell'avviso), `drawSpeedLine` |
-| 943–1010 | disegno 2D | ombreggiatura del rilievo, pista, piazzale |
-| 1011–1295 | **VISTA 3D (Three.js)** | `init3D` (scena, terreno deformato, `buildCar`, scintille, ombra in volo), `poseCar`, `draw3D` |
-| 1296–1395 | disegno 2D di auto, minimappa, frecce, scintille, segni delle gomme | |
-| 1396 | TELEMETRIA | `showTel` (carichi, deriva, grip usato, pendenze, volo, pianale…) |
-| 1472 | CICLO DI GIOCO | fisica a passo fisso 1/240 s, disegno a ogni fotogramma; `readPad` (controller) |
-| 1503 | **MARCE VIRTUALI** | ⚠️ solo per suono e telemetria: **la fisica non ha marce**, usa una curva di potenza (vedi limiti) |
-| 1520 | **AUDIO** | `makeEngineModel` (motore fisico a guide d'onda), motore registrato (`snd/`), `audioInit` (sintesi in `ScriptProcessorNode`: motore, stridio, vento, rotolamento, cordoli, urti, tamponi, strisciata), `audioUpdate` |
-| 1778 | `updateSparks` | scintille del pianale |
-| 1789 | `frame` | il ciclo principale |
-| 1812 | COMANDI | tastiera, `resetCar` |
-| 1847 | pannello regolazioni | costruzione dei gruppi, `syncUI`, preset, curva gomma disegnata |
-| 1946 | **ASSETTI SALVATI** | "I miei assetti" (solo assetto) e "Le mie auto" (solo auto), in `localStorage`; ultime regolazioni salvate a ogni modifica |
-| fondo | `window.__sim` | **porta per i test**: espone stato, `step`, parametri, profilo velocità, audio |
+**Le dipendenze vanno in un verso solo.** Ogni modulo importa solo da quelli più in alto in questa tabella, mai
+all'indietro. Lo controlla `tests/dipendenze.py`.
+
+| Modulo | Cosa c'è |
+|---|---|
+| `stato.js` | **`stato`**: tutto ciò che cambia ed è condiviso tra moduli (modalità, tempo, passo e carreggiata, vista, giro migliore…). **`ganci`**: i campanelli con cui un modulo di base avvisa chi sta sopra. `G3` (scena 3D), `$` |
+| `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `tyre()` (curva della gomma), `DT` |
+| `pista.js` | `CTRL` (punti di controllo), superfici rasterizzate in `TMAP`, linea centrale `CL`/`TAN`/`CURV`/`N`, **traiettoria ideale** K1999 (`RL`, `RL_DS`, `RCURV`, `RL_W`), `terrainAt`, `nearestIdx` |
+| `terreno.js` | altezze: colline e salto (`HmR`, `JMP`), tratto ondulato (`HbR`), `Hm`/`Hb`/`Hall` |
+| `cronometro.js` | giri, settori, fantasma |
+| `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
+| `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState` |
+| `audio.js` | marce virtuali (⚠️ solo suono e telemetria: **la fisica non ha marce**), `makeEngineModel` (motore a guide d'onda), motore registrato (`snd/`), `audioInit`, `audioUpdate`, vibrazione |
+| `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
+| `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
+| `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
+| `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
+| `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
+
+Due regole per aggiungere codice:
+
+- **Una variabile cambia e la usano due moduli?** Va in `stato`. Se la usa un modulo solo, resta lì.
+  Un modulo non può riassegnare una variabile importata, ma può scrivere `stato.mode='pista'`.
+- **Un modulo di base deve avvisare chi sta sopra?** Usa un gancio. Esempio: all'atterraggio la fisica chiama
+  `ganci.atterraggio(vrel)`; `audio.js` ci ha appeso la funzione che fa il botto. La fisica non sa che esiste l'audio.
 
 ---
 
@@ -98,13 +97,19 @@ Script Python che aprono il gioco in Chromium senza finestra, lo pilotano tramit
 misurano. Servono a **verificare prima di consegnare** e a confrontare prima/dopo una modifica.
 
 ```bash
-pip install playwright numpy pillow matplotlib
-python3 -m playwright install chromium
-python3 tests/giri_e_salti.py 110        # argomento: potenza in kW
+python3.12 -m venv .venv                 # ambiente Python isolato, solo la prima volta
+.venv/bin/pip install playwright numpy pillow matplotlib
+.venv/bin/python -m playwright install chromium
+.venv/bin/python tests/giri_e_salti.py 110        # argomento: potenza in kW
 ```
+
+Ogni test accende da solo un server locale. Per provare un'altra copia del gioco (per esempio una versione vecchia):
+`BANCO_GIOCO=/percorso/copia .venv/bin/python tests/giri_e_salti.py 110`.
 
 | Script | Cosa misura | Riferimento (dicembre 2026) |
 |---|---|---|
+| `confronto_esatto.py <cartella vecchia>` | la fisica è **identica al bit** a un'altra versione? 3 auto × 2 stili × 4 percorsi, più cursori, tasti e `__freeze`. Casualità ripetibile solo dentro `step()` | per le riscritture: `IDENTICHE AL BIT` |
+| `dipendenze.py` | import all'indietro tra i moduli, presenza di `__sim` e `__freeze` | nessuno |
 | `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 36,0 s validi; salto a 85 km/h: 0,74 s, 0,5 m, atterraggio 2,8 m/s; carico max 4,0 g; nessun NaN |
 | `traiettoria_ideale.py [fattore]` | giri seguendo la traiettoria a velocità `VPROF × fattore` | 1,0 → 36,0 s, giri validi |
 | `salto_per_velocita.py` | salto a velocità fisse 50–170 km/h: volo, altezza, atterraggio, picco g | morbido fino a ~100 km/h, duro a 120, durissimo a 140 |
@@ -115,22 +120,21 @@ python3 tests/giri_e_salti.py 110        # argomento: potenza in kW
 | `stile_arcade_vs_simulazione.py` | deriva, testacoda, g laterali con i due stili | |
 | `salvataggi_auto_e_assetti.py` | salva/carica auto e assetti, incroci, ricarica pagina, esporta | |
 | `audio_clic.py [file] [scarico] [muti]` | genera 25 s di audio di un giro e conta i clic (salti di un campione) | 0–4 al limite della soglia (erano 30 prima della correzione) |
-| `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core |
+| `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 
-I test 3D servono `index.html` e `vendor/three.min.js` attraverso un indirizzo finto (`https://banco.test/`)
-e WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.
+I test 3D usano la copia locale `vendor/three.min.js` e WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.
 
 Per fotografare un istante senza che il gioco vada avanti: `window.__freeze = true` ferma il ciclo; poi si
 avanza a mano con `__sim.step(1/240)`, `__sim.updateCam(dt)`, `__sim.updateSparks(dt)`.
+
+Numeri che oscillano da soli: i colpi dei cordoli sono casuali, quindi il terzo giro esce 36,9 o 37,0 s e i clic
+dell'audio vanno da 0 a 4 anche senza toccare nulla. Per sapere se la fisica è cambiata usare `confronto_esatto.py`.
 
 ---
 
 ## 5. Limiti noti (da sapere prima di toccare)
 
-- **Un file solo da 2000+ righe.** Prima cosa da fare in Claude Code: dividerlo in moduli
-  (`fisica.js`, `terreno.js`, `audio.js`, `vista3d.js`, `vista2d.js`, `interfaccia.js`, `salvataggi.js`)
-  senza cambiare comportamento, verificando coi test prima e dopo.
 - **Niente marce nella fisica.** La spinta è `min(potenza/velocità, potenza·40)`; le marce sono finte, solo
   per suono e telemetria. Il cambio manuale (lista, voci 7–10) richiede un vero modello di trasmissione.
 - **Gomma rigida in verticale e ruota senza massa**: i dossi veloci colpiscono più duro che nella realtà.
