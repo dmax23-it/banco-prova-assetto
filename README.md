@@ -58,6 +58,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
+| `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `audio.js`, urgenza in `linea`) |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video |
 | `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli |
 | `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
@@ -128,6 +129,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `stridio_e_segni.py` | stridio e nero dei segni crescono con lo slittamento | `A POSTO`; nero 0,2 in curva dolce → 0,67 inchiodata con ABS → 0,93 senza |
 | `limitatore.py` | col gas aperto in volo i giri vanno al limitatore | `A POSTO`, 13 colpi al secondo |
 | `linea_staccata.py` | la linea compare solo prima delle staccate | `A POSTO`, 3 volte a giro, visibile il 47–49% del tempo |
+| `marcia_consigliata.py` | la marcia consigliata compare con la linea, i lampi accelerano fino alla curva, il cambio ci arriva | `A POSTO`; pause da ~0,45 a ~0,17 s |
 | `tamponi.py` | forza dei tamponi, effetto di corsa, lunghezza, rigidezza, assetti vecchi | `A POSTO` |
 | `telefono.py [indirizzo]` | 4 misure di telefono, orizzontale e verticale (Chrome, non Safari) | `A POSTO` |
 | `screenshot_segni_e_linea.py` | foto di segni a terra, linea e pannello | da guardare |

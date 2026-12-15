@@ -37,16 +37,27 @@ export function speedState(sp,i,k){
    scelti col cursore "Compare prima della staccata", la linea si accende e resta accesa finché non hai superato il punto
    più lento della curva. Se una curva si fa senza frenare, la linea non compare: non avrebbe niente da dirti.
    linea.a = opacità (0–1, sfuma in un terzo di secondo), linea.fine = fin dove disegnarla, in metri davanti all'auto. */
-export const linea={a:0,fine:0,mira:-1};
+export const linea={a:0,fine:0,mira:-1,urg:0,arrivo:0,ok:false,dRosso:0};
+/* mira, urg e ok servono anche alla marcia consigliata (contagiri.js):
+   mira = punto più lento della curva che arriva (-1 = nessuna); urg = quanto è vicina la frenata, 0 quando la linea compare e 1 quando
+   diventa rossa, e non torna indietro finché non cambia curva; arrivo = strada già fatta tra il
+   punto di frenata (0) e il centro curva (1); ok = sei già alla velocità giusta per quella curva */
 export function aggiornaLinea(sp,i0,dt,soloStaccata){
-  if(!soloStaccata){ linea.a=1; linea.fine=260; linea.mira=-1; return; }
   const avanti=i=>(i-i0+N)%N;
-  if(linea.mira>=0){ const d=avanti(linea.mira); if(d>300||sp<2) linea.mira=-1; }        // curva superata (o auto ferma): fine
+  if(linea.mira>=0){ const d=avanti(linea.mira); if(d>300||sp<2) linea.mira=-1; }
+  const prima=linea.mira;        // curva superata (o auto ferma): fine
   let kMin=-1, resta=sp*(stato.WARN_T+stato.LINEA_T);                                    // metri percorsi da qui al momento di frenare, avviso compreso
   for(let k=0;k<260&&sp>5;k+=2){ const i=(i0+k)%N, v=VPROF[i]; if(sp<=v) continue;
     const m=k-(sp*sp-v*v)/(2*A_BRK*Math.min(grip(i),grip(i0))); if(m<resta){ resta=m; kMin=k; } }
+  const vicina=sp>5&&kMin>=0?1-Math.max(0,Math.min(1,(resta/sp-stato.WARN_T)/stato.LINEA_T)):0;
   if(kMin>=0){ let k=kMin; while(k<300 && VPROF[(i0+k+1)%N]<VPROF[(i0+k)%N]-1e-4) k++;   // dalla staccata scendo fino al punto più lento
     linea.mira=(i0+k)%N; }
+  const salto=prima<0||linea.mira<0||Math.abs((linea.mira-prima+1.5*N)%N-N/2)>25;      // curva nuova (più di 25 m da quella di prima): si riparte da zero
+  linea.urg=linea.mira<0?0:salto?vicina:Math.max(linea.urg,vicina);
+  const manca=linea.mira<0?0:avanti(linea.mira);
+  if(linea.urg<1) linea.dRosso=linea.arrivo=0; else { if(!linea.dRosso||salto) { linea.dRosso=Math.max(20,manca); linea.arrivo=0; } linea.arrivo=Math.max(linea.arrivo,Math.min(1,1-manca/linea.dRosso)); }
+  linea.ok=linea.mira>=0&&sp<=VPROF[linea.mira]*(linea.ok&&!salto?1.04:1);             // due soglie: al limite non deve sfarfallare
+  if(!soloStaccata){ linea.a=1; linea.fine=260; return; }
   const acceso=linea.mira>=0; if(acceso) linea.fine=Math.min(260,avanti(linea.mira)+15);   // 15 m oltre, per vedere come si esce
   linea.a=Math.max(0,Math.min(1,linea.a+(acceso?dt:-dt)/0.33));
 }

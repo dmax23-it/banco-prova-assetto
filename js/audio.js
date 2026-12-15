@@ -2,6 +2,7 @@ import { stato, $, ganci } from './stato.js';
 import { P, g, D2R, URTI, livello } from './parametri.js';
 import { KERB, GRASS, GRAVEL, TERRA } from './pista.js';
 import { tel, input, EV } from './fisica.js';
+import { linea } from './assistenza.js';
 
 /* =====================================================================
    MARCE VIRTUALI (solo per suono e telemetria: la fisica usa la curva di potenza)
@@ -12,7 +13,11 @@ const GTOP=[12,20,28,37,47,62];            // velocità (m/s) a 7000 giri in ogn
    deve solo far girare sé stesso e le ruote: col gas aperto sale in un quarto di secondo e sbatte sul LIMITATORE.
    Il limitatore è la centralina che toglie la scintilla oltre i giri massimi: il motore cala un attimo, la scintilla torna,
    risale, la ritoglie... 13 volte al secondo. La benzina non bruciata scoppia nello scarico: pa pa pa pa. */
-const GMAX=7200, SALITA=14000, DISCESA=3500;          // giri massimi; giri al secondo guadagnati a vuoto col gas, persi senza
+export const GMAX=7200, SALITA=14000, DISCESA=3500;          // giri massimi; giri al secondo guadagnati a vuoto col gas, persi senza
+/* MARCIA GIUSTA per fare una curva a v m/s: la più bassa che resta sotto 6200 giri. Così a centro curva il motore è già
+   su di giri e hai ancora margine per riaprire il gas prima di cambiare (a 6800). Una marcia più alta = uscita fiacca */
+const SCALA=6200;
+export const marciaPer=v=>{ let m=GTOP.length; while(m>1 && v/GTOP[m-2]*7000<SCALA) m--; return m; };
 let vuoto=0;                                          // da quanto tempo le ruote motrici sono scariche
 export function updateGear(dt){
   const motrici=tel.out?tel.out.filter((o,i)=>P.drive==='fwd'?i<2:P.drive==='rwd'?i>1:true):[];
@@ -25,7 +30,8 @@ export function updateGear(dt){
   if((tel.vx||0)<-0.5){ stato.gear=-1; }
   else { if(stato.gear<1) stato.gear=1;
     if(stato.gear<GTOP.length && v/GTOP[stato.gear-1]*7000>6800){ stato.gear++; AE.shift=0.13; }   // cambiata: gas tagliato per un attimo
-    if(stato.gear>1 && v/GTOP[stato.gear-2]*7000<5200){ stato.gear--; AE.shift=0.08; } }
+    /* in frenata, o a gas chiuso prima di una curva, scala presto, come farebbe un pilota, e arriva in curva nella marcia consigliata; altrimenti aspetta 5200 giri */
+    if(stato.gear>1 && v/GTOP[stato.gear-2]*7000<(input.brake>0.1||linea.mira>=0&&input.gas<0.2?SCALA:5200)){ stato.gear--; AE.shift=0.08; } }
   const gi=Math.max(0,stato.gear-1);
   let target=Math.max(900+input.gas*600, v/GTOP[gi]*7000);
   if(rear) target=Math.min(7400,target+input.gas*2200);   // ruote che pattinano: il motore sale di giri

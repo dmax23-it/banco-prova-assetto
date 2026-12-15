@@ -34,7 +34,8 @@ export function layoutView(){
   /* tasti touch: in verticale occupano tutta la fascia in basso; in orizzontale solo i due angoli, e in mezzo la pista si vede */
   const tasti=!pad?[]:portrait?[{l:0,t:pad.t+8,r:stato.W,b:stato.H}]:[...padEl.children].map(rel);
   stato.HUD=[tel].concat(mm?[mm]:[]).concat(tasti);
-  stato.freeT=portrait?Math.max(tel.b,mm?mm.b:0)+6:0; stato.freeB=pad&&portrait?pad.t+8:stato.H;
+  const gEl=document.getElementById('giri'), gr=gEl.classList.contains('off')?null:rel(gEl); if(gr) stato.HUD.push(gr);
+  stato.freeT=portrait?Math.max(tel.b,mm?mm.b:0)+6:0; stato.freeB=portrait?Math.min(pad?pad.t+8:stato.H,gr?gr.t-4:stato.H):stato.H;
   stato.VCX=stato.W/2; stato.VCY=(stato.freeT+stato.freeB)/2;
 }
 /* Telecamera senza scatti:

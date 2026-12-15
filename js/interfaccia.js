@@ -276,8 +276,8 @@ export function viewUI(){ document.querySelectorAll('#viewS button').forEach(b=>
 $('viewS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; stato.view=b.dataset.v; if(stato.view!=='2d'&&!init3D()){ stato.view='2d'; $('viewNote').textContent='La grafica 3D non è disponibile su questo dispositivo: resto in 2D.'; } size(); viewUI(); b.blur();});
 $('wheelS').addEventListener('input',e=>{$('wheelO').textContent='× '+e.target.value;}); $('wheelS').addEventListener('change',e=>e.target.blur());
 $('suspX').addEventListener('input',e=>{$('suspO').textContent='× '+e.target.value;}); $('suspX').addEventListener('change',e=>e.target.blur());
-export const lineaUI=()=>{ stato.LINEA_T=+$('lineaS').value; $('lineaO').textContent=stato.LINEA_T.toFixed(1)+' s'; $('lineaR').hidden=!$('showL').checked; };
-$('lineaS').addEventListener('input',()=>{ lineaUI(); saveLast(); }); $('lineaS').addEventListener('change',e=>e.target.blur()); $('showL').addEventListener('change',lineaUI);
+export const lineaUI=()=>{ stato.LINEA_T=+$('lineaS').value; $('lineaO').textContent=stato.LINEA_T.toFixed(1)+' s'; };
+$('lineaS').addEventListener('input',()=>{ lineaUI(); saveLast(); }); $('lineaS').addEventListener('change',e=>e.target.blur());
 $('warnS').addEventListener('input',e=>{stato.WARN_T=+e.target.value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; saveLast();});
 $('zoomS').addEventListener('input',e=>{$('zoomO').textContent=Math.round(e.target.value*100)+' %';});
 $('zoomS').addEventListener('change',e=>e.target.blur());

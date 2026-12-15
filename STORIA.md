@@ -105,3 +105,9 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Limitatore**: con le ruote motrici in aria e il gas aperto i giri salgono a 7.200 e il motore scoppietta 13 volte al secondo.
 - **Linea sulla pista** solo vicino alla staccata (voce 11), con anticipo regolabile; si può rimettere sempre visibile.
 - **Tamponi** (voce 2): corsa, lunghezza e rigidezza per assale. Di serie l'auto si comporta come prima; non dipendono più dalle molle.
+
+## Contagiri e marcia consigliata (15 dicembre 2026)
+- **Riquadro in basso al centro** (voci 7 e 10): arco dei giri, marcia grande, e accanto la marcia per la prossima curva.
+- **Marcia consigliata**: la più bassa che a centro curva resta sotto 6.200 giri. Compare con la linea per terra, va da verde a rosso
+  e lampeggia da circa 1 a 6 volte al secondo; verde fissa quando la velocità è giusta.
+- **Cambio automatico**: in frenata scala prima, così arriva in curva nella marcia consigliata. Solo suono e telemetria: la fisica non ha marce.

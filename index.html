@@ -36,6 +36,12 @@
     <div class="misc" style="margin-top:6px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap"><div id="tM1"></div><div id="tM2"></div><div id="tM3"></div><div id="tM4"></div></div>
   </div>
   <div id="msg"></div>
+  <div id="giri" aria-label="Contagiri e marcia">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><path class="pista" pathLength="100" d="M24.6 95.4A50 50 0 1 1 95.4 95.4"/><path class="fondo" pathLength="100" d="M24.6 95.4A50 50 0 1 1 95.4 95.4"/><path id="giriV" pathLength="100" d="M24.6 95.4A50 50 0 1 1 95.4 95.4"/></svg>
+    <div class="quadro"><b id="giriM">1</b><span id="giriN">900</span></div>
+    <div id="giriC"><span>In curva</span><b id="giriCm">–</b></div>
+    <button class="chiudi" data-chiudi="giri" type="button" title="Chiudi" aria-label="Chiudi il contagiri">×</button>
+  </div>
   <div id="prest" hidden><div id="prestT"></div><button class="chiudi" data-chiudi="prest" type="button" title="Chiudi" aria-label="Chiudi le prestazioni">×</button></div>
   <div id="mapBox"><button class="chiudi" data-chiudi="mappa" type="button" title="Chiudi" aria-label="Chiudi la minimappa">×</button></div>
   <div id="barra">
@@ -99,8 +105,9 @@
   <div class="seg" id="mapS"><button data-m="0">Nascosta</button><button data-m="1">Piccola</button><button data-m="2">Media</button><button data-m="3">Grande</button></div>
   <label class="chk"><input type="checkbox" id="showH" checked> Riquadro con i comandi da tastiera</label>
   <label class="chk"><input type="checkbox" id="showA" checked> Assistenza velocità: linea verde, gialla o rossa e limite della prossima curva</label>
+  <label class="chk"><input type="checkbox" id="showM" checked> Marcia consigliata per la prossima curva, accanto al contagiri</label>
   <label class="chk"><input type="checkbox" id="showL" checked> Linea sulla pista solo vicino alla staccata (stile Gran Turismo)</label>
-  <div class="row" id="lineaR"><label for="lineaS">Compare prima dell'avviso di frenata</label><output id="lineaO">2.0 s</output><input type="range" id="lineaS" min="1" max="5" step="0.5" value="2"></div>
+  <div class="row"><label for="lineaS">Linea e marcia: anticipo sull'avviso</label><output id="lineaO">2.0 s</output><input type="range" id="lineaS" min="1" max="5" step="0.5" value="2"></div>
   <div class="row"><label for="warnS">Anticipo dell'avviso di frenata</label><output id="warnO">1.0 s</output><input type="range" id="warnS" min="0" max="2" step="0.1" value="1"></div>
   <p class="why">Rosso = frena adesso: diventa rosso questi secondi prima dell'ultimo punto utile di frenata (il tempo per reagire e premere il pedale). Il giallo arriva un secondo prima del rosso. A 0 s il rosso compare quando è già tardi.</p>
   <label class="chk"><input type="checkbox" id="showG" checked> Auto fantasma del giro migliore</label>

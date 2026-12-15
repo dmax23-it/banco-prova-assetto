@@ -134,6 +134,28 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
 @media (max-width:900px){body.solo #stage{height:100vh}}
 @media (max-width:600px){#barra{top:auto;bottom:132px;left:10px}#riqM{top:auto;bottom:44px}#prest{bottom:180px}#mapBox .chiudi{top:calc(100% + 4px);left:auto;right:0}}
 
+/* contagiri: arco dei giri con la marcia al centro, e accanto la marcia per la prossima curva */
+#giri{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 14px 7px 9px;border-radius:14px;border:1px solid var(--line);background:rgba(14,15,17,.86);pointer-events:none;--q:128px}
+#giri.off{display:none}
+#giri svg{width:var(--q);height:var(--q);display:block;fill:none;stroke-width:9}
+#giri .pista{stroke:#34373d}
+#giri .fondo{stroke:#7a2c20;stroke-dasharray:0 85 15}            /* zona rossa: da 6800 giri in su */
+#giriV{stroke:#eceae4;stroke-dasharray:100;stroke-dashoffset:100}
+#giri .quadro{position:absolute;left:9px;top:7px;width:var(--q);height:var(--q);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#giriM{font:700 calc(var(--q)*.56)/.9 "Barlow Condensed",sans-serif}
+#giriN{font-size:17px;font-weight:600;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+#giri.lim{border-color:#ff5a3c} #giri.lim #giriM{color:#ff5a3c}
+#giriC{display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(var(--q)*.52);color:var(--mute);font-size:12px;line-height:1.1;white-space:nowrap}
+#giriC b{width:100%;padding:5px 0 7px;border-radius:9px;border:2px solid var(--line);text-align:center;font:700 calc(var(--q)*.43)/.9 "Barlow Condensed",sans-serif}
+#giriC.attiva{color:var(--ink)} #giriC.attiva b{border-color:var(--c);color:var(--c)}
+#giriC.attiva.pieno b{background:var(--c);color:#111}
+#giri .chiudi{top:0;right:-31px}
+@media (max-width:1250px){#giri{--q:100px}#giriN{font-size:14px}}
+/* finestra stretta col mouse: nell'angolo a sinistra, i comandi da tastiera stanno a destra */
+@media (min-width:601px) and (max-width:1250px) and (pointer:fine){html:not(.touch) body:not(.touch) #giri{left:10px;transform:none}#prest{bottom:132px}}
+@media (max-width:600px){#giri{left:auto;right:10px;bottom:94px;transform:none;gap:8px;padding:4px 8px 4px 5px;--q:58px} #giri .quadro{left:5px;top:4px} #giriN,#giriC span{display:none} #giriC{width:40px} #giriC b{font-size:34px;padding:4px 0 6px} #giri .chiudi{right:auto;left:-31px} #msg{bottom:178px}}
+@media (min-width:421px) and (max-width:600px){#giri{bottom:116px}}   /* qui il tasto GAS è più alto */
+
 /* altezza vera dello schermo: "dvh" tiene conto delle barre di Safari che compaiono e spariscono, "vh" no */
 @supports (height:100dvh){ body.solo main{min-height:100dvh} @media (max-width:900px){body.solo #stage{height:100dvh}} }
 
@@ -152,5 +174,6 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
   #barra{left:270px;top:10px;bottom:auto} #riqM{top:44px;bottom:auto;max-height:calc(100vh - 70px);overflow-y:auto}
   #msg{top:18%;bottom:auto}
   #pad{padding:10px 12px}
+  #giri{left:calc(50% - 32px);right:auto;bottom:8px;transform:translateX(-50%);gap:7px;padding:5px 9px 5px 7px;--q:80px} #giri .quadro{left:7px;top:5px} #giriN{font-size:13px} #giriC{font-size:11px}
 }
 .row[hidden]{display:none}

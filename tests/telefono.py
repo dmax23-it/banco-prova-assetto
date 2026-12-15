@@ -6,7 +6,7 @@ Uso: .venv/bin/python tests/telefono.py [indirizzo]   (senza indirizzo prova i f
 import asyncio
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else PAGE
-URTI = """()=>{const q=['#tel','#mapBox','#barra','#panX','#telT','[data-chiudi=tel]','[data-chiudi=mappa]',...['left','right','hand','brake','gas'].map(k=>`#pad [data-k=${k}]`)].map(s=>[s,document.querySelector(s).getBoundingClientRect()]).filter(x=>x[1].width), o=[];
+URTI = """()=>{const q=['#tel','#mapBox','#barra','#panX','#giri','#telT','[data-chiudi=tel]','[data-chiudi=mappa]',...['left','right','hand','brake','gas'].map(k=>`#pad [data-k=${k}]`)].map(s=>[s,document.querySelector(s).getBoundingClientRect()]).filter(x=>x[1].width), o=[];
   for(const [s,r] of q) if(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1) o.push(s+' esce dallo schermo');
   for(let i=0;i<q.length;i++) for(let j=i+1;j<q.length;j++){ const a=q[i][1],b=q[j][1]; if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1) o.push(q[i][0]+' × '+q[j][0]); } return o;}"""
 async def main():

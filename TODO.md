@@ -12,10 +12,10 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici | Media | Da fare |
 | 5 | Camber | Fisica | statico per assale e variazione col rollio; effetto su forza laterale e impronta | Media | Da fare |
 | 6 | Audio motore a tabelle d'onda | Audio | cicli dal modello fisico all'avvio, nodi audio nativi, variazione casuale (saturazione già tolta il 15 dic 2026) | Alta | Da fare |
-| 7 | Marcia e contagiri ben visibili | Interfaccia | indicatore grande nell'HUD | Alta | Da fare |
+| 7 | Marcia e contagiri ben visibili | Interfaccia | indicatore grande nell'HUD | Alta | Fatto (15 dic 2026) |
 | 8 | Cambio manuale | Guida | tasti e levette del controller; automatico selezionabile. Richiede marce vere nella fisica | Media | Da fare |
 | 9 | Regolazioni del cambio | Auto | numero di marce, rapporti, rapporto finale, tempo di cambiata, limitatore | Media | Da fare |
-| 10 | Marcia consigliata in curva | Aiuti | stile Gran Turismo | Media | Da fare |
+| 10 | Marcia consigliata in curva | Aiuti | stile Gran Turismo | Media | Fatto (15 dic 2026) |
 | 11 | Traiettoria e frenata solo all'avvicinarsi della staccata | Aiuti | stile Gran Turismo, non su tutta la pista | Alta | Fatto (15 dic 2026) |
 | 12 | Effetti grafici 3D low poly | Grafica | riflessi sulla carrozzeria, tone mapping, occlusione ambientale, bagliore; misurare il costo col contatore. Three.js è già alla 187 | Bassa | Da fare |
 | 13 | Tratto ondulato più profondo | Pista | per far grattare il pianale anche sui dossi | Bassa | Da fare |
