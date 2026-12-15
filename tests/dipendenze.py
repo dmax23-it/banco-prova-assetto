@@ -8,7 +8,7 @@ Controlla anche che window.__freeze e window.__sim (le porte dei test) esistano 
 """
 import os, re, sys
 JS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'js')
-ORDINE = ['stato', 'parametri', 'pista', 'terreno', 'cronometro', 'fisica', 'assistenza', 'audio', 'vista2d', 'vista3d', 'salvataggi', 'interfaccia', 'main']
+ORDINE = ['stato', 'parametri', 'pista', 'terreno', 'cronometro', 'fisica', 'assistenza', 'audio', 'vista2d', 'vista3d', 'salvataggi', 'interfaccia', 'prestazioni', 'main']
 errori = []
 trovati = {f[:-3] for f in os.listdir(JS) if f.endswith('.js')}
 if trovati != set(ORDINE): errori.append(f'moduli non elencati in ORDINE, o mancanti: {sorted(trovati ^ set(ORDINE))}')

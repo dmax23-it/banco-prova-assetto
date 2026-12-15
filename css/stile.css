@@ -94,3 +94,11 @@ aside .why{margin:0 0 8px;color:var(--mute);font-size:13px}
 
 footer{padding:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;max-width:900px}
 footer b{color:var(--ink)}
+/* contatore prestazioni (tasto P): in basso a sinistra, non copre telemetria, minimappa né comandi */
+#prest{position:absolute;left:10px;bottom:10px;width:236px;font-size:12px;line-height:1.4;color:var(--ink);background:rgba(14,15,17,.86);border:1px solid var(--line);border-radius:10px;padding:8px 11px;pointer-events:none;font-variant-numeric:tabular-nums}
+#prest[hidden]{display:none}
+#prest small{color:var(--mute)}
+#prest table{width:100%;border-collapse:collapse;margin-top:3px}
+#prest td{padding:0;color:var(--mute)}
+#prest td+td{text-align:right;color:var(--ink)}
+#prest .sep{height:5px}

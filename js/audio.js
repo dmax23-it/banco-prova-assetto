@@ -237,7 +237,7 @@ function audioInit(){
       const scrape=scS*met;
       out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+scrape*MIX.striscia);
     }
-    AU.cpu=(AU.cpu||0)*0.9+(performance.now()-t0)*0.1;   // ms per blocco (per i test)
+    const ms=performance.now()-t0; AU.cpu=(AU.cpu||0)*0.9+ms*0.1; AU.ms=(AU.ms||0)+ms;   // ms per blocco (media) e ms totali: li legge il contatore prestazioni
   };
   const bus=c.createGain();   // punto d'incontro di sintesi e motore registrato. Niente compressore: abbasserebbe tutto a ogni colpo
   const master=c.createGain(); master.gain.value=0;

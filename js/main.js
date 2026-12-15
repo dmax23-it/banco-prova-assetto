@@ -10,6 +10,7 @@ import { size, cam, updateCam, toS, BOARDS, SPARKS, drawOverlay, zoomV, draw, ad
 import { init3D, draw3D } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
 import { showTel, renderLaps, readPad, resetCar, syncUI, markPreset, engUI, viewUI, renderCars, renderMine, mapUI, hintUI } from './interfaccia.js';
+import { misura, gpuInizio, gpuFine } from './prestazioni.js';
 
 /* =====================================================================
    CICLO DI GIOCO: fisica a passo fisso, disegno a ogni fotogramma
@@ -19,6 +20,7 @@ let telT=0;
 let last=performance.now(), acc=0, recT=0;
 const ramp={gas:0,brake:0}; let last0=performance.now();
 function frame(now){
+  const t0=performance.now();                            // i tempi t0…t4 servono al contatore prestazioni (tasto P)
   acc+=Math.min(0.1,(now-last)/1000); last=now; if(window.__freeze) acc=0;   // __freeze: solo per i test (fotografa un istante)
   readPad();
   // tastiera e tasti touch sono tutto-o-niente: gas e freno salgono in ~0,3 s (al rilascio tornano a zero subito)
@@ -31,13 +33,17 @@ function frame(now){
     // registrazione del giro per il fantasma: posizione, direzione e distanza percorsa ogni 0,05 s
     if(stato.mode==='pista' && lap.active && stato.simT-lap.t0>=lap.rec.length*0.05) lap.rec.push([car.x,car.y,car.h,lap.prog]);
   }
+  const t1=performance.now();
   const fdt=Math.min(0.1,(now-(frame.prev||now))/1000); frame.prev=now;
   stato.ppm+=(stato.ppmBase*zoomV()-stato.ppm)*0.08;     // zoom fisso (scelto dal cursore), cambia solo in modo morbido
   updateCam(fdt);
   updateGear(fdt); audioUpdate(fdt); updateSparks(fdt);
+  const t2=performance.now();
   addSkids();
-  if(stato.view!=='2d' && G3.ok){ draw3D(fdt); drawOverlay(); } else draw();
+  if(stato.view!=='2d' && G3.ok){ gpuInizio(); draw3D(fdt); gpuFine(); drawOverlay(); } else draw();
+  const t3=performance.now();
   if(now-telT>80){showTel(); telT=now;}
+  misura(now,t0,t1,t2,t3,performance.now());
   requestAnimationFrame(frame);
 }
 
