@@ -5,7 +5,7 @@ import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, max
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
 import { car, tel, skids } from './fisica.js';
-import { speedState } from './assistenza.js';
+import { speedState, linea } from './assistenza.js';
 import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, zoomV, showG, showA, tracciaSegni } from './vista2d.js';
 
 /* =====================================================================
@@ -242,8 +242,9 @@ export function draw3D(dt){
   G.ground.visible=G.base.visible=G.decor.visible=stato.mode==='pista'; G.plaza.visible=stato.mode!=='pista';
   G.S.background.set(stato.mode==='pista'?0x58abe2:0x030303);
   // nastro della velocità
-  const on=stato.mode==='pista' && showA.checked; G.ribbon.visible=on;
+  const on=stato.mode==='pista' && showA.checked && linea.a>0; G.ribbon.visible=on;
   if(on){ const sp=Math.hypot(car.vx,car.vy), cols=[[0.02,1,0.14],[1,0.79,0],[1,0.02,0.01]];   // verde, giallo, rosso già in spazio lineare
+    G.ribbon.material.opacity=0.5*linea.a; G.ribbon.geometry.setDrawRange(0,6*Math.min(130,Math.ceil(linea.fine/2)));   // 6 vertici per ogni tratto di 2 m
     for(let k=0;k<131;k++){ const i=(stato.trackIdx+k*2)%N, n=TAN[i], w=0.55, st=speedState(sp,i,k*2), c=cols[st];
       const L=RL[i], x1=L[0]-n[1]*w, y1=L[1]+n[0]*w, x2=L[0]+n[1]*w, y2=L[1]-n[0]*w;
       G.rp.set([x1,Hall(x1,y1)+0.1,-y1, x2,Hall(x2,y2)+0.1,-y2],k*6);

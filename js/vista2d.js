@@ -4,7 +4,7 @@ import { PISTA, inTerra, pathTerra, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, m
 import { JMP, HmR, HbR, Hm } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
 import { car, tel, skids, EV } from './fisica.js';
-import { speedState } from './assistenza.js';
+import { speedState, linea } from './assistenza.js';
 
 /* =====================================================================
    DISEGNO
@@ -111,13 +111,13 @@ function arrow(x1,y1,x2,y2,col){
   ctx.lineTo(x2-9*Math.cos(ang+0.45),y2-9*Math.sin(ang+0.45)); ctx.fill();
 }
 function drawSpeedLine(){
-  if(!showA.checked) return;
+  if(!showA.checked||linea.a<=0) return;
   const sp=Math.hypot(car.vx,car.vy), paths=[new Path2D(),new Path2D(),new Path2D()];
-  for(let k=0;k<260;k+=2){
+  for(let k=0;k<linea.fine;k+=2){
     const i=(stato.trackIdx+k)%N, j=(i+2)%N, c=speedState(sp,i,k);
     paths[c].moveTo(RL[i][0],RL[i][1]); paths[c].lineTo(RL[j][0],RL[j][1]);
   }
-  ctx.lineWidth=1.1; ctx.lineCap='butt'; ctx.globalAlpha=0.5;
+  ctx.lineWidth=1.1; ctx.lineCap='butt'; ctx.globalAlpha=0.5*linea.a;
   ['#2bff6a','#ffe600','#ff2a1a'].forEach((col,c)=>{ctx.strokeStyle=col; ctx.stroke(paths[c]);});   // colori saturi: al 50% restano distinguibili
   ctx.globalAlpha=1; ctx.lineCap='round';
 }
@@ -371,4 +371,4 @@ export function updateSparks(dt){
   for(let i=SPARKS.length-1;i>=0;i--) if(SPARKS[i][6]<=0) SPARKS.splice(i,1);
   if(SPARKS.length>160) SPARKS.splice(0,SPARKS.length-160);
 }
-export const showF=$('showF'), showV=$('showV'), showG=$('showG'), showA=$('showA');
+export const showF=$('showF'), showV=$('showV'), showG=$('showG'), showA=$('showA'), showL=$('showL');

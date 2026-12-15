@@ -31,3 +31,22 @@ export function speedState(sp,i,k){
   const red=sp*stato.WARN_T, yel=red+Math.max(15,sp*1.0);
   return m>yel?0:m>red?1:2;
 }
+
+/* QUANDO mostrare la linea sulla pista (stile Gran Turismo): solo avvicinandosi a una staccata, poi fino a centro curva.
+   Cerca nei prossimi 260 m il punto per cui resta meno margine prima di dover frenare; se ci arrivi entro i secondi
+   scelti col cursore "Compare prima della staccata", la linea si accende e resta accesa finché non hai superato il punto
+   più lento della curva. Se una curva si fa senza frenare, la linea non compare: non avrebbe niente da dirti.
+   linea.a = opacità (0–1, sfuma in un terzo di secondo), linea.fine = fin dove disegnarla, in metri davanti all'auto. */
+export const linea={a:0,fine:0,mira:-1};
+export function aggiornaLinea(sp,i0,dt,soloStaccata){
+  if(!soloStaccata){ linea.a=1; linea.fine=260; linea.mira=-1; return; }
+  const avanti=i=>(i-i0+N)%N;
+  if(linea.mira>=0){ const d=avanti(linea.mira); if(d>300||sp<2) linea.mira=-1; }        // curva superata (o auto ferma): fine
+  let kMin=-1, resta=sp*(stato.WARN_T+stato.LINEA_T);                                    // metri percorsi da qui al momento di frenare, avviso compreso
+  for(let k=0;k<260&&sp>5;k+=2){ const i=(i0+k)%N, v=VPROF[i]; if(sp<=v) continue;
+    const m=k-(sp*sp-v*v)/(2*A_BRK*Math.min(grip(i),grip(i0))); if(m<resta){ resta=m; kMin=k; } }
+  if(kMin>=0){ let k=kMin; while(k<300 && VPROF[(i0+k+1)%N]<VPROF[(i0+k)%N]-1e-4) k++;   // dalla staccata scendo fino al punto più lento
+    linea.mira=(i0+k)%N; }
+  const acceso=linea.mira>=0; if(acceso) linea.fine=Math.min(260,avanti(linea.mira)+15);   // 15 m oltre, per vedere come si esce
+  linea.a=Math.max(0,Math.min(1,linea.a+(acceso?dt:-dt)/0.33));
+}

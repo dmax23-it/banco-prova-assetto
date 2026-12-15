@@ -28,6 +28,7 @@ export const stato={
   mapSize:2,             // minimappa: 0 nascosta, 1 piccola, 2 media, 3 grande
   // aiuti
   WARN_T:1,              // anticipo dell'avviso di frenata, in secondi
+  LINEA_T:2,             // quanti secondi prima dell'avviso compare la linea sulla pista
   // motore (solo suono e telemetria) e controller
   gear:1, rpm:900,
   padRef:null,           // il controller collegato, per la vibrazione
