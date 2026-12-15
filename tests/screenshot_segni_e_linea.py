@@ -10,7 +10,7 @@ LIN = """([s0,kmh])=>{ const S=__sim,c=S.car; S.setMode('pista'); S.skids.length
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel='chromium', args=['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio']); pg = await b.new_page(viewport={'width': 1440, 'height': 860}, device_scale_factor=1.5); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.add_init_script('window.__freeze=true'); await pg.goto(PAGE); await pg.wait_for_function('()=>!!window.__sim'); await pg.evaluate("()=>{__sim.cambiaPista('dossi'); document.body.classList.add('solo'); dispatchEvent(new Event('resize'))}"); await pg.wait_for_timeout(800)
+        await pg.add_init_script('window.__freeze=true'); await pg.goto(PAGE); await pg.wait_for_function('()=>!!window.__sim'); await pg.evaluate("()=>document.querySelector('#sezT [data-apri=\"1\"]').click()"); await pg.evaluate("()=>{__sim.cambiaPista('dossi'); document.body.classList.add('solo'); dispatchEvent(new Event('resize'))}"); await pg.wait_for_timeout(800)
         for vista in ['ibrida', '2d']:
             await pg.evaluate('v=>__sim.setView(v)', vista)
             for nome, a in [('curva_dolce', [180, 70, {'left': .13, 'gas': .25}, {}, 1.6]), ('curva_limite', [180, 75, {'left': .19, 'gas': .3}, {}, 1.5]), ('inchiodata_abs', [90+60, 100, {'brake': 1}, {}, 3]), ('inchiodata_senza_abs', [90+60, 100, {'brake': 1}, {'abs': 0}, 3]), ('freno_a_mano', [150, 80, {'hand': 1, 'left': .6}, {}, 2]), ('conche', [490, 90, {'brake': .95}, {'abs': 0}, 2.5]), ('terra', [650, 60, {'hand': 1, 'left': .4}, {}, 2])]:

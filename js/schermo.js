@@ -49,6 +49,34 @@ export function schermoUI(){
   for(const c of document.querySelectorAll('#riqM [data-r]')) c.checked=RIQ[c.dataset.r].aperto();
   const p=RIQ.pannello.aperto(); $('panX').textContent=p?'›':'‹'; $('panX').title=$('panX').ariaLabel=p?'Chiudi le regolazioni':'Apri le regolazioni';
 }
+/* ---- SEZIONI DEL PANNELLO, apribili e richiudibili. In index.html e in interfaccia.js una sezione è solo un titolo seguito dalle sue cose:
+   qui ogni titolo diventa un pulsante con la freccia e ciò che lo segue finisce in una scatola da mostrare o nascondere.
+   Un titolo aggiunto domani si comporta allo stesso modo senza fare altro. ---- */
+const SEZ={};
+for(const h of $('panel').querySelectorAll('h2')){
+  const id=h.textContent.trim().toLowerCase(), box=document.createElement('section'), corpo=document.createElement('div'), b=document.createElement('button');
+  let n=h.nextSibling; while(n&&n.nodeName!=='H2'&&n.id!=='groups'){ const poi=n.nextSibling; corpo.append(n); n=poi; }
+  box.className='sez'; corpo.id='sez_'+id.replace(/\W+/g,'-'); b.type='button'; b.textContent=h.textContent; b.setAttribute('aria-controls',corpo.id);
+  h.replaceWith(box); h.replaceChildren(b); box.append(h,corpo); SEZ[id]={b,corpo,h};
+  b.addEventListener('click',e=>{ const apro=!stato.sez.includes(id); stato.sez=apro?[...stato.sez,id]:stato.sez.filter(x=>x!==id); sezUI();
+    if(!apro) h.scrollIntoView({block:'nearest'});             // chiusa da metà scorrimento: il titolo resta sotto gli occhi
+    if(e.detail) b.blur(); });                                // cliccata col mouse: la barra spaziatrice resta il freno a mano
+}
+export function sezUI(){ for(const id in SEZ){ const si=stato.sez.includes(id); SEZ[id].corpo.hidden=!si; SEZ[id].b.setAttribute('aria-expanded',si); } }
+$('sezT').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; stato.sez=b.dataset.apri==='1'?Object.keys(SEZ):[]; sezUI(); $('panel').scrollTop=0; if(e.detail) b.blur(); });
+
+/* ---- SCHERMO INTERO: spariscono anche le barre del browser. Entrando chiudo le regolazioni (la linguetta le riapre), uscendo tornano com'erano.
+   Su iPhone Safari non lo permette alle pagine: lì il pulsante non compare. ---- */
+const intero=()=>!!document.fullscreenElement;
+let panPrimaIntero=true;
+function schermoIntero(){ if(!document.fullscreenEnabled) return; (intero()?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'})).catch(()=>{}); }
+document.addEventListener('fullscreenchange',()=>{ const si=intero();
+  if(si){ panPrimaIntero=RIQ.pannello.aperto(); RIQ.pannello.metti(false); } else if(panPrimaIntero&&!TEL_ORIZZ.matches) RIQ.pannello.metti(true);
+  interoUI(); schermoUI(); layoutView(); saveLast(); });
+function interoUI(){ const b=$('interoB'); b.hidden=!document.fullscreenEnabled; b.classList.toggle('on',intero()); b.title=b.ariaLabel=intero()?'Esci dallo schermo intero (F)':'Schermo intero (F)'; }
+interoUI(); $('interoB').addEventListener('click',e=>{ e.currentTarget.blur(); schermoIntero(); });
+addEventListener('keydown',e=>{ const t=e.target; if(e.code!=='KeyF'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type==='text')) return; schermoIntero(); });
+
 /* TELEFONO IN ORIZZONTALE: le regolazioni coprirebbero mezza pista, quindi girando il telefono si chiudono da sole.
    Tornando in verticale riprendono lo stato di prima. Stessa condizione di css/stile.css. */
 const TEL_ORIZZ=matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)');
@@ -60,7 +88,7 @@ export function giraTelefono(avvio){
 }
 TEL_ORIZZ.addEventListener('change',giraTelefono);
 addEventListener('keydown',e=>{
-  if(e.code!=='Escape' || e.repeat) return;
+  if(e.code!=='Escape' || e.repeat || intero()) return;   // a schermo intero Esc serve al browser per uscire
   if(!$('riqM').hidden){ menu(false); return; }     // prima chiude il menu, se è aperto
   const t=e.target; if(t.tagName==='TEXTAREA' || (t.tagName==='INPUT' && t.type==='text')){ t.blur(); return; }
   pausa();

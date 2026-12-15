@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1280,'height':900}); pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-        await pg.goto(PAGE); await pg.wait_for_timeout(600)
+        await pg.goto(PAGE); await pg.wait_for_timeout(600); await pg.evaluate("()=>document.querySelector('#sezT [data-apri=\"1\"]').click()")
         out={}
         await pg.click('#carS button[data-c="corta"]')
         out['corta']=await pg.evaluate("()=>({wb:__sim.P.wb,tr:__sim.P.tr,mass:__sim.P.mass,power:__sim.P.power,drive:__sim.P.drive,info:document.getElementById('carInfo').textContent,pw:document.getElementById('o_power').textContent})")

@@ -29,7 +29,7 @@ scritte. Sono i file ufficiali del pacchetto npm `three@0.187.0`, non modificati
 `three.module.js` e `three.core.js`, poi confrontare le immagini prima e dopo (luci e colori cambiano spesso).
 
 **Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria · Esc pausa (anche col pulsante ❚❚ e col tasto Menu del
-controller) · **P prestazioni** (nascosto). Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
+controller) · **P prestazioni** (nascosto). **F schermo intero**. Le sezioni del pannello si aprono e chiudono con la freccia. Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
 bordo destro apre e chiude le regolazioni. Il controller Xbox
 funziona con l'API Gamepad del browser (premi un tasto per collegarlo) e ha la vibrazione.
 
@@ -61,7 +61,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `audio.js`, urgenza in `linea`) |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video; **qualità grafica** (`LIVELLI`, automatica in `controllaQualita`) |
-| `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli |
+| `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli; sezioni richiudibili del pannello (ogni `h2` lo diventa da solo) e schermo intero |
 | `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
 
 Due regole per aggiungere codice:
@@ -149,6 +149,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 | `telefono_fluido.py` | schermo da iPhone Pro Max, processore rallentato (es. `16`): immagini al secondo e dove va il tempo | a 16×: 60 al secondo (prima dell'audio a parte 37) |
+| `sezioni_e_schermo.py` | sezioni del pannello, schermo intero, pulsante e tasto F | A POSTO |
 | `qualita.py` | audio su filo a parte, livelli di qualità, automatismo | A POSTO |
 
 I test `screenshot_*` usano WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.

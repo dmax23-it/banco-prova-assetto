@@ -131,3 +131,8 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Qualità grafica** Auto, Alta, Media, Leggera (sezione "Vista"). Il telefono parte da Media; Auto scende sotto i 50 al secondo e torna su se non serve.
 - **Movimento**: l'auto viene disegnata nell'istante esatto, anche tra un passo di fisica e l'altro. La guida resta identica al bit.
 - Provato in simulazione, non su un iPhone vero.
+
+## Sezioni richiudibili e schermo intero (15 dicembre 2026)
+- **Pannello**: ogni titolo ha la freccia; si aprono e chiudono una per una o tutte insieme e restano come le lasci. Altezza da 8.330 a 908 pixel.
+- **Schermo intero** (pulsante accanto a ☰ o tasto F): via le barre del browser e le regolazioni, che tornano quando esci. Non su iPhone: Safari non lo permette.
+- La linguetta che nasconde il pannello c'era già anche sul PC, ma era piccola: ingrandita.

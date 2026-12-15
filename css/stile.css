@@ -57,10 +57,20 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:calc(100v
 @media (max-width:370px){#pad button{width:54px!important;height:54px!important}#pad .gas{width:64px!important}}
 @media (max-width:420px){#tel{width:206px;font-size:12px;padding:8px}#tel .spd{font-size:21px}#bal{font-size:13px}#limS{font-size:12px;padding:1px 5px}#limC{font-size:11px}#lapT{font-size:21px}#pad button{width:62px;height:62px}#pad .gas{height:62px;width:74px}#pad div{gap:8px}}
 
-aside{background:var(--panel);border-left:1px solid var(--line);padding:14px 16px 30px;overflow-y:auto;max-height:calc(100vh - 70px)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:0 16px 30px;overflow-y:auto;max-height:calc(100vh - 70px)}
 @media (max-width:900px){aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
-aside h2{font-size:22px;margin:18px 0 2px}
-aside h2:first-child{margin-top:0}
+/* sezioni richiudibili: il titolo di quella aperta resta in cima mentre scorri, così la chiudi senza tornare su */
+.sez{border-bottom:1px solid var(--line)}
+.sez>div{padding:0 0 14px}
+aside h2{font-size:22px;position:sticky;top:0;z-index:1;background:var(--panel);margin:0 -16px}
+aside h2 button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:8px 18px 8px 16px;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+aside h2 button:hover{color:var(--acc)}
+aside h2 button:focus-visible{outline-offset:-3px}
+aside h2 button::after{content:"";flex:none;width:9px;height:9px;margin-left:12px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+aside h2 button[aria-expanded=true]::after{border-color:var(--acc);transform:translateY(2px) rotate(225deg)}
+#sezT{display:flex;gap:16px;justify-content:flex-end;padding:10px 0 2px}
+#sezT button{border:0;background:none;padding:6px 0;color:var(--mute);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#sezT button:hover{color:var(--acc)}
 aside .why{margin:0 0 8px;color:var(--mute);font-size:13px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;margin:6px 0}
 .row label{font-size:14px}
@@ -128,10 +138,12 @@ footer b{color:var(--ink)}
 #pausaV b{font:700 34px/1 "Barlow Condensed",sans-serif}
 #riprendi{min-height:42px;padding:0 22px;border-radius:9px;border:0;background:var(--acc);color:#111;font-weight:600;cursor:pointer}
 /* linguetta sul bordo: apre e chiude il pannello delle regolazioni */
-#panX{position:absolute;right:0;top:50%;transform:translateY(-50%);width:22px;height:58px;padding:0;border-right:0;border-radius:10px 0 0 10px;font:600 20px/1 Inter,sans-serif;z-index:1}
+#panX{position:absolute;right:0;top:50%;transform:translateY(-50%);width:30px;height:76px;padding:0;border-right:0;border-radius:10px 0 0 10px;font:600 20px/1 Inter,sans-serif;z-index:1}
 body.solo aside,body.solo header,body.solo footer{display:none}
 body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
 @media (max-width:900px){body.solo #stage{height:100vh}}
+/* finestra stretta col pannello accanto: tra telemetria e minimappa non c'è posto per tre pulsanti in fila, vanno in colonna */
+@media (min-width:901px) and (max-width:1100px) and (min-height:501px){body:not(.solo) #barra{flex-direction:column} body:not(.solo) #riqM{top:0;left:44px}}
 @media (max-width:600px){#barra{top:auto;bottom:132px;left:10px}#riqM{top:auto;bottom:44px}#prest{bottom:180px}#mapBox .chiudi{top:calc(100% + 4px);left:auto;right:0}}
 
 /* contagiri: arco dei giri con la marcia al centro, e accanto la marcia per la prossima curva */
