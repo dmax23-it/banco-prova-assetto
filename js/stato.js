@@ -8,6 +8,7 @@
 export const stato={
   // pista e tempo
   mode:'pista',          // 'pista' | 'piazzale'
+  pista:'originale',     // quale pista è montata (vedi piste.js)
   trackIdx:0,            // punto della linea centrale più vicino all'auto
   simT:0,                // tempo della simulazione, in secondi
   pausa:false,           // in pausa il tempo della simulazione non avanza

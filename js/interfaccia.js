@@ -1,12 +1,14 @@
 import { stato, G3, $, ganci } from './stato.js';
 import { P, DEF, SL, GROUPS, CAR_KEYS, STYLES, PRESETS, SURF, g, CARS, CAR, carPreset, D2R, tyre, TYRES } from './parametri.js';
-import { TERR, CL, N, TAN } from './pista.js';
-import { lap, laps, fmt } from './cronometro.js';
+import { PISTE } from './piste.js';
+import { TERR, CL, N, TAN, caricaPista } from './pista.js';
+import { caricaTerreno } from './terreno.js';
+import { lap, laps, fmt, ricalcolaSettori } from './cronometro.js';
 import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
 import { VPROF, computeProfile, speedState } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, VIB, fermaVibrazione } from './audio.js';
-import { size, cam, layoutView, camOff, hudOff, showA } from './vista2d.js';
-import { init3D } from './vista3d.js';
+import { size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
+import { init3D, ricostruisci3D } from './vista3d.js';
 import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
 
 function applyCar(){ stato.L=P.wb; stato.T=P.tr; const key=P.car+'|'+P.wb+'|'+P.tr; if(G3.ok && G3.carId!==key && G3.rebuildCars) G3.rebuildCars(key); }
@@ -147,6 +149,23 @@ export function resetCar(){
   cam.x=car.x; cam.y=car.y; camOff.x=camOff.y=hudOff.x=hudOff.y=0;
   lap.active=false;
 }
+/* CAMBIO PISTA. Ogni modulo ricalcola la sua parte, dal basso verso l'alto: tracciato → altezze → settori → velocità → disegno.
+   I tempi restano separati: un giro migliore fatto su una pista non vuol dire niente sull'altra. */
+export function montaPista(id){
+  stato.pista=id; caricaPista(id); caricaTerreno(); ricalcolaSettori(); computeProfile(); nuovaPista2D(); ricostruisci3D();
+}
+const tempi={};                                  // per ogni pista: i suoi giri e il suo migliore
+export function cambiaPista(id){
+  if(!PISTE[id]) return;
+  if(id!==stato.pista){
+    tempi[stato.pista]={laps:[...laps],best:stato.best};
+    montaPista(id); const t=tempi[id]||{laps:[],best:null};
+    laps.splice(0,laps.length,...t.laps); stato.best=t.best; renderLaps();
+  }
+  stato.mode='pista'; skids.length=0; resetCar(); syncUI(); saveLast();
+}
+$('pistaS').innerHTML=Object.entries(PISTE).map(([k,p])=>`<button data-k="${k}">${p.nome}</button>`).join('');
+$('pistaS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; b.blur(); cambiaPista(b.dataset.k);});
 $('reset').onclick=resetCar;
 $('clearSk').onclick=()=>{skids.length=0;};
 $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
@@ -175,6 +194,7 @@ export function syncUI(){
   applyCar(); syncCarInfo();
   document.querySelectorAll('#surf button').forEach(b=>b.classList.toggle('on',+b.dataset.v===P.surface));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===stato.mode));
+  document.querySelectorAll('#pistaS button').forEach(b=>b.classList.toggle('on',b.dataset.k===stato.pista)); $('pistaN').textContent=PISTE[stato.pista].nota;
   $('lap').style.display=stato.mode==='pista'?'':'none'; $('tel').classList.toggle('plaza',stato.mode!=='pista'); $('msg').style.opacity=0;
 }
 // ogni modifica all'assetto crea un nuovo numero di assetto (una volta per gesto)

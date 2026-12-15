@@ -1,4 +1,5 @@
 import { stato } from './stato.js';
+import { PISTE } from './piste.js';
 
 /* =====================================================================
    PISTA
@@ -17,7 +18,13 @@ export const TERR = [
   {mu:0.50, roll:0,   name:'barriera'},
 ];
 export const HALF=9, KERBW=1.6, GRASSW=10;        // mezza larghezza asfalto (carreggiata di 18 m, stile GeneRally), cordolo, erba (m)
-const CTRL=[[0,7],[63,0],[104,9],[124,38],[115,67],[81,74],[58,90],[59,119],[90,133],[131,124],[158,95],[167,54],[162,14],[144,-22],[108,-40],[63,-40],[27,-49],[-13,-47],[-43,-31],[-52,-4],[-38,18]];   // ~800 m
+
+/* Qui sotto tutto è "let" e non "const": caricaPista() lo ricalcola quando si cambia pista.
+   Chi ha importato questi nomi vede da solo il valore nuovo: negli import dei moduli il nome resta collegato all'originale. */
+export let PISTA, CL, N, TAN, CURV, RL, RL_DS, RCURV, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel, MW, MH, TMAP;
+
+export const MPX=2;                                     // pixel per metro della mappa del terreno
+const MARGIN=HALF+KERBW+GRASSW+15;                      // bordo attorno alla pista
 
 function buildCenterline(ctrl){
   const n=ctrl.length, dense=[];
@@ -40,10 +47,6 @@ function buildCenterline(ctrl){
   out.pop();
   return out;
 }
-export const CL=buildCenterline(CTRL), N=CL.length;
-export const TAN=CL.map((p,i)=>{const a=CL[(i-2+N)%N],b=CL[(i+2)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
-// curvatura con segno (positiva = curva a sinistra)
-export const CURV=TAN.map((t,i)=>{const a=TAN[(i-3+N)%N],b=TAN[(i+3)%N];return (a[0]*b[1]-a[1]*b[0])/6;});
 
 /* =====================================================================
    TRAIETTORIA IDEALE (approssimata)
@@ -74,18 +77,25 @@ function racingLine(W){
   }
   const px=[],py=[]; for(let i=0;i<N;i++){const q=P(i);px.push(q[0]);py.push(q[1]);} return {off,px,py};
 }
-export const RL=(()=>{const r=racingLine(RL_W); return r.px.map((x,i)=>[x,r.py[i]]);})();
-export const RL_DS=RL.map((p,i)=>{const q=RL[(i+1)%N]; return Math.hypot(q[0]-p[0],q[1]-p[1]);});   // metri tra un punto e il successivo
-export const RCURV=RL.map((p,i)=>{const a=RL[(i-3+N)%N], b=RL[(i+3)%N]; const ax=p[0]-a[0],ay=p[1]-a[1],bx=b[0]-p[0],by=b[1]-p[1];
+
+export function caricaPista(id){
+PISTA=PISTE[id]; CL=buildCenterline(PISTA.ctrl); N=CL.length;
+TAN=CL.map((p,i)=>{const a=CL[(i-2+N)%N],b=CL[(i+2)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
+// curvatura con segno (positiva = curva a sinistra)
+CURV=TAN.map((t,i)=>{const a=TAN[(i-3+N)%N],b=TAN[(i+3)%N];return (a[0]*b[1]-a[1]*b[0])/6;});
+
+RL=(()=>{const r=racingLine(RL_W); return r.px.map((x,i)=>[x,r.py[i]]);})();
+RL_DS=RL.map((p,i)=>{const q=RL[(i+1)%N]; return Math.hypot(q[0]-p[0],q[1]-p[1]);});   // metri tra un punto e il successivo
+RCURV=RL.map((p,i)=>{const a=RL[(i-3+N)%N], b=RL[(i+3)%N]; const ax=p[0]-a[0],ay=p[1]-a[1],bx=b[0]-p[0],by=b[1]-p[1];
   const la=Math.hypot(ax,ay), lb=Math.hypot(bx,by); return (ax*by-ay*bx)/(la*lb)/((la+lb)/2);});
 
-export let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+minX=1e9; minY=1e9; maxX=-1e9; maxY=-1e9;
 for(const [x,y] of CL){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
-const MARGIN=HALF+KERBW+GRASSW+15; minX-=MARGIN;minY-=MARGIN;maxX+=MARGIN;maxY+=MARGIN;
+minX-=MARGIN;minY-=MARGIN;maxX+=MARGIN;maxY+=MARGIN;
 
 // percorsi riusati sia per la mappa del terreno sia per il disegno a schermo
-export const pathAll=new Path2D(); CL.forEach((p,i)=>i?pathAll.lineTo(p[0],p[1]):pathAll.moveTo(p[0],p[1])); pathAll.closePath();
-export const pathKerb=new Path2D(), pathGravel=new Path2D();
+pathAll=new Path2D(); CL.forEach((p,i)=>i?pathAll.lineTo(p[0],p[1]):pathAll.moveTo(p[0],p[1])); pathAll.closePath();
+pathKerb=new Path2D(); pathGravel=new Path2D();
 { // cordoli dove il raggio di curva è sotto i 90 m, ghiaia all'esterno sotto i 55 m
   const hot=CURV.map(k=>Math.abs(k)>1/90); const ext=hot.map((_,i)=>{for(let k=-6;k<=6;k++) if(hot[(i+k+N)%N]) return true; return false;});
   let on=false;
@@ -95,8 +105,8 @@ export const pathKerb=new Path2D(), pathGravel=new Path2D();
     const cx=CL[i][0]+nx*off, cy=CL[i][1]+ny*off; pathGravel.moveTo(cx+7,cy); pathGravel.arc(cx,cy,7,0,Math.PI*2); }
 }
 // mappa del terreno: colori "codice" disegnati su una tela nascosta, poi convertiti in un array di id
-export const MPX=2, MW=Math.ceil((maxX-minX)*MPX), MH=Math.ceil((maxY-minY)*MPX);
-export const TMAP=new Uint8Array(MW*MH).fill(WALL);
+MW=Math.ceil((maxX-minX)*MPX); MH=Math.ceil((maxY-minY)*MPX);
+TMAP=new Uint8Array(MW*MH).fill(WALL);
 {
   const oc=document.createElement('canvas'); oc.width=MW; oc.height=MH; const o=oc.getContext('2d');
   o.setTransform(MPX,0,0,-MPX,-minX*MPX,maxY*MPX); o.lineJoin='round'; o.lineCap='round';
@@ -111,6 +121,8 @@ export const TMAP=new Uint8Array(MW*MH).fill(WALL);
     if(b>r&&b>gg) TMAP[i]=ASPH; else if(r>110&&gg>110) TMAP[i]=GRAVEL; else if(r>gg) TMAP[i]=KERB; else TMAP[i]=GRASS;
   }
 }
+}
+caricaPista(stato.pista);
 
 export function terrainAt(x,y){
   if(stato.mode!=='pista') return ASPH;

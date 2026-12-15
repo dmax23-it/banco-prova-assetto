@@ -10,8 +10,9 @@ import { N, RL_DS, RCURV } from './pista.js';
      (calcolato all'indietro, dalla curva verso il rettilineo)
    Calcolata sulla traiettoria ideale (vedi pista.js): se la segui, sono velocità vere; se stai a centro pista sono un po' ottimiste.
    ===================================================================== */
-export const VPROF=new Float32Array(N); let A_BRK=8;
+export let VPROF; let A_BRK=8;
 export function computeProfile(){
+  if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface, aLat=0.85*mu*g; A_BRK=0.75*mu*g*(P.abs?1:0.85);
   for(let i=0;i<N;i++){ let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(RCURV[(i+j+N)%N]); k/=13;
     VPROF[i]=Math.min(75,Math.sqrt(aLat/Math.max(k,1e-4))); }

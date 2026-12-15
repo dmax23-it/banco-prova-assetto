@@ -79,7 +79,8 @@ const PAT=makePAT(ctx);
 
 /* Cartelli di frenata: 100, 50 e 25 m prima di ogni curva stretta, sul lato esterno */
 export const BOARDS=[];
-{
+export function nuovaPista2D(){                               // quando si cambia pista: cartelli nuovi, ombreggiatura da rifare
+  BOARDS.length=0; SHADE=null;
   const hot=CURV.map(k=>Math.abs(k)>1/45);
   for(let e=0;e<N;e++){
     if(!hot[e]||hot[(e-1+N)%N]) continue;                    // inizio di una curva
@@ -94,6 +95,8 @@ export const BOARDS=[];
     }
   }
 }
+let SHADE=null;                                               // ombreggiatura 2D, disegnata una volta per pista (drawShade)
+nuovaPista2D();
 
 function arrow(x1,y1,x2,y2,col){
   const ang=Math.atan2(y2-y1,x2-x1), len=Math.hypot(x2-x1,y2-y1); if(len<3) return;
@@ -116,7 +119,6 @@ function drawSpeedLine(){
 }
 
 /* ombreggiatura del terreno per la vista 2D: chiaro dove il pendio guarda la luce (da nord-ovest), scuro dall'altra parte */
-let SHADE=null;
 function drawShade(c){
   if(stato.mode!=='pista') return;
   if(!SHADE){ const PXs=2, w=Math.ceil((maxX-minX)*PXs), h=Math.ceil((maxY-minY)*PXs);
@@ -143,7 +145,7 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true){
   c.strokeStyle='#e9e6df'; c.lineWidth=2*HALF; c.stroke(pathAll);
   c.strokeStyle=P.asph; c.lineWidth=2*HALF-0.5; c.stroke(pathAll);
   // labbro del salto: fascia gialla e nera di traverso, come sulle rampe vere (ultimi 2 m prima dello stacco)
-  { const L=JMP.L0+JMP.Lr, i0=L-2, i1=L, w=1.5;
+  if(JMP){ const L=JMP.L0+JMP.Lr, i0=L-2, i1=L, w=1.5;
     for(let k=0, y0=-HALF+0.4; y0<HALF-0.4-1e-6; k++, y0+=w){ const y1=Math.min(HALF-0.4,y0+w);
       const q=(i,y)=>[CL[i][0]-TAN[i][1]*y, CL[i][1]+TAN[i][0]*y];
       const A=q(i0,y0),B=q(i0,y1),C=q(i1,y1+0.6),D=q(i1,y0+0.6);

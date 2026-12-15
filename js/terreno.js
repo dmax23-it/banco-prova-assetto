@@ -1,5 +1,5 @@
 import { stato } from './stato.js';
-import { CL, TAN } from './pista.js';
+import { PISTA, CL, TAN } from './pista.js';
 
 /* =====================================================================
    TERRENO: altezza del suolo in metri
@@ -7,17 +7,9 @@ import { CL, TAN } from './pista.js';
    - asperità (Hb): onde di 4,4–6,8 m, fino a circa ±10 cm, solo nel tratto ondulato in fondo al rettilineo basso
    Sul piazzale è tutto piatto.
    ===================================================================== */
-const HILLS=[ // [x, y, altezza m, ampiezza m]
-  [138,84, 6.0,30],   // collina sul curvone a destra: salita, cresta, discesa
-  [72,103, 3.0,20],   // dosso nelle esse
-  [56,-44,-3.0,34],   // avvallamento sul rettilineo basso
-];
-/* SALTO sul rettilineo di partenza, subito dopo il traguardo (s = metri di linea centrale dall'arrivo):
-   - da 10 a 24 m: rampa che si fa sempre più ripida, fino al labbro (0,8 m, pendenza 11 %)
-   - dal labbro: discesa lunga 60 m fino a −2,8 m (zona di atterraggio), poi risalita in 40 m, già dentro la curva
-   Nessuna forma va bene a tutte le velocità: più vai forte, più lontano atterri. Questa è disegnata per atterrare
-   morbido fino a ~100 km/h (2–4 m/s di velocità verticale); a 120 è duro, a 140 durissimo (atterri sulla risalita). */
-export const JMP={H:0.8,L0:10,Lr:14,dip:3.6,Ld:60,Lu:40,S1:130,WIN:14,WOUT:26};
+export let JMP=null; let JBOX=null;                        // JMP = la rampa di questa pista, se c'è
+export function caricaTerreno(){ JMP=PISTA.rampa||null; JBOX=null; }
+caricaTerreno();
 function jumpProf(s){
   const {H,L0,Lr,dip,Ld,Lu}=JMP, lip=L0+Lr;
   if(s<L0) return 0;
@@ -28,8 +20,8 @@ function jumpProf(s){
   if(t<Lu) return bot-bot*(1-Math.cos(Math.PI*t/Lu))/2;
   return 0;
 }
-let JBOX=null;
 function HjR(x,y){
+  if(!JMP) return 0;
   if(!JBOX){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; for(let i=0;i<=JMP.S1;i++){x0=Math.min(x0,CL[i][0]);x1=Math.max(x1,CL[i][0]);y0=Math.min(y0,CL[i][1]);y1=Math.max(y1,CL[i][1]);}
     JBOX=[x0-JMP.WOUT,x1+JMP.WOUT,y0-JMP.WOUT,y1+JMP.WOUT]; }
   if(x<JBOX[0]||x>JBOX[1]||y<JBOX[2]||y>JBOX[3]) return 0;
@@ -38,10 +30,11 @@ function HjR(x,y){
   const m=1-smooth(JMP.WIN,JMP.WOUT,lat); if(m<=0) return 0;
   return m*jumpProf(Math.max(0,bj+t));
 }
-const BUMP_A=[98,-41], BUMP_B=[30,-48], BUMP_W=12, BUMP_H=0.07;
-export function HmR(x,y){ let h=HjR(x,y); for(const [cx,cy,a,s] of HILLS){ const d2=(x-cx)**2+(y-cy)**2; h+=a*Math.exp(-d2/(2*s*s)); } return h; }
+export function HmR(x,y){ let h=HjR(x,y); for(const [cx,cy,a,s] of PISTA.colline){ const d2=(x-cx)**2+(y-cy)**2; h+=a*Math.exp(-d2/(2*s*s)); } return h; }
 const smooth=(e0,e1,v)=>{ const t=Math.max(0,Math.min(1,(v-e0)/(e1-e0))); return t*t*(3-2*t); };
 export function HbR(x,y){
+  const O=PISTA.onde; if(!O) return 0;
+  const BUMP_A=O.a, BUMP_B=O.b, BUMP_W=O.larghezza, BUMP_H=O.h;
   const ax=BUMP_B[0]-BUMP_A[0], ay=BUMP_B[1]-BUMP_A[1], l2=ax*ax+ay*ay;
   const t=Math.max(0,Math.min(1,((x-BUMP_A[0])*ax+(y-BUMP_A[1])*ay)/l2));
   const d=Math.hypot(x-(BUMP_A[0]+ax*t),y-(BUMP_A[1]+ay*t));

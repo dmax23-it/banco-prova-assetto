@@ -1,5 +1,6 @@
 import { stato, $ } from './stato.js';
 import { P, DEF } from './parametri.js';
+import { PISTE } from './piste.js';
 import { AE, AU, VIB } from './audio.js';
 import { showF, showV, showG, showA } from './vista2d.js';
 
@@ -20,12 +21,13 @@ export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(lis
 
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
 let lastT=0, lastTimer=0;
-function snapshot(){ return {P:{...P},ui:{view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
+function snapshot(){ return {P:{...P},ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
   showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,vol:AU.vol,vib:$('vib').checked,vibF:VIB.forza,engine:AE.engine,cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
 export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
 export function loadLast(){
   let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
   Object.assign(P,pickP(v.P)); const u=v.ui||{};
+  if(PISTE[u.pista]) stato.pista=u.pista;                      // la monta main.js all'avvio
   if(['ibrida','plastico','2d'].includes(u.view)) stato.view=u.view;
   for(const [id,k] of [['warnS','warn'],['zoomS','zoom'],['suspX','susp'],['wheelS','wheels']]) if(u[k]!=null) $(id).value=u[k];
   for(const [el,k] of [[showF,'showF'],[showV,'showV'],[showG,'showG'],[showA,'showA']]) if(typeof u[k]==='boolean') el.checked=u[k];

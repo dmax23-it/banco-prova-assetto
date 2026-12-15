@@ -10,7 +10,9 @@ export const lap={active:false,t0:0,prog:0,valid:true,splits:[],setup:1,mixed:fa
 
 export const laps=[];
 
-export const SECT=[Math.round(N/3),Math.round(2*N/3)];
+export let SECT;
+export function ricalcolaSettori(){ SECT=[Math.round(N/3),Math.round(2*N/3)]; }
+ricalcolaSettori();
 export function lapProgress(prev,now){
   let dlt=now-prev;
   const wrappedFwd=dlt<-N/2, wrappedBack=dlt>N/2;

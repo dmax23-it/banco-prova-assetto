@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.js';      // Three.js r187, copia locale: il 3D funziona anche senza internet
 import { stato, G3, $, ganci } from './stato.js';
 import { P, CAR } from './parametri.js';
-import { WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
+import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
 import { car, tel, skids } from './fisica.js';
@@ -18,16 +18,25 @@ const tmapAt=(x,y)=>{const ix=((x-minX)*MPX)|0, iy=((maxY-y)*MPX)|0; return (ix<
 const CODA=4;      // punti per ogni scintilla 3D
 function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }   // casuale ma ripetibile
 
-export function init3D(){
+export function init3D(){                  // una volta sola: accende la scheda video, poi monta la scena
   if(G3.tried) return G3.ok; G3.tried=true;
-  const glc=document.getElementById('gl');
+  let R; try{ R=new T.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true}); }catch(e){ return false; }
+  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;   // bordi d'ombra sfumati
+  montaScena(R); return true;
+}
+/* Cambio pista: butto la scena vecchia e ne monto una nuova. La memoria della scheda video non si libera da sola:
+   forme, materiali e texture vanno restituiti uno per uno con dispose(). */
+export function ricostruisci3D(){
+  if(!G3.ok) return;
+  G3.S.traverse(o=>{ if(o.geometry) o.geometry.dispose(); for(const m of [].concat(o.material||[])){ if(m.map) m.map.dispose(); m.dispose(); } if(o.isInstancedMesh||o.isLight) o.dispose(); });
+  montaScena(G3.R); size3D();
+}
+function montaScena(R){
   /* COLORI. I codici come 0x2f6fd0 sono "sRGB": numeri pensati per l'occhio, non proporzionali alla luce. I conti della luce
      vogliono numeri "lineari" (doppio = doppia luce). Three.js converte da solo i codici esadecimali; resta da dirgli:
      - quali texture contengono colori da convertire (SRGBColorSpace);
      - quali numeri sono già lineari e non vanno toccati (LIN): le tinte delle due luci. */
   const LC=h=>new T.Color(h), LIN=h=>new T.Color().setHex(h,T.LinearSRGBColorSpace);
-  let R; try{ R=new T.WebGLRenderer({canvas:glc,antialias:true}); }catch(e){ return false; }
-  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;   // bordi d'ombra sfumati
   const S=new T.Scene(); S.background=LC(0x58abe2);
   const C=new T.PerspectiveCamera(32,1,1,4000);
   /* LUCI, in unità fisiche: una superficie opaca sparge la luce in tutte le direzioni e verso l'occhio ne torna 1/π.
@@ -37,8 +46,8 @@ export function init3D(){
   sun.shadow.bias=-0.0005; S.add(sun); S.add(sun.target);
 
   // ---- il plastico: la pista viene dipinta (stesso disegno della vista 2D) su una texture
-  // tela quadrata 2048×2048 (potenza di 2: la scheda video può farne le versioni ridotte e da lontano non "sfarfalla")
-  const bw=maxX-minX, bh=maxY-minY, cx=(minX+maxX)/2, cy=(minY+maxY)/2, TS=2048, PX=TS/Math.max(bw,bh);
+  // tela quadrata, 2048×2048 o più (PISTA.tela: potenza di 2: la scheda video può farne le versioni ridotte e da lontano non "sfarfalla")
+  const bw=maxX-minX, bh=maxY-minY, cx=(minX+maxX)/2, cy=(minY+maxY)/2, TS=PISTA.tela, PX=TS/Math.max(bw,bh);
   const tc=document.createElement('canvas'); tc.width=TS; tc.height=TS;
   const t2=tc.getContext('2d'), P3=makePAT(t2);
   P3.gravel=tile(128,6,(x,n)=>{x.fillStyle='#d2bd92';x.fillRect(0,0,n,n); speck(x,1400,n,['#c4ae83','#ddc9a1','#bfa77c'],1);},t2);
@@ -47,8 +56,8 @@ export function init3D(){
   drawTrack(t2,P3,c=>c.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX),false);
   const tex=new T.CanvasTexture(tc); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
   tex.repeat.set(bw*PX/TS,bh*PX/TS); tex.offset.set(0,1-bh*PX/TS);   // uso solo la parte di tela con la pista
-  // terreno: una griglia di punti ogni ~1 m, sollevata all'altezza del suolo (colline + asperità)
-  const gg=new T.PlaneGeometry(bw,bh,Math.round(bw/1.1),Math.round(bh/1.1)), gpa=gg.attributes.position;
+  // terreno: una griglia di punti ogni ~1 m (PISTA.maglia), sollevata all'altezza del suolo (colline + asperità)
+  const gg=new T.PlaneGeometry(bw,bh,Math.round(bw/PISTA.maglia),Math.round(bh/PISTA.maglia)), gpa=gg.attributes.position;
   let minH=0; for(let k=0;k<gpa.count;k++){ const h=HmR(cx+gpa.getX(k),cy+gpa.getY(k))+HbR(cx+gpa.getX(k),cy+gpa.getY(k)); gpa.setZ(k,h); minH=Math.min(minH,h); }
   gg.computeVertexNormals();
   const ground=new T.Mesh(gg,new T.MeshLambertMaterial({map:tex}));
@@ -94,7 +103,7 @@ export function init3D(){
 
   // ---- alberi fuori pista (posizioni casuali ma sempre uguali)
   const r2=rnd(42), trees=[];
-  for(let k=0;k<9000 && trees.length<420;k++){
+  for(let k=0;k<9000 && trees.length<PISTA.alberi;k++){
     const x=minX+r2()*bw, y=minY+r2()*bh; if(tmapAt(x,y)!==WALL) continue;
     let ok=true; for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]) if(tmapAt(x+dx,y+dy)!==WALL) ok=false;
     if(ok) trees.push([x,y,1.0+r2()*1.1,r2()]);
@@ -195,7 +204,6 @@ export function init3D(){
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
     G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; };
   Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,sk2,sktex,skDrawn:0,skT:0,cx,cy,bw,bh,ground,base});
-  return true;
 }
 
 function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null){
