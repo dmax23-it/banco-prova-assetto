@@ -330,14 +330,18 @@ function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,
 
 /* SEGNI A TERRA: ogni tratto si ricorda quanto strisciava la gomma (0–1) e da lì prende il suo nero.
    Curva al limite = velo leggero; traverso = grigio deciso; inchiodata e freno a mano = quasi nero e un po' più largo.
-   Dieci gradini di nero: un tratto di penna per gradino invece di uno per segno, altrimenti il 2D rallenta. */
+   Venti gradini di nero: un tratto di penna per gradino invece di uno per segno, altrimenti il 2D rallenta. Ruote davanti e dietro
+   separate: in frenata passano sullo stesso punto e i due neri devono sommarsi sempre, non solo quando capitano in gradini diversi.
+   Ogni segno: [x0,y0, x1,y1, quanto striscia alla fine del tratto, ruota, quanto strisciava all'inizio] */
+export const neroSegno=s=>0.07+0.80*s**1.3;            // esponente >1: più distanza tra un traverso e una ruota bloccata
 export function tracciaSegni(c,da,rgb){
-  const fasce=Array.from({length:10},()=>null);
-  for(let i=da;i<skids.length;i++){ const k=skids[i], f=Math.min(9,k[4]*10|0); (fasce[f]=fasce[f]||new Path2D()).moveTo(k[0],k[1]); fasce[f].lineTo(k[2],k[3]); }
+  const fasce=Array.from({length:40},()=>null);
+  for(let i=da;i<skids.length;i++){ const k=skids[i], f=Math.min(19,k[4]*20|0)+(k[5]>1?20:0); (fasce[f]=fasce[f]||new Path2D()).moveTo(k[0],k[1]); fasce[f].lineTo(k[2],k[3]); }
   c.lineCap='butt';                                  // "round" farebbe un puntino scuro a ogni giunzione tra tratti semitrasparenti
-  fasce.forEach((p,f)=>{ if(!p) return; const s=(f+0.5)/10; c.strokeStyle=`rgba(${rgb},${(0.10+0.72*s).toFixed(3)})`; c.lineWidth=0.17+0.09*s; c.stroke(p); });
+  fasce.forEach((p,f)=>{ if(!p) return; const s=(f%20+0.5)/20; c.strokeStyle=`rgba(${rgb},${neroSegno(s).toFixed(3)})`; c.lineWidth=0.17+0.09*s; c.stroke(p); });
   c.lineCap='round';
 }
+const sfuma=[0,0,0,0];                                // quanto sta segnando ogni ruota, smussato lungo la strada
 export function addSkids(){
   const t=tel; if(!t.out) return;
   const c=Math.cos(car.h), s=Math.sin(car.h);
@@ -346,10 +350,13 @@ export function addSkids(){
   if(stato.prevW && Math.hypot(car.vx,car.vy)>2){
     const d=now.map((w,i)=>Math.hypot(w[0]-stato.prevW[i][0],w[1]-stato.prevW[i][1]));
     if(Math.max(...d)<0.4) return;                     // tratti di almeno 40 cm: meno roba da ridisegnare, stesso risultato
-    t.out.forEach((o,i)=>{ const s=o.slit*Math.min(1,o.Fz/(P.mass*g*0.12))*(o.terr>1?0.6:1);      // ruota scarica o fuori dall'asfalto: segno più leggero
-      if(s>0.04 && d[i]<3) skids.push([stato.prevW[i][0],stato.prevW[i][1],now[i][0],now[i][1],s]); });
+    t.out.forEach((o,i)=>{ const era=sfuma[i], vero=o.slit*Math.min(1,o.Fz/(P.mass*g*0.12))*(o.terr>1?0.6:1);      // ruota scarica o fuori dall'asfalto: segno più leggero
+      if(d[i]>=3){ sfuma[i]=0; return; }               // auto riposizionata: nessun tratto
+      const s=sfuma[i]=era+(vero-era)*(1-Math.exp(-d[i]/1.2));   // il nero sale e scende in ~1 m: niente trattini isolati né attacchi a gradino
+      if(Math.max(s,era)>0.05) skids.push([stato.prevW[i][0],stato.prevW[i][1],now[i][0],now[i][1],s,i,era]); });
     if(skids.length>8000){ skids.splice(0,1000); stato.skVia+=1000; }
   }
+  if(!stato.prevW) sfuma.fill(0);                    // auto appena riposizionata: gomme pulite
   stato.prevW=now;
 }
 let hitVisto=-9, hitT=-9, hitL=0;

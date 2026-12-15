@@ -21,7 +21,7 @@ async def main():
                                 ('freno 40%', {}, {'brake': .4}, 100), ('freno 70%', {}, {'brake': .7}, 100), ('inchiodata con ABS', {}, {'brake': 1}, 100), ('inchiodata senza ABS', {'abs': 0}, {'brake': 1}, 100), ('freno a mano', {}, {'hand': 1, 'left': .5}, 80)]:
             r = await pg.evaluate(JS, [o, i, kmh, 1.6]); x = np.array(r['x']); rms = float(x.std()) if len(x) else 0
             f = np.abs(np.fft.rfft(x*np.hanning(len(x)))) if rms else [0]; q = np.fft.rfftfreq(len(x), 1/sr) if rms else [0]; m = (q > 350) & (q < 1300) if rms else None
-            hz = int(q[m][np.argmax(f[m])]) if rms > 1e-4 else 0; V[nome] = (rms, r['nero'])
+            hz = int(q[m][np.argmax(f[m])]) if rms > 1e-4 else 0; V[nome] = (max(0, rms-.015), r['nero'])   # sotto 0,015 sono solo gli scoppiettii del motore in rilascio
             print(f"{nome:22} slittamento {r['sl']:.2f}  stridio {r['q']:.2f}  volume {rms:.4f}  nota {hz:4} Hz  cupo {r['cu']:.2f}  nero {r['nero']:.2f}  ({r['tratti']} tratti)")
         def cresce(n, j): v = [V[a][j] for a in n]; return all(b >= a*0.9-1e-3 for a, b in zip(v, v[1:])) and v[-1] > v[0]
         C = ['curva dolce 25%', 'curva 45%', 'curva 70%', 'curva 100%']; F = ['freno 40%', 'freno 70%', 'inchiodata con ABS', 'inchiodata senza ABS']

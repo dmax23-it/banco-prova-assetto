@@ -95,3 +95,13 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Curvone** con cunette (±8,5 cm) e 28 buche (8–12 cm); poi tre conche da 38, 46 e 54 cm.
 - **Terra battuta** (166 m): grip 72%, picco a un angolo doppio, strisciamento 98%. Tre cursori visibili.
 - Non fatto: polvere, sobbalzi propri della terra, giunzione asfalto/terra più morbida.
+
+## Telefono, suoni, segni a terra, linea e tamponi (15 dicembre 2026)
+- **Telefono in orizzontale**: gioco a tutto schermo, tasti interi, regolazioni in un cassetto. Il gioco è su GitHub Pages.
+- **Fruscio**: era il vento sintetico (a 130 km/h oltre il doppio degli acuti del motore). Ora di serie è spento, con un cursore.
+  Ridotto anche il soffio di aspirazione in rilascio. Audio fissato a 48.000 campioni: con certe cuffie cambiava suono.
+- **Stridio e segni a terra progressivi**, comandati dallo stesso valore di slittamento. In 3D i segni erano sfocati e dopo
+  5.000 tratti non ne comparivano più: ora sono nastrini nitidi, 12.000 tratti.
+- **Limitatore**: con le ruote motrici in aria e il gas aperto i giri salgono a 7.200 e il motore scoppietta 13 volte al secondo.
+- **Linea sulla pista** solo vicino alla staccata (voce 11), con anticipo regolabile; si può rimettere sempre visibile.
+- **Tamponi** (voce 2): corsa, lunghezza e rigidezza per assale. Di serie l'auto si comporta come prima; non dipendono più dalle molle.

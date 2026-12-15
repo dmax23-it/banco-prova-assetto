@@ -7,7 +7,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 |---|---|---|---|---|---|
 | 0 | Dividere `index.html` in moduli | Struttura | prima di tutto in Claude Code, senza cambiare comportamento (test uguali prima e dopo) | Alta | Fatto (15 dic 2026) |
 | 1 | Contatore prestazioni nascosto | Strumenti | fps, ms di fisica, audio e disegno, tasto P; legge anche la scheda video | Alta | Fatto (15 dic 2026) |
-| 2 | Tamponi di fine corsa realistici | Fisica | corsa in compressione, lunghezza del tampone (mm), rigidezza (N/mm), anteriore e posteriore separati | Alta | Da fare |
+| 2 | Tamponi di fine corsa realistici | Fisica | corsa in compressione, lunghezza del tampone (mm), rigidezza (N/mm), anteriore e posteriore separati | Alta | Fatto (15 dic 2026) |
 | 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | il terreno è il 60% del costo della fisica | Media | Da fare |
 | 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici | Media | Da fare |
 | 5 | Camber | Fisica | statico per assale e variazione col rollio; effetto su forza laterale e impronta | Media | Da fare |
@@ -16,7 +16,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 8 | Cambio manuale | Guida | tasti e levette del controller; automatico selezionabile. Richiede marce vere nella fisica | Media | Da fare |
 | 9 | Regolazioni del cambio | Auto | numero di marce, rapporti, rapporto finale, tempo di cambiata, limitatore | Media | Da fare |
 | 10 | Marcia consigliata in curva | Aiuti | stile Gran Turismo | Media | Da fare |
-| 11 | Traiettoria e frenata solo all'avvicinarsi della staccata | Aiuti | stile Gran Turismo, non su tutta la pista | Alta | Da fare |
+| 11 | Traiettoria e frenata solo all'avvicinarsi della staccata | Aiuti | stile Gran Turismo, non su tutta la pista | Alta | Fatto (15 dic 2026) |
 | 12 | Effetti grafici 3D low poly | Grafica | riflessi sulla carrozzeria, tone mapping, occlusione ambientale, bagliore; misurare il costo col contatore. Three.js è già alla 187 | Bassa | Da fare |
 | 13 | Tratto ondulato più profondo | Pista | per far grattare il pianale anche sui dossi | Bassa | Da fare |
 | 14 | Rilievo più visibile nel plastico | Grafica | esagerare le altezze solo nella vista plastico | Bassa | Da fare |

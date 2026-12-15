@@ -52,7 +52,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `terreno.js` | altezze: colline, salto e dossi (`HmR`, `JMP`), tratto ondulato, cunette, buche e avvallamenti (`HbR`, `rilievo`), `Hm`/`Hb`/`Hall` |
 | `cronometro.js` | giri, settori, fantasma |
 | `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
-| `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState` |
+| `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState`, `aggiornaLinea` (quando mostrare la linea sulla pista) |
 | `audio.js` | marce virtuali (⚠️ solo suono e telemetria: **la fisica non ha marce**), `makeEngineModel` (motore a guide d'onda), motore registrato (`snd/`), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), `audioInit`, `audioUpdate`, vibrazione |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
@@ -83,7 +83,8 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
    quota `car.z`, velocità verticale `car.vz` (pendenza del tratto appena percorso). In volo nessuna gomma
    tocca. All'atterraggio la velocità verticale relativa va tutta nelle sospensioni.
 3. **Carichi.** Statico + trasferimento longitudinale e laterale (molle, barre, ammortizzatori, peso
-   `wtScale`) + scuotimento verticale. **Tampone** oltre il 72% dell'altezza da terra (progressivo).
+   `wtScale`) + scuotimento verticale. **Tampone** di gomma negli ultimi millimetri di corsa (`tampone()`:
+   corsa `trav`, lunghezza `bsL`, rigidezza `bsK`, per assale), poi metallo contro metallo.
    **Pianale**: contatto duro per assale quando la compressione supera l'altezza da terra → spinge su la
    scocca, frena (attrito 0,45), toglie carico alle gomme. Carico per gomma limitato a 4× quello statico.
 4. **Gomme.** Curva personalizzata (`tyre()`): sale a quarto di seno fino al picco (`tPeak` gradi di deriva),
@@ -123,7 +124,13 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `salto_per_velocita.py` | salto a velocità fisse 50–170 km/h: volo, altezza, atterraggio, picco g | morbido fino a ~100 km/h, duro a 120, durissimo a 140 |
 | `salto_forme_a_confronto.py '<json>'` | prova forme alternative del salto (`JMP`) senza toccare il codice | |
 | `pianale_e_tamponi.py` | tempo sul tampone, sul pianale, dove, energia persa, a 25/15/10 cm | 25 cm: pianale mai; 10 cm: pianale al salto, 11 botte sui tamponi |
-| `auto_giri_e_stridio.py` | giri delle 3 auto + distribuzione del volume dello stridio | vecchio stridio 26–36 salti "acceso/spento" per giro, nuovo 0–2 |
+| `auto_giri_e_stridio.py` | giri delle 3 auto + distribuzione del volume dello stridio (la formula dello stridio dentro al test è quella vecchia: per quella attuale usare `stridio_e_segni.py`) | giri delle 3 auto |
+| `stridio_e_segni.py` | stridio e nero dei segni crescono con lo slittamento | `A POSTO`; nero 0,2 in curva dolce → 0,67 inchiodata con ABS → 0,93 senza |
+| `limitatore.py` | col gas aperto in volo i giri vanno al limitatore | `A POSTO`, 13 colpi al secondo |
+| `linea_staccata.py` | la linea compare solo prima delle staccate | `A POSTO`, 3 volte a giro, visibile il 47–49% del tempo |
+| `tamponi.py` | forza dei tamponi, effetto di corsa, lunghezza, rigidezza, assetti vecchi | `A POSTO` |
+| `telefono.py [indirizzo]` | 4 misure di telefono, orizzontale e verticale (Chrome, non Safari) | `A POSTO` |
+| `screenshot_segni_e_linea.py` | foto di segni a terra, linea e pannello | da guardare |
 | `auto_risposta_sterzo.py` | risposta allo sterzo delle 3 auto (velocità di imbardata, g laterali) | corta +22%, lunga −15% rispetto alla classica |
 | `stile_arcade_vs_simulazione.py` | deriva, testacoda, g laterali con i due stili | |
 | `salvataggi_auto_e_assetti.py` | salva/carica auto e assetti, incroci, ricarica pagina, esporta | |
@@ -144,6 +151,12 @@ avanza a mano con `__sim.step(1/240)`, `__sim.updateCam(dt)`, `__sim.updateSpark
 
 Numeri che oscillano da soli: i colpi dei cordoli sono casuali, quindi il terzo giro esce 36,9 o 37,0 s e i clic
 dell'audio vanno da 0 a 4 anche senza toccare nulla. Per sapere se la fisica è cambiata usare `confronto_esatto.py`.
+
+### Slittamento: un numero solo per suono e segni a terra
+
+`slittamento()` in `fisica.js` dà a ogni ruota un valore da 0 (aderisce) a 1 (bloccata), in `tel.out[i].slit`. Non entra nella
+guida: lo leggono lo stridio (`audio.js`: più sale, più il suono è forte, grave e ruvido) e i segni (`neroSegno()` in `vista2d.js`).
+Nella vista 3D i segni sono nastrini appoggiati al terreno, non più una texture. L'audio gira sempre a 48.000 campioni al secondo.
 
 ### Colpi sotto l'auto: dalla fisica al suono e alle scintille
 
@@ -167,8 +180,6 @@ di sicurezza.
 - **Niente marce nella fisica.** La spinta è `min(potenza/velocità, potenza·40)`; le marce sono finte, solo
   per suono e telemetria. Il cambio manuale (lista, voci 7–10) richiede un vero modello di trasmissione.
 - **Gomma rigida in verticale e ruota senza massa**: i dossi veloci colpiscono più duro che nella realtà.
-- **Tamponi semplificati**: entrano a una percentuale dell'altezza da terra e la loro durezza dipende dalle molle.
-  Da rifare con corsa, lunghezza e rigidezza vere (lista, voce 2).
 - **Terreno costoso**: è il 60% del costo della fisica (il salto cerca il punto più vicino tra 130). Una mappa
   delle altezze precalcolata dimezza il costo (lista, voce 3).
 - **Audio nel processo principale** (`ScriptProcessorNode`, deprecato) e motore fisico calcolato campione

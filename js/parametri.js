@@ -30,7 +30,7 @@ export function tampone(x,L,K){ if(x<=0) return 0;
   return K*x*(1+1.4*Math.min(x,L)/L)+(x>L?METALLO*(x-L):0); }
 export const inizioTampone=s=>Math.max(0,P['trav'+s]-P['bsL'+s]);          // compressione a cui la ruota incontra il tampone (s = F o R)
 /* cosa succede prima comprimendo la sospensione: il tampone o la pancia dell'auto sull'asfalto? */
-const primo=s=>{ const t=inizioTampone(s); return t<P.clr?'tampone da '+Math.round(t*1000):'prima tocca la pancia'; };
+const primo=s=>{ const t=inizioTampone(s); return t<P.clr?'tampone dopo '+Math.round(t*1000)+' mm':'prima tocca la pancia'; };
 
 export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, passo, formato, gruppo]
   ['muF','Grip anteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
@@ -50,8 +50,8 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['dampF','Ammortizzatori ant.',500,9000,100,v=>v+' N·s/m',1],
   ['dampR','Ammortizzatori post.',500,9000,100,v=>v+' N·s/m',1],
   ['clr','Altezza da terra',0.08,0.35,0.01,v=>Math.round(v*100)+' cm',1],
-  ['travF','Corsa in compressione ant.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('F'),8],
-  ['travR','Corsa in compressione post.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('R'),8],
+  ['travF','Corsa ant.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('F'),8],
+  ['travR','Corsa post.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('R'),8],
   ['bsLF','Lunghezza tampone ant.',0.01,0.12,0.005,v=>Math.round(v*1000)+' mm',8],
   ['bsLR','Lunghezza tampone post.',0.01,0.12,0.005,v=>Math.round(v*1000)+' mm',8],
   ['bsKF','Rigidezza tampone ant.',20000,400000,5000,v=>Math.round(v/1000)+' N/mm',8],
