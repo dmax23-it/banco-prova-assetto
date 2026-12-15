@@ -249,8 +249,7 @@ export function draw(){
   else { ctx.fillStyle=light?'#cfdbe4':P.surface<0.9?'#23262c':'#2b2d31'; ctx.fillRect(0,0,stato.W,stato.H); drawPlaza(light); }
   if(stato.mode==='pista' && light){ ctx.setTransform(DPR,0,0,DPR,0,0); ctx.fillStyle='rgba(225,238,248,.35)'; ctx.fillRect(0,0,stato.W,stato.H); }
   // segni a terra
-  worldT(); ctx.strokeStyle=light?'rgba(60,70,80,.45)':'rgba(8,8,10,.55)'; ctx.lineWidth=0.22; ctx.lineCap='round';
-  ctx.beginPath(); for(const k of skids){ctx.moveTo(k[0],k[1]); ctx.lineTo(k[2],k[3]);} ctx.stroke();
+  worldT(); tracciaSegni(ctx,0,light?'60,70,80':'8,8,10');
   ctx.setTransform(DPR,0,0,DPR,0,0);
 
   const t=tel; if(!t.out) return;
@@ -329,15 +328,27 @@ function drawMinimap(){
 }
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
-/* segni a terra: quando una ruota è oltre il 97% del grip o pattina */
+/* SEGNI A TERRA: ogni tratto si ricorda quanto strisciava la gomma (0–1) e da lì prende il suo nero.
+   Curva al limite = velo leggero; traverso = grigio deciso; inchiodata e freno a mano = quasi nero e un po' più largo.
+   Dieci gradini di nero: un tratto di penna per gradino invece di uno per segno, altrimenti il 2D rallenta. */
+export function tracciaSegni(c,da,rgb){
+  const fasce=Array.from({length:10},()=>null);
+  for(let i=da;i<skids.length;i++){ const k=skids[i], f=Math.min(9,k[4]*10|0); (fasce[f]=fasce[f]||new Path2D()).moveTo(k[0],k[1]); fasce[f].lineTo(k[2],k[3]); }
+  c.lineCap='butt';                                  // "round" farebbe un puntino scuro a ogni giunzione tra tratti semitrasparenti
+  fasce.forEach((p,f)=>{ if(!p) return; const s=(f+0.5)/10; c.strokeStyle=`rgba(${rgb},${(0.10+0.72*s).toFixed(3)})`; c.lineWidth=0.17+0.09*s; c.stroke(p); });
+  c.lineCap='round';
+}
 export function addSkids(){
   const t=tel; if(!t.out) return;
   const c=Math.cos(car.h), s=Math.sin(car.h);
   const loc=[[t.a,stato.T/2],[t.a,-stato.T/2],[-t.b,stato.T/2],[-t.b,-stato.T/2]];
   const now=loc.map(([x,y])=>[car.x+x*c-y*s, car.y+x*s+y*c]);
   if(stato.prevW && Math.hypot(car.vx,car.vy)>2){
-    t.out.forEach((o,i)=>{ if((o.use>0.97||o.spin) && Math.hypot(now[i][0]-stato.prevW[i][0],now[i][1]-stato.prevW[i][1])<2) skids.push([stato.prevW[i][0],stato.prevW[i][1],now[i][0],now[i][1]]); });
-    if(skids.length>5000) skids.splice(0,skids.length-5000);
+    const d=now.map((w,i)=>Math.hypot(w[0]-stato.prevW[i][0],w[1]-stato.prevW[i][1]));
+    if(Math.max(...d)<0.4) return;                     // tratti di almeno 40 cm: meno roba da ridisegnare, stesso risultato
+    t.out.forEach((o,i)=>{ const s=o.slit*Math.min(1,o.Fz/(P.mass*g*0.12))*(o.terr>1?0.6:1);      // ruota scarica o fuori dall'asfalto: segno più leggero
+      if(s>0.04 && d[i]<3) skids.push([stato.prevW[i][0],stato.prevW[i][1],now[i][0],now[i][1],s]); });
+    if(skids.length>8000){ skids.splice(0,1000); stato.skVia+=1000; }
   }
   stato.prevW=now;
 }

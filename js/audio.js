@@ -8,7 +8,19 @@ import { tel, input, EV } from './fisica.js';
    ===================================================================== */
 const GTOP=[12,20,28,37,47,62];            // velocità (m/s) a 7000 giri in ogni marcia
 
+/* RUOTE LIBERE: quando le ruote motrici non toccano (salto, dosso preso forte) il motore non deve più spingere l'auto,
+   deve solo far girare sé stesso e le ruote: col gas aperto sale in un quarto di secondo e sbatte sul LIMITATORE.
+   Il limitatore è la centralina che toglie la scintilla oltre i giri massimi: il motore cala un attimo, la scintilla torna,
+   risale, la ritoglie... 13 volte al secondo. La benzina non bruciata scoppia nello scarico: pa pa pa pa. */
+const GMAX=7200, SALITA=14000, DISCESA=3500;          // giri massimi; giri al secondo guadagnati a vuoto col gas, persi senza
+let vuoto=0;                                          // da quanto tempo le ruote motrici sono scariche
 export function updateGear(dt){
+  const motrici=tel.out?tel.out.filter((o,i)=>P.drive==='fwd'?i<2:P.drive==='rwd'?i>1:true):[];
+  vuoto=motrici.length&&motrici.every(o=>o.Fz<1)?vuoto+dt:0;
+  if(vuoto>0.03){                                     // 3 centesimi: un sobbalzo da cordolo non basta
+    stato.rpm=input.gas>0.05?Math.min(GMAX,stato.rpm+SALITA*input.gas*dt):Math.max(1200,stato.rpm-DISCESA*dt);
+    AE.lim=input.gas>0.05&&stato.rpm>=GMAX?1:0; return; }   // in volo non si cambia marcia
+  AE.lim=0;
   const v=Math.abs(tel.vx||0), rear=tel.out?Math.max(...tel.out.map(o=>o.spin?1:0)):0;
   if((tel.vx||0)<-0.5){ stato.gear=-1; }
   else { if(stato.gear<1) stato.gear=1;
@@ -30,8 +42,8 @@ export function updateGear(dt){
    - col gas aperto scoppi forti e aspirazione che soffia; in rilascio scoppi deboli e qualche scoppiettio
    Il suono è calcolato campione per campione (ScriptProcessor) leggendo i valori di AE, aggiornati dal gioco.
    ===================================================================== */
-export const AE={engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slPitch:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
-export const AU={ctx:null,on:false,want:true,vol:0.8,rec:null,model:null};
+export const AE={engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slCupo:0,lim:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
+export const AU={ctx:null,on:false,want:true,vol:0.8,vento:0,rec:null,model:null};
 /* Modello fisico del motore: porting di Antonio-R1/engine-sound-generator (MIT, © 2021-2022 Antonio-R1),
    basato su Baldan et al., "Physically informed car engine sound synthesis for virtual and augmented environments".
    Ogni tubo è una "guida d'onda": due linee di ritardo (onda che va e onda che torna) con riflessioni alle estremità.
@@ -65,7 +77,7 @@ function makeEngineModel(sr, opt){
         ign=(x,t)=>(x>0&&x<t)?0.71*Math.sin(Math.PI*x/t)**2:0;
   return function step(rpm,load){
     let noise=lpIn(2*Math.random()-1); if(rpm<25) noise=0;
-    noise*=0.35+0.65*load;
+    noise*=0.06+0.94*load;                            // farfalla chiusa = passa pochissima aria = quasi niente soffio
     const crank=lpCrank(0.25*Math.random());
     let block=0, intake=0, pipeIn=0;
     for(let i=0;i<o.cylinders;i++){ const C=cyl[i], x=(rev+i*(inv+crank))%1;
@@ -123,7 +135,7 @@ function recUpdate(){
     r.s.playbackRate.setTargetAtTime(f/REC_F0[k],now,0.03);
   });
   // carico: col gas il suono è pieno e brillante, in rilascio più cupo e basso
-  const load=AE.shift>0?0:input.gas;
+  const load=AE.shift>0||(AE.lim&&now*13%1<0.5)?0:input.gas;
   AU.recLP.frequency.setTargetAtTime(700+5200*load+stato.rpm*0.25,now,0.05);
   AU.recG.gain.setTargetAtTime(use?(0.46+0.54*load)*MIX.rec:0,now,0.05);
 }
@@ -136,7 +148,7 @@ function recLabel(){
    I suoni continui (motore, gomme, vento, cordoli) insieme restano sotto ~0,45: il resto è spazio LIBERO per i colpi.
    Così un botto si sente perché è davvero più forte del motore, senza abbassare il motore quando arriva
    e senza tagliare le creste (un suono tagliato perde proprio l'attacco, cioè la parte che fa "botta"). */
-const MIX={ fis:0.16, syn:0.21, rec:0.26, stridio:0.075, vento:0.38, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085,
+const MIX={ fis:0.16, syn:0.21, rec:0.26, stridio:0.07, limite:0.30, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085,
   fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
 /* FONDOCORSA: la gomma del tampone. Corpo basso e breve + "toc" medio, che cresce col livello: un colpo forte non è solo
    più alto di volume, è anche più secco e brillante. Il toc serve anche alle casse piccole, che sotto i 150 Hz sono mute. */
@@ -155,12 +167,14 @@ const sicuro=x=>{ const a=Math.abs(x); return a<=0.8?x:Math.sign(x)*(0.8+0.2*Mat
 function audioInit(){
   if(AU.ctx) return true;
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
-  const c=new AC(); AU.ctx=c; const sr=c.sampleRate;
+  /* sempre 48000 campioni al secondo: i filtri qui sotto sono tarati su quel passo. Le cuffie Bluetooth col microfono aperto ne usano 24000,
+     e senza questa riga lo stesso gioco suonava diverso (stridio 4 volte più basso). Alla conversione pensa il browser */
+  let c; try{ c=new AC({sampleRate:48000}); }catch(_){ c=new AC(); } AU.ctx=c; const sr=c.sampleRate;
   const node=c.createScriptProcessor(2048,0,1);
   AU.ctx=c; buildModel();
   const CYL=[1,0.92,1.06,0.96];                  // ogni cilindro è un po' diverso
   let rpmS=900, fp=0, cyl=0, pulses=[], pops=[];
-  let sqPh=0, sqF=800, rough=1, roughS=1, roughN=0, r1=0, r2=0, slS=0;
+  let sqPh=0, sqF=800, rough=1, roughS=1, roughN=0, r1=0, r2=0, slS=0, cuS=0, liPh=0.999, taglio=false, paT=9;
   let pP=0, pN=0, hpX=0, hpY=0;
   let colpi=[], cN=0, scS=0, rs=[[0,0],[0,0],[0,0]], crk=0;
   const RS=[[1900,0.986],[3300,0.982],[5200,0.978]].map(([f,r])=>[2*r*Math.cos(2*Math.PI*f/sr),r*r]);   // tre risonanze metalliche
@@ -175,8 +189,10 @@ function audioInit(){
     if(AE.hit>0){ colpi.push([voceLamiera,AE.hit,MIX.sottoscocca[AE.hit],0]); AE.hit=0; }
     if(colpi.length>6) colpi=colpi.filter(v=>v[3]>sr*0.15);
     for(let i=0;i<n;i++){
-      rpmS+=(AE.rpm-rpmS)*0.0015;
-      gasS+=(AE.gas*(AE.shift>0?0:1)-gasS)*0.003;
+      // ---- limitatore: 13 volte al secondo mezzo ciclo senza scintilla, e ogni taglio è uno scoppio nello scarico
+      if(AE.lim){ liPh+=13/sr; if(liPh>=1){ liPh-=1; paT=0; } taglio=liPh<0.5; } else { liPh=0.999; taglio=false; }
+      rpmS+=(AE.rpm*(taglio?0.94:1)-rpmS)*0.0015;
+      gasS+=(AE.gas*(AE.shift>0||taglio?0:1)-gasS)*0.003;
       shiftS+=((AE.shift>0?1:0)-shiftS)*0.004;
       const load=gasS, over=Math.max(0,(rpmS-2200)/4800)*(1-load);
       // ---- scoppi
@@ -205,16 +221,20 @@ function audioInit(){
       }
       e*=AE.engine==='phys'?MIX.fis:MIX.syn;         // solo volume, nessun taglio: le creste degli scoppi restano intere
       // ---- stridio gomme: tono che "trema" (strisciamento a scatti) + rumore risonante
-      const target=650+350*AE.slPitch;
+      /* gomma che lavora: fischio sottile e alto, quasi fermo. Gomma che striscia forte o bloccata: più grave (la gomma si scalda,
+         si ammorbidisce e vibra a scatti più grossi), più ruvido e con rumore basso dentro */
+      cuS+=(AE.slCupo-cuS)*0.0012;
+      const target=980-470*cuS;
       sqF+=(target-sqF)*0.0006+(Math.random()-0.5)*5;
-      if(--roughN<=0){ rough=0.35+Math.random()*0.9; roughN=(sr*0.012*(0.5+Math.random()))|0; }
+      if(--roughN<=0){ rough=1+(0.3+0.7*cuS)*(Math.random()*0.9-0.65); roughN=(sr*0.012*(0.5+Math.random()))|0; }
       roughS+=(rough-roughS)*0.02;
       sqPh+=sqF/sr; if(sqPh>1) sqPh-=1;
       const w=TAU*sqF*1.3/sr, rr=0.996, y=2*rr*Math.cos(w)*r1-rr*rr*r2+(Math.random()-0.5)*0.06; r2=r1; r1=y;
       slS+=(AE.sl-slS)*0.0012;                     // il volume dello stridio scivola (≈20 ms), niente scalini tra un blocco audio e l'altro
-      const sq=slS*roughS*(Math.sin(TAU*sqPh)*0.55+Math.sin(TAU*2*sqPh)*0.2+y*1.2);
+      const sq=slS*roughS*(Math.sin(TAU*sqPh)*0.55+Math.sin(TAU*2*sqPh)*(0.08+0.2*cuS)+Math.sin(TAU*3*sqPh)*0.14*cuS+y*(0.6+0.8*cuS)+lpB*1.6*cuS);
       // ---- vento (cresce col quadrato della velocità) e rotolamento
-      const n2=Math.random()*2-1; lpW1+=(n2-lpW1)*0.25; lpW2+=(n2-lpW2)*0.02;
+      /* solo la parte grave, sotto ~300 Hz: quella acuta era un fruscio che copriva motore e gomme */
+      const n2=Math.random()*2-1; lpW1+=(n2-lpW1)*0.04; lpW2+=(n2-lpW2)*0.006;
       const wind=(lpW1-lpW2)*AE.wind;
       lpR+=(Math.random()*2-1-lpR)*AE.rollTone;
       const roll=lpR*AE.roll*3;
@@ -235,7 +255,8 @@ function audioInit(){
         for(let k=0;k<3;k++){ const y=RS[k][0]*rs[k][0]-RS[k][1]*rs[k][1]+nz*0.05; rs[k][1]=rs[k][0]; rs[k][0]=y; met+=y; }
         if(Math.random()<scS*0.004) crk=0.8+Math.random()*0.6; crk*=0.985; met=met*1.4+crk*(Math.random()*2-1); }
       const scrape=scS*met;
-      out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+scrape*MIX.striscia);
+      let pa=0; if(paT<0.15){ pa=Math.min(1,paT*1500)*Math.exp(-paT*50)*(0.75*Math.sin(TAU*125*paT)+0.45*Math.sin(TAU*390*paT+0.6)+1.1*cN); paT+=1/sr; }
+      out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+pa*MIX.limite+scrape*MIX.striscia);
     }
     const ms=performance.now()-t0; AU.cpu=(AU.cpu||0)*0.9+ms*0.1; AU.ms=(AU.ms||0)+ms;   // ms per blocco (media) e ms totali: li legge il contatore prestazioni
   };
@@ -273,17 +294,15 @@ let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9, scM=0;
 export function audioUpdate(dt){
   const t=tel; if(!t.out) return;
   const sp=Math.hypot(t.vx,t.vy);
-  /* STRIDIO progressivo: non "grip usato oltre l'88%" (che passa da 0 a 1 in un attimo e poi resta lì),
-     ma QUANTO la gomma è oltre il suo angolo di picco. Comincia a cantare poco prima del picco (70%),
-     cresce piano fino a 2,5 volte l'angolo di picco. Ogni gomma pesa per il carico che porta:
-     una ruota scarica che striscia fa poco rumore. Ruota che pattina o è bloccata: conta come molto oltre. */
-  let slide=0, wsum=0, num=0, oltre=0; const pk=Math.max(1,P.tPeak)*D2R;
+  /* STRIDIO progressivo: lo decide "slit", quanto striscia ogni gomma (vedi slittamento() in fisica.js), lo stesso numero dei segni a terra.
+     Metà del volume viene dalla gomma che striscia di più, metà dalla media pesata sul carico: una ruota scarica fa poco rumore.
+     L'esponente 0,75 rende udibile l'inizio senza appiattire il resto: a 0,13 il volume è ~22%, a 0,5 è ~60%, a 1 è pieno. */
+  let peggio=0, wsum=0, num=0, oltre=0; const pk=Math.max(1,P.tPeak)*D2R;
   for(const o of t.out){ if(o.terr>KERB) continue;
-    const x=Math.abs(o.alpha)/pk; let lv=Math.max(0,Math.min(1,(x-0.7)/1.8)); lv=lv*lv*(3-2*lv);
-    if(o.spin) lv=Math.max(lv,0.75);
-    slide=Math.max(slide,x); num+=lv*o.Fz; wsum+=o.Fz;
+    const x=Math.abs(o.alpha)/pk, peso=Math.min(1,o.Fz/(P.mass*g*0.12));   // sotto metà del carico da ferma conta meno
+    peggio=Math.max(peggio,o.slit*peso); num+=o.slit*o.Fz; wsum+=o.Fz;
     oltre+=o.Fz*Math.max(o.spin?0.4:0,Math.min(1,Math.max(0,(x-1.3)/1.7))); }      // per la vibrazione: da 1,3 a 3 volte l'angolo di picco
-  const sl=(wsum>0?Math.min(1,1.5*num/wsum):0)*Math.min(1,sp/8);
+  const sl=(wsum>0?(0.5*peggio+0.5*num/wsum)**0.75:0)*Math.min(1,sp/8);
   const loose=t.out.filter(o=>o.terr===GRASS||o.terr===GRAVEL).length/4;
   const terra=t.out.filter(o=>o.terr===TERRA).length/4, raspa=Math.min(1,Math.hypot(t.vy,0)/6);   // sulla terra la gomma non stride: gratta, e di più se vai di traverso
   const gravel=t.out.some(o=>o.terr===GRAVEL);
@@ -291,8 +310,8 @@ export function audioUpdate(dt){
   const wallHit=t.hitWall && stato.simT-lastWall>0.25; if(wallHit) lastWall=stato.simT;
   recUpdate();
   AE.rpm=stato.rpm; AE.gas=input.gas; AE.shift=Math.max(0,AE.shift-dt);
-  AE.sl=sl; AE.slPitch=Math.min(1,Math.max(0,(slide-1)/2));   // più è oltre il picco, più il tono sale
-  AE.wind=Math.min(1,(sp/45)**2)*0.35;
+  AE.sl=sl; AE.slCupo=Math.max(0,Math.min(1,(peggio-0.1)/0.75));   // più striscia, più il suono scende e si sporca
+  AE.wind=Math.min(1,(sp/45)**2)*0.35*AU.vento;   // cursore "Vento": di serie a zero
   AE.roll=Math.min(1,sp/30)*(0.05+loose*0.35+terra*(0.14+0.2*raspa)); AE.rollTone=gravel?0.25:loose?0.05:terra?0.1:0.02;
   AE.kerbRate=kerb&&sp>2?sp/2:0;                   // una striscia ogni 2 m
   if(EV.bump>0){ const n=livello(EV.bump,URTI.fondocorsa); if(stato.simT-bumpT>0.12||n>bumpL){ AE.bump=n; bumpT=stato.simT; bumpL=n; } EV.bump=0; }

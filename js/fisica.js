@@ -21,6 +21,23 @@ export const aidT={esc:-9,tc:-9,wall:-9};   // ultimo istante in cui ESC, TC o b
 export const EV={bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1,hit:0,hitT:-9};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
 let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, dietro): serve a riconoscere l'istante del colpo
 
+/* QUANTO STRISCIA una gomma, da 0 (aderisce) a 1 (bloccata). Un numero solo, usato sia dallo stridio sia dai segni a terra:
+   così quello che senti e quello che vedi dicono la stessa cosa. Non entra nei calcoli della guida: è solo una lettura.
+   - di lato: comincia al 55% dell'angolo di picco (la gomma lavora e canta piano), vale ~0,13 al picco e cresce
+     con l'angolo fino a 0,85 a circa 3,5 volte il picco (traverso pieno)
+   - in frenata: senza ABS la ruota che supera il grip si blocca = 1. Con l'ABS non si blocca ma lavora al limite = fino a 0,75
+   - freno a mano: dietro bloccate = 1.   - in accelerazione: la ruota che pattina parte da 0,45 e sale con la potenza in eccesso */
+const tra01=x=>Math.max(0,Math.min(1,x));
+function slittamento(i,alpha,fxReq,Fmax,wx,terra){
+  if(Fmax<1) return 0;                                  // ruota per aria o scarica: non tocca, non striscia
+  if(i>1 && input.hand) return 1;
+  const x=Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(terra?P.tePk:1)), lato=0.85*tra01((x-0.55)/2.95);
+  const chiesta=Math.abs(fxReq)/Fmax;                   // forza richiesta da freno o motore, rispetto al grip che c'è
+  const lungo=fxReq*wx<0 ? (P.abs?0.75*tra01((chiesta-0.80)/0.2):tra01((chiesta-0.9)/0.1))
+    : chiesta>1&&P.tc<=0 ? 0.45+0.55*tra01(chiesta-1) : 0;
+  return Math.max(lato,lungo);
+}
+
 export function step(dt){
   const m=P.mass, a=stato.L*(1-P.wf), b=stato.L*P.wf;   // a: baricentro→asse ant., b: baricentro→asse post.
   const Izz=m*a*b*1.1, Ixx=0.41*m, Iyy=1.45*m;
@@ -187,7 +204,7 @@ export function step(dt){
     Fx+=cx; Fy+=cy; Mz+=pos[i][0]*cy-pos[i][1]*cx;
     // cordolo: colpi casuali alla scocca, proporzionali alla velocità
     if(terr===KERB && sp>3){ const kick=(Math.random()-0.3)*sp*0.9*dt; car.dphi+=(pos[i][1]>0?-1:1)*kick; car.dth+=(front?-1:1)*kick*0.4; }
-    out.push({Fz:Fz[i],alpha,use:Fmax>1?Math.hypot(fx,fy)/Fmax:0,cx,cy,spin,terr});
+    out.push({slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT)*Math.min(1,sp/3),Fz:Fz[i],alpha,use:Fmax>1?Math.hypot(fx,fy)/Fmax:0,cx,cy,spin,terr});
   }
   // resistenze: rotolamento e aria
   Fx += -(car.air?0:vx*14) - 0.42*vx*sp; Fy += -0.42*vy*sp;

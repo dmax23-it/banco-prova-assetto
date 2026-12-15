@@ -6,7 +6,7 @@ import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
 import { car, tel, skids } from './fisica.js';
 import { speedState } from './assistenza.js';
-import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, zoomV, showG, showA } from './vista2d.js';
+import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, zoomV, showG, showA, tracciaSegni } from './vista2d.js';
 
 /* =====================================================================
    VISTA 3D (Three.js)
@@ -77,7 +77,6 @@ function montaScena(R){
   // ---- segni a terra: una seconda texture trasparente, aggiornata solo quando servono nuovi segni
   const SKPX=3, skc=document.createElement('canvas'); skc.width=Math.round(bw*SKPX); skc.height=Math.round(bh*SKPX);
   const sk2=skc.getContext('2d'); sk2.setTransform(SKPX,0,0,-SKPX,-minX*SKPX,maxY*SKPX);
-  sk2.strokeStyle='rgba(10,10,12,.65)'; sk2.lineWidth=0.24; sk2.lineCap='round';
   const sktex=new T.CanvasTexture(skc); sktex.generateMipmaps=false; sktex.minFilter=T.LinearFilter;
   const skm=new T.Mesh(gg,new T.MeshBasicMaterial({map:sktex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
   skm.rotation.x=-Math.PI/2; skm.position.set(cx,0,-cy); S.add(skm);   // stessa forma del terreno, appena "sopra" grazie al polygonOffset
@@ -203,7 +202,7 @@ function montaScena(R){
   S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
     G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; };
-  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,sk2,sktex,skDrawn:0,skT:0,cx,cy,bw,bh,ground,base});
+  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,sk2,sktex,skDrawn:0,skVia:stato.skVia,skT:0,cx,cy,bw,bh,ground,base});
 }
 
 function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null){
@@ -251,9 +250,10 @@ export function draw3D(dt){
       G.rc.set([c[0],c[1],c[2],c[0],c[1],c[2]],k*6); }
     G.ribbon.geometry.attributes.position.needsUpdate=true; G.ribbon.geometry.attributes.color.needsUpdate=true; }
   // segni a terra: disegno solo quelli nuovi, e ricarico la texture al massimo 4 volte al secondo
+  if(stato.skVia>G.skVia){ G.skDrawn=Math.max(0,G.skDrawn-(stato.skVia-G.skVia)); } G.skVia=stato.skVia;   // i più vecchi escono dall'elenco, ma qui restano già dipinti
   if(skids.length<G.skDrawn){ G.sk2.save(); G.sk2.setTransform(1,0,0,1,0,0); G.sk2.clearRect(0,0,G.sk2.canvas.width,G.sk2.canvas.height); G.sk2.restore(); G.skDrawn=0; G.sktex.needsUpdate=true; }
   if(skids.length>G.skDrawn && performance.now()-G.skT>250){
-    G.sk2.beginPath(); for(let k=G.skDrawn;k<skids.length;k++){const s=skids[k]; G.sk2.moveTo(s[0],s[1]); G.sk2.lineTo(s[2],s[3]);} G.sk2.stroke();
+    tracciaSegni(G.sk2,G.skDrawn,'10,10,12');
     G.skDrawn=skids.length; G.sktex.needsUpdate=true; G.skT=performance.now(); }
   // telecamera: stessa inclinazione di GeneRally (~55°), orientata sempre a nord
   const EL=55*Math.PI/180, vf=Math.tan(G.C.fov*Math.PI/360); let tx,ty,D,sx0,sy0;

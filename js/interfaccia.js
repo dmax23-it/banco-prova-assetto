@@ -228,6 +228,9 @@ $('pipeS').addEventListener('input',e=>{AE.pipe=+e.target.value; engUI();});
 $('pipeS').addEventListener('change',e=>{buildModel(); e.target.blur();});
 $('engS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; AE.engine=b.dataset.e; engUI(); b.blur();}); engUI();
 $('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').textContent=Math.round(AU.vol*100)+' %'; volumeGenerale();});
+export const ventoUI=()=>{ $('ventoS').value=AU.vento; $('ventoO').textContent=AU.vento?Math.round(AU.vento*100)+' %':'spento'; };
+$('ventoS').addEventListener('input',e=>{AU.vento=+e.target.value; ventoUI(); saveLast();});
+$('ventoS').addEventListener('change',e=>e.target.blur());
 $('audVol').addEventListener('change',e=>e.target.blur());
 export function vibUI(){ $('vibF').value=VIB.forza; $('vibFO').textContent=Math.round(VIB.forza*100)+' %'; }
 $('vibF').addEventListener('input',e=>{ VIB.forza=+e.target.value; vibUI(); });

@@ -15,6 +15,7 @@ export const stato={
   // auto
   L:2.5, T:1.5,          // passo e carreggiata: cambiano con l'auto scelta (li imposta applyCar)
   prevW:null,            // posizione delle ruote al fotogramma prima, per i segni a terra
+  skVia:0,               // segni a terra più vecchi già tolti dall'elenco (la vista 3D deve saperlo)
   lastLand:null,         // ultimo atterraggio: {v, t, h, at}
   // cronometro
   best:null,             // giro migliore: {time, splits, ghost}
