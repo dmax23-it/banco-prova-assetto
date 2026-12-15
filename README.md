@@ -53,13 +53,14 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `cronometro.js` | giri, settori, fantasma |
 | `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState`, `aggiornaLinea` (quando mostrare la linea sulla pista) |
-| `audio.js` | marce virtuali (⚠️ solo suono e telemetria: **la fisica non ha marce**), `makeEngineModel` (motore a guide d'onda), motore registrato (`snd/`), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), `audioInit`, `audioUpdate`, vibrazione |
+| `audio.js` | marce virtuali (⚠️ solo suono e telemetria: **la fisica non ha marce**), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
+| `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), `creaSintesi`. Non importa niente |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `audio.js`, urgenza in `linea`) |
-| `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video |
+| `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video; **qualità grafica** (`LIVELLI`, automatica in `controllaQualita`) |
 | `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli |
 | `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
 
@@ -147,6 +148,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `pausa_e_riquadri.py` | col mouse e coi tasti: in pausa è tutto fermo e muto, ogni riquadro si chiude, si riapre e resta come l'hai lasciato; nessuna sovrapposizione da 375 a 1440 px | `A POSTO` |
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
+| `telefono_fluido.py` | schermo da iPhone Pro Max, processore rallentato (es. `16`): immagini al secondo e dove va il tempo | a 16×: 60 al secondo (prima dell'audio a parte 37) |
+| `qualita.py` | audio su filo a parte, livelli di qualità, automatismo | A POSTO |
 
 I test `screenshot_*` usano WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.
 Per quelle serve la scheda video: premere P nel gioco, oppure avviare Chromium con `channel='chromium'` e
@@ -188,9 +191,8 @@ di sicurezza.
 - **Gomma rigida in verticale e ruota senza massa**: i dossi veloci colpiscono più duro che nella realtà.
 - **Terreno costoso**: è il 60% del costo della fisica (il salto cerca il punto più vicino tra 130). Una mappa
   delle altezze precalcolata dimezza il costo (lista, voce 3).
-- **Audio nel processo principale** (`ScriptProcessorNode`, deprecato) e motore fisico calcolato campione
-  per campione: costa ed è esposto ai rallentamenti. Piano: tabelle d'onda ricavate dal modello e riprodotte
-  coi nodi audio nativi (lista, voce 6).
+- **Audio calcolato campione per campione**: ora sta su un filo a parte e non ferma più il disegno, ma consuma batteria. Solo i browser
+  vecchi, o un indirizzo non https, tornano al calcolo sulla pagina (`ScriptProcessorNode`). Alleggerirlo: lista, voce 6.
 - **Saltello di pochi millisecondi sul labbro** ad alta velocità (stacca e ritocca subito): innocuo, filtrato
   in telemetria con `airT > 0,25 s`.
 - La linea di assistenza alla velocità non sa del salto (in volo non si frena).

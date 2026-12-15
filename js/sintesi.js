@@ -1,0 +1,181 @@
+/* =====================================================================
+   SINTESI DEL SUONO: calcola l'onda campione per campione. Non sa nulla del gioco: riceve i valori di AE e riempie un blocco di numeri.
+   Gira su un FILO A PARTE, quello dell'audio (AudioWorklet): così il disegno non deve mai aspettare il suono. Prima stavano sullo stesso filo:
+   ogni 43 ms arrivava un blocco da calcolare, e su un telefono un blocco poteva rubare mezzo fotogramma (scatti).
+   Per questo il file non importa niente: lo caricano sia la pagina (audio.js) sia il filo dell'audio, che non vede gli altri moduli.
+   ===================================================================== */
+/* Modello fisico del motore: porting di Antonio-R1/engine-sound-generator (MIT, © 2021-2022 Antonio-R1),
+   basato su Baldan et al., "Physically informed car engine sound synthesis for virtual and augmented environments".
+   Ogni tubo è una "guida d'onda": due linee di ritardo (onda che va e onda che torna) con riflessioni alle estremità.
+   Adattato: lunghezze scalate sulla frequenza di campionamento,
+   e il carico (gas) aumenta la forza dello scoppio e il soffio dell'aspirazione. */
+function makeEngineModel(sr, opt){
+  const K=sr/44100, L=n=>Math.max(1,Math.round(n*K));
+  class DL{ constructor(n){this.d=new Float32Array(n);this.i=0;}
+    upL(v){this.d[this.i]=v; if(++this.i>=this.d.length)this.i=0;}
+    upR(v){this.d[this.i]=v; if(--this.i<0)this.i=this.d.length-1;}
+    get(){return this.d[this.i];} }
+  class WG{ constructor(n,rl,rr){this.u=new DL(n);this.l=new DL(n);this.rl=rl;this.rr=rr;this.oL=0;this.oR=0;}
+    add(vl,vr){ const lo=this.l.get(), up=this.u.get();
+      const refL=lo*this.rl; this.oL=lo*(1-this.rl); const refR=up*this.rr; this.oR=up*(1-this.rr);
+      this.u.upR(vl+refL); this.l.upL(vr+refR); } }
+  const lp=f=>{const a=2*Math.PI*f/sr/(2*Math.PI*f/sr+1); let s=0; return v=>(s+=a*(v-s));};
+  const o=Object.assign({cylinders:4,intake:100,exhaust:100,extractor:100,intakeOpen:0.01,intakeClosed:0.95,
+    exhaustOpen:0.01,exhaustClosed:0.95,ignitionTime:0.016,pipe:128,pipeRefl:0.01,muffler:[10,15,20,25],action:0.1,outlet:5,outletRefl:0.01},opt);
+  const cyl=[];
+  for(let i=0;i<o.cylinders;i++) cyl.push({c:new WG(L(10),0.75,0.75),in:new WG(L(o.intake),0.01,o.intakeOpen),
+    ex:new WG(L(o.exhaust),o.exhaustClosed,0.01),xt:new WG(L(o.extractor),0.01,0.01)});
+  const pipe=new WG(L(o.pipe),o.pipeRefl,o.pipeRefl), muf=o.muffler.map(n=>new WG(L(n),0,o.action)), out=new WG(L(o.outlet),o.outletRefl,o.outletRefl);
+  let mL=0,mR=0;
+  const lpIn=lp(11000), lpCrank=lp(75), lpBlock=lp(125);
+  const lpOut1=lp(7000), lpOut2=lp(7000), lpOut3=lp(7000), lpOut4=lp(7000);   // sopra 7 kHz il motore non dice nulla: lì stavano i clic
+  const inv=1/o.cylinders; let rev=0;
+  // valvole e pistone in funzione della posizione nel ciclo (0..1 = 2 giri)
+  const exV=x=>(x>0.75&&x<1)?-Math.sin(4*Math.PI*x):0, inV=x=>(x>0&&x<0.25)?Math.sin(4*Math.PI*x):0,
+        pis=x=>Math.cos(4*Math.PI*x),
+        // scoppio: impulso a campana (sin²) lungo il doppio, stessa energia: niente spigolo iniziale = niente clic
+        ign=(x,t)=>(x>0&&x<t)?0.71*Math.sin(Math.PI*x/t)**2:0;
+  return function step(rpm,load){
+    let noise=lpIn(2*Math.random()-1); if(rpm<25) noise=0;
+    noise*=0.06+0.94*load;                            // farfalla chiusa = passa pochissima aria = quasi niente soffio
+    const crank=lpCrank(0.25*Math.random());
+    let block=0, intake=0, pipeIn=0;
+    for(let i=0;i<o.cylinders;i++){ const C=cyl[i], x=(rev+i*(inv+crank))%1;
+      const ev=exV(x), iv=inV(x);
+      C.in.rr=o.intakeOpen*iv+o.intakeClosed*(1-iv); C.c.rl=C.in.rr;
+      C.ex.rl=o.exhaustOpen*ev+o.exhaustClosed*(1-ev); C.c.rr=C.ex.rl;
+      const amp=pis(x)*1.5+ign(x,o.ignitionTime)*5*(0.4+0.6*load);
+      const xtL=C.xt.oL, cL=C.c.oL, cR=C.c.oR, inR=C.in.oR;
+      C.xt.add(C.ex.oR, pipe.oL);
+      C.ex.add(cR, xtL);
+      C.c.add(amp+inR*(1-C.in.rr), xtL*(1-C.ex.rl));
+      C.in.add(noise*iv, cL*(1-C.in.rr));
+      block+=C.c.oL; intake+=C.in.oL; pipeIn+=C.xt.oR;
+    }
+    rev+=rpm/120/sr; if(rev>1) rev-=1;
+    pipe.add(pipeIn, mL); out.add(mR,0);
+    const outlet=out.oR;
+    // marmitta: più camere in parallelo
+    const mi=pipe.oR/muf.length, oi=out.oL/muf.length; mL=0; mR=0;
+    for(const m of muf){ mL+=m.oL; mR+=m.oR; m.add(mi,oi); }
+    return [lpOut1(lpOut2(intake)), lpBlock(block), lpOut3(lpOut4(outlet))];
+  };
+}
+
+/* MIX: quanto spazio occupa ogni suono. 1 = il massimo che la scheda audio può riprodurre.
+   I suoni continui (motore, gomme, vento, cordoli) insieme restano sotto ~0,45: il resto è spazio LIBERO per i colpi.
+   Così un botto si sente perché è davvero più forte del motore, senza abbassare il motore quando arriva
+   e senza tagliare le creste (un suono tagliato perde proprio l'attacco, cioè la parte che fa "botta"). */
+export const MIX={ fis:0.16, syn:0.21, rec:0.26, stridio:0.07, limite:0.30, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085,
+  fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
+/* FONDOCORSA: la gomma del tampone. Corpo basso e breve + "toc" medio, che cresce col livello: un colpo forte non è solo
+   più alto di volume, è anche più secco e brillante. Il toc serve anche alle casse piccole, che sotto i 150 Hz sono mute. */
+function voceTampone(t,L,nz){ const k=(L-1)/4;
+  return Math.min(1,t*900)*( Math.exp(-t*(34-10*k))*(0.62*Math.sin(691*t)+0.30*Math.sin(1194*t))
+    + (0.50+0.35*k)*Math.exp(-t*65)*(0.55*Math.sin(2073*t)+0.35*Math.sin(3267*t+0.7)+0.5*nz) ); }
+/* SOTTOSCOCCA: la lamiera sull'asfalto. Tonfo profondo + modi della lamiera (non in armonia tra loro: per questo suona
+   "ferro" e non "nota") + schianto di rumore. Col livello la lamiera risuona più a lungo. */
+const LAMIERA=[[151,0.42],[237,0.38],[389,0.34],[617,0.26],[953,0.18]].map(([f,a])=>[2*Math.PI*f,a]);
+function voceLamiera(t,L,nz){ const d=26-5*L; let s=0.45*Math.exp(-t*16)*Math.sin(365*t)+0.75*Math.exp(-t*48)*nz;
+  for(let k=0;k<5;k++) s+=LAMIERA[k][1]*Math.exp(-t*(d+5*k))*Math.sin(LAMIERA[k][0]*t+k);
+  return Math.min(1,t*1200)*s; }
+/* limite di sicurezza: fino a 0,8 non tocca nulla, oltre arrotonda. Serve solo se capitano insieme urto, lamiera e stridio */
+const sicuro=x=>{ const a=Math.abs(x); return a<=0.8?x:Math.sign(x)*(0.8+0.2*Math.tanh((a-0.8)/0.2)); };
+
+/* creaSintesi(campioni al secondo) → funzione(blocco da riempire, valori di AE). wall, bump e hit sono eventi: letti una volta, tornano a zero */
+export function creaSintesi(sr){
+  let model=null, mCyl=0, mPipe=0;
+  const CYL=[1,0.92,1.06,0.96];                  // ogni cilindro è un po' diverso
+  let rpmS=900, fp=0, cyl=0, pulses=[], pops=[];
+  let sqPh=0, sqF=800, rough=1, roughS=1, roughN=0, r1=0, r2=0, slS=0, cuS=0, liPh=0.999, taglio=false, paT=9;
+  let pP=0, pN=0, hpX=0, hpY=0;
+  let colpi=[], cN=0, scS=0, rs=[[0,0],[0,0],[0,0]], crk=0;
+  const RS=[[1900,0.986],[3300,0.982],[5200,0.978]].map(([f,r])=>[2*r*Math.cos(2*Math.PI*f/sr),r*r]);   // tre risonanze metalliche
+  let lpA=0, lpB=0, lpW1=0, lpW2=0, lpR=0, kPh=0, kEnv=0, wEnv=0, wPh=0, shiftS=0, gasS=0;
+  const TAU=Math.PI*2;
+  return (out,AE)=>{ const n=out.length;
+    if(AE.mCyl!==mCyl||AE.mPipe!==mPipe){ mCyl=AE.mCyl; mPipe=AE.mPipe; model=makeEngineModel(sr/2,{cylinders:mCyl,pipe:mPipe}); }   // il modello gira a metà frequenza (metà calcoli) e viene interpolato: per un motore basta
+    const wall=AE.wall; if(wall>0){ wEnv=Math.min(1.2,wEnv+wall); AE.wall=0; }
+    /* ogni colpo è una voce nuova che si somma a quelle ancora in aria: nessuna viene troncata, quindi niente clic */
+    if(AE.bump>0){ colpi.push([voceTampone,AE.bump,MIX.fondocorsa[AE.bump],0]); AE.bump=0; }
+    if(AE.hit>0){ colpi.push([voceLamiera,AE.hit,MIX.sottoscocca[AE.hit],0]); AE.hit=0; }
+    if(colpi.length>6) colpi=colpi.filter(v=>v[3]>sr*0.15);
+    for(let i=0;i<n;i++){
+      // ---- limitatore: 13 volte al secondo mezzo ciclo senza scintilla, e ogni taglio è uno scoppio nello scarico
+      if(AE.lim){ liPh+=13/sr; if(liPh>=1){ liPh-=1; paT=0; } taglio=liPh<0.5; } else { liPh=0.999; taglio=false; }
+      rpmS+=(AE.rpm*(taglio?0.94:1)-rpmS)*0.0015;
+      gasS+=(AE.gas*(AE.shift>0||taglio?0:1)-gasS)*0.003;
+      shiftS+=((AE.shift>0?1:0)-shiftS)*0.004;
+      const load=gasS, over=Math.max(0,(rpmS-2200)/4800)*(1-load);
+      // ---- scoppi
+      fp+=rpmS/30/sr;
+      if(fp>=1){ fp-=1; cyl=(cyl+1)&3;
+        const a=(AE.engine==='syn'||(AE.engine==='rec'&&AE.recFail)?1:0)*(0.3+0.7*load)*CYL[cyl]*(1+0.16*(Math.random()-0.5))*(1-0.6*shiftS);
+        pulses.push([0,a]); if(pulses.length>10) pulses.shift();
+        if(over>0.25 && Math.random()<0.05*over) pops.push([0,0.5+Math.random()*0.7]);
+      }
+      let e=0;
+      for(const p of pulses){ const t=p[0]/sr;
+        e+=p[1]*Math.exp(-t*170)*(Math.sin(TAU*165*t)+0.5*Math.sin(TAU*540*t+1.1)+0.22*Math.sin(TAU*1250*t+2.3)) + p[1]*load*0.5*(Math.random()-0.5)*Math.exp(-t*900);
+        p[0]++; }
+      if(pulses.length && pulses[0][0]>sr*0.035) pulses.shift();
+      for(const p of pops){ const t=p[0]/sr; e+=p[1]*(Math.random()-0.5)*Math.exp(-t*140)*1.6; p[0]++; }
+      if(pops.length && pops[0][0]>sr*0.05) pops.shift();
+      // aspirazione: soffio che pulsa con gli scoppi
+      const wn=Math.random()*2-1; lpA+=(wn-lpA)*0.08;
+      if(AE.engine==='syn'||(AE.engine==='rec'&&AE.recFail)) e+=lpA*(0.05+0.35*load)*(rpmS/7000)*(0.6+0.4*Math.sin(TAU*fp));
+      // motore FISICO: aspirazione, vibrazioni del blocco e uscita dello scarico, mescolati
+      if(AE.engine==='phys' && model){
+        if((i&1)===0){ pP=pN; const r=model(rpmS,load); pN=r[0]*0.18+r[1]*0.22+r[2]*(0.30+0.25*load); }
+        const raw=(i&1)?(pP+pN)/2:pP;
+        hpY=raw-hpX+0.995*hpY; hpX=raw;           // toglie la componente continua (il modello ne ha molta)
+        e+=hpY*(0.55+0.45*load)*1.6;
+      }
+      e*=AE.engine==='phys'?MIX.fis:MIX.syn;         // solo volume, nessun taglio: le creste degli scoppi restano intere
+      // ---- stridio gomme: tono che "trema" (strisciamento a scatti) + rumore risonante
+      /* gomma che lavora: fischio sottile e alto, quasi fermo. Gomma che striscia forte o bloccata: più grave (la gomma si scalda,
+         si ammorbidisce e vibra a scatti più grossi), più ruvido e con rumore basso dentro */
+      cuS+=(AE.slCupo-cuS)*0.0012;
+      const target=980-470*cuS;
+      sqF+=(target-sqF)*0.0006+(Math.random()-0.5)*5;
+      if(--roughN<=0){ rough=1+(0.3+0.7*cuS)*(Math.random()*0.9-0.65); roughN=(sr*0.012*(0.5+Math.random()))|0; }
+      roughS+=(rough-roughS)*0.02;
+      sqPh+=sqF/sr; if(sqPh>1) sqPh-=1;
+      const w=TAU*sqF*1.3/sr, rr=0.996, y=2*rr*Math.cos(w)*r1-rr*rr*r2+(Math.random()-0.5)*0.06; r2=r1; r1=y;
+      slS+=(AE.sl-slS)*0.0012;                     // il volume dello stridio scivola (≈20 ms), niente scalini tra un blocco audio e l'altro
+      const sq=slS*roughS*(Math.sin(TAU*sqPh)*0.55+Math.sin(TAU*2*sqPh)*(0.08+0.2*cuS)+Math.sin(TAU*3*sqPh)*0.14*cuS+y*(0.6+0.8*cuS)+lpB*1.6*cuS);
+      // ---- vento (cresce col quadrato della velocità) e rotolamento
+      /* solo la parte grave, sotto ~300 Hz: quella acuta era un fruscio che copriva motore e gomme */
+      const n2=Math.random()*2-1; lpW1+=(n2-lpW1)*0.04; lpW2+=(n2-lpW2)*0.006;
+      const wind=(lpW1-lpW2)*AE.wind;
+      lpR+=(Math.random()*2-1-lpR)*AE.rollTone;
+      const roll=lpR*AE.roll*3;
+      // ---- cordoli: un colpo per ogni striscia
+      kPh+=AE.kerbRate/sr; if(kPh>=1){ kPh-=1; kEnv=1; } kEnv*=0.9975;
+      lpB+=(Math.random()*2-1-lpB)*0.05;
+      const kerb=kEnv*(lpB*2.2+0.5*Math.sin(TAU*70*kPh/Math.max(AE.kerbRate,1)*sr/sr));
+      // ---- urto contro la barriera
+      wEnv*=0.9992; wPh+=55/sr;
+      const thud=wEnv*(Math.sin(TAU*wPh)*0.8+lpB*1.5);
+      // ---- colpi sotto l'auto: fondocorsa e sottoscocca
+      let urti=0; cN+=(Math.random()*2-1-cN)*0.35;       // rumore un po' smussato: gomma e lamiera, non fruscio
+      for(const v of colpi){ urti+=v[0](v[3]/sr,v[1],cN)*v[2]; v[3]++; }
+      if(colpi.length && colpi[0][3]>sr*0.5) colpi.shift();
+      // ---- pianale che striscia: rumore che fa suonare tre risonanze metalliche + crepitio di scintille
+      scS+=(AE.scrape-scS)*0.002;
+      let met=0; if(scS>0.002){ const nz=Math.random()*2-1;
+        for(let k=0;k<3;k++){ const y=RS[k][0]*rs[k][0]-RS[k][1]*rs[k][1]+nz*0.05; rs[k][1]=rs[k][0]; rs[k][0]=y; met+=y; }
+        if(Math.random()<scS*0.004) crk=0.8+Math.random()*0.6; crk*=0.985; met=met*1.4+crk*(Math.random()*2-1); }
+      const scrape=scS*met;
+      let pa=0; if(paT<0.15){ pa=Math.min(1,paT*1500)*Math.exp(-paT*50)*(0.75*Math.sin(TAU*125*paT)+0.45*Math.sin(TAU*390*paT+0.6)+1.1*cN); paT+=1/sr; }
+      out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+pa*MIX.limite+scrape*MIX.striscia);
+    }
+  };
+}
+
+/* ---- lato filo dell'audio: registerProcessor esiste solo lì. La pagina manda i valori a ogni fotogramma, gli eventi si sommano finché non suonano */
+if(typeof registerProcessor==='function') registerProcessor('motore',class extends AudioWorkletProcessor{
+  constructor(){ super(); this.calcola=creaSintesi(sampleRate); this.v=null;
+    this.port.onmessage=e=>{ const n=e.data, v=this.v; if(v){ n.wall=Math.max(n.wall,v.wall); n.bump=Math.max(n.bump,v.bump); n.hit=Math.max(n.hit,v.hit); } this.v=n; }; }
+  process(_,uscite){ if(this.v) this.calcola(uscite[0][0],this.v); return true; }
+});

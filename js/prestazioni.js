@@ -1,5 +1,7 @@
 import { stato, G3, $ } from './stato.js';
 import { AU } from './audio.js';
+import { FUMO, size } from './vista2d.js';
+import { ombreQualita } from './vista3d.js';
 
 /* =====================================================================
    CONTATORE PRESTAZIONI (nascosto: tasto P)
@@ -10,7 +12,25 @@ import { AU } from './audio.js';
      lo dice lei stessa, qualche fotogramma più tardi, se il browser lo permette (EXT_disjoint_timer_query_webgl2)
    Conta la media ma anche il fotogramma peggiore: 60 fps di media con uno scatto al secondo si guidano male.
    ===================================================================== */
-export const misure={ acceso:false, ultimo:null };   // ultimo = i numeri dell'ultima finestra di misura, anche per i test
+export const misure={ acceso:false, ultimo:null };
+/* QUALITÀ GRAFICA. Tre livelli: quanti punti disegnare per ogni punto dello schermo, quanto sono nitide le ombre, quante nuvolette di fumo.
+   Automatica: parte alta sul computer e media sul telefono. Se per 4 secondi restano meno di 50 immagini al secondo scende di un livello; se scendere non
+   ha migliorato almeno del 10%, la grafica non c'entrava (per esempio il risparmio energetico dell'iPhone, che blocca tutto a 30): torna su e smette */
+export const LIVELLI={alta:{dpr:2,ombre:2048,fumo:600}, media:{dpr:1.5,ombre:1024,fumo:250}, leggera:{dpr:1,ombre:1024,fumo:120}};
+export const qual={scelta:'auto', ora:'alta', fermo:false}; const ORDINE=['alta','media','leggera'];
+let qT=0, qN=0, qMale=0, qPrima=0;
+function applica(l){ qual.ora=l; const q=LIVELLI[l]; stato.dprMax=q.dpr; stato.ombre=q.ombre; FUMO.max=q.fumo; qT=0; ombreQualita(); size(); qualUI(); }
+export function scegliQualita(s){ if(s!=='auto'&&!LIVELLI[s]) s='auto'; qual.scelta=stato.qualita=s; qual.fermo=false; qMale=qPrima=0; applica(s!=='auto'?s:document.documentElement.classList.contains('touch')?'media':'alta'); }
+export function qualUI(){ document.querySelectorAll('#qualS button').forEach(b=>b.classList.toggle('on',b.dataset.q===qual.scelta)); $('qualN').textContent=qual.scelta==='auto'?`Adesso: ${qual.ora}.`+(qual.fermo?' Abbassarla non aiuta: il limite non è la grafica. Su iPhone controlla il risparmio energetico, che blocca il gioco a 30 immagini al secondo.':''):''; }
+$('qualS').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; scegliQualita(b.dataset.q); b.blur(); });
+export function controllaQualita(now){
+  if(qual.scelta!=='auto'||qual.fermo||stato.pausa||document.hidden||window.__freeze){ qT=0; return; }
+  if(!qT||now-qT>3000){ qT=now; qN=0; return; } qN++; if(now-qT<2000) return;
+  const fps=1000*qN/(now-qT); qT=now; qN=0; qual.fps=fps;
+  if(qPrima){ if(qPrima>0&&fps<qPrima*1.1){ qual.fermo=true; qPrima=0; applica(ORDINE[Math.max(0,ORDINE.indexOf(qual.ora)-1)]); return; } qPrima=0; }
+  qMale=fps<50?qMale+1:0;
+  if(qMale>=2&&qual.ora!=='leggera'){ qMale=0; applica(ORDINE[ORDINE.indexOf(qual.ora)+1]); qPrima=fps; }
+}   // ultimo = i numeri dell'ultima finestra di misura, anche per i test
 const FINESTRA=500;                                 // ms tra un aggiornamento e l'altro: più breve e i numeri ballano
 let da=0, prima=0, audioPrima=0, n=0, tempi=[], som={fisica:0,disegno:0,resto:0}, peggio=0, gpuS=0, gpuN=0;
 
@@ -47,7 +67,7 @@ export function misura(now,t0,t1,t2,t3,t4){
 const ms=v=>v.toFixed(v<10?2:1).replace('.',',')+' ms';
 function mostra(u){
   const righe=[['Immagini al secondo',u.fps.toFixed(0)],['Fotogramma più lento',ms(u.lento)],null,
-    ['Fisica',ms(u.fisica)],['Audio',ms(u.audio)],['Disegno (ordini)',ms(u.disegno)],['Resto',ms(u.resto)],
+    ['Fisica',ms(u.fisica)],['Audio',AU.filo?'su un filo a parte':ms(u.audio)],['Disegno (ordini)',ms(u.disegno)],['Resto',ms(u.resto)],
     ['Processore, totale',ms(u.totale)],['Processore, picco',ms(u.peggio)],null,
     ['Scheda video',u.gpu!=null?ms(u.gpu):stato.view==='2d'?'solo in 3D':'non leggibile']];
   if(u.ordini!=null) righe.push(['Ordini di disegno',u.ordini],['Triangoli',Math.round(u.triangoli/1000)+' mila']);

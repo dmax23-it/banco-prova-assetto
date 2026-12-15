@@ -124,3 +124,10 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Lo decide il **calore**: forza × velocità con cui la gomma scivola, in kW (`kW` in `tel.out`, solo lettura). Parte da 10 kW ed è pieno a 55.
 - Esce con ruote bloccate, freno a mano, pattinata e traverso; non con ABS, controllo trazione o curva pulita. Solo su asfalto e cordoli.
 - Tre cursori in "Vista": quantità, durata, da quanti kW comincia. Al massimo 600 nuvolette. Pattinata: velocità della ruota stimata, finché non ci sono marce vere.
+
+## Telefono a scatti (15 dicembre 2026)
+- **Causa principale misurata**: il suono era calcolato sullo stesso filo del disegno, a blocchi ogni 43 ms, e a ogni blocco il disegno aspettava.
+  Ora sta in `js/sintesi.js` su un filo a parte (AudioWorklet). Col processore rallentato 16 volte: da 37 a 60 immagini al secondo.
+- **Qualità grafica** Auto, Alta, Media, Leggera (sezione "Vista"). Il telefono parte da Media; Auto scende sotto i 50 al secondo e torna su se non serve.
+- **Movimento**: l'auto viene disegnata nell'istante esatto, anche tra un passo di fisica e l'altro. La guida resta identica al bit.
+- Provato in simulazione, non su un iPhone vero.

@@ -22,6 +22,8 @@ export const stato={
   setupN:1,              // numero dell'assetto in uso
   // schermo e telecamera
   view:'ibrida',         // 'ibrida' | 'plastico' | '2d'
+  qualita:'auto',        // qualità grafica scelta: auto, alta, media, leggera (livelli in prestazioni.js)
+  dprMax:2, ombre:2048,  // punti disegnati per punto di schermo (massimo) e lato della mappa delle ombre: li imposta la qualità
   W:0, H:0,              // dimensioni della vista, in pixel
   ppm:12, ppmBase:12,    // pixel per metro: attuale e di partenza
   VCX:0, VCY:0, freeT:0, freeB:0, HUD:[],   // zona libera dello schermo: centro, bordo alto e basso, riquadri da evitare

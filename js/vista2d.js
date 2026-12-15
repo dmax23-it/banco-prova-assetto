@@ -12,7 +12,7 @@ import { speedState, linea } from './assistenza.js';
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let DPR=1;
 export function size(){
-  const r=cv.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1);
+  const r=cv.getBoundingClientRect(); DPR=Math.min(stato.dprMax,window.devicePixelRatio||1);
   stato.W=r.width; stato.H=r.height; cv.width=stato.W*DPR; cv.height=stato.H*DPR;
   stato.ppmBase=stato.H>stato.W*1.2?stato.W/78:Math.max(stato.W,stato.H)/98; stato.ppm=stato.ppmBase*zoomV(); layoutView(); ganci.ridimensiona();
 }
@@ -227,7 +227,9 @@ function carShape(x,y,h,a,b,body,alpha){
 }
 export const SPARKS=[];                                              // scintille: [x,y,z,vx,vy,vz,vita]
 
-export function drawOverlay(){ ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,stato.W,stato.H); if(stato.mode==='pista' && stato.view!=='plastico') drawMinimap(); }
+/* sopra il 3D c'è solo la minimappa: 20 volte al secondo bastano, e gli altri fotogrammi non devono rimandare tutta la tela alla scheda video */
+let ovT=0;
+export function drawOverlay(){ const n=performance.now(); if(n-ovT<48&&!window.__freeze) return; ovT=n; ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,stato.W,stato.H); if(stato.mode==='pista' && stato.view!=='plastico') drawMinimap(); }
 export function zoomV(){const z=document.getElementById('zoomS'); return z?+z.value:1;}
 function drawBoards(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -384,7 +386,7 @@ export function updateSparks(dt){
 /* FUMO DELLE GOMME: nuvolette [x,y,z, vx,vy,vz, età, vita, densità, raggio finale, tono].
    Quante e quanto dense lo decide il calore della gomma (kW, vedi fisica.js): sotto la soglia niente, poi cresce fino al pieno 45 kW più su.
    Nascono a terra dove tocca la ruota, seguono l'auto per un attimo, frenano nell'aria, salgono piano e si allargano sbiadendo. */
-export const FUMO={q:1, vita:2.2, soglia:10}, PUFF=[], MAXPUFF=600;      // cursori: quantità, durata in secondi, da quanti kW comincia
+export const FUMO={q:1, vita:2.2, soglia:10, max:600}, PUFF=[], MAXPUFF=600;      // cursori: quantità, durata in secondi, da quanti kW comincia
 const calda=[0,0,0,0], daFare=[0,0,0,0]; let primaF=null;
 export function updateFumo(dt){
   const t=tel; if(!t.out||!dt) return;
@@ -404,7 +406,7 @@ export function updateFumo(dt){
   primaF=ora;
   const fr=Math.exp(-dt*1.8); let n=0;
   for(const p of PUFF){ p[6]+=dt; if(p[6]>=p[7]) continue; p[0]+=p[3]*dt; p[1]+=p[4]*dt; p[2]+=p[5]*dt; p[3]*=fr; p[4]*=fr; p[5]*=1-dt*0.5; PUFF[n++]=p; }
-  PUFF.length=n; if(n>MAXPUFF) PUFF.splice(0,n-MAXPUFF);
+  PUFF.length=n; if(n>FUMO.max) PUFF.splice(0,n-FUMO.max);
 }
 /* aspetto di una nuvoletta adesso: raggio in metri (cresce in fretta, poi piano) e opacità (compare in un lampo, svanisce lentamente) */
 export const aspetto=p=>{ const u=p[6]/p[7]; return [0.22+p[9]*Math.sqrt(u), 0.40*p[8]*Math.min(1,p[6]/0.1)*(1-u)**1.4]; };

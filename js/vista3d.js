@@ -21,7 +21,7 @@ function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2
 export function init3D(){                  // una volta sola: accende la scheda video, poi monta la scena
   if(G3.tried) return G3.ok; G3.tried=true;
   let R; try{ R=new T.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true}); }catch(e){ return false; }
-  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;   // bordi d'ombra sfumati
+  R.setPixelRatio(Math.min(stato.dprMax,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;   // bordi d'ombra sfumati
   montaScena(R); return true;
 }
 /* Cambio pista: butto la scena vecchia e ne monto una nuova. La memoria della scheda video non si libera da sola:
@@ -42,7 +42,7 @@ function montaScena(R){
   /* LUCI, in unità fisiche: una superficie opaca sparge la luce in tutte le direzioni e verso l'occhio ne torna 1/π.
      Per avere luminosità 0,75 serve quindi intensità 0,75·π. */
   S.add(new T.HemisphereLight(LIN(0xeaf6ff),LIN(0x55703f),0.8*Math.PI));          // cielo e riflesso dell'erba
-  const sun=new T.DirectionalLight(0xffffff,0.75*Math.PI); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  const sun=new T.DirectionalLight(0xffffff,0.75*Math.PI); sun.castShadow=true; sun.shadow.mapSize.set(stato.ombre,stato.ombre);
   sun.shadow.bias=-0.0005; S.add(sun); S.add(sun.target);
 
   // ---- il plastico: la pista viene dipinta (stesso disegno della vista 2D) su una texture
@@ -310,5 +310,7 @@ export function draw3D(dt){
   G.sun.target.position.set(lx,0,-ly); G.sun.position.set(lx-80,160,-ly+60);
   G.R.render(G.S,G.C);
 }
-function size3D(){ if(!G3.ok) return; G3.R.setSize(stato.W,stato.H,false); G3.C.aspect=stato.W/stato.H; G3.C.updateProjectionMatrix(); }
+/* cambia la nitidezza delle ombre: la mappa vecchia va restituita, Three.js ne crea una della misura nuova */
+export function ombreQualita(){ if(!G3.ok) return; const o=G3.sun.shadow; if(o.mapSize.x===stato.ombre) return; o.mapSize.set(stato.ombre,stato.ombre); if(o.map){ o.map.dispose(); o.map=null; } }
+function size3D(){ if(!G3.ok) return; G3.R.setPixelRatio(Math.min(stato.dprMax,window.devicePixelRatio||1)); G3.R.setSize(stato.W,stato.H,false); G3.C.aspect=stato.W/stato.H; G3.C.updateProjectionMatrix(); }
 ganci.ridimensiona=size3D;
