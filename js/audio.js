@@ -9,25 +9,15 @@ import { MIX, creaSintesi } from './sintesi.js';
    GIRI E MARCIA DA MOSTRARE E DA SUONARE. Li decide il cambio vero (motore.js, dentro la fisica); qui si aggiunge quello che la fisica
    non ha ancora: il motore che sale da solo quando le ruote sono in aria o pattinano
    ===================================================================== */
-/* RUOTE LIBERE: quando le ruote motrici non toccano (salto, dosso preso forte) il motore non deve più spingere l'auto,
-   deve solo far girare sé stesso e le ruote: col gas aperto sale in un quarto di secondo e sbatte sul LIMITATORE.
-   Il limitatore è la centralina che toglie la scintilla oltre i giri massimi: il motore cala un attimo, la scintilla torna,
-   risale, la ritoglie... 13 volte al secondo. La benzina non bruciata scoppia nello scarico: pa pa pa pa. */
-const SALITA=14000, DISCESA=3500;          // giri al secondo guadagnati a vuoto col gas, persi senza
-let vuoto=0;                                          // da quanto tempo le ruote motrici sono scariche
+/* GIRI E MARCIA da mostrare e suonare: sono quelli veri della fisica (motore.js), anche quando le ruote pattinano o sono in aria.
+   Il LIMITATORE è la centralina che toglie la scintilla oltre i giri massimi: il motore cala un attimo, la scintilla torna, risale, la ritoglie...
+   13 volte al secondo. La benzina non bruciata scoppia nello scarico: pa pa pa pa. */
 export function updateGear(dt){
-  const motrici=tel.out?tel.out.filter((o,i)=>P.drive==='fwd'?i<2:P.drive==='rwd'?i>1:true):[];
-  vuoto=motrici.length&&motrici.every(o=>o.Fz<1)?vuoto+dt:0;
-  if(vuoto>0.03){                                     // 3 centesimi: un sobbalzo da cordolo non basta
-    stato.rpm=input.gas>0.05?Math.min(P.rpmMax,stato.rpm+SALITA*input.gas*dt):Math.max(1200,stato.rpm-DISCESA*dt);
-    AE.lim=input.gas>0.05&&stato.rpm>=P.rpmMax?1:0; return; }   // in volo non si cambia marcia
-  AE.lim=input.gas>0.05&&tras.giri>P.rpmMax-60?1:0;     // ultima marcia tirata fino in fondo: limitatore anche a terra
-  const pattina=tel.out&&tel.out.some(o=>o.spin)&&input.gas>0.05;
-  const m=(tel.vx||0)<-0.5?-1:tras.m;
+  AE.lim=input.gas>0.05&&tras.giri>P.rpmMax-60?1:0;
+  const m=(tel.vx||0)<-0.5&&input.gas<0.05?-1:tras.m;   // a gas aperto è in prima anche se sta ancora scivolando all'indietro
   if(m!==stato.gear){ if(m>0&&stato.gear>0) AE.shift=Math.max(0.05,P.cambT); stato.gear=m; }     // cambiata: gas tagliato per un attimo
-  let target=m<0?Math.max(900,giriA(tel.vx,1)):Math.max(900+input.gas*600,tras.giri);
-  if(pattina) target=Math.min(P.rpmMax,target+input.gas*2200);   // ruote che pattinano: il motore sale di giri (stima, finché le ruote non hanno una velocità propria)
-  stato.rpm+=(target-stato.rpm)*Math.min(1,dt*12);
+  const target=m<0?Math.max(900,giriA(tel.vx,1)):Math.max(900+input.gas*600,tras.giri);
+  stato.rpm+=(target-stato.rpm)*Math.min(1,dt*20);                      // l'ago ha un filo di inerzia
 }
 
 /* =====================================================================
@@ -138,7 +128,8 @@ export function audioUpdate(dt){
   for(const o of t.out){ if(o.terr>KERB) continue;
     const peso=Math.min(1,o.Fz/(P.mass*g*0.12));   // sotto metà del carico da ferma conta meno
     peggio=Math.max(peggio,o.slit*peso); num+=o.slit*o.Fz; wsum+=o.Fz; }
-  const sl=(wsum>0?(0.5*peggio+0.5*num/wsum)**0.75:0)*Math.min(1,sp/8);
+  const corre=Math.max(sp,...t.out.map(o=>o.Fz>1?Math.abs(o.sc):0));     // da ferma può stridere lo stesso: conta quanto corre il battistrada
+  const sl=(wsum>0?(0.5*peggio+0.5*num/wsum)**0.75:0)*Math.min(1,corre/8);
   const loose=t.out.filter(o=>o.terr===GRASS||o.terr===GRAVEL).length/4;
   const terra=t.out.filter(o=>o.terr===TERRA).length/4, raspa=Math.min(1,Math.hypot(t.vy,0)/6);   // sulla terra la gomma non stride: gratta, e di più se vai di traverso
   const gravel=t.out.some(o=>o.terr===GRAVEL);

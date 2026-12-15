@@ -51,23 +51,29 @@ const SCALA=0.86, SCALA_PIANO=0.72;
 export function marciaPer(v){ const t=motore(); let m=t.tot.length; while(m>1 && giriA(v,m-1)<t.su[m-2]*SCALA) m--; return m; }
 
 /* STATO DELLA TRASMISSIONE: m marcia inserita, cambia = secondi che mancano alla fine della cambiata (frizione aperta: niente spinta),
-   giri = giri del motore secondo la fisica, coppia = N·m in questo istante */
-export const tras={m:1,cambia:0,giri:MINIMO,coppia:0};
-export function azzeraCambio(){ Object.assign(tras,{m:1,cambia:0,giri:MINIMO,coppia:0}); }
+   giri = giri del motore secondo la fisica, coppia = N·m in questo istante
+   sc = di quanti m/s il battistrada di ogni ruota corre più dell'asfalto (0 = fa presa, positivo = pattina, negativo = gira troppo piano)
+   peso = chili che il motore "pesa" sul bordo delle ruote: vedi sotto */
+export const tras={m:1,cambia:0,giri:MINIMO,coppia:0,sc:[0,0,0,0],peso:0};
+export function azzeraCambio(){ Object.assign(tras,{m:1,cambia:0,giri:MINIMO,coppia:0,sc:[0,0,0,0],peso:0}); }
 
-/* Un passo del cambio. Restituisce la spinta totale in newton (negativa = freno motore). inAria: le ruote girano libere, non si cambia marcia */
-export function trasmissione(vx,gas,freno,dt,inAria,staccata){
+/* Un passo del cambio. Restituisce la spinta totale in newton (negativa = freno motore). inAria: le ruote girano libere, non si cambia marcia.
+   scappa = m/s in più (o in meno) delle ruote motrici rispetto all'auto. Il motore è attaccato alle RUOTE, non all'auto: se pattinano, sale di giri */
+export function trasmissione(vx,gas,freno,dt,inAria,staccata,scappa=0){
   const t=motore(), N=t.tot.length; if(tras.m>N) tras.m=N;
-  /* cambio automatico */
+  /* cambio automatico: guarda la velocità dell'auto, non delle ruote. Se seguisse la pattinata metterebbe la quarta da fermo */
   if(tras.cambia>0) tras.cambia-=dt;
   else if(!inAria){ const n=giri(vx,tras.m);
     if(n>P.rpmMax*1.1){ while(tras.m<N && giri(vx,tras.m)>t.su[tras.m-1]) tras.m++; }              // auto messa in pista già lanciata: subito la marcia giusta
     else if(tras.m<N && n>t.su[tras.m-1]){ tras.m++; tras.cambia=P.cambT; }
     /* scala presto in frenata, a gas chiuso prima di una curva e a gas spalancato (per riprendere); in souplesse aspetta giri più bassi */
-    else if(tras.m>1 && giri(vx,tras.m-1)<t.su[tras.m-2]*(freno>0.1||gas>0.9||staccata&&gas<0.2?SCALA:SCALA_PIANO)){ tras.m--; tras.cambia=P.cambT; } }
-  const ruota=giri(vx,tras.m);
+    else if(tras.m>1 && giri(vx+scappa,tras.m-1)<P.rpmMax*0.95 /* ruote che pattinano: scalando il motore andrebbe fuori giri */ && giri(vx,tras.m-1)<t.su[tras.m-2]*(freno>0.1||gas>0.9||staccata&&gas<0.2?SCALA:SCALA_PIANO)){ tras.m--; tras.cambia=P.cambT; } }
+  const ruota=giri(vx+scappa,tras.m);
   /* FRIZIONE: da fermo le ruote girano più piano del motore. Finché non lo raggiungono la frizione slitta e tiene il motore ai giri di partenza */
   tras.giri=Math.max(ruota,MINIMO+Math.max(0,P.frizG-MINIMO)*gas);
+  /* PESO DEL MOTORE VISTO DALLE RUOTE: per far pattinare le ruote bisogna far salire di giri anche albero e volano. Il rapporto conta al quadrato:
+     in prima il motore "pesa" centinaia di chili e la pattinata monta in mezzo secondo, in quarta poche decine. Con la frizione che slitta o aperta, zero */
+  tras.peso=tras.cambia>0||tras.giri>ruota+1?0:P.jMot*(t.tot[tras.m-1]/P.rRuota)**2;
   if(tras.cambia>0){ tras.coppia=0; return 0; }
   const spinge=coppiaA(tras.giri)*Math.max(0,Math.min(1,(P.rpmMax-tras.giri)/60));                    // limitatore: oltre il regime massimo niente scoppi
   /* FRENO MOTORE: a gas chiuso il motore trascinato dalle ruote resiste, tanto più quanto gira forte. Sotto i 1500 giri la frizione si apre */

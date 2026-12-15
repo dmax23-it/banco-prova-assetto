@@ -54,7 +54,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState`, `aggiornaLinea` (quando mostrare la linea sulla pista) |
 | `motore.js` | **motore e cambio veri**: curva di coppia come elenco di punti (`curva`), rapporti, punti di cambiata, cambio automatico, frizione, freno motore, limitatore (`trasmissione`, chiamata da `step`), `marciaPer` |
-| `audio.js` | giri e marcia da mostrare e suonare (presi da `motore.js`, più la salita a vuoto quando le ruote sono in aria o pattinano), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
+| `audio.js` | giri e marcia da mostrare e suonare (quelli veri di `motore.js`), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
 | `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), `creaSintesi`. Non importa niente |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
@@ -122,7 +122,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 |---|---|---|
 | `confronto_esatto.py <cartella vecchia>` | la fisica è **identica al bit** a un'altra versione? 3 auto × 2 stili × 4 percorsi, più cursori, tasti e `__freeze`. Casualità ripetibile solo dentro `step()` | per le riscritture: `IDENTICHE AL BIT` |
 | `dipendenze.py` | import all'indietro tra i moduli, presenza di `__sim` e `__freeze` | nessuno |
-| `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 36,6 s validi (36,0 prima delle marce vere); salto a 82 km/h: 0,70 s, 0,46 m, atterraggio 2,7 m/s; carico max 4,0 g; nessun NaN |
+| `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 37,0–38,0 s validi (36,6 prima che le ruote avessero una velocità propria; nell'ultima curva il pilota è al limite e mezzo secondo va e viene per un nulla); salto a 82 km/h: 0,70 s, 0,46 m, atterraggio 2,7 m/s; carico max 4,0 g; nessun NaN |
 | `traiettoria_ideale.py [fattore]` | giri seguendo la traiettoria a velocità `VPROF × fattore` | 1,0 → 36,0 s, giri validi |
 | `salto_per_velocita.py` | salto a velocità fisse 50–170 km/h: volo, altezza, atterraggio, picco g | morbido fino a ~100 km/h, duro a 120, durissimo a 140 |
 | `salto_forme_a_confronto.py '<json>'` | prova forme alternative del salto (`JMP`) senza toccare il codice | |
@@ -132,7 +132,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `limitatore.py` | col gas aperto in volo i giri vanno al limitatore | `A POSTO`, 13 colpi al secondo |
 | `linea_staccata.py` | la linea compare solo prima delle staccate | `A POSTO`, 3 volte a giro, visibile il 47–49% del tempo |
 | `marcia_consigliata.py` | la marcia consigliata compare con la linea, i lampi accelerano fino alla curva, il cambio ci arriva | `A POSTO`; pause da ~0,45 a ~0,17 s |
-| `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 7,0 s, massima 186 km/h |
+| `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 7,5 s (7,0 col controllo trazione al 30% o spento), massima 186 km/h |
+| `pattinata.py` | ruote motrici con velocità propria: giri, limitatore, ritorno della presa, volano, differenziale, freno a mano | `A POSTO`; senza controllo trazione: ruote a +32 km/h sull'asfalto, presa a 43 km/h |
 | `screenshot_cambio.py` | foto di Motore e Cambio, PC e telefono | per il controllo visivo |
 | `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 40,8 m, ruote bloccate 44,5 m (frena anche il motore) |
 | `fumo.py` | fumo solo quando la gomma striscia davvero (non con ABS o TC), poi sparisce; foto 3D e 2D, fotogrammi al secondo | `A POSTO`; col massimo di fumo resta a 60 |
@@ -190,8 +191,9 @@ di sicurezza.
 
 ## 5. Limiti noti (da sapere prima di toccare)
 
-- **Le ruote motrici non hanno una velocità propria.** I giri vengono dalla velocità dell'auto: quando le ruote pattinano la spinta in eccesso
-  va persa, ma il motore non sale davvero di giri (per suono e fumo è una stima). È il prossimo passo (lista, voce 18).
+- **Ruote motrici** (`pattinata` in `fisica.js`): `tras.sc[i]` dice di quanti m/s il battistrada corre più dell'asfalto. A 0 la ruota fa presa e la
+  spinta arriva tutta a terra; se supera il grip si stacca e gira per conto suo. Semplificazioni: finché c'è presa l'inerzia di motore e ruote non
+  rallenta l'auto, il differenziale bloccato non fa resistenza in curva se nessuna ruota pattina, il pedale del freno non blocca le ruote in volo.
 - **Frizione semplice**: da fermo il motore sta ai giri di partenza finché le ruote non lo raggiungono. La retromarcia è ancora una spinta fissa.
 - **Gomma rigida in verticale e ruota senza massa**: i dossi veloci colpiscono più duro che nella realtà.
 - **Terreno costoso**: è il 60% del costo della fisica (il salto cerca il punto più vicino tra 130). Una mappa

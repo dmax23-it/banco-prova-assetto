@@ -249,7 +249,7 @@ export function draw3D(dt){
   const G=G3, t=tel; if(!t.out) return;
   const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
   poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null);
-  { const giro=Math.hypot(car.vx,car.vy)*Math.sign(t.vx||1)*dt/(0.32*(+$('wheelS').value||1)); G.carM.wheels.forEach((w,i)=>{ wheelRot[i]-=giro*(1-(t.out&&t.out[i].blocco||0)); w.spin.rotation.z=wheelRot[i]; }); }   // ruota bloccata = ferma anche a vedersi
+  { const R=0.32*(+$('wheelS').value||1); G.carM.wheels.forEach((w,i)=>{ wheelRot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=wheelRot[i]; }); }   // ogni ruota gira alla sua velocità: ferma se bloccata, più svelta se pattina
   // fantasma
   const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active;
   G.ghostM.g.visible=!!gv;

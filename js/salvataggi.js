@@ -18,6 +18,7 @@ export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]
   if('bias' in r&&!('brkP' in r)){ r.brkP=1.2; for(const k of ['lockG','lockT','absL','absHz','handG','spinG']) r[k]=DEF[k]; } if('drive' in r&&!('awdF' in r)) r.awdF=0.4;
   /* salvati quando c'era solo la potenza: metto il motore di serie con la coppia che dà quei kW (110 kW = 181 N·m) e il cambio di serie */
   if(o&&typeof o.power==='number'&&!('cMax' in r)){ for(const k of MOT_KEYS) r[k]=DEF[k]; r.cMax=Math.round(DEF.cMax*o.power/110); }
+  if('cMax' in r) for(const k of ['jMot','jRuo','diffL']) if(!(k in r)) r[k]=DEF[k];       // salvati prima che le ruote avessero una velocità propria
   return r;};   // solo chiavi note, tipi giusti
 /* ---- LE MIE AUTO: come gli assetti, ma solo le chiavi dell'auto, in un elenco a parte ---- */
 const KC='banco.auto.v1';

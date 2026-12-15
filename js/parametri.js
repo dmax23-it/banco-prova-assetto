@@ -13,6 +13,7 @@ export const P = {
   cMax:181, cGiri:4500, cBassi:0.70, cAlti:0.80, rpmMax:7200, fMot:0.25,
   /* cambio: numero di marce, rapporti, rapporto finale, raggio della ruota (m), rendimento, tempo di cambiata (s), giri in partenza */
   nM:6, r1:4.47, r2:2.68, r3:1.92, r4:1.45, r5:1.14, r6:0.87, r7:0.72, r8:0.62, rFin:4.10, rRuota:0.30, rend:0.90, cambT:0.13, frizG:3000,
+  jMot:0.12, jRuo:0.9, diffL:0.30,   /* quanto motore e ruote resistono a cambiare giri (kg·m²), bloccaggio del differenziale */
   bias:0.70, brkP:1.2, lockG:0.75, lockT:0.07, absL:0.85, absHz:8, handG:0.85, spinG:0.85, drive:'rwd', awdF:0.40,   /* freni: quota davanti, potenza in g, grip a ruota bloccata; trazione: quota di coppia davanti se integrale */
    abs:1, surface:1.0, car:'classica', wb:2.5, tr:1.5, clr:0.25,
   travF:0.25, travR:0.25,            // corsa in compressione, m: da auto ferma fino al contatto metallo contro metallo
@@ -75,6 +76,7 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['cAlti','Coppia al regime massimo',0.3,1,0.01,v=>Math.round(v*100)+' % del massimo',9],
   ['rpmMax','Regime massimo',4000,12000,100,v=>mila(v)+' giri',9],
   ['fMot','Freno motore',0,0.6,0.01,v=>v?Math.round(v*100)+' % della coppia':'spento',9],
+  ['jMot','Inerzia del motore (volano)',0.03,0.4,0.01,v=>v.toFixed(2).replace('.',',')+' kg·m²',9],
   ['nM','Numero di marce',3,8,1,v=>v+' marce',10],
   ...[1,2,3,4,5,6,7,8].map(m=>['r'+m,m+'ª marcia',0.4,6,0.01,v=>virg(v,2)+' · '+Math.round(P.rpmMax*2*Math.PI/60*P.rRuota/(v*P.rFin)*3.6)+' km/h',10]),
   ['rFin','Rapporto finale',2,7,0.05,v=>virg(v,2)+(v>4.1?' · più corto':v<4.1?' · più lungo':''),10],
@@ -82,6 +84,8 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['rend','Rendimento della trasmissione',0.7,1,0.01,v=>Math.round(v*100)+' %',10],
   ['cambT','Tempo di cambiata',0,0.6,0.01,v=>v?Math.round(v*1000)+' millesimi':'istantaneo',10],
   ['frizG','Partenza: giri tenuti dalla frizione',1000,6000,100,v=>mila(v)+' giri',10],
+  ['diffL','Bloccaggio del differenziale',0,1,0.05,v=>v<=0?'aperto':v>=1?'bloccato':Math.round(v*100)+' %',10],
+  ['jRuo','Inerzia di ogni ruota',0.3,3,0.1,v=>v.toFixed(1).replace('.',',')+' kg·m²',10],
   ['brkP','Potenza frenante',0.4,2.5,0.05,v=>v.toFixed(2)+' g a pedale a fondo',3],
   ['bias','Frenata sull\'anteriore',0.40,0.85,0.01,v=>Math.round(v*100)+' %',3],
   ['lockG','Aderenza a ruota bloccata',0.4,1,0.01,v=>Math.round(v*100)+' % del massimo',3],
@@ -111,7 +115,7 @@ GROUPS[7]=['Terra battuta','Come cambia la gomma sul fondo smosso. Il grip massi
 GROUPS[8]=['Fine corsa e tamponi','La corsa è quanto può comprimersi la sospensione prima di metallo contro metallo; il tampone di gomma ne occupa l\'ultimo tratto e attutisce l\'arrivo. Lungo e morbido = arrivo dolce ma la ruota lo tocca prima, e in curva l\'auto diventa più rigida da quella parte. Corto e duro = corsa libera più lunga, poi una botta secca. Abbassando l\'auto la corsa e i tamponi si accorciano in proporzione, come in un kit ribassato: vedi muoversi i cursori.'];
 GROUPS[9]=['Motore','La coppia è quanto forte il motore torce l\'albero; la potenza è coppia per giri. Coppia che arriva presto = riprende bene anche ai bassi; coppia che tiene in alto e regime massimo alto = più potenza, ma devi tenerlo su di giri.'];
 GROUPS[10]=['Cambio','Numero grande = marcia corta: spinge di più e finisce prima. Accanto a ogni rapporto c\'è la velocità al regime massimo. Il rapporto finale e il raggio della ruota accorciano o allungano tutte le marce insieme.'];
-export const MOT_KEYS=['cMax','cGiri','cBassi','cAlti','rpmMax','fMot','nM','r1','r2','r3','r4','r5','r6','r7','r8','rFin','rRuota','rend','cambT','frizG'];
+export const MOT_KEYS=['cMax','cGiri','cBassi','cAlti','rpmMax','fMot','nM','r1','r2','r3','r4','r5','r6','r7','r8','rFin','rRuota','rend','cambT','frizG','jMot','jRuo','diffL'];
 export const CAR_KEYS=['car','wb','tr','mass','wf','cgH',...MOT_KEYS,'drive','awdF'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
   'Arcade':     {muF:1.21,muR:1.10,loadSens:0.06,tSlide:0.93,tDrop:25,steerFade:30,wtScale:0.6,spinGuard:1,spinAngle:32},

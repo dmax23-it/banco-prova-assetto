@@ -54,7 +54,7 @@ async def prova(b, url, cartella):
         pista:new __Impronta().metti([S.CL,S.TAN,S.RL,S.VPROF,S.JMP,S.BOARDS]).testo, pannello:document.getElementById('panel').innerHTML}; }""")
     for car in ['classica', 'corta', 'lunga']:
         for stile in ['Arcade', 'Simulazione']:
-            await pg.click(f'#carS button[data-c="{car}"]'); await pg.click(f'#styleS button[data-st="{stile}"]')
+            await pg.locator(f'#carS button[data-c="{car}"]').dispatch_event('click'); await pg.locator(f'#styleS button[data-st="{stile}"]').dispatch_event('click')
             for nome, fr, lato in [('pulito', 1.0, 0), ('cordoli', 1.05, 3.5), ('fuori pista', 1.5, 0)]:
                 out[f'fisica {car} {stile} {nome}'] = await pg.evaluate("([fr,lato])=>__prova('pista',80,()=>__pilota(fr,lato))", [fr, lato])
             out[f'fisica {car} {stile} piazzale'] = await pg.evaluate("""()=>__prova('piazzale',20,t=>{ const I=__sim.input; I.gas=t%5<4?1:0; I.brake=t%5>4.2?1:0;

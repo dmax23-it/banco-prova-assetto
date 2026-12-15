@@ -23,5 +23,5 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 15 | Più auto in pista e avversari | Gioco | fino a 8 auto; audio pieno solo per la propria | Bassa | Da fare |
 | 16 | Passaggio a Godot | Futuro | quando la fisica convince | Bassa | Da fare |
 | 17 | Versione per i giocatori | Gioco | quando il gioco sarà pubblico: solo preset di guida scelti da Lorenzo, senza cursori fini. I cursori restano nella versione di progettazione | Bassa | Da fare |
-| 18 | Ruote motrici con velocità propria | Fisica | se pattinano i giri salgono davvero; fumo e suono usano lo scivolamento vero. Passo 2 del piano motore | Alta | Da fare |
+| 18 | Ruote motrici con velocità propria | Fisica | se pattinano i giri salgono davvero; fumo e suono usano lo scivolamento vero. Passo 2 del piano motore | Alta | Fatto (15 dic 2026) |
 | 19 | Curva di coppia disegnabile | Auto | si trascinano i punti col mouse; elenco "I miei motori", ognuno con curva e regime massimo. Passo 4 del piano motore | Media | Da fare |

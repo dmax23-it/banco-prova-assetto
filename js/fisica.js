@@ -1,6 +1,6 @@
 import { stato, ganci } from './stato.js';
 import { P, g, CAR, D2R, tyre, tampone, inizioTampone } from './parametri.js';
-import { trasmissione } from './motore.js';
+import { trasmissione, tras } from './motore.js';
 import { KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
 import { lap, lapProgress } from './cronometro.js';
@@ -27,21 +27,81 @@ let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, d
    - di lato: comincia al 55% dell'angolo di picco (la gomma lavora e canta piano), vale ~0,13 al picco e cresce
      con l'angolo fino a 0,85 a circa 3,5 volte il picco (traverso pieno)
    - in frenata: senza ABS la ruota che supera il grip si blocca = 1. Con l'ABS non si blocca ma lavora al limite = fino a 0,75
-   - freno a mano: dietro bloccate = 1.   - in accelerazione: la ruota che pattina parte da 0,45 e sale con la potenza in eccesso */
+   - freno a mano: dietro bloccate = 1.   - in accelerazione: la ruota che pattina parte da 0,45 e sale fino a 1 quando il battistrada corre 8 m/s più dell'asfalto */
 /* RUOTA BLOCCATA (solo senza ABS), da 0 = gira a 1 = ferma, per ogni ruota.
    Si blocca quando il freno chiede più del grip massimo. Una volta ferma l'aderenza scende (cursore "Aderenza a ruota bloccata"):
    per farla ripartire non basta tornare al limite, bisogna mollare il pedale fin sotto quel valore più basso.
    Il passaggio da 0 a 1 dura "Tempo per bloccarsi": la ruota ha una sua inerzia. */
 const bloccata=[0,0,0,0];
 const tra01=x=>Math.max(0,Math.min(1,x));
-function slittamento(i,alpha,fxReq,Fmax,wx,terra){
+function slittamento(i,alpha,fxReq,Fmax,wx,terra,sc){
   if(Fmax<1) return 0;                                  // ruota per aria o scarica: non tocca, non striscia
   if(i>1 && input.hand) return 1;
   const x=Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(terra?P.tePk:1)), lato=0.85*tra01((x-0.55)/2.95);
   const chiesta=Math.abs(fxReq)/Fmax;                   // forza richiesta da freno o motore, rispetto al grip che c'è
   const lungo=fxReq*wx<0 ? (P.abs?0.75*tra01((chiesta-0.80)/0.2):Math.max(bloccata[i],0.6*tra01((chiesta-0.9)/0.1)))
-    : chiesta>1&&P.tc<=0 ? 0.45+0.55*tra01(chiesta-1) : 0;
+    : 0.45*tra01(Math.abs(sc)/0.6)+0.55*tra01(Math.abs(sc)/8);
   return Math.max(lato,lungo);
+}
+
+/* RUOTE MOTRICI CON VELOCITÀ PROPRIA
+   Finché la gomma tiene, la ruota gira esattamente quanto l'auto avanza e la spinta del motore arriva tutta a terra.
+   Se la spinta supera il grip la ruota "si stacca": da lì gira per conto suo, la gomma tira solo quello che l'attrito le concede, e ciò che avanza
+   fa accelerare ruota e motore. Torna a fare presa quando la sua velocità ricade su quella dell'asfalto: chiudi il gas, o l'auto la raggiunge.
+   - quota[i]: quanta coppia va a ogni ruota; peso motore: vedi tras.peso in motore.js
+   - DIFFERENZIALE: dà la stessa coppia a destra e a sinistra. Se una ruota pattina non resiste, quindi anche l'altra riceve poco. Il bloccaggio
+     sposta coppia da quella che scappa a quella che tiene (0 = aperto, 1 = bloccato). Con la trazione integrale vale anche fra davanti e dietro. */
+function quoteCoppia(split,sc){
+  const S=P.diffL, sat=x=>Math.max(-1,Math.min(1,x)); let [f,r]=split;
+  if(f>0&&r>0&&S>0){ const d=S*sat((sc[0]+sc[1]-sc[2]-sc[3])/2), k=d>0?d*f:d*r; f-=k; r+=k; }
+  const kf=S*sat(sc[0]-sc[1]), kr=S*sat(sc[2]-sc[3]);
+  return [f/2*(1-kf),f/2*(1+kf),r/2*(1-kr),r/2*(1+kr)];
+}
+
+/* Un passo delle ruote che pattinano. Restituisce quali sono staccate e le forze della gomma su di esse; le altre seguono la strada di sempre.
+   Incognita: T, la spinta che passa DAVVERO dal cambio alle ruote. Il motore (peso M) tiene per sé quella che gli serve per salire di giri:
+     ruota che pattina:  peso ruota × accelerazione = quota × T + freno − attrito
+     motore:             M × accelerazione media delle ruote = spinta del motore − T        → si ricava T */
+const ruote=[0,1,2,3].map(()=>({terr:0,TR:null,inT:false,Fmax:0,cw:1,sw:0,px:0,py:0,wx:0,wy:0,alpha:0}));      // riusati a ogni passo: crearne di nuovi 240 volte al secondo costa
+const lib={on:[false,false,false,false],fx:[0,0,0,0],fy:[0,0,0,0],tc:false};
+function pattinata(drive,split,FxReq,dt){
+  const sc=tras.sc, on=lib.on, dF=drive*split[0]/2, dR=drive*split[1]/2; lib.tc=false; on.fill(false);
+  const motrice=i=>split[i>1?1:0]>0&&!(i>1&&input.hand);
+  /* strada veloce, quasi sempre: tutte le ruote fanno presa e nessuna riceve più del suo grip. Non c'è niente da calcolare */
+  let calma=true, tutteInAria=true;
+  for(let i=0;i<4;i++){ if(!motrice(i)){ sc[i]=0; continue; }
+    const F=ruote[i].Fmax; if(F>=1) tutteInAria=false;
+    if(sc[i]!==0||F<1||P.tc<=0&&Math.abs(FxReq[i])>F) calma=false; }
+  if(calma) return lib;
+  if(P.tc>0&&!tutteInAria){
+    for(let i=0;i<4;i++) if(ruote[i].Fmax<1) sc[i]=0;                            // ruota sollevata da sola: la tiene ferma col freno, così l'altra continua a tirare
+    /* il controllo trazione chiude il gas se trova una ruota già lanciata (per esempio dopo un salto). In aria non può farci niente */
+    if(drive&&sc.some(v=>v*drive>0)){ for(let i=0;i<4;i++) FxReq[i]-=i<2?dF:dR; drive=0; lib.tc=true; } }
+  const q=quoteCoppia(split,sc), fr=FxReq.map((f,i)=>drive?f-(i<2?dF:dR):f);      // quello che chiedono freni ed ESC a ogni ruota
+  let qualcuna=false;
+  for(let i=0;i<4;i++){ const F=ruote[i].Fmax; on[i]=motrice(i)&&(sc[i]!==0||(F<1?(P.tc<=0||tutteInAria)&&drive!==0:P.tc<=0&&Math.abs(q[i]*drive+fr[i])>F&&Math.abs(q[i]*drive)>Math.abs(fr[i]))); qualcuna=qualcuna||on[i]; }
+  if(!qualcuna) return lib;
+  const Mr=P.jRuo/(P.rRuota*P.rRuota), k=tras.peso/Mr, att=[0,0,0,0]; let T=drive;
+  for(let giro=0;giro<3;giro++){
+    let su=drive, giu=1;
+    for(let i=0;i<4;i++){ if(!on[i]) continue; const w=ruote[i], v=Math.abs(sc[i]), verso=Math.sign(sc[i]||q[i]*drive);
+      if(fr[i]*sc[i]>0) fr[i]=0;                                              // il freno rallenta la ruota, non la lancia
+      /* attrito: cala quanto più la gomma scivola (cursore "Aderenza quando pattina") ed è diretto contro lo scivolamento. Se la ruota scappa anche
+         di lato se ne va da quella parte: per questo una trazione posteriore che pattina in curva perde il retro */
+      const Fk=w.Fmax*(1-(1-P.spinG)*tra01(v/(3+0.15*Math.abs(w.wx)))), lato=Math.min(Fk*Math.abs(w.wy)/Math.hypot(v+0.5,w.wy),w.Fmax*Math.abs(tyre(w.alpha,w.inT)));
+      lib.fy[i]=-Math.sign(w.wy)*lato; lib.fx[i]=verso*Math.sqrt(Math.max(0,Fk*Fk-lato*lato)); att[i]=lib.fx[i];
+      const p=split[i>1?1:0]/2; su-=k*p*(fr[i]-att[i]); giu+=k*p*q[i]; }
+    T=su/giu;
+    /* la coppia si è spostata: un'altra ruota supera il suo grip? (col controllo trazione no, ci pensa lui) */
+    let altra=false; if(P.tc<=0) for(let i=0;i<4;i++) if(!on[i]&&motrice(i)&&ruote[i].Fmax>=1&&Math.abs(q[i]*T+fr[i])>ruote[i].Fmax&&Math.abs(q[i]*T)>Math.abs(fr[i])){ on[i]=true; altra=true; }
+    if(!altra) break; }
+  const auto_=tel.ax||0;                               // sc è la DIFFERENZA con l'auto: se intanto l'auto accelera, la differenza cala
+  for(let i=0;i<4;i++){ if(!motrice(i)) continue;
+    if(!on[i]){ FxReq[i]=q[i]*T+fr[i]; continue; }
+    const prima=sc[i], v=prima+((q[i]*T+fr[i]-att[i])/Mr-auto_)*dt;
+    if(ruote[i].Fmax<1){ if(prima===0||fr[i]===0||prima*v>0) sc[i]=Math.max(-40,Math.min(120,v)); else sc[i]=0; }
+    else sc[i]=prima!==0&&prima*v<=0||prima===0&&v*drive<=0?0:v; }                                        // ha ripreso la velocità dell'asfalto: fa presa
+  return lib;
 }
 
 export function step(dt){
@@ -137,8 +197,10 @@ export function step(dt){
   const Fz=[FzF/2-dLatF, FzF/2+dLatF, FzR/2-dLatR, FzR/2+dLatR].map(z=>car.air?0:Math.max(0,Math.min(W,z)));   // in volo nessuna gomma tocca
 
   // --- Forze longitudinali richieste
+  const split = P.drive==='fwd'?[1,0]:P.drive==='rwd'?[0,1]:[P.awdF,1-P.awdF], sc=tras.sc;
+  const scappa=split[0]*(sc[0]+sc[1])/2+split[1]*(sc[2]+sc[3])/2;      // quanto le ruote motrici corrono più dell'auto: decide i giri del motore
   // spinta: coppia del motore a questi giri × rapporto della marcia inserita (motore.js). Negativa = freno motore
-  let drive = trasmissione(vx,input.gas,input.brake,dt,car.air,stato.staccata);
+  let drive = trasmissione(vx,input.gas,input.brake,dt,car.air,stato.staccata,scappa);
   let brake = input.brake;
   if(input.brake>0 && input.gas===0 && vx<1){ drive=vx>-5?-input.brake*W*0.35:0; brake=0; } // retromarcia, max ~18 km/h
   /* --- Controllo stabilità (ESC)
@@ -161,7 +223,6 @@ export function step(dt){
       if(drive*vx>0) drive *= 1-Math.min(1,(Math.abs(err)-thr)*10*P.esc);   // e toglie gas, deciso
     }
   }
-  const split = P.drive==='fwd'?[1,0]:P.drive==='rwd'?[0,1]:[P.awdF,1-P.awdF];
   const brk = brake*W*P.brkP, bdir=-Math.max(-1,Math.min(1,vx*2));
   const FxReq=[
     (drive*split[0]+brk*P.bias*bdir)/2, (drive*split[0]+brk*P.bias*bdir)/2,
@@ -189,6 +250,12 @@ export function step(dt){
     const wx=px*cw+py*sw, wy=-px*sw+py*cw;
     // angolo di deriva; sotto 1,5 m/s il denominatore è bloccato per evitare che "esploda"
     const alpha=Math.atan2(wy, Math.max(Math.abs(wx),1.5));
+    const R=ruote[i]; R.terr=terr; R.TR=TR; R.inT=inT; R.Fmax=Fmax; R.cw=cw; R.sw=sw; R.px=px; R.py=py; R.wx=wx; R.wy=wy; R.alpha=alpha;
+  }
+  const libere=pattinata(drive,split,FxReq,dt);
+  if(libere.tc) tcOn=true;
+  for(let i=0;i<4;i++){
+    const front=i<2, {terr,TR,inT,Fmax,cw,sw,px,py,wx,wy,alpha}=ruote[i], pat=libere.on[i];
     let fx=FxReq[i];
     if(!front && input.hand) fx=-Math.sign(wx)*Fmax*P.handG;       // ruote posteriori bloccate
     // Controllo trazione: la spinta non supera una quota del grip, così resta margine per curvare
@@ -208,15 +275,14 @@ export function step(dt){
     const tiene=Fmax*(inT?P.teSl:P.lockG), frena=input.brake>0 && pedale[i]*wx<0 && !P.abs && !(!front&&input.hand) && sp>0.5;
     const ferma=frena && Math.abs(pedale[i])>(bloccata[i]>0.5?tiene:Fmax);
     bloccata[i]=Math.max(0,Math.min(1,bloccata[i]+(ferma?dt:-dt)/P.lockT));
-    const spin=Math.abs(fx)>Fmax;
+    const spin=pat||Math.abs(fx)>Fmax;
     fx=Math.max(-Fmax,Math.min(Fmax,fx));
     // cerchio d'attrito: il grip speso in spinta o frenata non è disponibile per curvare
     const room=Fmax>0?Math.sqrt(Math.max(0,1-(fx/Fmax)**2)):0;
     let fy=-Fmax*tyre(alpha,inT)*room;
     /* ruota ferma che striscia: la forza è sempre contro il verso in cui la gomma si sposta, comunque sia girato lo sterzo.
        Davanti bloccate = l'auto tira dritto; dietro bloccate = il retro non ha più tenuta di lato e parte in testacoda */
-    // ruota che pattina in accelerazione: più spinta in eccesso, più la gomma striscia e meno tira
-    if(spin && FxReq[i]*wx>0) fx*=1-(1-P.spinG)*tra01((Math.abs(FxReq[i])/Fmax-1)*2);
+    if(pat){ fx=libere.fx[i]; fy=libere.fy[i]; }                     // ruota che pattina: le forze le ha già decise l'attrito, non il motore
     if(bloccata[i]>0){ const b=bloccata[i], v=Math.max(0.5,Math.hypot(wx,wy)); fx+=b*(-tiene*wx/v-fx); fy+=b*(-tiene*wy/v-fy); }
     // dalla ruota al telaio dell'auto, più la resistenza del fondo (erba, ghiaia)
     const gr=car.air?0:1, cx=fx*cw-fy*sw - gr*TR.roll*px, cy=fx*sw+fy*cw - gr*TR.roll*0.5*py;
@@ -224,13 +290,13 @@ export function step(dt){
     // cordolo: colpi casuali alla scocca, proporzionali alla velocità
     if(terr===KERB && sp>3){ const kick=(Math.random()-0.3)*sp*0.9*dt; car.dphi+=(pos[i][1]>0?-1:1)*kick; car.dth+=(front?-1:1)*kick*0.4; }
     /* quanto sei vicino al massimo: fino a 1 è la parte di grip usata, oltre 1 di quanto hai superato il limite (angolo o spinta) */
-    const x=Math.hypot(Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(inT?P.tePk:1)),Fmax>1?FxReq[i]*fx>0?Math.min(Math.abs(FxReq[i]),spin?1e9:Math.abs(fx))/Fmax:0:0);
+    const x=Math.hypot(Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(inT?P.tePk:1)),Fmax>1?pat?1+Math.abs(sc[i])/5:FxReq[i]*fx>0?Math.min(Math.abs(FxReq[i]),Math.abs(fx))/Fmax:0:0);
     const uso=Fmax>1?Math.hypot(fx,fy)/Fmax:0;
     /* CALORE: kilowatt bruciati dalla gomma che striscia = forza × velocità con cui scivola sull'asfalto. Decide quanto fumo esce.
-       bloccata: scivola alla velocità dell'auto · di traverso: la parte di velocità laterale · pattina: stimata dalla spinta in eccesso, perché il
-       modello non ha ancora i giri della ruota. Con l'ABS o il controllo trazione la ruota quasi non scivola: niente fumo, come nella realtà */
-    const bl=!front&&input.hand?1:bloccata[i], scivola=Math.hypot(wx*bl,wy)+(spin&&FxReq[i]*wx>=0&&!bl?Math.min(20,4+25*(Math.abs(FxReq[i])/Math.max(Fmax,1)-1)):0);
-    out.push({kW:Math.hypot(fx,fy)*scivola/1000,blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT)*Math.min(1,sp/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
+       bloccata: scivola alla velocità dell'auto · di traverso: la parte di velocità laterale · pattina: quanto il battistrada corre più
+       dell'asfalto. Con l'ABS o il controllo trazione la ruota quasi non scivola: niente fumo, come nella realtà */
+    const bl=!front&&input.hand?1:bloccata[i], scivola=Math.hypot(bl?wx*bl:sc[i],wy);
+    out.push({kW:Math.hypot(fx,fy)*scivola/1000,blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,sc:sc[i],gira:(wx+sc[i])*(1-bl),slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT,sc[i])*Math.min(1,(sp+Math.abs(sc[i]))/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
   }
   // resistenze: rotolamento e aria
   Fx += -(car.air?0:vx*14) - 0.42*vx*sp; Fy += -0.42*vy*sp;
