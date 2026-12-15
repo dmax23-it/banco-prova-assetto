@@ -9,7 +9,7 @@ async def main():
         await pg.goto(PAGE); await pg.wait_for_timeout(500)
         await pg.evaluate("()=>{window.__freeze=true}")
         for clr in [0.25,0.15,0.10]:
-            r=await pg.evaluate("""(clr)=>{ const S=__sim, RL=S.RL, N=S.N, V=S.VPROF; S.P.clr=clr; S.setMode('pista');
+            r=await pg.evaluate("""(clr)=>{ const S=__sim, RL=S.RL, N=S.N, V=S.VPROF; S.P.clr=S.P.travF=S.P.travR=clr; S.P.bsLF=S.P.bsLR=0.28*clr;   /* come fa il cursore */ S.setMode('pista');
               let idx=null, tFl=0, tBs=0, bumps=0, maxFl=0, dragE=0, nan=false, zone={};
               for(let n=0;n<240*80;n++){ const c=S.car, sp=Math.hypot(c.vx,c.vy);
                 let bi=0,bd=1e9; const st=idx??0, w=idx==null?N:40;

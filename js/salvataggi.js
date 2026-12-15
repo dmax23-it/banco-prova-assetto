@@ -11,7 +11,10 @@ import { showF, showV, showG, showA, showL } from './vista2d.js';
 const KS='banco.assetti.v1', KL='banco.ultimo.v1';
 export const setupNames={};                                     // numero assetto → nome, per la lista dei tempi
 export const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]===typeof DEF[k]) r[k]=o[k]; return r;};   // solo chiavi note, tipi giusti
+export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]===typeof DEF[k]) r[k]=o[k];
+  /* assetti salvati prima dei tamponi regolabili: il tampone cominciava al 72% dell'altezza da terra. Ricostruisco quei valori, così l'auto si comporta quasi come allora */
+  if(typeof r.clr==='number'&&!('travF' in r)){ r.travF=r.travR=r.clr; r.bsLF=r.bsLR=0.28*r.clr; r.bsKF=3*(r.springF||DEF.springF); r.bsKR=3*(r.springR||DEF.springR); }
+  return r;};   // solo chiavi note, tipi giusti
 /* ---- LE MIE AUTO: come gli assetti, ma solo le chiavi dell'auto, in un elenco a parte ---- */
 const KC='banco.auto.v1';
 export function readCars(){ try{ const v=JSON.parse(localStorage.getItem(KC)||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.name==='string'&&x.C):[]; }catch(_){ return []; } }

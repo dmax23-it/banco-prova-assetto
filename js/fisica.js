@@ -1,5 +1,5 @@
 import { stato, ganci } from './stato.js';
-import { P, g, CAR, D2R, tyre } from './parametri.js';
+import { P, g, CAR, D2R, tyre, tampone, inizioTampone } from './parametri.js';
 import { KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
 import { lap, lapProgress } from './cronometro.js';
@@ -109,12 +109,12 @@ export function step(dt){
   const dLatF=wt*(KrF*(car.phi+rrF)+CrF*(car.dphi+drrF))/stato.T, dLatR=wt*(KrR*(car.phi+rrR)+CrR*(car.dphi+drrR))/stato.T;
   // alza-abbassa: le molle di ciascun assale si comprimono se il suolo sale più della scocca
   /* FINE CORSA E PIANALE
-     - tampone: oltre il 72% dell'altezza da terra la sospensione schiaccia la gomma-tampone, progressivo
+     - tampone: negli ultimi millimetri di corsa la sospensione schiaccia la gomma-tampone, poi metallo contro metallo (tampone() in parametri.js)
      - pianale: a compressione = altezza da terra la scocca tocca l'asfalto. Contatto molto duro, assale per assale
        (conta il beccheggio: in frenata tocca prima davanti). Il pianale regge parte del peso → le gomme ne
        portano meno → meno grip; e striscia → frena. */
-  const clr=P.clr, bsT=0.72*clr;
-  const bsF=Math.max(0,rF-car.zb-bsT), bsR=Math.max(0,rR-car.zb-bsT);
+  const clr=P.clr;
+  const bsF=Math.max(0,rF-car.zb-inizioTampone('F')), bsR=Math.max(0,rR-car.zb-inizioTampone('R'));
   const penF=car.air?0:Math.max(0,rF-(car.zb-a*car.th)-clr), penR=car.air?0:Math.max(0,rR-(car.zb+b*car.th)-clr);
   const vpF=drF-(car.dzb-a*car.dth), vpR=drR-(car.dzb+b*car.dth);
   const flF=penF>0?Math.max(0,300000*penF+9000*vpF):0, flR=penR>0?Math.max(0,300000*penR+9000*vpR):0;
@@ -123,7 +123,8 @@ export function step(dt){
   // botta del pianale: velocità verticale della scocca nell'istante in cui tocca l'asfalto (per suono e scintille)
   const hitIn=Math.max(flF>0&&!toccaF?vpF:0, flR>0&&!toccaR?vpR:0); toccaF=flF>0; toccaR=flR>0;
   if(hitIn>0){ EV.hit=hitIn; EV.hitT=stato.simT; }
-  const hvF=2*P.springF*(rF-car.zb+bsF*(3+60*bsF))+2*P.dampF*(drF-car.dzb), hvR=2*P.springR*(rR-car.zb+bsR*(3+60*bsR))+2*P.dampR*(drR-car.dzb);
+  const btF=tampone(bsF,P.bsLF,P.bsKF), btR=tampone(bsR,P.bsLR,P.bsKR);      // newton per ruota
+  const hvF=2*(P.springF*(rF-car.zb)+btF)+2*P.dampF*(drF-car.dzb), hvR=2*(P.springR*(rR-car.zb)+btR)+2*P.dampR*(drR-car.dzb);
   const FzF=FzF0+dLong+hvF-flF, FzR=FzR0-dLong+hvR-flR;   // quello che regge il pianale non lo reggono le gomme
   // ordine ruote: 0 ant.sx, 1 ant.dx, 2 post.sx, 3 post.dx (phi>0 = carico verso destra)
   // la gomma non regge più di ~4 volte il carico da ferma: oltre si schiaccia sul cerchio (e non dà grip in più)
@@ -233,7 +234,7 @@ export function step(dt){
   // limite di sicurezza: oltre 10 cm "dentro" l'asfalto la scocca si ferma comunque
   const zFloor=Math.min(rF,rR)-clr-0.10; if(car.zb<zFloor){ car.zb=zFloor; if(car.dzb<0) car.dzb*=-0.2; }
   car.a0=a+0.2; car.b0=b+0.2;
-  tel.floor=fl; tel.floorF=flF; tel.floorR=flR; tel.bumpIn=bumpIn; tel.bumpOn=(bsF>0)||(bsR>0);
+  tel.floor=fl; tel.floorF=flF; tel.floorR=flR; tel.bumpIn=bumpIn; tel.bumpOn=(bsF>0)||(bsR>0); tel.tampF=btF; tel.tampR=btR; tel.schF=bsF/P.bsLF; tel.schR=bsR/P.bsLR;   // forza (N) e schiacciamento (1 = tutto, oltre = metallo)
   if(bumpIn>0.25){ EV.bump=Math.max(EV.bump,bumpIn); EV.bumpT=stato.simT; }
   if(fl>0){ EV.floor=Math.max(EV.floor,fl); EV.floorT=stato.simT; EV.floorSide=flF>=flR?1:-1; }
   // da ferma e senza comandi: ferma davvero

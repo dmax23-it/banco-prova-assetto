@@ -10,12 +10,27 @@ export const P = {
   dampF:3000, dampR:3000,           // ammortizzatore alla ruota, N·s/m
   mass:1100, wf:0.55, cgH:0.50,     // massa, quota di peso davanti, altezza baricentro
   power:110, bias:0.70, drive:'rwd', abs:1, surface:1.0, car:'classica', wb:2.5, tr:1.5, clr:0.25,
+  travF:0.25, travR:0.25,            // corsa in compressione, m: da auto ferma fino al contatto metallo contro metallo
+  bsLF:0.07, bsLR:0.07,              // lunghezza del tampone, m: occupa l'ultima parte della corsa
+  bsKF:90000, bsKR:90000,            // rigidezza del tampone al primo contatto, N/m (poi indurisce: vedi tampone())
   esc:0, tc:0.3, steerRate:2.2,      // aiuti alla guida: livello ESC e TC (0 = spenti), rapidità sterzo in rad/s
   csAssist:0.6,                      // controsterzo assistito
   steerFade:30, wtScale:0.6, spinGuard:1, spinAngle:32,   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
   teMu:0.72, tePk:2, teSl:0.98         // terra battuta: grip rispetto all'asfalto, quanto si sposta il picco, aderenza in strisciamento
 };
 export const DEF = {...P};
+
+/* TAMPONE di fine corsa: un cilindretto di gomma espansa infilato sullo stelo dell'ammortizzatore. x = quanto è schiacciato (m).
+   Restituisce la forza in newton di UNA ruota. Tre fasi:
+   1. appena toccato lavora con la sua rigidezza K
+   2. più si schiaccia più indurisce: a schiacciamento completo (x = lunghezza) la forza è 2,4 volte K·x
+   3. finita la gomma resta il metallo: 1500 N/mm, praticamente un muro */
+export const METALLO=1.5e6;
+export function tampone(x,L,K){ if(x<=0) return 0;
+  return K*x*(1+1.4*Math.min(x,L)/L)+(x>L?METALLO*(x-L):0); }
+export const inizioTampone=s=>Math.max(0,P['trav'+s]-P['bsL'+s]);          // compressione a cui la ruota incontra il tampone (s = F o R)
+/* cosa succede prima comprimendo la sospensione: il tampone o la pancia dell'auto sull'asfalto? */
+const primo=s=>{ const t=inizioTampone(s); return t<P.clr?'tampone da '+Math.round(t*1000):'prima tocca la pancia'; };
 
 export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, passo, formato, gruppo]
   ['muF','Grip anteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
@@ -34,7 +49,13 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['arbR','Barra antirollio post.',0,80000,1000,v=>(v/1000)+' kN·m/rad',1],
   ['dampF','Ammortizzatori ant.',500,9000,100,v=>v+' N·s/m',1],
   ['dampR','Ammortizzatori post.',500,9000,100,v=>v+' N·s/m',1],
-  ['clr','Altezza da terra',0.08,0.35,0.01,v=>Math.round(v*100)+' cm (tamponi da '+Math.round(v*72)+')',1],
+  ['clr','Altezza da terra',0.08,0.35,0.01,v=>Math.round(v*100)+' cm',1],
+  ['travF','Corsa in compressione ant.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('F'),8],
+  ['travR','Corsa in compressione post.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('R'),8],
+  ['bsLF','Lunghezza tampone ant.',0.01,0.12,0.005,v=>Math.round(v*1000)+' mm',8],
+  ['bsLR','Lunghezza tampone post.',0.01,0.12,0.005,v=>Math.round(v*1000)+' mm',8],
+  ['bsKF','Rigidezza tampone ant.',20000,400000,5000,v=>Math.round(v/1000)+' N/mm',8],
+  ['bsKR','Rigidezza tampone post.',20000,400000,5000,v=>Math.round(v/1000)+' N/mm',8],
   ['wb','Passo (tra gli assi)',1.9,3.3,0.05,v=>v.toFixed(2)+' m',6],
   ['tr','Carreggiata (tra le ruote)',1.3,1.9,0.01,v=>v.toFixed(2)+' m',6],
   ['mass','Massa',600,1800,10,v=>v+' kg',6],
@@ -61,6 +82,7 @@ export const GROUPS = [
 ];
 GROUPS[6]=['Auto','Forma e meccanica dell\'auto, separate dall\'assetto: le salvi a parte in "Le mie auto". I tre modelli sono solo preimpostazioni: muovono i cursori qui sotto e cambiano la carrozzeria. Passo corto = l\'auto gira prima ed è più nervosa; carreggiata larga = meno carico si sposta sulle ruote esterne.'];
 GROUPS[7]=['Terra battuta','Come cambia la gomma sul fondo smosso. Il grip massimo è più basso, ma arriva a un angolo più grande e dopo non crolla: la gomma scava e si appoggia alla terra che sposta. Per questo di traverso l\'auto si tiene più facilmente che sull\'asfalto.'];
+GROUPS[8]=['Fine corsa e tamponi','La corsa è quanto può comprimersi la sospensione prima di metallo contro metallo; il tampone di gomma ne occupa l\'ultimo tratto e attutisce l\'arrivo. Lungo e morbido = arrivo dolce ma la ruota lo tocca prima, e in curva l\'auto diventa più rigida da quella parte. Corto e duro = corsa libera più lunga, poi una botta secca. Abbassando l\'auto la corsa e i tamponi si accorciano in proporzione, come in un kit ribassato: vedi muoversi i cursori.'];
 export const CAR_KEYS=['car','wb','tr','mass','wf','cgH','power','drive'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
   'Arcade':     {muF:1.21,muR:1.10,loadSens:0.06,tSlide:0.93,tDrop:25,steerFade:30,wtScale:0.6,spinGuard:1,spinAngle:32},

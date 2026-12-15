@@ -8,7 +8,7 @@ import asyncio
 from playwright.async_api import async_playwright
 JS = """()=>{ const S=__sim, giro=a=>Math.atan2(Math.sin(a),Math.cos(a)); S.cambiaPista('dossi'); window.__serie={...S.P};
  /* passa da s0 a s1 seguendo la linea centrale spostata di lat, tenendo la velocità v (m/s) */
- window.__passa=(s0,s1,v,par,lat=0)=>{ Object.assign(S.P,__serie,par||{}); S.setMode('pista'); const c=S.car,t=S.TAN[s0],p=S.CL[s0]; c.x=p[0]-t[1]*lat; c.y=p[1]+t[0]*lat; c.h=Math.atan2(t[1],t[0]); c.vx=t[0]*v; c.vy=t[1]*v; c.rdOK=false;
+ window.__passa=(s0,s1,v,par,lat=0)=>{ Object.assign(S.P,__serie,par||{}); if(par&&par.clr&&!par.travF){ S.P.travF=S.P.travR=par.clr; S.P.bsLF=S.P.bsLR=.28*par.clr; } S.setMode('pista'); const c=S.car,t=S.TAN[s0],p=S.CL[s0]; c.x=p[0]-t[1]*lat; c.y=p[1]+t[0]*lat; c.h=Math.atan2(t[1],t[0]); c.vx=t[0]*v; c.vy=t[1]*v; c.rdOK=false;
    let i=s0,air=0,h=0,land=0,bump=0,hit=0,zmin=0,phi=0,loads=[],nan=false,ht=S.EV.hitT; for(let n=0;n<240*25&&i<s1;n++){
      let bd=1e9; for(let k=Math.max(0,i-5);k<Math.min(S.N,i+15);k++){ const d=(S.CL[k][0]-c.x)**2+(S.CL[k][1]-c.y)**2; if(d<bd){bd=d;i=k;} }
      const sp=Math.hypot(c.vx,c.vy), la=(i+Math.round(5+sp*.4))%S.N, tx=S.CL[la][0]-S.TAN[la][1]*lat, ty=S.CL[la][1]+S.TAN[la][0]*lat, vh=Math.atan2(c.vy,c.vx), e=giro(Math.atan2(ty-c.y,tx-c.x)-vh)+giro(vh-c.h);

@@ -172,7 +172,7 @@ $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
 
 /* ---- pannello regolazioni ---- */
 const groupsEl=$('groups');
-groupsEl.innerHTML=[6,5,0,7,1,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
+groupsEl.innerHTML=[6,5,0,7,1,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
   (gi===6?`<div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
@@ -183,6 +183,8 @@ groupsEl.innerHTML=[6,5,0,7,1,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>
   <form id="carF" class="mysave"><input id="carName" type="text" maxlength="40" placeholder="Nome dell'auto, es. Corta leggera" autocomplete="off"><button type="submit">Salva</button></form>
   <ul id="carList"></ul>`:'')
 ).join('');
+/* abbassando (o alzando) l'auto, corsa e tamponi seguono in proporzione: si vedono muovere, e poi si possono correggere a mano */
+const ribassa=r=>{ for(const k of ['travF','travR','bsLF','bsLR']) P[k]*=r; };
 export function syncUI(){
   computeProfile();
   document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
@@ -202,7 +204,9 @@ let dirty=false;
 function setupChanged(){ computeProfile(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
 for(const s of SL){
   const el=$('s_'+s[0]);
-  el.addEventListener('input',()=>{P[s[0]]=+el.value; if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
+  el.addEventListener('input',()=>{const era=P[s[0]]; P[s[0]]=+el.value;
+    if(s[0]==='clr') ribassa(P.clr/era);
+    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
   el.addEventListener('change',()=>el.blur());
 }
 $('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,carPreset(b.dataset.c)); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});

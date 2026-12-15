@@ -8,7 +8,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.goto(ROOT_URL+FILE); await pg.wait_for_timeout(600)
-        data=await pg.evaluate("""async ([PIPE,MUTE,CLR])=>{ window.__freeze=true; const S=__sim; S.P.clr=CLR; S.AE.pipe=PIPE; S.AE.engine='phys'; S.AE.cyl=4;
+        data=await pg.evaluate("""async ([PIPE,MUTE,CLR])=>{ window.__freeze=true; const S=__sim; S.P.clr=S.P.travF=S.P.travR=CLR; S.P.bsLF=S.P.bsLR=0.28*CLR; S.AE.pipe=PIPE; S.AE.engine='phys'; S.AE.cyl=4;
           if(!S.AU.ctx){ S.audioToggle(true); await new Promise(r=>setTimeout(r,300)); }
           const node=S.AU.node, sr=S.AU.ctx.sampleRate, BL=2048, out=[];
           const RL=S.RL,N=S.N,V=S.VPROF; let idx=null;
