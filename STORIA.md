@@ -136,3 +136,12 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Pannello**: ogni titolo ha la freccia; si aprono e chiudono una per una o tutte insieme e restano come le lasci. Altezza da 8.330 a 908 pixel.
 - **Schermo intero** (pulsante accanto a ☰ o tasto F): via le barre del browser e le regolazioni, che tornano quando esci. Non su iPhone: Safari non lo permette.
 - La linguetta che nasconde il pannello c'era già anche sul PC, ma era piccola: ingrandita.
+
+## Motore e cambio veri (15 dicembre 2026)
+- **Spinta = coppia × rapporto × finale × rendimento / raggio ruota** (`js/motore.js`). Prima era potenza/velocità con un tetto: un cambio a infinite marce.
+- La **curva di coppia è un elenco di punti**: oggi la fanno i cursori, domani si disegnerà, senza toccare la fisica. La potenza è una conseguenza.
+- **Sezioni Motore e Cambio** con grafici: coppia e potenza, spinta di ogni marcia, marcia inserita, resistenza dell'aria, velocità massima.
+- L'automatico cambia dove la marcia dopo spinge di più o al 97% del regime massimo; scala prima in frenata, a gas spalancato e prima delle curve.
+- Freno motore, limitatore e tempo di cambiata agiscono sull'auto. Motore e cambio fanno parte dell'auto salvata; i salvataggi in kW si convertono.
+- **Misure, di serie**: 0–50 da 3,6 a 3,0 s; 0–100 da 7,5 a 7,0; 0–150 da 14,9 a 16,7; massima da 196 a 186 km/h; giro da 36,0 a 36,6 s.
+- **Controllo trazione di serie da 30 a 60%**: in prima e seconda la spinta supera il grip, e col 30% un pilota brusco finiva spesso in testacoda.

@@ -10,7 +10,7 @@ async def main():
         await pg.goto(PAGE); await pg.wait_for_timeout(500)
         for cfg in CFGS:
           out=await pg.evaluate("""(cfg)=>{
-            const S=window.__sim, CL=S.CL, TAN=S.TAN, N=S.N, res=[]; S.P.power=700; Object.assign(S.JMP,cfg);
+            const S=window.__sim, CL=S.CL, TAN=S.TAN, N=S.N, res=[]; S.mettiPotenza(700); Object.assign(S.JMP,cfg);
             for(const kmh of [70,85,100,120,140,170]){
               S.setMode('pista'); const i=N-6, v=kmh/3.6, c=S.car;
               Object.assign(c,{x:CL[i][0],y:CL[i][1],h:Math.atan2(TAN[i][1],TAN[i][0]),vx:TAN[i][0]*v,vy:TAN[i][1]*v});

@@ -2,40 +2,31 @@ import { stato, $, ganci } from './stato.js';
 import { P, g, D2R, URTI, livello } from './parametri.js';
 import { KERB, GRASS, GRAVEL, TERRA } from './pista.js';
 import { tel, input, EV, aidT } from './fisica.js';
-import { linea } from './assistenza.js';
+import { tras, giriA } from './motore.js';
 import { MIX, creaSintesi } from './sintesi.js';
 
 /* =====================================================================
-   MARCE VIRTUALI (solo per suono e telemetria: la fisica usa la curva di potenza)
+   GIRI E MARCIA DA MOSTRARE E DA SUONARE. Li decide il cambio vero (motore.js, dentro la fisica); qui si aggiunge quello che la fisica
+   non ha ancora: il motore che sale da solo quando le ruote sono in aria o pattinano
    ===================================================================== */
-const GTOP=[12,20,28,37,47,62];            // velocità (m/s) a 7000 giri in ogni marcia
-
 /* RUOTE LIBERE: quando le ruote motrici non toccano (salto, dosso preso forte) il motore non deve più spingere l'auto,
    deve solo far girare sé stesso e le ruote: col gas aperto sale in un quarto di secondo e sbatte sul LIMITATORE.
    Il limitatore è la centralina che toglie la scintilla oltre i giri massimi: il motore cala un attimo, la scintilla torna,
    risale, la ritoglie... 13 volte al secondo. La benzina non bruciata scoppia nello scarico: pa pa pa pa. */
-export const GMAX=7200, SALITA=14000, DISCESA=3500;          // giri massimi; giri al secondo guadagnati a vuoto col gas, persi senza
-/* MARCIA GIUSTA per fare una curva a v m/s: la più bassa che resta sotto 6200 giri. Così a centro curva il motore è già
-   su di giri e hai ancora margine per riaprire il gas prima di cambiare (a 6800). Una marcia più alta = uscita fiacca */
-const SCALA=6200;
-export const marciaPer=v=>{ let m=GTOP.length; while(m>1 && v/GTOP[m-2]*7000<SCALA) m--; return m; };
+const SALITA=14000, DISCESA=3500;          // giri al secondo guadagnati a vuoto col gas, persi senza
 let vuoto=0;                                          // da quanto tempo le ruote motrici sono scariche
 export function updateGear(dt){
   const motrici=tel.out?tel.out.filter((o,i)=>P.drive==='fwd'?i<2:P.drive==='rwd'?i>1:true):[];
   vuoto=motrici.length&&motrici.every(o=>o.Fz<1)?vuoto+dt:0;
   if(vuoto>0.03){                                     // 3 centesimi: un sobbalzo da cordolo non basta
-    stato.rpm=input.gas>0.05?Math.min(GMAX,stato.rpm+SALITA*input.gas*dt):Math.max(1200,stato.rpm-DISCESA*dt);
-    AE.lim=input.gas>0.05&&stato.rpm>=GMAX?1:0; return; }   // in volo non si cambia marcia
-  AE.lim=0;
-  const v=Math.abs(tel.vx||0), rear=tel.out?Math.max(...tel.out.map(o=>o.spin?1:0)):0;
-  if((tel.vx||0)<-0.5){ stato.gear=-1; }
-  else { if(stato.gear<1) stato.gear=1;
-    if(stato.gear<GTOP.length && v/GTOP[stato.gear-1]*7000>6800){ stato.gear++; AE.shift=0.13; }   // cambiata: gas tagliato per un attimo
-    /* in frenata, o a gas chiuso prima di una curva, scala presto, come farebbe un pilota, e arriva in curva nella marcia consigliata; altrimenti aspetta 5200 giri */
-    if(stato.gear>1 && v/GTOP[stato.gear-2]*7000<(input.brake>0.1||linea.mira>=0&&input.gas<0.2?SCALA:5200)){ stato.gear--; AE.shift=0.08; } }
-  const gi=Math.max(0,stato.gear-1);
-  let target=Math.max(900+input.gas*600, v/GTOP[gi]*7000);
-  if(rear) target=Math.min(7400,target+input.gas*2200);   // ruote che pattinano: il motore sale di giri
+    stato.rpm=input.gas>0.05?Math.min(P.rpmMax,stato.rpm+SALITA*input.gas*dt):Math.max(1200,stato.rpm-DISCESA*dt);
+    AE.lim=input.gas>0.05&&stato.rpm>=P.rpmMax?1:0; return; }   // in volo non si cambia marcia
+  AE.lim=input.gas>0.05&&tras.giri>P.rpmMax-60?1:0;     // ultima marcia tirata fino in fondo: limitatore anche a terra
+  const pattina=tel.out&&tel.out.some(o=>o.spin)&&input.gas>0.05;
+  const m=(tel.vx||0)<-0.5?-1:tras.m;
+  if(m!==stato.gear){ if(m>0&&stato.gear>0) AE.shift=Math.max(0.05,P.cambT); stato.gear=m; }     // cambiata: gas tagliato per un attimo
+  let target=m<0?Math.max(900,giriA(tel.vx,1)):Math.max(900+input.gas*600,tras.giri);
+  if(pattina) target=Math.min(P.rpmMax,target+input.gas*2200);   // ruote che pattinano: il motore sale di giri (stima, finché le ruote non hanno una velocità propria)
   stato.rpm+=(target-stato.rpm)*Math.min(1,dt*12);
 }
 

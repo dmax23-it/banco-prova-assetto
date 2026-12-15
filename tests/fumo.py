@@ -4,7 +4,7 @@ from _comune import PAGE, OUT
 """Fumo delle gomme: esce quando strisciano davvero (bloccate, pattinano, traverso), non con ABS, controllo trazione o curva pulita. Misura kW e nuvolette, foto 3D e 2D, tempo di disegno."""
 import asyncio
 from playwright.async_api import async_playwright
-JS = """([o,i,kmh,sec,vista])=>{ const S=__sim,c=S.car; S.setView(vista); S.setMode('pista'); Object.assign(S.P,S.DEF,o); for(const k in S.input) S.input[k]=0; const j=kmh?570:20; Object.assign(c,{x:S.CL[j][0],y:S.CL[j][1],h:Math.atan2(S.TAN[j][1],S.TAN[j][0]),r:0,delta:0,phi:0,th:0}); c.vx=S.TAN[j][0]*kmh/3.6; c.vy=S.TAN[j][1]*kmh/3.6; S.PUFF.length=0; S.skids.length=0; S.stato.prevW=null; let kw=0,mx=0,tot=0;
+JS = """([o,i,kmh,sec,vista])=>{ const S=__sim,c=S.car; S.setView(vista); S.setMode('pista'); Object.assign(S.P,S.DEF,o); if(o.power){ delete S.P.power; S.mettiPotenza(o.power); } for(const k in S.input) S.input[k]=0; const j=kmh?570:20; Object.assign(c,{x:S.CL[j][0],y:S.CL[j][1],h:Math.atan2(S.TAN[j][1],S.TAN[j][0]),r:0,delta:0,phi:0,th:0}); c.vx=S.TAN[j][0]*kmh/3.6; c.vy=S.TAN[j][1]*kmh/3.6; S.PUFF.length=0; S.skids.length=0; S.stato.prevW=null; let kw=0,mx=0,tot=0;
   for(let f=0;f<sec*60;f++){ for(const k in i) S.input[k]=i[k]; for(let n=0;n<4;n++) S.step(1/240); S.addSkids(); S.updateFumo(1/60); S.updateCam(1/60); S.audioFrame(1/60); kw=Math.max(kw,...S.tel.out.map(w=>w.kW)); mx=Math.max(mx,S.PUFF.length); } for(const k in i) S.input[k]=0; return {kw,mx,v:Math.hypot(c.vx,c.vy)*3.6}; }"""
 async def main():
     async with async_playwright() as p:

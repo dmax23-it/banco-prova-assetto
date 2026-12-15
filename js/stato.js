@@ -34,6 +34,7 @@ export const stato={
   LINEA_T:2,             // quanti secondi prima dell'avviso compare la linea sulla pista
   // motore (solo suono e telemetria) e controller
   gear:1, rpm:900,
+  staccata:false,        // sta arrivando una curva per cui si frena (da assistenza.js): l'automatico scala prima
   padRef:null,           // il controller collegato, per la vibrazione
   // nomi evidenziati negli elenchi salvati
   carOn:null, mineOn:null,

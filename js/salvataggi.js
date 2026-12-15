@@ -1,5 +1,5 @@
 import { stato, $ } from './stato.js';
-import { P, DEF } from './parametri.js';
+import { P, DEF, MOT_KEYS } from './parametri.js';
 import { PISTE } from './piste.js';
 import { AE, AU, VIB } from './audio.js';
 import { FUMO, showF, showV, showG, showA, showL } from './vista2d.js';
@@ -16,6 +16,8 @@ export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]
   if(typeof r.clr==='number'&&!('travF' in r)){ r.travF=r.travR=r.clr; r.bsLF=r.bsLR=0.28*r.clr; r.bsKF=3*(r.springF||DEF.springF); r.bsKR=3*(r.springR||DEF.springR); }
   /* salvati prima di freni e integrale regolabili: i valori che allora erano fissi */
   if('bias' in r&&!('brkP' in r)){ r.brkP=1.2; for(const k of ['lockG','lockT','absL','absHz','handG','spinG']) r[k]=DEF[k]; } if('drive' in r&&!('awdF' in r)) r.awdF=0.4;
+  /* salvati quando c'era solo la potenza: metto il motore di serie con la coppia che dà quei kW (110 kW = 181 N·m) e il cambio di serie */
+  if(o&&typeof o.power==='number'&&!('cMax' in r)){ for(const k of MOT_KEYS) r[k]=DEF[k]; r.cMax=Math.round(DEF.cMax*o.power/110); }
   return r;};   // solo chiavi note, tipi giusti
 /* ---- LE MIE AUTO: come gli assetti, ma solo le chiavi dell'auto, in un elenco a parte ---- */
 const KC='banco.auto.v1';

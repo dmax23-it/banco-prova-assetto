@@ -1,5 +1,6 @@
 import { stato, G3, $, ganci } from './stato.js';
 import { P, DEF, SL, GROUPS, CAR_KEYS, STYLES, PRESETS, SURF, g, CARS, CAR, carPreset, bloccaggio, D2R, tyre, TYRES } from './parametri.js';
+import { motore, tras, coppiaA, giriA, velA, spintaA, azzeraCambio } from './motore.js';
 import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
 import { caricaTerreno } from './terreno.js';
@@ -53,7 +54,7 @@ export function showTel(){
   } else $('lim').style.display='none';
   $('gear').textContent=(stato.gear<0?'R':stato.gear+'ª')+' · '+(Math.round(stato.rpm/100)*100)+' giri';
   $('escL').classList.toggle('on',stato.simT-aidT.esc<0.3); $('tcL').classList.toggle('on',stato.simT-aidT.tc<0.3);
-  drawTyre();
+  drawTyre(); graficoMotore(); graficoCambio();
   $('tM1').textContent=`Lat ${z(t.ay/g)} g · Long ${z(t.ax/g)} g`;
   $('tM2').textContent=`Rollio ${deg(car.phi).toFixed(1)}° · Beccheggio ${deg(car.th).toFixed(1)}°`;
   $('tM3').textContent=stato.mode==='pista'?'Sotto le ruote: '+[...new Set(o.map(w=>TERR[w.terr].name))].join(', '):'';
@@ -144,7 +145,7 @@ for(const btn of document.querySelectorAll('#pad button')){
 }
 // partenza: in pista 20 m prima del traguardo, sulla linea centrale; sul piazzale tra coni e skidpad
 export function resetCar(){
-  Object.assign(car,{vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0],rdOK:false,air:false,z:0,vz:0,ap:0,apr:0,airT:0,airH:0}); stato.prevW=null; linea.mira=-1; linea.a=0;
+  Object.assign(car,{vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0],rdOK:false,air:false,z:0,vz:0,ap:0,apr:0,airT:0,airH:0}); stato.prevW=null; azzeraCambio(); linea.mira=-1; linea.a=0;
   if(stato.mode==='pista'){ const i=N-20; car.x=CL[i][0]; car.y=CL[i][1]; car.h=Math.atan2(TAN[i][1],TAN[i][0]); stato.trackIdx=i; }
   else { car.x=0; car.y=6; car.h=Math.PI/2; }
   cam.x=car.x; cam.y=car.y; camOff.x=camOff.y=hudOff.x=hudOff.y=0;
@@ -173,17 +174,21 @@ $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
 
 /* ---- pannello regolazioni ---- */
 const groupsEl=$('groups');
-groupsEl.innerHTML=[6,5,0,7,1,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
+groupsEl.innerHTML=[6,9,10,5,0,7,1,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
   (gi===6?`<div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
   (gi===0?`<div class="seg" id="tyres">${Object.keys(TYRES).map(n=>`<button data-t="${n}">${n}</button>`).join('')}</div><canvas id="tyreCv" aria-label="Curva della gomma"></canvas><p class="why" id="tyreCap">Curva della gomma: in ciano dove sta lavorando l'anteriore, in magenta il posteriore. La linea tratteggiata è la gomma sportiva, per confronto.</p>`:'')+
+  (gi===9?`<p class="why" id="motInfo" style="margin-top:10px"></p><canvas id="motCv" class="graf" role="img" aria-label="Coppia e potenza secondo i giri"></canvas><p class="why">In giallo la coppia (scala a sinistra), in ciano la potenza (scala a destra). Il pallino è dove sta girando adesso.</p>`:'')+
+  (gi===10?`<canvas id="camCv" class="graf" role="img" aria-label="Spinta di ogni marcia secondo la velocità"></canvas><p class="why avviso" id="camAvv" role="status" hidden></p><p class="why" id="camInfo"></p>`:'')+
   (gi===3?`<p class="why" style="margin:10px 0 0">ABS. Senza, le ruote si bloccano (e con troppa frenata dietro l'auto gira); il classico frena forte ma in curva lascia poco grip per sterzare; quello con priorità alla curva fa girare l'auto ma frena meno.</p><div class="seg" id="absS"><button data-a="0">Spento</button><button data-a="1">Classico</button><button data-a="2">Priorità curva</button></div><p class="why" id="brkInfo" style="margin-top:10px"></p>`:'')+
   (gi===6?`<p class="why" style="margin:10px 0 0">Trazione.</p><div class="seg" id="drv">${[['fwd','Anteriore'],['rwd','Posteriore'],['awd','Integrale']].map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
-  <p class="why" style="margin:14px 0 4px;color:var(--ink,#eee);font-weight:600">Le mie auto</p><p class="why" style="margin:0 0 6px">Salva solo l'auto (modello, passo, carreggiata, massa, pesi, baricentro, potenza, trazione). L'assetto resta quello che hai.</p>
+  <p class="why" style="margin:14px 0 4px;color:var(--ink,#eee);font-weight:600">Le mie auto</p><p class="why" style="margin:0 0 6px">Salva solo l'auto (modello, passo, carreggiata, massa, pesi, baricentro, motore, cambio, trazione). L'assetto resta quello che hai.</p>
   <form id="carF" class="mysave"><input id="carName" type="text" maxlength="40" placeholder="Nome dell'auto, es. Corta leggera" autocomplete="off"><button type="submit">Salva</button></form>
   <ul id="carList"></ul>`:'')
 ).join('');
+/* nel cambio il grafico va sopra i cursori: è quello che guardi mentre li muovi */
+$('s_nM').closest('.row').before($('camCv'),$('camAvv'),$('camInfo')); $('s_cMax').closest('.row').before($('motCv'),$('motCv').nextElementSibling,$('motInfo'));
 $('drv').after($('s_awdF').closest('.row'));                     // il cursore dell'integrale sta sotto il pulsante che lo accende
 /* ordine dei freni: prima i freni e cosa ne viene fuori, poi la scelta dell'ABS con i suoi cursori, in fondo il freno a mano */
 { const riga=k=>$('s_'+k).closest('.row'), testo=$('absS').previousElementSibling; riga('lockT').after($('brkInfo'),testo,$('absS'),riga('absL'),riga('absHz'),riga('handG')); }
@@ -202,7 +207,7 @@ export function syncUI(){
   for(const s of SL){ $('s_'+s[0]).value=P[s[0]]; $('o_'+s[0]).textContent=s[5](P[s[0]]); }
   document.querySelectorAll('#absS button').forEach(b=>b.classList.toggle('on',+b.dataset.a===P.abs));
   document.querySelectorAll('#drv button').forEach(b=>b.classList.toggle('on',b.dataset.d===P.drive));
-  applyCar(); syncCarInfo();
+  applyCar(); syncCarInfo(); cambioUI();
   document.querySelectorAll('#surf button').forEach(b=>b.classList.toggle('on',+b.dataset.v===P.surface));
   document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===stato.mode));
   document.querySelectorAll('#pistaS button').forEach(b=>b.classList.toggle('on',b.dataset.k===stato.pista)); $('pistaN').textContent=PISTE[stato.pista].nota;
@@ -215,7 +220,7 @@ for(const s of SL){
   const el=$('s_'+s[0]);
   el.addEventListener('input',()=>{const era=P[s[0]]; P[s[0]]=+el.value;
     if(s[0]==='clr') ribassa(P.clr/era);
-    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
+    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } if(s[6]===9||s[6]===10) cambioUI(); $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
   el.addEventListener('change',()=>el.blur());
 }
 $('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,carPreset(b.dataset.c)); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});
@@ -258,7 +263,7 @@ $('tyres').addEventListener('click',e=>{const b=e.target.closest('button'); if(!
 
 /* grafico della curva gomma: forza (in "g", cioè forza/carico) contro deriva, con i punti dove lavorano i due assali */
 function drawTyre(){
-  const c=document.getElementById('tyreCv'); if(!c) return;
+  const c=document.getElementById('tyreCv'); if(!c||!c.clientWidth) return;      // sezione chiusa: niente da disegnare
   const w=c.clientWidth||300, h=160, dpr=Math.min(2,window.devicePixelRatio||1);
   if(c.width!==Math.round(w*dpr)){ c.width=Math.round(w*dpr); c.height=h*dpr; }
   const x=c.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,w,h);
@@ -285,6 +290,53 @@ function drawTyre(){
 }
 new ResizeObserver(()=>drawTyre()).observe($('tyreCv'));
 
+/* ---- MOTORE E CAMBIO: testi e grafici ---- */
+const it=(v,n=0)=>v.toLocaleString('it-IT',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:'always'});
+const resistenza=v=>14*v+0.42*v*v;                             // rotolamento e aria in newton: gli stessi numeri di step() in fisica.js
+/* velocità massima: l'ultima a cui almeno una marcia spinge ancora più di quanto aria e rotolamento frenano */
+function massima(){ const t=motore(); let v=1; for(;v<140;v+=0.25){ let f=0; for(let m=1;m<=t.tot.length;m++) if(giriA(v,m)<=P.rpmMax) f=Math.max(f,spintaA(Math.max(giriA(v,m),P.frizG),m)); if(f<resistenza(v)) break; } return v; }
+function cambioUI(){ const t=motore();
+  for(let m=1;m<=8;m++) $('s_r'+m).closest('.row').hidden=m>P.nM;
+  for(const s of SL) if(s[6]===10) $('o_'+s[0]).textContent=s[5](P[s[0]]);              // le velocità accanto ai rapporti dipendono anche da regime massimo, finale e ruota
+  $('motInfo').textContent=`Potenza massima ${it(t.kW)} kW · ${it(t.kW*1.3596)} CV a ${it(Math.round(t.kWgiri/100)*100)} giri. Esce da coppia e giri: per averne di più alza la coppia, o falla durare più in alto.`;
+  const fuori=[]; for(let m=2;m<=P.nM;m++) if(P['r'+m]>=P['r'+(m-1)]) fuori.push(`la ${m}ª è più corta della ${m-1}ª`);
+  $('camAvv').hidden=!fuori.length; $('camAvv').textContent=`Attenzione: ${fuori.join(', ')}. Ogni marcia dovrebbe avere un numero più piccolo di quella prima.`;
+  const su=t.su.map(n=>it(Math.round(n/100)*100)), quando=new Set(su).size<2?`sempre a ${su[0]} giri`:su.map((n,i)=>`${i+1}ª–${i+2}ª a ${n}`).join(', ')+' giri';
+  $('camInfo').textContent=`Quanto spinge ogni marcia alle ruote, in kN (1 kN = circa 100 kg di spinta). In giallo la marcia inserita. L'automatico cambia quando la marcia dopo spinge di più, o poco prima del limitatore: ${quando}. Tratteggiata: aria e rotolamento. Velocità massima circa ${it(massima()*3.6)} km/h.`;
+  graficoMotore(); graficoCambio(); }
+/* base comune: tela nitida, griglia, etichette. Restituisce le funzioni per passare dai valori ai pixel */
+function grafico(id,XM,YM,px,py,fx,fy,dx=14,colY='#a3a29c',A=14){ const c=$(id), w=c.clientWidth, h=c.clientHeight; if(!w) return null;
+  const d=Math.min(2,window.devicePixelRatio||1); if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){ c.width=Math.round(w*d); c.height=Math.round(h*d); }
+  const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h);
+  const L=38, B=24, X=v=>L+v/XM*(w-L-dx), Y=v=>h-B-v/YM*(h-A-B);
+  x.font='12px Inter,sans-serif'; x.fillStyle='#a3a29c'; x.strokeStyle='#33363c'; x.lineWidth=1;
+  x.textAlign='right'; x.fillStyle=colY; for(let v=0;v<=YM+1e-6;v+=py){ x.beginPath(); x.moveTo(L,Y(v)); x.lineTo(w-dx,Y(v)); x.stroke(); x.fillText(fy(v),L-5,Y(v)+4); }
+  x.textAlign='center'; x.fillStyle='#a3a29c'; for(let v=0;v<=XM+1e-6;v+=px) x.fillText(fx(v),X(v),h-7);
+  return {x,X,Y,w,h,linea(pt,col,sp=2,tr=[]){ x.strokeStyle=col; x.lineWidth=sp; x.setLineDash(tr); x.beginPath(); pt.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.stroke(); x.setLineDash([]); },
+    punto(a,b,col){ x.fillStyle=col; x.beginPath(); x.arc(X(a),Y(b),4.5,0,7); x.fill(); }}; }
+const tondo=v=>{ const e=10**Math.floor(Math.log10(v)); return [1,2,2.5,5,10].find(k=>k*e>=v)*e; };       // passo "tondo" per la griglia
+/* due scale: a sinistra la coppia (giallo), a destra la potenza (ciano). Le righe della griglia valgono per tutte e due */
+function graficoMotore(){ if(!$('motCv').clientWidth) return; const t=motore(), py=tondo(P.cMax/3.5), righe=Math.ceil(P.cMax*1.04/py), kr=tondo(t.kW/righe/0.97), kS=py/kr;
+  const G=grafico('motCv',P.rpmMax,righe*py,P.rpmMax>8000?2000:1000,py,v=>v/1000,v=>it(v),40,'#ffd23f',22), {x,X,Y}=G, c=[], k=[];
+  for(let n=600;n<=P.rpmMax;n+=50){ c.push([n,coppiaA(n)]); k.push([n,coppiaA(n)*n/9549*kS]); }
+  G.linea(k,'#3fd0ff'); G.linea(c,'#ffd23f',2.5);
+  x.textAlign='left'; x.fillStyle='#ffd23f'; x.fillText('N·m',6,12); x.fillStyle='#3fd0ff'; for(let r=0;r<=righe;r++) x.fillText(it(r*kr,kr%1?1:0),G.w-35,Y(r*py)+4); x.textAlign='right'; x.fillText('kW',G.w-8,12);
+  x.fillStyle='#a3a29c'; x.fillText('migliaia di giri',G.w-40,G.h-30);
+  const n=Math.min(P.rpmMax,Math.max(600,tras.giri)); G.punto(n,coppiaA(n),'#eceae4'); }
+function graficoCambio(){ if(!$('camCv').clientWidth) return; const t=motore(), V=Math.min(massima(),velA(P.rpmMax,P.nM))*3.6*1.04, px=tondo(V/6), F=Math.max(...t.tot.map((_,i)=>spintaA(P.cGiri,i+1)))/1000, py=tondo(F/4);
+  const G=grafico('camCv',V,F*1.06,px,py,v=>it(v),v=>it(v,v%1?1:0)), {x,X,Y}=G;
+  x.save(); x.beginPath(); x.rect(X(0)-5,0,G.w-X(0)-9,G.h-24); x.clip();
+  const r=[]; for(let v=0;v<=V;v+=2) r.push([v,resistenza(v/3.6)/1000]); G.linea(r,'#8b8e95',1.5,[4,4]);
+  const eti=[]; for(let m=1;m<=t.tot.length;m++){ const pt=[], att=m===tras.m&&stato.gear>0; for(let n=Math.max(900,m===1?P.frizG:900);n<=P.rpmMax;n+=100) pt.push([velA(n,m)*3.6,spintaA(n,m)/1000]);
+    if(m===1) pt.unshift([0,spintaA(P.frizG,1)/1000]); G.linea(pt,att?'#ffd23f':'#8b8e95',att?3:1.75);
+    /* il numero sta a metà del tratto in cui quella marcia è la migliore: lì è la curva più alta e sopra non passa nessun'altra */
+    const da=m>1?velA(t.su[m-2],m-1):0, a=m<t.tot.length?velA(t.su[m-1],m):V/3.6, v=a>da?(da+a)/2:velA(P.cGiri,m);
+    eti.push([v*3.6,spintaA(Math.max(giriA(v,m),m===1?P.frizG:0),m)/1000,m+'ª',att]); }
+  for(const [a,b,s,att] of eti){ x.textAlign='center'; x.fillStyle=att?'#ffd23f':'#eceae4'; x.fillText(s,X(a),Math.max(11,Y(b)-6)); }
+  if(stato.gear>0){ const v=Math.abs(tel.vx||0)*3.6; G.punto(v,spintaA(Math.min(P.rpmMax,Math.max(giriA(v/3.6,tras.m),v<velA(P.frizG,1)*3.6?P.frizG:0)),tras.m)/1000,'#ffd23f'); }
+  x.restore(); x.fillStyle='#a3a29c'; x.textAlign='right'; x.fillText('km/h',G.w-14,G.h-30); x.textAlign='left'; x.fillText('kN',6,11); }
+for(const id of ['motCv','camCv']) new ResizeObserver(()=>{ graficoMotore(); graficoCambio(); }).observe($(id));
+
 export function viewUI(){ document.querySelectorAll('#viewS button').forEach(b=>b.classList.toggle('on',b.dataset.v===stato.view)); }
 $('viewS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; stato.view=b.dataset.v; if(stato.view!=='2d'&&!init3D()){ stato.view='2d'; $('viewNote').textContent='La grafica 3D non è disponibile su questo dispositivo: resto in 2D.'; } size(); viewUI(); b.blur();});
 $('wheelS').addEventListener('input',e=>{$('wheelO').textContent='× '+e.target.value;}); $('wheelS').addEventListener('change',e=>e.target.blur());
@@ -301,7 +353,7 @@ function markCar(n){ stato.carOn=n; renderCars(); }
 export function renderCars(){ const list=readCars(), ul=$('carList'); if(!ul) return;
   if(!list.length){ ul.innerHTML='<li class="empty">Nessuna auto salvata.</li>'; return; }
   ul.innerHTML=list.map((x,i)=>`<li><button class="ld${x.name===stato.carOn?' on':''}" data-i="${i}" type="button">${esc(x.name)}</button><button class="del" data-d="${i}" type="button" aria-label="Elimina ${esc(x.name)}">×</button></li>`).join(''); }
-function syncCarInfo(){ const C=CAR(), el=$('carInfo'); if(el) el.textContent=`Carrozzeria ${C.name.toLowerCase()} · lunga ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(P.power*1.3596)).toFixed(1)} kg/CV`;
+function syncCarInfo(){ const C=CAR(), el=$('carInfo'); if(el) el.textContent=`Carrozzeria ${C.name.toLowerCase()} · lunga ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
   document.querySelectorAll('#carS button').forEach(b=>{const t=carPreset(b.dataset.c); b.classList.toggle('on',Object.keys(t).every(k=>typeof t[k]==='string'?P[k]===t[k]:Math.abs(P[k]-t[k])<1e-6));}); }
 
 function markMine(n){ stato.mineOn=n; renderMine(); }

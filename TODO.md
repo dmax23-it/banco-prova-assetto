@@ -13,8 +13,8 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 5 | Camber | Fisica | statico per assale e variazione col rollio; effetto su forza laterale e impronta | Media | Da fare |
 | 6 | Audio motore a tabelle d'onda | Audio | cicli dal modello fisico all'avvio, nodi audio nativi, variazione casuale (saturazione già tolta il 15 dic 2026) | Alta | Da fare |
 | 7 | Marcia e contagiri ben visibili | Interfaccia | indicatore grande nell'HUD | Alta | Fatto (15 dic 2026) |
-| 8 | Cambio manuale | Guida | tasti e levette del controller; automatico selezionabile. Richiede marce vere nella fisica | Media | Da fare |
-| 9 | Regolazioni del cambio | Auto | numero di marce, rapporti, rapporto finale, tempo di cambiata, limitatore | Media | Da fare |
+| 8 | Cambio manuale | Guida | tasti e levette del controller; automatico selezionabile. Le marce vere ci sono già | Media | Da fare |
+| 9 | Regolazioni del cambio | Auto | numero di marce, rapporti, rapporto finale, tempo di cambiata, limitatore | Media | Fatto (15 dic 2026) |
 | 10 | Marcia consigliata in curva | Aiuti | stile Gran Turismo | Media | Fatto (15 dic 2026) |
 | 11 | Traiettoria e frenata solo all'avvicinarsi della staccata | Aiuti | stile Gran Turismo, non su tutta la pista | Alta | Fatto (15 dic 2026) |
 | 12 | Effetti grafici 3D low poly | Grafica | riflessi sulla carrozzeria, tone mapping, occlusione ambientale, bagliore; misurare il costo col contatore. Three.js è già alla 187 | Bassa | Da fare |
@@ -23,3 +23,5 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 15 | Più auto in pista e avversari | Gioco | fino a 8 auto; audio pieno solo per la propria | Bassa | Da fare |
 | 16 | Passaggio a Godot | Futuro | quando la fisica convince | Bassa | Da fare |
 | 17 | Versione per i giocatori | Gioco | quando il gioco sarà pubblico: solo preset di guida scelti da Lorenzo, senza cursori fini. I cursori restano nella versione di progettazione | Bassa | Da fare |
+| 18 | Ruote motrici con velocità propria | Fisica | se pattinano i giri salgono davvero; fumo e suono usano lo scivolamento vero. Passo 2 del piano motore | Alta | Da fare |
+| 19 | Curva di coppia disegnabile | Auto | si trascinano i punti col mouse; elenco "I miei motori", ognuno con curva e regime massimo. Passo 4 del piano motore | Media | Da fare |

@@ -9,7 +9,7 @@ async def main():
         await pg.goto(PAGE); await pg.wait_for_timeout(600); await pg.evaluate("()=>document.querySelector('#sezT [data-apri=\"1\"]').click()")
         out={}
         await pg.click('#carS button[data-c="corta"]')
-        out['corta']=await pg.evaluate("()=>({wb:__sim.P.wb,tr:__sim.P.tr,mass:__sim.P.mass,power:__sim.P.power,drive:__sim.P.drive,info:document.getElementById('carInfo').textContent,pw:document.getElementById('o_power').textContent})")
+        out['corta']=await pg.evaluate("()=>({wb:__sim.P.wb,tr:__sim.P.tr,mass:__sim.P.mass,power:Math.round(__sim.motore().kW),drive:__sim.P.drive,info:document.getElementById('carInfo').textContent,pw:document.getElementById('o_cMax').textContent})")
         # tocca un cursore dell'auto: il bottone del modello si spegne, passo cambia
         await pg.evaluate("()=>{const e=document.getElementById('s_wb'); e.value=2.3; e.dispatchEvent(new Event('input'))}")
         out['dopo_passo']=await pg.evaluate("()=>({wb:__sim.P.wb,on:[...document.querySelectorAll('#carS button.on')].map(b=>b.dataset.c)})")

@@ -5,7 +5,7 @@ from _comune import PAGE, OUT
 Frenate sul piazzale da 100 km/h, piena ripresa da fermo, ruote sterzate."""
 import asyncio
 from playwright.async_api import async_playwright
-JS = """([o,i,kmh,sec])=>{ const S=__sim,c=S.car; S.setMode('piazzale'); Object.assign(S.P,S.DEF,o); for(const k in S.input) S.input[k]=0; for(let n=0;n<480;n++) S.step(1/240);
+JS = """([o,i,kmh,sec])=>{ const S=__sim,c=S.car; S.setMode('piazzale'); Object.assign(S.P,S.DEF,o); if(o.power){ delete S.P.power; S.mettiPotenza(o.power); } for(const k in S.input) S.input[k]=0; for(let n=0;n<480;n++) S.step(1/240);
   Object.assign(c,{x:0,y:0,h:0,vx:kmh/3.6,vy:0,r:0,delta:0,phi:0,th:0,dphi:0,dth:0}); const R={ant:null,post:null,abs:0,gmax:0,beta:0,nan:false,fF:0,fR:0,metri:null};
   for(let n=0;n<sec*240;n++){ const t=n/240; for(const k in i) S.input[k]=i[k]*Math.min(1,t/0.3); S.step(1/240); const w=S.tel.out,v=Math.hypot(c.vx,c.vy);
     if(v>3){ if(R.ant==null&&Math.max(w[0].blocco,w[1].blocco)>.9) R.ant=+t.toFixed(2); if(R.post==null&&Math.max(w[2].blocco,w[3].blocco)>.9) R.post=+t.toFixed(2); R.beta=Math.max(R.beta,Math.abs(Math.atan2(c.vy,c.vx)-c.h)*57.3); }

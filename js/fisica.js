@@ -1,5 +1,6 @@
 import { stato, ganci } from './stato.js';
 import { P, g, CAR, D2R, tyre, tampone, inizioTampone } from './parametri.js';
+import { trasmissione } from './motore.js';
 import { KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
 import { lap, lapProgress } from './cronometro.js';
@@ -136,8 +137,8 @@ export function step(dt){
   const Fz=[FzF/2-dLatF, FzF/2+dLatF, FzR/2-dLatR, FzR/2+dLatR].map(z=>car.air?0:Math.max(0,Math.min(W,z)));   // in volo nessuna gomma tocca
 
   // --- Forze longitudinali richieste
-  // spinta: limitata dalla coppia ai bassi regimi (≈40 N per kW, come se ci fosse il cambio) e dalla potenza in alto
-  let drive = input.gas * Math.min(P.power*1000/Math.max(Math.abs(vx),1), P.power*40);
+  // spinta: coppia del motore a questi giri × rapporto della marcia inserita (motore.js). Negativa = freno motore
+  let drive = trasmissione(vx,input.gas,input.brake,dt,car.air,stato.staccata);
   let brake = input.brake;
   if(input.brake>0 && input.gas===0 && vx<1){ drive=vx>-5?-input.brake*W*0.35:0; brake=0; } // retromarcia, max ~18 km/h
   /* --- Controllo stabilità (ESC)
@@ -157,7 +158,7 @@ export function step(dt){
       // frenare una ruota a destra fa girare l'auto a destra, e viceversa
       escW = over ? (err>0?1:0) : (err>0?3:2);
       escF = Math.min(W*0.45,(Math.abs(err)-thr)*W*2*P.esc);
-      drive *= 1-Math.min(1,(Math.abs(err)-thr)*10*P.esc);   // e toglie gas, deciso
+      if(drive*vx>0) drive *= 1-Math.min(1,(Math.abs(err)-thr)*10*P.esc);   // e toglie gas, deciso
     }
   }
   const split = P.drive==='fwd'?[1,0]:P.drive==='rwd'?[0,1]:[P.awdF,1-P.awdF];
@@ -166,7 +167,8 @@ export function step(dt){
     (drive*split[0]+brk*P.bias*bdir)/2, (drive*split[0]+brk*P.bias*bdir)/2,
     (drive*split[1]+brk*(1-P.bias)*bdir)/2, (drive*split[1]+brk*(1-P.bias)*bdir)/2
   ];
-  const pedale=FxReq.slice();            // quello che chiede il pilota: solo questo può bloccare una ruota, l'ESC si ferma prima
+  // il freno motore non conta: la ruota bloccata dal pedale trascina giù anche il motore, non il contrario
+  const mot=drive*vx<0?drive:0, pedale=FxReq.map((f,i)=>f-mot*split[i>1?1:0]/2);   // quello che chiede il pilota: solo questo può bloccare una ruota, l'ESC si ferma prima
   if(escW>=0) FxReq[escW]-=escF;
   let tcOn=false, absOn=false;
 

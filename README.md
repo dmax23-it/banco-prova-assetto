@@ -53,13 +53,14 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `cronometro.js` | giri, settori, fantasma |
 | `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState`, `aggiornaLinea` (quando mostrare la linea sulla pista) |
-| `audio.js` | marce virtuali (⚠️ solo suono e telemetria: **la fisica non ha marce**), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
+| `motore.js` | **motore e cambio veri**: curva di coppia come elenco di punti (`curva`), rapporti, punti di cambiata, cambio automatico, frizione, freno motore, limitatore (`trasmissione`, chiamata da `step`), `marciaPer` |
+| `audio.js` | giri e marcia da mostrare e suonare (presi da `motore.js`, più la salita a vuoto quando le ruote sono in aria o pattinano), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
 | `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), `creaSintesi`. Non importa niente |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
-| `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `audio.js`, urgenza in `linea`) |
+| `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video; **qualità grafica** (`LIVELLI`, automatica in `controllaQualita`) |
 | `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli; sezioni richiudibili del pannello (ogni `h2` lo diventa da solo) e schermo intero |
 | `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
@@ -97,7 +98,7 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
 6. **Forze esterne.** Aria, rotolamento, gravità lungo la pendenza, barriere.
 7. **Integrazione** di velocità, imbardata, rollio, beccheggio, scuotimento.
 
-Le auto (`CARS`) cambiano passo, carreggiata, massa, ripartizione, baricentro, potenza, trazione e
+Le auto (`CARS`) cambiano passo, carreggiata, massa, ripartizione, baricentro, motore, cambio, trazione e
 carrozzeria. **Niente cambia di nascosto**: ogni preset muove cursori visibili (regola voluta dall'utente).
 
 ---
@@ -111,7 +112,7 @@ misurano. Servono a **verificare prima di consegnare** e a confrontare prima/dop
 python3.12 -m venv .venv                 # ambiente Python isolato, solo la prima volta
 .venv/bin/pip install playwright numpy pillow matplotlib
 .venv/bin/python -m playwright install chromium
-.venv/bin/python tests/giri_e_salti.py 110        # argomento: potenza in kW
+.venv/bin/python tests/giri_e_salti.py 110        # argomento: potenza in kW (il test ne ricava la coppia)
 ```
 
 Ogni test accende da solo un server locale. Per provare un'altra copia del gioco (per esempio una versione vecchia):
@@ -121,7 +122,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 |---|---|---|
 | `confronto_esatto.py <cartella vecchia>` | la fisica è **identica al bit** a un'altra versione? 3 auto × 2 stili × 4 percorsi, più cursori, tasti e `__freeze`. Casualità ripetibile solo dentro `step()` | per le riscritture: `IDENTICHE AL BIT` |
 | `dipendenze.py` | import all'indietro tra i moduli, presenza di `__sim` e `__freeze` | nessuno |
-| `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 36,0 s validi; salto a 85 km/h: 0,74 s, 0,5 m, atterraggio 2,8 m/s; carico max 4,0 g; nessun NaN |
+| `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 36,6 s validi (36,0 prima delle marce vere); salto a 82 km/h: 0,70 s, 0,46 m, atterraggio 2,7 m/s; carico max 4,0 g; nessun NaN |
 | `traiettoria_ideale.py [fattore]` | giri seguendo la traiettoria a velocità `VPROF × fattore` | 1,0 → 36,0 s, giri validi |
 | `salto_per_velocita.py` | salto a velocità fisse 50–170 km/h: volo, altezza, atterraggio, picco g | morbido fino a ~100 km/h, duro a 120, durissimo a 140 |
 | `salto_forme_a_confronto.py '<json>'` | prova forme alternative del salto (`JMP`) senza toccare il codice | |
@@ -131,7 +132,9 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `limitatore.py` | col gas aperto in volo i giri vanno al limitatore | `A POSTO`, 13 colpi al secondo |
 | `linea_staccata.py` | la linea compare solo prima delle staccate | `A POSTO`, 3 volte a giro, visibile il 47–49% del tempo |
 | `marcia_consigliata.py` | la marcia consigliata compare con la linea, i lampi accelerano fino alla curva, il cambio ci arriva | `A POSTO`; pause da ~0,45 a ~0,17 s |
-| `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 41,5 m, ruote bloccate 45,4 m |
+| `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 7,0 s, massima 186 km/h |
+| `screenshot_cambio.py` | foto di Motore e Cambio, PC e telefono | per il controllo visivo |
+| `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 40,8 m, ruote bloccate 44,5 m (frena anche il motore) |
 | `fumo.py` | fumo solo quando la gomma striscia davvero (non con ABS o TC), poi sparisce; foto 3D e 2D, fotogrammi al secondo | `A POSTO`; col massimo di fumo resta a 60 |
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
@@ -187,8 +190,9 @@ di sicurezza.
 
 ## 5. Limiti noti (da sapere prima di toccare)
 
-- **Niente marce nella fisica.** La spinta è `min(potenza/velocità, potenza·40)`; le marce sono finte, solo
-  per suono e telemetria. Il cambio manuale (lista, voci 7–10) richiede un vero modello di trasmissione.
+- **Le ruote motrici non hanno una velocità propria.** I giri vengono dalla velocità dell'auto: quando le ruote pattinano la spinta in eccesso
+  va persa, ma il motore non sale davvero di giri (per suono e fumo è una stima). È il prossimo passo (lista, voce 18).
+- **Frizione semplice**: da fermo il motore sta ai giri di partenza finché le ruote non lo raggiungono. La retromarcia è ancora una spinta fissa.
 - **Gomma rigida in verticale e ruota senza massa**: i dossi veloci colpiscono più duro che nella realtà.
 - **Terreno costoso**: è il 60% del costo della fisica (il salto cerca il punto più vicino tra 130). Una mappa
   delle altezze precalcolata dimezza il costo (lista, voce 3).

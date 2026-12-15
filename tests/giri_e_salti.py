@@ -9,7 +9,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.goto(PAGE); await pg.wait_for_timeout(500)
         r=await pg.evaluate("""([PW,FR])=>{
-          const S=window.__sim, RL=S.RL, N=S.N, V=S.VPROF; S.P.power=PW;
+          const S=window.__sim, RL=S.RL, N=S.N, V=S.VPROF; S.mettiPotenza(PW);
           let idx=null, nan=false, wasAir=false, toV=0; const jumps=[]; let maxFz=0;
           for(let n=0;n<240*130;n++){
             const c=S.car, sp=Math.hypot(c.vx,c.vy);

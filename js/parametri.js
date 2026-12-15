@@ -9,12 +9,16 @@ export const P = {
   arbF:22000, arbR:10000,           // barra antirollio, N·m/rad
   dampF:3000, dampR:3000,           // ammortizzatore alla ruota, N·s/m
   mass:1100, wf:0.55, cgH:0.50,     // massa, quota di peso davanti, altezza baricentro
-  power:110, bias:0.70, brkP:1.2, lockG:0.75, lockT:0.07, absL:0.85, absHz:8, handG:0.85, spinG:0.85, drive:'rwd', awdF:0.40,   /* freni: quota davanti, potenza in g, grip a ruota bloccata; trazione: quota di coppia davanti se integrale */
+  /* motore: coppia massima (N·m), a quanti giri, quota che resta ai bassi e al regime massimo, freno motore (quota della coppia massima) */
+  cMax:181, cGiri:4500, cBassi:0.70, cAlti:0.80, rpmMax:7200, fMot:0.25,
+  /* cambio: numero di marce, rapporti, rapporto finale, raggio della ruota (m), rendimento, tempo di cambiata (s), giri in partenza */
+  nM:6, r1:4.47, r2:2.68, r3:1.92, r4:1.45, r5:1.14, r6:0.87, r7:0.72, r8:0.62, rFin:4.10, rRuota:0.30, rend:0.90, cambT:0.13, frizG:3000,
+  bias:0.70, brkP:1.2, lockG:0.75, lockT:0.07, absL:0.85, absHz:8, handG:0.85, spinG:0.85, drive:'rwd', awdF:0.40,   /* freni: quota davanti, potenza in g, grip a ruota bloccata; trazione: quota di coppia davanti se integrale */
    abs:1, surface:1.0, car:'classica', wb:2.5, tr:1.5, clr:0.25,
   travF:0.25, travR:0.25,            // corsa in compressione, m: da auto ferma fino al contatto metallo contro metallo
   bsLF:0.07, bsLR:0.07,              // lunghezza del tampone, m: occupa l'ultima parte della corsa
   bsKF:90000, bsKR:90000,            // rigidezza del tampone al primo contatto, N/m (poi indurisce: vedi tampone())
-  esc:0, tc:0.3, steerRate:2.2,      // aiuti alla guida: livello ESC e TC (0 = spenti), rapidità sterzo in rad/s
+  esc:0, tc:0.6, steerRate:2.2,      // aiuti alla guida: livello ESC e TC (0 = spenti), rapidità sterzo in rad/s
   csAssist:0.6,                      // controsterzo assistito
   steerFade:30, wtScale:0.6, spinGuard:1, spinAngle:32,   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
   teMu:0.72, tePk:2, teSl:0.98         // terra battuta: grip rispetto all'asfalto, quanto si sposta il picco, aderenza in strisciamento
@@ -33,6 +37,7 @@ export const inizioTampone=s=>Math.max(0,P['trav'+s]-P['bsL'+s]);          // co
 /* cosa succede prima comprimendo la sospensione: il tampone o la pancia dell'auto sull'asfalto? */
 const primo=s=>{ const t=inizioTampone(s); return t<P.clr?'tampone dopo '+Math.round(t*1000)+' mm':'prima tocca la pancia'; };
 
+const virg=(v,n)=>v.toFixed(n).replace('.',','), mila=v=>String(v).replace(/(\d)(\d{3})$/,'$1.$2');
 export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, passo, formato, gruppo]
   ['muF','Grip anteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
   ['muR','Grip posteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
@@ -63,8 +68,20 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['mass','Massa',600,1800,10,v=>v+' kg',6],
   ['wf','Peso sull\'anteriore',0.35,0.70,0.01,v=>Math.round(v*100)+' %',6],
   ['cgH','Altezza baricentro',0.25,0.80,0.01,v=>v.toFixed(2)+' m',6],
-  ['power','Potenza',40,700,5,v=>v+' kW · '+Math.round(v*1.3596)+' CV',6],
   ['awdF','Ripartizione coppia',0,1,0.05,v=>Math.round(v*100)+' % davanti · '+Math.round((1-v)*100)+' % dietro',6],
+  ['cMax','Coppia massima',60,1200,1,v=>Math.round(v)+' N·m',9],
+  ['cGiri','Coppia massima: a quanti giri',1500,10000,100,v=>mila(v)+' giri',9],
+  ['cBassi','Coppia a 1.000 giri',0.3,1,0.01,v=>Math.round(v*100)+' % del massimo',9],
+  ['cAlti','Coppia al regime massimo',0.3,1,0.01,v=>Math.round(v*100)+' % del massimo',9],
+  ['rpmMax','Regime massimo',4000,12000,100,v=>mila(v)+' giri',9],
+  ['fMot','Freno motore',0,0.6,0.01,v=>v?Math.round(v*100)+' % della coppia':'spento',9],
+  ['nM','Numero di marce',3,8,1,v=>v+' marce',10],
+  ...[1,2,3,4,5,6,7,8].map(m=>['r'+m,m+'ª marcia',0.4,6,0.01,v=>virg(v,2)+' · '+Math.round(P.rpmMax*2*Math.PI/60*P.rRuota/(v*P.rFin)*3.6)+' km/h',10]),
+  ['rFin','Rapporto finale',2,7,0.05,v=>virg(v,2)+(v>4.1?' · più corto':v<4.1?' · più lungo':''),10],
+  ['rRuota','Raggio della ruota',0.22,0.40,0.005,v=>virg(v*100,1)+' cm',10],
+  ['rend','Rendimento della trasmissione',0.7,1,0.01,v=>Math.round(v*100)+' %',10],
+  ['cambT','Tempo di cambiata',0,0.6,0.01,v=>v?Math.round(v*1000)+' millesimi':'istantaneo',10],
+  ['frizG','Partenza: giri tenuti dalla frizione',1000,6000,100,v=>mila(v)+' giri',10],
   ['brkP','Potenza frenante',0.4,2.5,0.05,v=>v.toFixed(2)+' g a pedale a fondo',3],
   ['bias','Frenata sull\'anteriore',0.40,0.85,0.01,v=>Math.round(v*100)+' %',3],
   ['lockG','Aderenza a ruota bloccata',0.4,1,0.01,v=>Math.round(v*100)+' % del massimo',3],
@@ -92,7 +109,10 @@ export const GROUPS = [
 GROUPS[6]=['Auto','Forma e meccanica dell\'auto, separate dall\'assetto: le salvi a parte in "Le mie auto". I tre modelli sono solo preimpostazioni: muovono i cursori qui sotto e cambiano la carrozzeria. Passo corto = l\'auto gira prima ed è più nervosa; carreggiata larga = meno carico si sposta sulle ruote esterne.'];
 GROUPS[7]=['Terra battuta','Come cambia la gomma sul fondo smosso. Il grip massimo è più basso, ma arriva a un angolo più grande e dopo non crolla: la gomma scava e si appoggia alla terra che sposta. Per questo di traverso l\'auto si tiene più facilmente che sull\'asfalto.'];
 GROUPS[8]=['Fine corsa e tamponi','La corsa è quanto può comprimersi la sospensione prima di metallo contro metallo; il tampone di gomma ne occupa l\'ultimo tratto e attutisce l\'arrivo. Lungo e morbido = arrivo dolce ma la ruota lo tocca prima, e in curva l\'auto diventa più rigida da quella parte. Corto e duro = corsa libera più lunga, poi una botta secca. Abbassando l\'auto la corsa e i tamponi si accorciano in proporzione, come in un kit ribassato: vedi muoversi i cursori.'];
-export const CAR_KEYS=['car','wb','tr','mass','wf','cgH','power','drive','awdF'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
+GROUPS[9]=['Motore','La coppia è quanto forte il motore torce l\'albero; la potenza è coppia per giri. Coppia che arriva presto = riprende bene anche ai bassi; coppia che tiene in alto e regime massimo alto = più potenza, ma devi tenerlo su di giri.'];
+GROUPS[10]=['Cambio','Numero grande = marcia corta: spinge di più e finisce prima. Accanto a ogni rapporto c\'è la velocità al regime massimo. Il rapporto finale e il raggio della ruota accorciano o allungano tutte le marce insieme.'];
+export const MOT_KEYS=['cMax','cGiri','cBassi','cAlti','rpmMax','fMot','nM','r1','r2','r3','r4','r5','r6','r7','r8','rFin','rRuota','rend','cambT','frizG'];
+export const CAR_KEYS=['car','wb','tr','mass','wf','cgH',...MOT_KEYS,'drive','awdF'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
   'Arcade':     {muF:1.21,muR:1.10,loadSens:0.06,tSlide:0.93,tDrop:25,steerFade:30,wtScale:0.6,spinGuard:1,spinAngle:32},
   'Simulazione':{muF:1.10,muR:1.10,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,spinAngle:32},
@@ -107,8 +127,8 @@ export function bloccaggio(){
 export const PRESETS = {
   'Di serie':{},
   'Sottosterzante':{wf:0.62,arbF:45000,arbR:4000,drive:'fwd',muR:1.20},
-  'Sovrasterzante':{wf:0.47,arbF:6000,arbR:28000,muR:1.06,drive:'rwd',power:150},
-  'Da drift':{wf:0.50,arbR:30000,muR:0.92,drive:'rwd',power:240,springR:50000},
+  'Sovrasterzante':{wf:0.47,arbF:6000,arbR:28000,muR:1.06,drive:'rwd',cMax:247},
+  'Da drift':{wf:0.50,arbR:30000,muR:0.92,drive:'rwd',cMax:395,springR:50000},
 };
 export const SURF = [['Asciutto',1.0],['Bagnato',0.7],['Ghiaccio',0.22]];
 
@@ -122,13 +142,13 @@ export const g = 9.81;
    - passo corto: meno inerzia a girare (Izz ∝ a·b), l'auto ruota prima e più nervosa
    - carreggiata larga: meno trasferimento di carico laterale (ΔFz = m·ay·h/T), più grip totale in curva */
 export const CARS={
-  classica:{name:'Classica',L:2.5,T:1.5,set:{mass:1100,wf:0.55,cgH:0.50,power:110,drive:'rwd'},ovF:0.85,ovR:0.75,wid:1.62,col:'#ffd23f',acc:'#e4b500',roof:'#16171a',sh:0.6,cabL:1.9,cabH:0.5,cabX:-0.25,cabW:1.36,style:'stripe'},
-  corta:{name:'Corta',L:2.1,T:1.5,set:{mass:900,wf:0.60,cgH:0.52,power:95,drive:'fwd'},ovF:0.62,ovR:0.55,wid:1.62,col:'#e2412f',acc:'#f4f2ec',roof:'#f4f2ec',sh:0.72,cabL:1.5,cabH:0.6,cabX:-0.2,cabW:1.3,style:'bonnet'},
-  lunga:{name:'Lunga',L:2.9,T:1.65,set:{mass:1350,wf:0.52,cgH:0.45,power:220,drive:'rwd'},ovF:1.05,ovR:0.85,wid:1.80,col:'#2f6fe0',acc:'#f4f2ec',roof:'#16171a',sh:0.5,cabL:1.6,cabH:0.42,cabX:-0.6,cabW:1.4,style:'twin'},
+  classica:{name:'Classica',L:2.5,T:1.5,set:{mass:1100,wf:0.55,cgH:0.50,cMax:181,drive:'rwd'},ovF:0.85,ovR:0.75,wid:1.62,col:'#ffd23f',acc:'#e4b500',roof:'#16171a',sh:0.6,cabL:1.9,cabH:0.5,cabX:-0.25,cabW:1.36,style:'stripe'},
+  corta:{name:'Corta',L:2.1,T:1.5,set:{mass:900,wf:0.60,cgH:0.52,cMax:156,drive:'fwd'},ovF:0.62,ovR:0.55,wid:1.62,col:'#e2412f',acc:'#f4f2ec',roof:'#f4f2ec',sh:0.72,cabL:1.5,cabH:0.6,cabX:-0.2,cabW:1.3,style:'bonnet'},
+  lunga:{name:'Lunga',L:2.9,T:1.65,set:{mass:1350,wf:0.52,cgH:0.45,cMax:362,rFin:3.40,drive:'rwd'},ovF:1.05,ovR:0.85,wid:1.80,col:'#2f6fe0',acc:'#f4f2ec',roof:'#16171a',sh:0.5,cabL:1.6,cabH:0.42,cabX:-0.6,cabW:1.4,style:'twin'},
 };
 /* la carrozzeria segue passo e carreggiata dei cursori: sbalzi e stile restano quelli del modello */
 export const CAR=()=>{ const C=CARS[P.car]||CARS.classica; return {...C, L:P.wb, T:P.tr, wid:C.wid+(P.tr-C.T)}; };
-export const carPreset=k=>{ const C=CARS[k]; return {car:k, wb:C.L, tr:C.T, ...C.set}; };
+export const carPreset=k=>{ const C=CARS[k]; return {car:k, wb:C.L, tr:C.T, ...Object.fromEntries(MOT_KEYS.map(q=>[q,DEF[q]])), ...C.set}; };
 
 export const DT = 1/240;                          // passo fisso della simulazione
 

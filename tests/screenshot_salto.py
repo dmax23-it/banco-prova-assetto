@@ -9,7 +9,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':1280,'height':800})
         pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.goto(PAGE); await pg.wait_for_timeout(2500)
-        run="""([kmh,tAir,land])=>{ window.__freeze=true; const S=__sim, CL=S.CL,TAN=S.TAN,N=S.N,c=S.car; S.setMode('pista'); S.P.power=400;
+        run="""([kmh,tAir,land])=>{ window.__freeze=true; const S=__sim, CL=S.CL,TAN=S.TAN,N=S.N,c=S.car; S.setMode('pista'); S.mettiPotenza(400);
           const i=N-30, v=kmh/3.6; Object.assign(c,{x:CL[i][0],y:CL[i][1],h:Math.atan2(TAN[i][1],TAN[i][0]),vx:TAN[i][0]*v,vy:TAN[i][1]*v});
           let was=false, landed=-1;
           for(let n=0;n<240*6;n++){ const sp=Math.hypot(c.vx,c.vy);

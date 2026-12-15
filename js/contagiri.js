@@ -1,7 +1,8 @@
 import { stato, $ } from './stato.js';
 import { P } from './parametri.js';
 import { car, aidT } from './fisica.js';
-import { AE, GMAX, marciaPer } from './audio.js';
+import { AE } from './audio.js';
+import { marciaPer } from './motore.js';
 import { VPROF, linea } from './assistenza.js';
 
 /* =====================================================================
@@ -10,12 +11,11 @@ import { VPROF, linea } from './assistenza.js';
    compare quando si avvicina una staccata, passa da verde a giallo a rosso e lampeggia sempre più in fretta
    man mano che arrivi al punto in cui devi frenare. Quando sei alla velocità giusta per la curva resta verde fissa.
    ===================================================================== */
-const FONDO=8000;                                     // giri a fine scala
 const fermo=matchMedia('(prefers-reduced-motion:reduce)');   // chi ha chiesto al sistema meno animazioni vede solo il colore
 let fase=0, faseAbs=0, scritto='';
 export function aggiornaContagiri(dt){
   const el=$('giri'); if(el.classList.contains('off')) return;
-  const r=Math.min(FONDO,stato.rpm), rosso=r>GMAX-400;
+  const FONDO=P.rpmMax/0.9, r=Math.min(FONDO,stato.rpm), rosso=r>P.rpmMax*0.945;   // la scala segue il motore: il limitatore sta sempre al 90% dell'arco
   $('giriV').style.strokeDashoffset=(100-100*r/FONDO).toFixed(1);
   /* bianco o rosso e basta: il giallo qui accanto vuol già dire "preparati a frenare" */
   $('giriV').style.stroke=rosso?'#ff5a3c':'#eceae4';

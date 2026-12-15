@@ -54,6 +54,7 @@ export function aggiornaLinea(sp,i0,dt,soloStaccata){
   if(kMin>=0){ let k=kMin; while(k<300 && VPROF[(i0+k+1)%N]<VPROF[(i0+k)%N]-1e-4) k++;   // dalla staccata scendo fino al punto più lento
     linea.mira=(i0+k)%N; }
   const salto=prima<0||linea.mira<0||Math.abs((linea.mira-prima+1.5*N)%N-N/2)>25;      // curva nuova (più di 25 m da quella di prima): si riparte da zero
+  stato.staccata=linea.mira>=0;
   linea.urg=linea.mira<0?0:salto?vicina:Math.max(linea.urg,vicina);
   const manca=linea.mira<0?0:avanti(linea.mira);
   if(linea.urg<1) linea.dRosso=linea.arrivo=0; else { if(!linea.dRosso||salto) { linea.dRosso=Math.max(20,manca); linea.arrivo=0; } linea.arrivo=Math.max(linea.arrivo,Math.min(1,1-manca/linea.dRosso)); }

@@ -8,7 +8,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.goto(PAGE); await pg.wait_for_timeout(500)
         out=await pg.evaluate("""()=>{
-          const S=window.__sim, CL=S.CL, TAN=S.TAN, N=S.N, res=[]; S.P.power=700;
+          const S=window.__sim, CL=S.CL, TAN=S.TAN, N=S.N, res=[]; S.mettiPotenza(700);
           for(const kmh of [50,70,85,100,120,140,170]){
             S.setMode('pista'); const i=N-6, v=kmh/3.6, c=S.car;
             Object.assign(c,{x:CL[i][0],y:CL[i][1],h:Math.atan2(TAN[i][1],TAN[i][0]),vx:TAN[i][0]*v,vy:TAN[i][1]*v});
