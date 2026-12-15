@@ -26,6 +26,5 @@ def servi(cartella):
 ROOT_URL = servi(GAME)
 PAGE = ROOT_URL + 'index.html'
 INDEX = os.path.join(GAME, 'index.html')
-THREE = os.path.join(ROOT, 'vendor', 'three.min.js')                    # Three.js r128 locale, per i test 3D
 OUT = os.environ.get('BANCO_OUT', os.path.join(ROOT, 'tests', 'output'))  # screenshot, wav e grafici dei test
 os.makedirs(OUT, exist_ok=True)

@@ -1,6 +1,6 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _comune import PAGE, ROOT_URL, INDEX, THREE, OUT
+from _comune import PAGE, ROOT_URL, INDEX, OUT
 import asyncio, sys
 from playwright.async_api import async_playwright
 FR=float(sys.argv[1]) if len(sys.argv)>1 else 1.0

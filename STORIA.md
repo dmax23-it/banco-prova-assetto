@@ -69,3 +69,10 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Fondocorsa a 5 livelli, sottoscocca a 3**, scelti dalla velocità vera dell'impatto. Prima il fondocorsa era 22 dB
   sotto il motore: c'era ma non si sentiva.
 - **Scintille** legate al livello della botta e lasciate in scia: prima restavano nascoste sotto l'auto.
+
+## Contatore prestazioni e Three.js 187 (15 dicembre 2026)
+- **Contatore nascosto (tasto P)**, `js/prestazioni.js`. Sul MacBook Air M2 (finestra 1440×900, schermo retina): 60 immagini al
+  secondo, processore circa 2,3 ms e scheda video 4–7 ms su 16,7 disponibili.
+- **Three.js dalla 128 alla 187**, copia locale in `vendor/`: il 3D non dipende più da internet. Luci moltiplicate per π e
+  colori convertiti dalla libreria: aspetto invariato (medie dei colori entro lo 0,5%), prestazioni uguali entro il rumore.
+- **Cartelli di frenata**: il carattere giusto arrivava dopo il disegno (7 avvii su 8). Ora si riscrivono quando è pronto.

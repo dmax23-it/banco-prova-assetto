@@ -10,7 +10,7 @@ In più controlla ciò che non dipende dal caso: pista, traiettoria, cursori, ta
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _comune import servi, ROOT, THREE
+from _comune import servi, ROOT
 import asyncio, json
 from playwright.async_api import async_playwright
 
@@ -38,13 +38,13 @@ AIUTI = """()=>{
     return {bit:h.testo, x:S.car.x, y:S.car.y, casuali:__estratti, superfici:sup, maxG, giri:S.laps.map(l=>[l.time,l.valid])}; };
 }"""
 
-async def prova(b, url):
+async def prova(b, url, cartella):
     out, errs = {}, []
     ctx = await b.new_context(viewport={'width': 1280, 'height': 800})
     async def rete(r):
         u = r.request.url
         if u.startswith(url): await r.continue_()
-        elif 'three' in u: await r.fulfill(path=THREE, content_type='application/javascript')
+        elif 'three' in u: await r.fulfill(path=os.path.join(cartella, 'vendor', 'three.min.js'), content_type='application/javascript')   # versioni vecchie: Three.js veniva da internet
         else: await r.abort()
     await ctx.route('**/*', rete); await ctx.add_init_script('window.__freeze=true')
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -77,7 +77,7 @@ async def main():
     A = sys.argv[1]; B = sys.argv[2] if len(sys.argv) > 2 else ROOT
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        ra = await prova(b, servi(A)); rb = await prova(b, servi(B)); await b.close()
+        ra = await prova(b, servi(A), A); rb = await prova(b, servi(B), B); await b.close()
     diversi = 0
     for k in ra:
         ok = json.dumps(ra[k], sort_keys=True) == json.dumps(rb[k], sort_keys=True); diversi += not ok

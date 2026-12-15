@@ -1,14 +1,12 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _comune import PAGE, ROOT_URL, INDEX, THREE, OUT
+from _comune import PAGE, ROOT_URL, INDEX, OUT
 import asyncio
 from playwright.async_api import async_playwright
-THREE=open(THREE,'rb').read()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         ctx=await b.new_context(viewport={'width':1280,'height':800})
-        await ctx.route('**/three.min.js', lambda r: r.fulfill(body=THREE, content_type='application/javascript'))
         pg=await ctx.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.goto(PAGE); await pg.wait_for_timeout(2500)
         run="""([kmh,tAir,land])=>{ window.__freeze=true; const S=__sim, CL=S.CL,TAN=S.TAN,N=S.N,c=S.car; S.setMode('pista'); S.P.power=400;

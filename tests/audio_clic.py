@@ -1,6 +1,6 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _comune import PAGE, ROOT_URL, INDEX, THREE, OUT
+from _comune import PAGE, ROOT_URL, INDEX, OUT
 import asyncio, sys, numpy as np, wave
 from playwright.async_api import async_playwright
 FILE=sys.argv[1] if len(sys.argv)>1 else 'index.html'; PIPE=int(sys.argv[2]) if len(sys.argv)>2 else 128; MUTE=sys.argv[3] if len(sys.argv)>3 else ''; CLR=float(sys.argv[4]) if len(sys.argv)>4 else 0.25   # altezza da terra (m): 0.10 = tanti colpi sotto l'auto

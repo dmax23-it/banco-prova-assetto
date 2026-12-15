@@ -1,6 +1,6 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _comune import PAGE, ROOT_URL, INDEX, THREE, OUT
+from _comune import PAGE, ROOT_URL, INDEX, OUT
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 CFGS=json.loads(sys.argv[1])

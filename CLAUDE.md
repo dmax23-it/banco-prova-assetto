@@ -49,6 +49,5 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 
 1. ~~`git init` e primo commit dello stato attuale.~~ Fatto.
 2. ~~Dividere `index.html` in moduli JS senza cambiare comportamento.~~ Fatto il 15 dicembre 2026.
-3. Voce 1 della lista: contatore prestazioni nascosto (fps, ms di fisica, audio, disegno) attivabile con un tasto.
-   Misura il Mac vero dell'utente (MacBook Air M2).
+3. ~~Voce 1 della lista: contatore prestazioni nascosto.~~ Fatto il 15 dicembre 2026 (tasto P, `js/prestazioni.js`).
 4. Poi seguire `TODO.md` nell'ordine concordato con l'utente.

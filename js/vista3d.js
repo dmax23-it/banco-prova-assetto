@@ -1,3 +1,4 @@
+import * as T from '../vendor/three.module.js';      // Three.js r187, copia locale: il 3D funziona anche senza internet
 import { stato, G3, $, ganci } from './stato.js';
 import { P, CAR } from './parametri.js';
 import { WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
@@ -19,16 +20,20 @@ function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2
 
 export function init3D(){
   if(G3.tried) return G3.ok; G3.tried=true;
-  if(!window.THREE) return false;
-  const T=THREE, glc=document.getElementById('gl');
-  const LC=h=>new T.Color(h).convertSRGBToLinear();   // i colori esadecimali sono sRGB: vanno convertiti, altrimenti escono sbiaditi
+  const glc=document.getElementById('gl');
+  /* COLORI. I codici come 0x2f6fd0 sono "sRGB": numeri pensati per l'occhio, non proporzionali alla luce. I conti della luce
+     vogliono numeri "lineari" (doppio = doppia luce). Three.js converte da solo i codici esadecimali; resta da dirgli:
+     - quali texture contengono colori da convertire (SRGBColorSpace);
+     - quali numeri sono già lineari e non vanno toccati (LIN): le tinte delle due luci. */
+  const LC=h=>new T.Color(h), LIN=h=>new T.Color().setHex(h,T.LinearSRGBColorSpace);
   let R; try{ R=new T.WebGLRenderer({canvas:glc,antialias:true}); }catch(e){ return false; }
-  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
-  R.outputEncoding=T.sRGBEncoding;
-  const S=new T.Scene(); S.background=LC(0x9fd6f2);
+  R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;   // bordi d'ombra sfumati
+  const S=new T.Scene(); S.background=LC(0x58abe2);
   const C=new T.PerspectiveCamera(32,1,1,4000);
-  S.add(new T.HemisphereLight(0xeaf6ff,0x55703f,0.8));
-  const sun=new T.DirectionalLight(0xffffff,0.75); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  /* LUCI, in unità fisiche: una superficie opaca sparge la luce in tutte le direzioni e verso l'occhio ne torna 1/π.
+     Per avere luminosità 0,75 serve quindi intensità 0,75·π. */
+  S.add(new T.HemisphereLight(LIN(0xeaf6ff),LIN(0x55703f),0.8*Math.PI));          // cielo e riflesso dell'erba
+  const sun=new T.DirectionalLight(0xffffff,0.75*Math.PI); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
   sun.shadow.bias=-0.0005; S.add(sun); S.add(sun.target);
 
   // ---- il plastico: la pista viene dipinta (stesso disegno della vista 2D) su una texture
@@ -40,7 +45,7 @@ export function init3D(){
   P3.out=tile(256,16,(x,n)=>{x.fillStyle='#6f9a4c';x.fillRect(0,0,n,n); speck(x,6000,n,['#678f46','#79a555','#6a9449'],1);},t2);
   t2.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX); t2.fillStyle=P3.out; t2.fillRect(minX,minY,bw,bh);
   drawTrack(t2,P3,c=>c.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX),false);
-  const tex=new T.CanvasTexture(tc); tex.encoding=T.sRGBEncoding; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+  const tex=new T.CanvasTexture(tc); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
   tex.repeat.set(bw*PX/TS,bh*PX/TS); tex.offset.set(0,1-bh*PX/TS);   // uso solo la parte di tela con la pista
   // terreno: una griglia di punti ogni ~1 m, sollevata all'altezza del suolo (colline + asperità)
   const gg=new T.PlaneGeometry(bw,bh,Math.round(bw/1.1),Math.round(bh/1.1)), gpa=gg.attributes.position;
@@ -84,7 +89,7 @@ export function init3D(){
   }
   const ty=new T.InstancedMesh(new T.CylinderGeometry(0.5,0.5,0.9,10),new T.MeshLambertMaterial({color:0xffffff}),tyres.length);
   const m4=new T.Matrix4(), col=new T.Color();
-  tyres.forEach((t,k)=>{ m4.makeTranslation(t[0],HmR(t[0],t[1])+0.45,-t[1]); ty.setMatrixAt(k,m4); ty.setColorAt(k,col.set(t[2]?0xe8e4dc:0x1b1b1e).convertSRGBToLinear()); });
+  tyres.forEach((t,k)=>{ m4.makeTranslation(t[0],HmR(t[0],t[1])+0.45,-t[1]); ty.setMatrixAt(k,m4); ty.setColorAt(k,col.set(t[2]?0xe8e4dc:0x1b1b1e)); });
   ty.castShadow=true;
 
   // ---- alberi fuori pista (posizioni casuali ma sempre uguali)
@@ -101,7 +106,7 @@ export function init3D(){
     const hb=HmR(t[0],t[1]);
     m4.compose(pv.set(t[0],hb+1.1*s,-t[1]),q,sv.set(s,s,s)); trunk.setMatrixAt(k,m4);
     m4.compose(pv.set(t[0],hb+(2.2+2.6)*s,-t[1]),q,sv.set(s,s,s)); crown.setMatrixAt(k,m4);
-    crown.setColorAt(k,col.setHSL(0.27+t[3]*0.07,0.55,0.26+t[3]*0.12).convertSRGBToLinear()); });
+    crown.setColorAt(k,col.setHSL(0.27+t[3]*0.07,0.55,0.26+t[3]*0.12,T.SRGBColorSpace)); });
   trunk.castShadow=crown.castShadow=true;
 
   // ---- tutto l'arredo della pista sta in un gruppo, così sul piazzale si nasconde con un interruttore
@@ -120,15 +125,16 @@ export function init3D(){
     // pubblico: piccoli cubetti colorati sui gradoni
     const r3=rnd(11), NP=ROWS*40, crowd=new T.InstancedMesh(new T.BoxGeometry(0.45,0.7,0.45),new T.MeshLambertMaterial({color:0xffffff}),NP);
     const PAL=[0xd8322b,0xffd23f,0x3fd0ff,0xffffff,0x2f6fd0,0xff4fa3,0x6be38b,0x222222];
-    for(let k=0;k<NP;k++){ const r=k%ROWS; m4.makeTranslation(-LEN/2+0.6+r3()*(LEN-1.2),0.8*(r+1)+0.35,away*(0.8+r*1.6)+(r3()-0.5)*0.6); crowd.setMatrixAt(k,m4); crowd.setColorAt(k,col.set(PAL[(r3()*PAL.length)|0]).convertSRGBToLinear()); }
+    for(let k=0;k<NP;k++){ const r=k%ROWS; m4.makeTranslation(-LEN/2+0.6+r3()*(LEN-1.2),0.8*(r+1)+0.35,away*(0.8+r*1.6)+(r3()-0.5)*0.6); crowd.setMatrixAt(k,m4); crowd.setColorAt(k,col.set(PAL[(r3()*PAL.length)|0])); }
     g.add(crowd); decor.add(g); }
 
   // ---- cartelli di frenata (sempre rivolti verso la telecamera)
   for(const b of BOARDS){
     const c=document.createElement('canvas'); c.width=128; c.height=72; const x=c.getContext('2d');
-    x.fillStyle='#f4f1ea'; x.fillRect(0,0,128,72); x.strokeStyle='#d8322b'; x.lineWidth=8; x.strokeRect(4,4,120,64);
-    x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,64,39);
-    const tx=new T.CanvasTexture(c); tx.encoding=T.sRGBEncoding;
+    const scrivi=()=>{ x.fillStyle='#f4f1ea'; x.fillRect(0,0,128,72); x.strokeStyle='#d8322b'; x.lineWidth=8; x.strokeRect(4,4,120,64);
+    x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,64,39); }; scrivi();
+    const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace;
+    document.fonts.load('700 44px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});   // il carattere arriva da internet dopo l'avvio: quando c'è, si riscrive
     const sp=new T.Sprite(new T.SpriteMaterial({map:tx})); sp.scale.set(3.4,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
   }
 
@@ -137,7 +143,7 @@ export function init3D(){
   { const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
     x.fillStyle='#2b2d31'; x.fillRect(0,0,128,128); speck(x,1500,128,['#26282c','#313338','#2e3035'],1);
     x.strokeStyle='rgba(255,255,255,.10)'; x.lineWidth=2; x.strokeRect(0,0,128,128);
-    const gt=new T.CanvasTexture(c); gt.encoding=T.sRGBEncoding; gt.wrapS=gt.wrapT=T.RepeatWrapping; gt.repeat.set(120,120); gt.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+    const gt=new T.CanvasTexture(c); gt.colorSpace=T.SRGBColorSpace; gt.wrapS=gt.wrapT=T.RepeatWrapping; gt.repeat.set(120,120); gt.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
     const pg=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshLambertMaterial({map:gt})); pg.rotation.x=-Math.PI/2; pg.position.y=-0.01; pg.receiveShadow=true; plaza.add(pg);
     const ring=new T.Mesh(new T.RingGeometry(19.8,20.2,96),new T.MeshBasicMaterial({color:LC(0xdddddd)})); ring.rotation.x=-Math.PI/2; ring.position.set(0,0.01,-40); plaza.add(ring);
     const coneG=new T.ConeGeometry(0.35,0.75,12), coneM=new T.MeshLambertMaterial({color:LC(0xff7a1a)});
@@ -145,7 +151,7 @@ export function init3D(){
 
   // ---- segnaposto sopra l'auto, solo nel plastico intero (lì l'auto è di pochi pixel)
   const mk=document.createElement('canvas'); mk.width=mk.height=64; { const x=mk.getContext('2d'); x.fillStyle='#ffd23f'; x.strokeStyle='#111'; x.lineWidth=5; x.beginPath(); x.moveTo(32,60); x.lineTo(8,16); x.lineTo(56,16); x.closePath(); x.fill(); x.stroke(); }
-  const mkt=new T.CanvasTexture(mk); mkt.encoding=T.sRGBEncoding;
+  const mkt=new T.CanvasTexture(mk); mkt.colorSpace=T.SRGBColorSpace;
   const marker=new T.Sprite(new T.SpriteMaterial({map:mkt,depthTest:false})); marker.renderOrder=9; S.add(marker);
   // ombra "a macchia" sotto l'auto in volo: resta a terra, si allarga e sbiadisce con l'altezza (fa capire quanto è in alto)
   const blob=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.4,depthWrite:false}));
@@ -216,7 +222,7 @@ function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=nu
 let wheelRot=0;
 
 export function draw3D(dt){
-  const G=G3, T=G.T, t=tel; if(!t.out) return;
+  const G=G3, t=tel; if(!t.out) return;
   const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
   poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null);
   wheelRot-=Math.hypot(car.vx,car.vy)*Math.sign(t.vx||1)*dt/(0.32*(+$('wheelS').value||1)); G.carM.wheels.forEach(w=>w.spin.rotation.z=wheelRot);
@@ -227,7 +233,7 @@ export function draw3D(dt){
     if(i+1<gh.length){ const f=gt-i,p0=gh[i],p1=gh[i+1]; poseCar(G.ghostM,p0[0]+(p1[0]-p0[0])*f,p0[1]+(p1[1]-p0[1])*f,p0[2]+(p1[2]-p0[2])*f,0,0,0,a,b,1,true); } else G.ghostM.g.visible=false; }
   // il plastico c'è solo in pista
   G.ground.visible=G.base.visible=G.decor.visible=stato.mode==='pista'; G.plaza.visible=stato.mode!=='pista';
-  G.S.background.set(stato.mode==='pista'?0x9fd6f2:0x1a1b1e).convertSRGBToLinear();
+  G.S.background.set(stato.mode==='pista'?0x58abe2:0x030303);
   // nastro della velocità
   const on=stato.mode==='pista' && showA.checked; G.ribbon.visible=on;
   if(on){ const sp=Math.hypot(car.vx,car.vy), cols=[[0.02,1,0.14],[1,0.79,0],[1,0.02,0.01]];   // verde, giallo, rosso già in spazio lineare

@@ -2,7 +2,7 @@
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
-e 13 moduli JavaScript in `js/`.
+e 14 moduli JavaScript in `js/`.
 
 - Versione pubblicata (artifact): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
 - Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (copia in `TODO.md`)
@@ -14,7 +14,7 @@ e 13 moduli JavaScript in `js/`.
 
 **Va servito da un piccolo server locale.** Aperto con doppio clic non parte: il browser carica i moduli JavaScript
 (e i suoni in `snd/`) solo da un indirizzo `http://`.
-Usare `avvia.py` e non `python3 -m http.server`: quello tiene in attesa solo 5 connessioni e con 13 moduli ogni tanto
+Usare `avvia.py` e non `python3 -m http.server`: quello tiene in attesa solo 5 connessioni e con tanti moduli ogni tanto
 ne perde uno, e il gioco non parte (2 volte su 80; con `avvia.py` 0 su 240).
 
 ```bash
@@ -23,11 +23,11 @@ python3 avvia.py
 # poi apri http://localhost:8000 in Chrome
 ```
 
-Three.js (la libreria 3D) oggi viene caricato da internet (cdnjs, versione r128). Una copia identica è in
-`vendor/three.min.js` per giocare offline e per i test. Per usarla, nel `<script src=…>` in fondo a
-`index.html` sostituisci l'indirizzo cdnjs con `vendor/three.min.js`.
+Three.js (la libreria 3D, versione **187**) è in `vendor/`: il gioco non ha bisogno di internet, a parte i caratteri delle
+scritte. Sono i file ufficiali del pacchetto npm `three@0.187.0`, non modificati. Per aggiornarla: sostituire
+`three.module.js` e `three.core.js`, poi confrontare le immagini prima e dopo (luci e colori cambiano spesso).
 
-**Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria. Il controller Xbox
+**Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria · **P prestazioni** (nascosto). Il controller Xbox
 funziona con l'API Gamepad del browser (premi un tasto per collegarlo) e ha la vibrazione.
 
 ---
@@ -54,6 +54,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
+| `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video |
 | `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
 
 Due regole per aggiungere codice:
@@ -125,7 +126,9 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 
-I test 3D usano la copia locale `vendor/three.min.js` e WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.
+I test `screenshot_*` usano WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.
+Per quelle serve la scheda video: premere P nel gioco, oppure avviare Chromium con `channel='chromium'` e
+`--use-angle=metal --enable-gpu` e leggere `misure.ultimo` di `js/prestazioni.js`.
 
 Per fotografare un istante senza che il gioco vada avanti: `window.__freeze = true` ferma il ciclo; poi si
 avanza a mano con `__sim.step(1/240)`, `__sim.updateCam(dt)`, `__sim.updateSparks(dt)`.
@@ -165,7 +168,6 @@ di sicurezza.
 - **Saltello di pochi millisecondi sul labbro** ad alta velocità (stacca e ritocca subito): innocuo, filtrato
   in telemetria con `airT > 0,25 s`.
 - La linea di assistenza alla velocità non sa del salto (in volo non si frena).
-- Three.js r128 (2021): per gli effetti (occlusione ambientale, bagliore) conviene aggiornare.
 
 ---
 
@@ -175,4 +177,4 @@ di sicurezza.
   Baldan et al., *Physically informed car engine sound synthesis*.
 - Suoni motore registrati `snd/engine_0…5.wav`: loop di domasx2 su OpenGameArt, licenza **CC0**.
 - Traiettoria ideale: algoritmo **K1999** di Rémi Coulom.
-- Three.js r128: licenza MIT.
+- Three.js r187: licenza MIT (`vendor/three.LICENSE.txt`).
