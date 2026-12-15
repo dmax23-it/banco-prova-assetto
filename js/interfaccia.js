@@ -48,7 +48,7 @@ export function showTel(){
     el.style.background=['#6be38b','#ffd23f','#ff5a3c'][worst]; el.style.color='#111';
     // prossima curva = punto più lento davanti, solo se è un minimo vero (non il bordo della finestra)
     let mi=0, mv=1e9; for(let k=0;k<260;k++){const i=(stato.trackIdx+k)%N; if(VPROF[i]<mv){mv=VPROF[i];mi=k;}}
-    const narrow=stato.W<600;
+    const narrow=stato.W<600||stato.H<500;
     $('limC').textContent=(mi<255 && mv<vl-1)?(narrow?`${Math.round(mv*3.6)} · ${mi} m`:`curva ${Math.round(mv*3.6)} km/h · ${mi} m`):`limite qui ${Math.round(vl*3.6)}${narrow?'':' km/h'}`;
   } else $('lim').style.display='none';
   $('gear').textContent=(stato.gear<0?'R':stato.gear+'ª')+' · '+(Math.round(stato.rpm/100)*100)+' giri';

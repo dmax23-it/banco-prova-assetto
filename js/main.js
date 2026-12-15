@@ -10,7 +10,7 @@ import { size, cam, updateCam, toS, BOARDS, SPARKS, drawOverlay, zoomV, draw, ad
 import { init3D, draw3D } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
 import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI } from './interfaccia.js';
-import { leggiStart, schermoUI } from './schermo.js';
+import { leggiStart, schermoUI, giraTelefono } from './schermo.js';
 import { misura, gpuInizio, gpuFine } from './prestazioni.js';
 
 /* =====================================================================
@@ -53,7 +53,7 @@ function frame(now){
 const restored=loadLast();
 if(stato.pista!=='originale') montaPista(stato.pista);   // l'ultima usata, prima di accendere il 3D
 if(!init3D()){ stato.view='2d'; }
-size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI(); vibUI(); schermoUI();
+size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI(); vibUI(); schermoUI(); giraTelefono(true);
 if($('tel').classList.contains('mini')) $('telT').textContent='+';
 stato.WARN_T=+$('warnS').value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; $('zoomO').textContent=Math.round($('zoomS').value*100)+' %'; $('suspO').textContent='× '+$('suspX').value; $('wheelO').textContent='× '+$('wheelS').value; $('audVolO').textContent=Math.round(AU.vol*100)+' %';
 if(!restored) markPreset('Di serie'); else if(stato.mineOn) $('setupN').textContent=stato.mineOn;

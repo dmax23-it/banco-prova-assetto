@@ -48,6 +48,16 @@ export function schermoUI(){
   for(const c of document.querySelectorAll('#riqM [data-r]')) c.checked=RIQ[c.dataset.r].aperto();
   const p=RIQ.pannello.aperto(); $('panX').textContent=p?'›':'‹'; $('panX').title=$('panX').ariaLabel=p?'Chiudi le regolazioni':'Apri le regolazioni';
 }
+/* TELEFONO IN ORIZZONTALE: le regolazioni coprirebbero mezza pista, quindi girando il telefono si chiudono da sole.
+   Tornando in verticale riprendono lo stato di prima. Stessa condizione di css/stile.css. */
+const TEL_ORIZZ=matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)');
+let pannelloPrima=true;
+export function giraTelefono(avvio){
+  if(avvio===true&&!TEL_ORIZZ.matches) return;       // all'apertura, altrove, vale ciò che era salvato
+  if(TEL_ORIZZ.matches){ pannelloPrima=RIQ.pannello.aperto(); RIQ.pannello.metti(false); scrollTo(0,0); } else RIQ.pannello.metti(pannelloPrima);
+  schermoUI(); layoutView();
+}
+TEL_ORIZZ.addEventListener('change',giraTelefono);
 addEventListener('keydown',e=>{
   if(e.code!=='Escape' || e.repeat) return;
   if(!$('riqM').hidden){ menu(false); return; }     // prima chiude il menu, se è aperto

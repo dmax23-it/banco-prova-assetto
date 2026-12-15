@@ -30,9 +30,11 @@ export function layoutView(){
   const bw=mapW(), mm=bw?{l:stato.W-bw-10,t:10,r:stato.W-10,b:10+bw*0.8}:null;
   const mb=document.getElementById('mapBox'); mb.hidden=!bw||(stato.view==='plastico'&&stato.mode==='pista'); mb.style.width=bw+'px'; mb.style.height=bw*0.8+'px';   // la mappa è disegnata: questo riquadro vuoto le sta sopra e regge la ×
   const padEl=document.getElementById('pad'), pad=getComputedStyle(padEl).display!=='none'?rel(padEl):null;
-  stato.HUD=[tel].concat(mm?[mm]:[]).concat(pad?[{l:0,t:pad.t+8,r:stato.W,b:stato.H}]:[]);
   const portrait=stato.H>stato.W*1.2;
-  stato.freeT=portrait?Math.max(tel.b,mm?mm.b:0)+6:0; stato.freeB=pad?pad.t+8:stato.H;
+  /* tasti touch: in verticale occupano tutta la fascia in basso; in orizzontale solo i due angoli, e in mezzo la pista si vede */
+  const tasti=!pad?[]:portrait?[{l:0,t:pad.t+8,r:stato.W,b:stato.H}]:[...padEl.children].map(rel);
+  stato.HUD=[tel].concat(mm?[mm]:[]).concat(tasti);
+  stato.freeT=portrait?Math.max(tel.b,mm?mm.b:0)+6:0; stato.freeB=pad&&portrait?pad.t+8:stato.H;
   stato.VCX=stato.W/2; stato.VCY=(stato.freeT+stato.freeB)/2;
 }
 /* Telecamera senza scatti:

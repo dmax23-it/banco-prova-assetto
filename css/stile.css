@@ -133,3 +133,23 @@ body.solo aside,body.solo header,body.solo footer{display:none}
 body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
 @media (max-width:900px){body.solo #stage{height:100vh}}
 @media (max-width:600px){#barra{top:auto;bottom:132px;left:10px}#riqM{top:auto;bottom:44px}#prest{bottom:180px}#mapBox .chiudi{top:calc(100% + 4px);left:auto;right:0}}
+
+/* altezza vera dello schermo: "dvh" tiene conto delle barre di Safari che compaiono e spariscono, "vh" no */
+@supports (height:100dvh){ body.solo main{min-height:100dvh} @media (max-width:900px){body.solo #stage{height:100dvh}} }
+
+/* TELEFONO IN ORIZZONTALE: largo ma basso. Il gioco riempie tutto, la telemetria è ridotta all'essenziale
+   e le regolazioni sono un cassetto sopra la pista. La stessa condizione è in js/schermo.js (TEL_ORIZZ) */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  header,footer{display:none}
+  main,body.solo main{display:block;min-height:0}
+  #stage,body.solo #stage{position:fixed;inset:0;height:auto;min-height:0}
+  aside{position:fixed;top:0;right:0;bottom:0;width:min(350px,56vw);max-height:none;border-top:0;border-left:1px solid var(--line);z-index:4;overscroll-behavior:contain}
+  body:not(.solo) #panX{right:min(350px,56vw)}
+  #panX{width:30px;height:60px;top:calc(50% + 22px);z-index:4}
+  #tel{width:214px;font-size:12px;padding:8px 10px}
+  #tel tr.det,#tel .misc,#tel tr:first-child{display:none}
+  #tel .spd{font-size:23px} #bal{font-size:14px} #lapT{font-size:22px}
+  #barra{left:270px;top:10px;bottom:auto} #riqM{top:44px;bottom:auto;max-height:calc(100vh - 70px);overflow-y:auto}
+  #msg{top:18%;bottom:auto}
+  #pad{padding:10px 12px}
+}
