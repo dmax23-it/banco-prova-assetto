@@ -248,7 +248,11 @@ function audioInit(){
   return true;
 }
 /* volume finale: zero se l'audio è spento o il gioco è in pausa. Scende in ~0,1 s, non di colpo: un taglio netto farebbe clic */
-export function volumeGenerale(){ if(AU.ctx) AU.master.gain.setTargetAtTime(AU.on&&!stato.pausa?AU.vol:0,AU.ctx.currentTime,0.05); }
+let dormi=0;
+export function volumeGenerale(){ if(!AU.ctx) return;
+  const suona=AU.on&&!stato.pausa&&!document.hidden; clearTimeout(dormi);
+  if(suona) AU.ctx.resume().catch(()=>{}); else dormi=setTimeout(()=>AU.ctx.suspend().catch(()=>{}),500);   // dopo la discesa spengo proprio il motore audio: non consuma più nulla
+  AU.master.gain.setTargetAtTime(suona?AU.vol:0,AU.ctx.currentTime,0.05); }
 export async function audioToggle(force){
   const want=force??!AU.want; AU.want=want;
   if(want){ if(!audioInit()){ $('audBtn').textContent='Audio non disponibile'; return; } try{ await AU.ctx.resume(); }catch(_){}
@@ -265,7 +269,7 @@ export function audLabel(){
 // i browser non suonano finché la persona non interagisce: parto al primo tocco, clic o tasto
 for(const evn of ['pointerdown','keydown']) addEventListener(evn,e=>{ if(e.target&&e.target.id==='audBtn'||e.code==='KeyM') return; if(AU.want&&!AU.on) audioToggle(true); },{capture:true});
 ganci.atterraggio=vrel=>{ AE.wall=Math.max(AE.wall||0,Math.min(0.5,-vrel/16)); };   // atterraggio: tonfo di gomme e molle. Il fondocorsa e il sottoscocca hanno il loro suono
-let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9;
+let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9, scM=0;
 export function audioUpdate(dt){
   const t=tel; if(!t.out) return;
   const sp=Math.hypot(t.vx,t.vy);
@@ -273,11 +277,12 @@ export function audioUpdate(dt){
      ma QUANTO la gomma è oltre il suo angolo di picco. Comincia a cantare poco prima del picco (70%),
      cresce piano fino a 2,5 volte l'angolo di picco. Ogni gomma pesa per il carico che porta:
      una ruota scarica che striscia fa poco rumore. Ruota che pattina o è bloccata: conta come molto oltre. */
-  let slide=0, wsum=0, num=0; const pk=Math.max(1,P.tPeak)*D2R;
+  let slide=0, wsum=0, num=0, oltre=0; const pk=Math.max(1,P.tPeak)*D2R;
   for(const o of t.out){ if(o.terr>KERB) continue;
     const x=Math.abs(o.alpha)/pk; let lv=Math.max(0,Math.min(1,(x-0.7)/1.8)); lv=lv*lv*(3-2*lv);
     if(o.spin) lv=Math.max(lv,0.75);
-    slide=Math.max(slide,x); num+=lv*o.Fz; wsum+=o.Fz; }
+    slide=Math.max(slide,x); num+=lv*o.Fz; wsum+=o.Fz;
+    oltre+=o.Fz*Math.max(o.spin?0.4:0,Math.min(1,Math.max(0,(x-1.3)/1.7))); }      // per la vibrazione: da 1,3 a 3 volte l'angolo di picco
   const sl=(wsum>0?Math.min(1,1.5*num/wsum):0)*Math.min(1,sp/8);
   const loose=t.out.filter(o=>o.terr===GRASS||o.terr===GRAVEL).length/4;
   const gravel=t.out.some(o=>o.terr===GRAVEL);
@@ -294,13 +299,28 @@ export function audioUpdate(dt){
   let urto=0; if(EV.hitT!==hitVisto){ hitVisto=EV.hitT; const n=livello(EV.hit,URTI.sottoscocca); if(stato.simT-hitT>0.2||n>hitL){ AE.hit=n; hitT=stato.simT; hitL=n; urto=n/3; } }
   AE.scrape=EV.floor>0?Math.min(1,EV.floor/(P.mass*g*0.6))*Math.min(1,sp/12):0; EV.floor=0;   // strisciata: forza sul pianale × velocità
   if(wallHit) AE.wall=Math.min(1,sp/15);
-  rumble(sl, Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto);
+  /* il ronzio avverte quando la gomma MOLLA, poi si spegne in mezzo secondo anche se la derapata continua: conta la differenza
+     tra lo scivolamento di adesso e la sua media recente. In derapata si sta un terzo del giro: vibrare sempre non direbbe nulla */
+  const sc=(wsum>0?oltre/wsum:0)*Math.min(1,sp/8); scM+=(sc-scM)*Math.min(1,dt/0.3); const molla=sc-scM;
+  rumble(molla>0.08?Math.min(1,molla*2):0, Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto);
 }
-/* vibrazione del controller (Chrome ed Edge; Safari la ignora) */
-let rumbleT=0;
+/* VIBRAZIONE del controller (Chrome ed Edge; Safari la ignora). Deve dire qualcosa: se vibra sempre, non dice niente.
+   - motorino debole (ronzio): quando le gomme mollano, nell'istante in cui superano il limite. Lo stridio invece comincia prima
+   - motorino forte (scossa): cordoli, erba e ghiaia, barriere, botta del sottoscocca
+   Ogni comando dura 110 ms e va rinnovato. Quando non serve più, lo fermo esplicitamente invece di aspettare che scada. */
+export const VIB={forza:0.6};                       // cursore "Forza della vibrazione"
+let rumbleT=0, vibra=null;                          // vibra = il motorino in funzione, o null
+/* STOP sicuro. Via Bluetooth un ordine ogni tanto si perde: se è proprio quello di fermarsi, i motorini restano accesi.
+   Quindi mando "forza zero" tre volte in mezzo secondo; se nel frattempo riparte una vibrazione vera, gli altri stop saltano. */
+function zero(va){ try{ va.playEffect('dual-rumble',{duration:50,weakMagnitude:0,strongMagnitude:0}).catch(()=>{}); }catch(_){} }
+export function fermaVibrazione(va=vibra){ vibra=null; if(!va) return;
+  zero(va); for(const ms of [150,500]) setTimeout(()=>{ if(!vibra) zero(va); },ms); }
 function rumble(weak,strong){
-  const va=stato.padRef&&stato.padRef.vibrationActuator; if(!va||!$('vib').checked) return;
-  const now=performance.now(); if(now-rumbleT<90) return; rumbleT=now;
-  if(weak<0.02&&strong<0.02) return;
-  try{ va.playEffect('dual-rumble',{duration:110,weakMagnitude:Math.min(1,weak),strongMagnitude:Math.min(1,strong)}).catch(()=>{}); }catch(_){}
+  const va=stato.padRef&&stato.padRef.vibrationActuator, ferma=weak<0.04&&strong<0.04;
+  if(!va||!$('vib').checked||!VIB.forza||ferma){ if(performance.now()-rumbleT>90) fermaVibrazione(); return; }   // l'ultima scossa dura almeno 90 ms
+  const now=performance.now(); if(now-rumbleT<90) return; rumbleT=now; vibra=va;
+  try{ va.playEffect('dual-rumble',{duration:110,weakMagnitude:Math.min(1,weak)*VIB.forza,strongMagnitude:Math.min(1,strong)*VIB.forza}).catch(()=>{}); }catch(_){}
 }
+/* pagina in secondo piano: il disegno si ferma da solo, l'audio no e resterebbe fisso sull'ultimo suono. Lo spengo qui */
+document.addEventListener('visibilitychange',()=>{ volumeGenerale(); if(document.hidden) fermaVibrazione(); });
+addEventListener('pagehide',()=>fermaVibrazione());

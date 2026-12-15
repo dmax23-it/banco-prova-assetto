@@ -4,7 +4,7 @@ import { TERR, CL, N, TAN } from './pista.js';
 import { lap, laps, fmt } from './cronometro.js';
 import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
 import { VPROF, computeProfile, speedState } from './assistenza.js';
-import { AE, AU, buildModel, audioToggle, volumeGenerale } from './audio.js';
+import { AE, AU, buildModel, audioToggle, volumeGenerale, VIB, fermaVibrazione } from './audio.js';
 import { size, cam, layoutView, camOff, hudOff, showA } from './vista2d.js';
 import { init3D } from './vista3d.js';
 import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
@@ -95,7 +95,8 @@ const DZ=0.10;                                   // zona morta della levetta
 let padName='', yWas=false;
 export function readPad(){
   for(const k in pad) pad[k]=0;
-  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.connected);
+  // nei test automatici (webdriver) il controller vero non esiste: non deve guidare né vibrare. window.__gp = controller finto
+  const gp=[...(navigator.webdriver?window.__gp||[]:navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.connected);
   if(!gp){ stato.padRef=null; if(padName){padName=''; padLabel();} return; }
   stato.padRef=gp;
   if(gp.id!==padName){padName=gp.id; padLabel();}
@@ -208,6 +209,10 @@ $('pipeS').addEventListener('change',e=>{buildModel(); e.target.blur();});
 $('engS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; AE.engine=b.dataset.e; engUI(); b.blur();}); engUI();
 $('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').textContent=Math.round(AU.vol*100)+' %'; volumeGenerale();});
 $('audVol').addEventListener('change',e=>e.target.blur());
+export function vibUI(){ $('vibF').value=VIB.forza; $('vibFO').textContent=Math.round(VIB.forza*100)+' %'; }
+$('vibF').addEventListener('input',e=>{ VIB.forza=+e.target.value; vibUI(); });
+$('vib').addEventListener('change',()=>{ if(!$('vib').checked&&stato.padRef) fermaVibrazione(stato.padRef.vibrationActuator||undefined); });
+$('vibF').addEventListener('change',e=>e.target.blur());
 $('styleS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,STYLES[b.dataset.st]); syncUI(); setupChanged(); b.blur();});
 $('tyres').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,TYRES[b.dataset.t]); syncUI(); setupChanged(); b.blur();});
 

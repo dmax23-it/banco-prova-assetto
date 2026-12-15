@@ -81,3 +81,10 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Pausa**: pulsante, Esc, tasto Menu del controller. Ferma tempo, cronometro e audio; si può ancora guardare e regolare.
 - **Riquadri**: telemetria, minimappa, comandi, prestazioni e regolazioni si chiudono col mouse; menu ☰ per riaprirli.
   La scelta resta salvata. Corretto anche un errore con la minimappa nascosta su schermo verticale.
+
+## Vibrazione e pagine in secondo piano (15 dicembre 2026)
+- **Vibrazione**: a buon ritmo durava il 68% del giro, perché partiva con lo stridio, prima del limite. Ora segnala il
+  momento in cui la gomma molla, poi si spegne. Nuovo cursore "Forza della vibrazione" (60%).
+- **Stop sicuro**: alla pausa e al collegamento del controller parte tre volte l'ordine "forza zero".
+- **Pagina in secondo piano**: l'audio si spegne (prima restava fisso sull'ultimo suono).
+- **Test**: non usano più il controller vero collegato al Mac.

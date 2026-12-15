@@ -1,5 +1,5 @@
 import { stato, $ } from './stato.js';
-import { volumeGenerale } from './audio.js';
+import { volumeGenerale, fermaVibrazione } from './audio.js';
 import { layoutView } from './vista2d.js';
 import { saveLast } from './salvataggi.js';
 import { mapUI, hintUI } from './interfaccia.js';
@@ -13,14 +13,17 @@ import { misure, mostraPrestazioni } from './prestazioni.js';
 /* ---- PAUSA. Si ferma il TEMPO della simulazione (main.js non chiama più step), non il disegno: si può ancora guardare
    la scena, cambiare vista e muovere i cursori. Il cronometro conta il tempo simulato, quindi si ferma da solo. ---- */
 export function pausa(si=!stato.pausa){
-  stato.pausa=si; volumeGenerale();
+  stato.pausa=si; volumeGenerale(); if(si) fermaVibrazione(attuatore());
   $('pausaB').textContent=si?'▶':'❚❚'; $('pausaB').title=$('pausaB').ariaLabel=si?'Riprendi (Esc)':'Pausa (Esc)';
   $('pausaB').classList.toggle('on',si); $('pausaV').hidden=!si;
 }
 $('pausaB').addEventListener('click',e=>{ pausa(); e.currentTarget.blur(); });      // blur: altrimenti la barra spaziatrice (freno a mano) lo ripreme
 $('riprendi').addEventListener('click',e=>{ pausa(false); e.currentTarget.blur(); });
-let startPrima=false;
-export function leggiStart(){ const b=stato.padRef&&stato.padRef.buttons[9], ora=!!(b&&b.pressed); if(ora&&!startPrima) pausa(); startPrima=ora; }   // tasto Menu del controller
+const attuatore=()=>stato.padRef&&stato.padRef.vibrationActuator||undefined;
+let startPrima=false, padPrima='';
+export function leggiStart(){
+  const id=stato.padRef?stato.padRef.id:''; if(id!==padPrima){ padPrima=id; if(id) fermaVibrazione(attuatore()); }   // appena collegato: spengo ciò che un'altra pagina può aver lasciato acceso
+  const b=stato.padRef&&stato.padRef.buttons[9], ora=!!(b&&b.pressed); if(ora&&!startPrima) pausa(); startPrima=ora; }   // tasto Menu del controller
 
 /* ---- RIQUADRI: per ognuno come sapere se è aperto e come aprirlo o chiuderlo ---- */
 let mappaPrima=2;                                   // misura della minimappa da ridare quando si riapre

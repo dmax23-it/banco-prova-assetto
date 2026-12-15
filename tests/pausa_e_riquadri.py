@@ -12,7 +12,6 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel='chromium', args=['--autoplay-policy=no-user-gesture-required', '--use-angle=metal', '--enable-gpu', '--mute-audio'])
         ctx = await b.new_context(viewport={'width': 1440, 'height': 900}); pg = await ctx.new_page(); errs = []; ko = []
-        await pg.add_init_script('navigator.getGamepads=()=>window.__gp||[]')
         pg.on('pageerror', lambda e: errs.append(str(e)))
         def ok(nome, v): print(('ok  ' if v else 'NO  ') + nome); ko.append(nome) if not v else None
         foto = lambda n: pg.screenshot(path=os.path.join(OUT, f'schermo_{n}.png'))
@@ -30,6 +29,13 @@ async def main():
         await pg.click('#pausaB'); await pg.click('#pausaB'); await pg.keyboard.press('Space'); ok('la barra spaziatrice non ripreme la pausa', not await t())
         premi = "v=>{window.__gp=[{id:'p',connected:true,axes:[0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===9&&v,value:0}))}]}"
         await pg.evaluate(premi, True); await pg.wait_for_timeout(200); x = await t(); await pg.evaluate(premi, False); await pg.wait_for_timeout(80); await pg.evaluate(premi, True); await pg.wait_for_timeout(120); ok('tasto Menu del controller', x and not await t()); await pg.evaluate('()=>{window.__gp=[]}')
+        # ---- vibrazione: un controller finto annota gli ordini ricevuti. In pausa solo "forza zero"; pagina nascosta: audio muto
+        await pg.evaluate("""()=>{window.__v=[]; window.__gp=[{id:'f',connected:true,axes:[1,0],buttons:Array.from({length:17},(_,i)=>({pressed:false,value:i===7?1:0})),
+          vibrationActuator:{playEffect:(t,o)=>{__v.push(o.weakMagnitude+o.strongMagnitude); return Promise.resolve();}}}]; __sim.setMode('piazzale');}""")
+        await pg.wait_for_timeout(5000); n = await pg.evaluate("()=>{const n=__v.filter(x=>x>0).length; __v.length=0; return n;}"); await pg.keyboard.press('Escape'); await pg.evaluate("()=>{__v.length=0}"); await pg.wait_for_timeout(900)
+        v = await pg.evaluate('()=>__v'); ok(f'in pausa il controller si ferma (prima {n} vibrazioni, poi solo stop {v})', n > 0 and v and not any(v)); await pg.keyboard.press('Escape'); await pg.evaluate("()=>{window.__gp=[]; __sim.setMode('pista')}")
+        nas = "h=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>h}); document.dispatchEvent(new Event('visibilitychange'));}"
+        await pg.evaluate(nas, True); await pg.wait_for_timeout(700); x = await pg.evaluate('()=>__sim.AU.ctx.state'); await pg.evaluate(nas, False); await pg.wait_for_timeout(500); ok('pagina in secondo piano: audio spento, poi riparte', x == 'suspended' and (await pg.evaluate(volume)) > 0.01)
         # ---- riquadri
         await pg.keyboard.press('p'); await pg.wait_for_timeout(700); await foto('3_tutti_aperti'); s = await pg.evaluate(STATO); ok('tutti aperti', all(s.values()))
         for id in ['tel', 'mappa', 'comandi', 'prest']:
