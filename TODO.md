@@ -11,7 +11,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | il terreno è il 60% del costo della fisica | Media | Da fare |
 | 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici | Media | Da fare |
 | 5 | Camber | Fisica | statico per assale e variazione col rollio; effetto su forza laterale e impronta | Media | Da fare |
-| 6 | Audio motore a tabelle d'onda | Audio | cicli dal modello fisico all'avvio, nodi audio nativi, niente saturazione, variazione casuale | Alta | Da fare |
+| 6 | Audio motore a tabelle d'onda | Audio | cicli dal modello fisico all'avvio, nodi audio nativi, variazione casuale (saturazione già tolta il 15 dic 2026) | Alta | Da fare |
 | 7 | Marcia e contagiri ben visibili | Interfaccia | indicatore grande nell'HUD | Alta | Da fare |
 | 8 | Cambio manuale | Guida | tasti e levette del controller; automatico selezionabile. Richiede marce vere nella fisica | Media | Da fare |
 | 9 | Regolazioni del cambio | Auto | numero di marce, rapporti, rapporto finale, tempo di cambiata, limitatore | Media | Da fare |

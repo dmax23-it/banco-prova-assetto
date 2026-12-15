@@ -18,7 +18,8 @@ export const skids = [];
 
 export const aidT={esc:-9,tc:-9,wall:-9};   // ultimo istante in cui ESC, TC o barriera sono intervenuti
 
-export const EV={bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
+export const EV={bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1,hit:0,hitT:-9};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
+let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, dietro): serve a riconoscere l'istante del colpo
 
 export function step(dt){
   const m=P.mass, a=stato.L*(1-P.wf), b=stato.L*P.wf;   // a: baricentro→asse ant., b: baricentro→asse post.
@@ -102,6 +103,9 @@ export function step(dt){
   const flF=penF>0?Math.max(0,300000*penF+9000*vpF):0, flR=penR>0?Math.max(0,300000*penR+9000*vpR):0;
   // botta sul tampone: velocità con cui ci arriva (per il suono)
   const bumpIn=Math.max(bsF>0&&!car.bsF?drF-car.dzb:0, bsR>0&&!car.bsR?drR-car.dzb:0); car.bsF=bsF>0; car.bsR=bsR>0;
+  // botta del pianale: velocità verticale della scocca nell'istante in cui tocca l'asfalto (per suono e scintille)
+  const hitIn=Math.max(flF>0&&!toccaF?vpF:0, flR>0&&!toccaR?vpR:0); toccaF=flF>0; toccaR=flR>0;
+  if(hitIn>0){ EV.hit=hitIn; EV.hitT=stato.simT; }
   const hvF=2*P.springF*(rF-car.zb+bsF*(3+60*bsF))+2*P.dampF*(drF-car.dzb), hvR=2*P.springR*(rR-car.zb+bsR*(3+60*bsR))+2*P.dampR*(drR-car.dzb);
   const FzF=FzF0+dLong+hvF-flF, FzR=FzR0-dLong+hvR-flR;   // quello che regge il pianale non lo reggono le gomme
   // ordine ruote: 0 ant.sx, 1 ant.dx, 2 post.sx, 3 post.dx (phi>0 = carico verso destra)

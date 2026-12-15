@@ -3,12 +3,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comune import PAGE, ROOT_URL, INDEX, THREE, OUT
 import asyncio, sys, numpy as np, wave
 from playwright.async_api import async_playwright
-FILE=sys.argv[1] if len(sys.argv)>1 else 'index.html'; PIPE=int(sys.argv[2]) if len(sys.argv)>2 else 128; MUTE=sys.argv[3] if len(sys.argv)>3 else ''
+FILE=sys.argv[1] if len(sys.argv)>1 else 'index.html'; PIPE=int(sys.argv[2]) if len(sys.argv)>2 else 128; MUTE=sys.argv[3] if len(sys.argv)>3 else ''; CLR=float(sys.argv[4]) if len(sys.argv)>4 else 0.25   # altezza da terra (m): 0.10 = tanti colpi sotto l'auto
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
         await pg.goto(ROOT_URL+FILE); await pg.wait_for_timeout(600)
-        data=await pg.evaluate("""async ([PIPE,MUTE])=>{ window.__freeze=true; const S=__sim; S.AE.pipe=PIPE; S.AE.engine='phys'; S.AE.cyl=4;
+        data=await pg.evaluate("""async ([PIPE,MUTE,CLR])=>{ window.__freeze=true; const S=__sim; S.P.clr=CLR; S.AE.pipe=PIPE; S.AE.engine='phys'; S.AE.cyl=4;
           if(!S.AU.ctx){ S.audioToggle(true); await new Promise(r=>setTimeout(r,300)); }
           const node=S.AU.node, sr=S.AU.ctx.sampleRate, BL=2048, out=[];
           const RL=S.RL,N=S.N,V=S.VPROF; let idx=null;
@@ -28,10 +28,12 @@ async def main():
             const buf=new Float32Array(BL); node.onaudioprocess({outputBuffer:{getChannelData:()=>buf}}); out.push(...buf);
           }
           return {sr, x:out, gt:window.__gt||[]};
-        }""", [PIPE,MUTE])
+        }""", [PIPE,MUTE,CLR])
         x=np.array(data['x'],dtype=np.float32); sr=data['sr']
         with wave.open(os.path.join(OUT,f'render_{PIPE}.wav'),'wb') as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(int(sr)); w.writeframes((np.clip(x,-1,1)*32767).astype(np.int16).tobytes())
+        picco=float(np.abs(x).max()); oltre=float((np.abs(x)>0.8).mean()*100)
+        x=x*(0.225/max(1e-6,float(x.std())))      # stesso volume medio del mix di dicembre 2026: la soglia dei clic non dipende dal volume
         d2=np.abs(x[2:]-2*x[1:-1]+x[:-2]); win=256
         rms=np.sqrt(np.convolve(d2**2,np.ones(win)/win,'same'))+1e-6
         spikes=np.where((d2>8*rms)&(d2>0.08))[0]
@@ -40,6 +42,6 @@ async def main():
         for s in spikes:
             if not ev or s-ev[-1]>200: ev.append(s)
         atb=sum(1 for s in ev if min(s%2048,2048-s%2048)<4)
-        print(FILE,MUTE or 'tutto','pipe',PIPE,'sr',sr,'durata',round(len(x)/sr,1),'s  picco',round(float(np.abs(x).max()),3),'clic',len(ev),'di cui al confine dei blocchi',atb, 'tempi', [round(s/sr,2) for s in ev[:15]])
+        print(FILE,MUTE or 'tutto','pipe',PIPE,'sr',sr,'durata',round(len(x)/sr,1),'s  picco',round(picco,3),'oltre 0,8:',round(oltre,3),'%','clic',len(ev),'di cui al confine dei blocchi',atb, 'tempi', [round(s/sr,2) for s in ev[:15]])
         print('cambi',[(round(t,2),g) for t,g in data['gt']][:40]); np.save(os.path.join(OUT,os.path.join(OUT,'clicks.npy')),np.array(ev)); print('ERR',errs); await b.close()
 asyncio.run(main())

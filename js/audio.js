@@ -1,5 +1,5 @@
 import { stato, $, ganci } from './stato.js';
-import { P, g, D2R } from './parametri.js';
+import { P, g, D2R, URTI, livello } from './parametri.js';
 import { KERB, GRASS, GRAVEL } from './pista.js';
 import { tel, input, EV } from './fisica.js';
 
@@ -30,7 +30,7 @@ export function updateGear(dt){
    - col gas aperto scoppi forti e aspirazione che soffia; in rilascio scoppi deboli e qualche scoppiettio
    Il suono è calcolato campione per campione (ScriptProcessor) leggendo i valori di AE, aggiornati dal gioco.
    ===================================================================== */
-export const AE={engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slPitch:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,scrape:0};
+export const AE={engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slPitch:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
 export const AU={ctx:null,on:false,want:true,vol:0.8,rec:null,model:null};
 /* Modello fisico del motore: porting di Antonio-R1/engine-sound-generator (MIT, © 2021-2022 Antonio-R1),
    basato su Baldan et al., "Physically informed car engine sound synthesis for virtual and augmented environments".
@@ -103,7 +103,7 @@ async function loadRec(c){
   try{
     const bufs=await Promise.all(REC_F0.map((_,i)=>fetch('snd/engine_'+i+'.wav').then(r=>{if(!r.ok) throw 0; return r.arrayBuffer();}).then(b=>c.decodeAudioData(b))));
     const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.8; lp.frequency.value=2000;
-    const eg=c.createGain(); eg.gain.value=0; lp.connect(eg).connect(AU.comp);
+    const eg=c.createGain(); eg.gain.value=0; lp.connect(eg).connect(AU.bus);
     AU.rec=bufs.map(buf=>{const s=c.createBufferSource(); s.buffer=buf; s.loop=true; const g=c.createGain(); g.gain.value=0; s.connect(g).connect(lp); s.start(); return {s,g};});
     AU.recLP=lp; AU.recG=eg; recLabel();
   }catch(_){ AU.rec=null; AU.recFail=true; recLabel(); }
@@ -125,12 +125,32 @@ function recUpdate(){
   // carico: col gas il suono è pieno e brillante, in rilascio più cupo e basso
   const load=AE.shift>0?0:input.gas;
   AU.recLP.frequency.setTargetAtTime(700+5200*load+stato.rpm*0.25,now,0.05);
-  AU.recG.gain.setTargetAtTime(use?(0.32+0.38*load):0,now,0.05);
+  AU.recG.gain.setTargetAtTime(use?(0.46+0.54*load)*MIX.rec:0,now,0.05);
 }
 function recLabel(){
   const el=document.getElementById('engNote'); if(!el) return;
   el.textContent=AU.recFail?'Non riesco a caricare i suoni registrati: uso il motore sintetico.':AU.rec?'':'Carico i suoni…';
 }
+
+/* MIX: quanto spazio occupa ogni suono. 1 = il massimo che la scheda audio può riprodurre.
+   I suoni continui (motore, gomme, vento, cordoli) insieme restano sotto ~0,45: il resto è spazio LIBERO per i colpi.
+   Così un botto si sente perché è davvero più forte del motore, senza abbassare il motore quando arriva
+   e senza tagliare le creste (un suono tagliato perde proprio l'attacco, cioè la parte che fa "botta"). */
+const MIX={ fis:0.16, syn:0.21, rec:0.26, stridio:0.075, vento:0.38, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085,
+  fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
+/* FONDOCORSA: la gomma del tampone. Corpo basso e breve + "toc" medio, che cresce col livello: un colpo forte non è solo
+   più alto di volume, è anche più secco e brillante. Il toc serve anche alle casse piccole, che sotto i 150 Hz sono mute. */
+function voceTampone(t,L,nz){ const k=(L-1)/4;
+  return Math.min(1,t*900)*( Math.exp(-t*(34-10*k))*(0.62*Math.sin(691*t)+0.30*Math.sin(1194*t))
+    + (0.50+0.35*k)*Math.exp(-t*65)*(0.55*Math.sin(2073*t)+0.35*Math.sin(3267*t+0.7)+0.5*nz) ); }
+/* SOTTOSCOCCA: la lamiera sull'asfalto. Tonfo profondo + modi della lamiera (non in armonia tra loro: per questo suona
+   "ferro" e non "nota") + schianto di rumore. Col livello la lamiera risuona più a lungo. */
+const LAMIERA=[[151,0.42],[237,0.38],[389,0.34],[617,0.26],[953,0.18]].map(([f,a])=>[2*Math.PI*f,a]);
+function voceLamiera(t,L,nz){ const d=26-5*L; let s=0.45*Math.exp(-t*16)*Math.sin(365*t)+0.75*Math.exp(-t*48)*nz;
+  for(let k=0;k<5;k++) s+=LAMIERA[k][1]*Math.exp(-t*(d+5*k))*Math.sin(LAMIERA[k][0]*t+k);
+  return Math.min(1,t*1200)*s; }
+/* limite di sicurezza: fino a 0,8 non tocca nulla, oltre arrotonda. Serve solo se capitano insieme urto, lamiera e stridio */
+const sicuro=x=>{ const a=Math.abs(x); return a<=0.8?x:Math.sign(x)*(0.8+0.2*Math.tanh((a-0.8)/0.2)); };
 
 function audioInit(){
   if(AU.ctx) return true;
@@ -142,7 +162,7 @@ function audioInit(){
   let rpmS=900, fp=0, cyl=0, pulses=[], pops=[];
   let sqPh=0, sqF=800, rough=1, roughS=1, roughN=0, r1=0, r2=0, slS=0;
   let pP=0, pN=0, hpX=0, hpY=0;
-  let bEnv=0, bPh=0, bN=0, scS=0, rs=[[0,0],[0,0],[0,0]], crk=0;
+  let colpi=[], cN=0, scS=0, rs=[[0,0],[0,0],[0,0]], crk=0;
   const RS=[[1900,0.986],[3300,0.982],[5200,0.978]].map(([f,r])=>[2*r*Math.cos(2*Math.PI*f/sr),r*r]);   // tre risonanze metalliche
   let lpA=0, lpB=0, lpW1=0, lpW2=0, lpR=0, kPh=0, kEnv=0, wEnv=0, wPh=0, shiftS=0, gasS=0;
   const TAU=Math.PI*2;
@@ -150,7 +170,10 @@ function audioInit(){
     const t0=performance.now();
     const out=ev.outputBuffer.getChannelData(0), n=out.length;
     const wall=AE.wall; if(wall>0){ wEnv=Math.min(1.2,wEnv+wall); AE.wall=0; }
-    if(AE.bump>0){ bEnv=Math.min(1.3,bEnv+AE.bump); bPh=0; AE.bump=0; }
+    /* ogni colpo è una voce nuova che si somma a quelle ancora in aria: nessuna viene troncata, quindi niente clic */
+    if(AE.bump>0){ colpi.push([voceTampone,AE.bump,MIX.fondocorsa[AE.bump],0]); AE.bump=0; }
+    if(AE.hit>0){ colpi.push([voceLamiera,AE.hit,MIX.sottoscocca[AE.hit],0]); AE.hit=0; }
+    if(colpi.length>6) colpi=colpi.filter(v=>v[3]>sr*0.15);
     for(let i=0;i<n;i++){
       rpmS+=(AE.rpm-rpmS)*0.0015;
       gasS+=(AE.gas*(AE.shift>0?0:1)-gasS)*0.003;
@@ -180,7 +203,7 @@ function audioInit(){
         hpY=raw-hpX+0.995*hpY; hpX=raw;           // toglie la componente continua (il modello ne ha molta)
         e+=hpY*(0.55+0.45*load)*1.6;
       }
-      e=Math.tanh(e*1.4);
+      e*=AE.engine==='phys'?MIX.fis:MIX.syn;         // solo volume, nessun taglio: le creste degli scoppi restano intere
       // ---- stridio gomme: tono che "trema" (strisciamento a scatti) + rumore risonante
       const target=650+350*AE.slPitch;
       sqF+=(target-sqF)*0.0006+(Math.random()-0.5)*5;
@@ -202,24 +225,25 @@ function audioInit(){
       // ---- urto contro la barriera
       wEnv*=0.9992; wPh+=55/sr;
       const thud=wEnv*(Math.sin(TAU*wPh)*0.8+lpB*1.5);
-      // ---- tampone di fine corsa: "tonk" sordo di gomma (due toni bassi che si spengono in fretta + un soffio)
-      bEnv*=0.9985; bPh+=1/sr; bN+=(Math.random()*2-1-bN)*0.12;
-      const tonk=bEnv*(Math.sin(TAU*95*bPh)*0.9+Math.sin(TAU*160*bPh)*0.45+bN*0.6)*Math.min(1,bPh*900);   // attacco di 1 ms: niente clic
+      // ---- colpi sotto l'auto: fondocorsa e sottoscocca
+      let urti=0; cN+=(Math.random()*2-1-cN)*0.35;       // rumore un po' smussato: gomma e lamiera, non fruscio
+      for(const v of colpi){ urti+=v[0](v[3]/sr,v[1],cN)*v[2]; v[3]++; }
+      if(colpi.length && colpi[0][3]>sr*0.5) colpi.shift();
       // ---- pianale che striscia: rumore che fa suonare tre risonanze metalliche + crepitio di scintille
       scS+=(AE.scrape-scS)*0.002;
       let met=0; if(scS>0.002){ const nz=Math.random()*2-1;
         for(let k=0;k<3;k++){ const y=RS[k][0]*rs[k][0]-RS[k][1]*rs[k][1]+nz*0.05; rs[k][1]=rs[k][0]; rs[k][0]=y; met+=y; }
         if(Math.random()<scS*0.004) crk=0.8+Math.random()*0.6; crk*=0.985; met=met*1.4+crk*(Math.random()*2-1); }
       const scrape=scS*met;
-      out[i]=Math.tanh(e*0.55+sq*0.5+wind+roll+kerb*0.7+thud+tonk*0.9+scrape*0.8)*0.85;
+      out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+scrape*MIX.striscia);
     }
     AU.cpu=(AU.cpu||0)*0.9+(performance.now()-t0)*0.1;   // ms per blocco (per i test)
   };
-  const comp=c.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4;
+  const bus=c.createGain();   // punto d'incontro di sintesi e motore registrato. Niente compressore: abbasserebbe tutto a ogni colpo
   const master=c.createGain(); master.gain.value=0;
   const an=c.createAnalyser(); an.fftSize=2048;
-  node.connect(comp).connect(master).connect(c.destination); master.connect(an);
-  Object.assign(AU,{master,node,an,comp});
+  node.connect(bus).connect(master).connect(c.destination); master.connect(an);
+  Object.assign(AU,{master,node,an,bus});
   loadRec(c);
   return true;
 }
@@ -238,8 +262,8 @@ export function audLabel(){
 }
 // i browser non suonano finché la persona non interagisce: parto al primo tocco, clic o tasto
 for(const evn of ['pointerdown','keydown']) addEventListener(evn,e=>{ if(e.target&&e.target.id==='audBtn'||e.code==='KeyM') return; if(AU.want&&!AU.on) audioToggle(true); },{capture:true});
-ganci.atterraggio=vrel=>{ AE.wall=Math.max(AE.wall||0,Math.min(1,-vrel/8)); };   // botto dell'atterraggio (stesso suono dell'urto)
-let lastWall=-9;
+ganci.atterraggio=vrel=>{ AE.wall=Math.max(AE.wall||0,Math.min(0.5,-vrel/16)); };   // atterraggio: tonfo di gomme e molle. Il fondocorsa e il sottoscocca hanno il loro suono
+let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9;
 export function audioUpdate(dt){
   const t=tel; if(!t.out) return;
   const sp=Math.hypot(t.vx,t.vy);
@@ -263,10 +287,12 @@ export function audioUpdate(dt){
   AE.wind=Math.min(1,(sp/45)**2)*0.35;
   AE.roll=Math.min(1,sp/30)*(0.05+loose*0.35); AE.rollTone=gravel?0.25:loose?0.05:0.02;
   AE.kerbRate=kerb&&sp>2?sp/2:0;                   // una striscia ogni 2 m
-  if(EV.bump>0){ AE.bump=Math.min(1,EV.bump/2.5); EV.bump=0; }                       // tampone: più arriva veloce, più botta
+  if(EV.bump>0){ const n=livello(EV.bump,URTI.fondocorsa); if(stato.simT-bumpT>0.12||n>bumpL){ AE.bump=n; bumpT=stato.simT; bumpL=n; } EV.bump=0; }
+  /* il pianale può rimbalzare più volte in un decimo di secondo: è una botta sola, si ripete solo se la seconda è più forte */
+  let urto=0; if(EV.hitT!==hitVisto){ hitVisto=EV.hitT; const n=livello(EV.hit,URTI.sottoscocca); if(stato.simT-hitT>0.2||n>hitL){ AE.hit=n; hitT=stato.simT; hitL=n; urto=n/3; } }
   AE.scrape=EV.floor>0?Math.min(1,EV.floor/(P.mass*g*0.6))*Math.min(1,sp/12):0; EV.floor=0;   // strisciata: forza sul pianale × velocità
   if(wallHit) AE.wall=Math.min(1,sp/15);
-  rumble(sl, Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0));
+  rumble(sl, Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto);
 }
 /* vibrazione del controller (Chrome ed Edge; Safari la ignora) */
 let rumbleT=0;

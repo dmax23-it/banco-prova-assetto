@@ -14,6 +14,7 @@ import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, zoomV, sho
    ===================================================================== */
 
 const tmapAt=(x,y)=>{const ix=((x-minX)*MPX)|0, iy=((maxY-y)*MPX)|0; return (ix<0||iy<0||ix>=MW||iy>=MH)?WALL:TMAP[iy*MW+ix];};
+const CODA=4;      // punti per ogni scintilla 3D
 function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }   // casuale ma ripetibile
 
 export function init3D(){
@@ -149,9 +150,9 @@ export function init3D(){
   // ombra "a macchia" sotto l'auto in volo: resta a terra, si allarga e sbiadisce con l'altezza (fa capire quanto è in alto)
   const blob=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.4,depthWrite:false}));
   blob.rotation.x=-Math.PI/2; blob.renderOrder=2; blob.visible=false; S.add(blob); G3.blob=blob;
-  // scintille: punti arancio luminosi (non prendono luce né ombra)
-  { const pg=new T.BufferGeometry(); pg.setAttribute('position',new T.BufferAttribute(new Float32Array(160*3),3)); pg.setDrawRange(0,0);
-    pg.setAttribute('color',new T.BufferAttribute(new Float32Array(160*3),3));          // colore per scintilla: si spegne con la vita
+  // scintille: punti arancio luminosi (non prendono luce né ombra). Ognuna è una fila di 4 punti: testa chiara e coda che sfuma
+  { const pg=new T.BufferGeometry(); pg.setAttribute('position',new T.BufferAttribute(new Float32Array(160*CODA*3),3)); pg.setDrawRange(0,0);
+    pg.setAttribute('color',new T.BufferAttribute(new Float32Array(160*CODA*3),3));          // colore per scintilla: si spegne con la vita
     const sc=document.createElement('canvas'); sc.width=sc.height=32; const sx=sc.getContext('2d'), rg=sx.createRadialGradient(16,16,0,16,16,16);
     rg.addColorStop(0,'#fff'); rg.addColorStop(0.35,'rgba(255,255,255,.7)'); rg.addColorStop(1,'rgba(255,255,255,0)'); sx.fillStyle=rg; sx.fillRect(0,0,32,32);   // puntino tondo sfumato
     const pm=new T.PointsMaterial({map:new T.CanvasTexture(sc),vertexColors:true,size:1.0,sizeAttenuation:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
@@ -260,9 +261,11 @@ export function draw3D(dt){
   // segnaposto sopra l'auto nel plastico
   if(G.sparks){ const arr=G.sparks.geometry.attributes.position.array, n=Math.min(160,SPARKS.length);
     const col=G.sparks.geometry.attributes.color.array;
-    for(let i=0;i<n;i++){ const p=SPARKS[i], k=Math.min(1,p[6]/0.25); arr[i*3]=p[0]; arr[i*3+1]=p[2]+0.05; arr[i*3+2]=-p[1];
-      col[i*3]=1*k; col[i*3+1]=(0.42+0.35*k)*k; col[i*3+2]=0.1*k*k; }                      // giovane: giallo chiaro; vecchia: arancio che si spegne
-    G.sparks.geometry.setDrawRange(0,n); G.sparks.geometry.attributes.position.needsUpdate=true; G.sparks.geometry.attributes.color.needsUpdate=true; }
+    for(let i=0;i<n;i++){ const p=SPARKS[i], vita=Math.min(1,p[6]/0.25);
+      for(let q=0;q<CODA;q++){ const h=(i*CODA+q)*3, t=q*0.022, k=vita*(1-q/CODA);       // q-esimo punto: dov'era la scintilla t secondi fa
+        arr[h]=p[0]-p[3]*t; arr[h+1]=p[2]+0.05-p[5]*t*0.5; arr[h+2]=-(p[1]-p[4]*t);
+        col[h]=1*k; col[h+1]=(0.42+0.35*k)*k; col[h+2]=0.1*k*k; } }                      // giovane: giallo chiaro; vecchia e coda: arancio che si spegne
+    G.sparks.geometry.setDrawRange(0,n*CODA); G.sparks.geometry.attributes.position.needsUpdate=true; G.sparks.geometry.attributes.color.needsUpdate=true; }
   if(G.blob){ const hA=car.air?car.z-Hm(car.x,car.y):0; G.blob.visible=hA>0.05;
     if(G.blob.visible){ const k=1+hA*0.35; const ox=car.x+hA*2.0, oy=car.y-hA*2.5; G.blob.position.set(ox,Hm(ox,oy)+0.08,-oy); /* spostata come la luce: più sei alto, più si stacca */ G.blob.rotation.z=car.h; G.blob.scale.set(2.3/k,1.1/k,1); G.blob.material.opacity=0.5/(1+hA*0.9); } }
   G.marker.visible=plast; if(plast){ G.marker.position.set(car.x,Hm(car.x,car.y)+7,-car.y); const ms=D*0.03; G.marker.scale.set(ms,ms,1); }

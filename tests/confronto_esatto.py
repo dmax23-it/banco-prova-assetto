@@ -29,10 +29,10 @@ AIUTI = """()=>{
     const err=giro(Math.atan2(RL[la][1]+t[0]*lato-c.y,RL[la][0]-t[1]*lato-c.x)-vh), beta=giro(vh-c.h);
     const st=Math.max(-1,Math.min(1,(err+beta)/(0.55/(1+sp/S.P.steerFade)))), dv=S.VPROF[(bi+3)%N]*fr-sp;
     const I=S.input; I.left=Math.max(0,st); I.right=Math.max(0,-st); I.gas=dv>0?Math.min(1,dv*0.5):0; I.brake=dv<-0.5?Math.min(1,-dv*0.4):0; I.hand=0; };
-  window.__prova=(modo,secondi,comandi)=>{ const S=__sim, h=new __Impronta(), sup={}; S.setMode(modo); S.laps.length=0; __seme(777); __estratti=0; S.AE.wall=0;
+  window.__prova=(modo,secondi,comandi)=>{ const S=__sim, h=new __Impronta(), sup={}; S.setMode(modo); S.laps.length=0; __seme(777); __estratti=0;
     const t0=S.simT; let maxG=0;
     for(let n=0;n<240*secondi;n++){ if(n%4===0) comandi(n/240); __passo();
-      h.metti([S.car,S.tel,S.lap,S.aidT,S.EV,S.AE.wall,S.trackIdx,S.simT]); for(const o of S.tel.out) sup[o.terr]=(sup[o.terr]||0)+1;
+      h.metti([S.car,S.tel,S.lap,S.aidT,S.EV.bump,S.EV.bumpT,S.EV.floor,S.EV.floorT,S.EV.floorSide,S.trackIdx,S.simT]); for(const o of S.tel.out) sup[o.terr]=(sup[o.terr]||0)+1;
       maxG=Math.max(maxG,(S.tel.FzF+S.tel.FzR)/(S.P.mass*9.81)); }
     for(const k in S.input) S.input[k]=0;
     return {bit:h.testo, x:S.car.x, y:S.car.y, casuali:__estratti, superfici:sup, maxG, giri:S.laps.map(l=>[l.time,l.valid])}; };

@@ -61,3 +61,11 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
   dipendenze in un verso solo, ganci per gli avvisi verso l'alto.
 - Fisica **identica al bit** alla versione a file unico (`tests/confronto_esatto.py`, 24 prove). Costo invariato.
 - Test su server locale; progetto sotto git.
+
+## Avvio e colpi (15 dicembre 2026)
+- **`avvia.py`**: con i moduli, `http.server` ogni tanto perdeva un file e il gioco non partiva (2 su 80). Ora 0 su 240.
+- **Mix con spazio libero**: motore, stridio e strisciata erano tagliati e un compressore abbassava tutto a ogni picco.
+  Tolti i tagli e il compressore, abbassati i suoni continui (motore circa 9 dB in meno).
+- **Fondocorsa a 5 livelli, sottoscocca a 3**, scelti dalla velocità vera dell'impatto. Prima il fondocorsa era 22 dB
+  sotto il motore: c'era ma non si sentiva.
+- **Scintille** legate al livello della botta e lasciate in scia: prima restavano nascoste sotto l'auto.

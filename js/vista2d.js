@@ -1,5 +1,5 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, g, CAR } from './parametri.js';
+import { P, g, CAR, URTI, livello } from './parametri.js';
 import { HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel } from './pista.js';
 import { JMP, HmR, HbR, Hm } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
@@ -299,12 +299,20 @@ export function addSkids(){
   }
   stato.prevW=now;
 }
+let hitVisto=-9, hitT=-9, hitL=0;
 export function updateSparks(dt){
   const sp=Math.hypot(car.vx,car.vy);
-  if(stato.simT-EV.floorT<0.03 && sp>3){
-    const n=Math.min(4,1+(sp/12)|0), c=Math.cos(car.h), s=Math.sin(car.h), ax=EV.floorSide>0?car.a0:-car.b0;   // davanti o dietro, dove tocca
-    for(let k=0;k<n;k++){ const lat=(Math.random()-0.5)*1.2, px=car.x+ax*c-lat*s, py=car.y+ax*s+lat*c;
-      SPARKS.push([px,py,Hm(px,py)+0.05, car.vx*0.55+(Math.random()-0.5)*5, car.vy*0.55+(Math.random()-0.5)*5, 1.5+Math.random()*3, 0.18+Math.random()*0.25]); } }
+  /* SCINTILLE: due origini, entrambe dalla fisica.
+     - la BOTTA: uno spruzzo unico, grande quanto il livello del colpo (lo stesso che decide il suono: vedi URTI)
+     - la STRISCIATA: un filo continuo finché il pianale tocca, più fitto se va più veloce
+     Da quasi ferma niente scintille: è lo strofinio veloce che strappa e incendia il metallo, non l'urto in sé. */
+  const c=Math.cos(car.h), s=Math.sin(car.h), ax=EV.floorSide>0?car.a0:-car.b0;   // davanti o dietro, dove tocca
+  /* velocità: solo una parte di quella dell'auto (l'asfalto le frena subito), così restano in SCIA dietro e si vedono */
+  const getta=(n,largo,su,vita)=>{ for(let k=0;k<n;k++){ const lat=(Math.random()-0.5)*1.2, px=car.x+ax*c-lat*s, py=car.y+ax*s+lat*c;
+    SPARKS.push([px,py,Hm(px,py)+0.05, car.vx*(0.1+Math.random()*0.45)+(Math.random()-0.5)*largo, car.vy*(0.1+Math.random()*0.45)+(Math.random()-0.5)*largo, 1+Math.random()*su, vita*(0.4+Math.random()*0.6)]); } };
+  if(EV.hitT!==hitVisto){ hitVisto=EV.hitT; const L=livello(EV.hit,URTI.sottoscocca);
+    if(sp>3 && (stato.simT-hitT>0.2||L>hitL)){ hitT=stato.simT; hitL=L; getta([0,14,35,80][L], 3+3*L, 1.5+1.5*L, 0.4+0.2*L); } }
+  if(stato.simT-EV.floorT<0.03 && sp>3) getta(Math.min(4,1+(sp/12)|0),5,2.5,0.55);
   for(const p of SPARKS){ p[0]+=p[3]*dt; p[1]+=p[4]*dt; p[2]+=p[5]*dt; p[5]-=9.81*dt; p[3]*=0.96; p[4]*=0.96; p[6]-=dt;
     const gz=Hm(p[0],p[1]); if(p[2]<gz){ p[2]=gz; p[5]=-p[5]*0.35; } }
   for(let i=SPARKS.length-1;i>=0;i--) if(SPARKS[i][6]<=0) SPARKS.splice(i,1);

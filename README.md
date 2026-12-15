@@ -43,13 +43,13 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | Modulo | Cosa c'è |
 |---|---|
 | `stato.js` | **`stato`**: tutto ciò che cambia ed è condiviso tra moduli (modalità, tempo, passo e carreggiata, vista, giro migliore…). **`ganci`**: i campanelli con cui un modulo di base avvisa chi sta sopra. `G3` (scena 3D), `$` |
-| `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `tyre()` (curva della gomma), `DT` |
+| `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `tyre()` (curva della gomma), `DT`, `URTI` (soglie in m/s dei livelli di fondocorsa e sottoscocca) |
 | `pista.js` | `CTRL` (punti di controllo), superfici rasterizzate in `TMAP`, linea centrale `CL`/`TAN`/`CURV`/`N`, **traiettoria ideale** K1999 (`RL`, `RL_DS`, `RCURV`, `RL_W`), `terrainAt`, `nearestIdx` |
 | `terreno.js` | altezze: colline e salto (`HmR`, `JMP`), tratto ondulato (`HbR`), `Hm`/`Hb`/`Hall` |
 | `cronometro.js` | giri, settori, fantasma |
 | `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState` |
-| `audio.js` | marce virtuali (⚠️ solo suono e telemetria: **la fisica non ha marce**), `makeEngineModel` (motore a guide d'onda), motore registrato (`snd/`), `audioInit`, `audioUpdate`, vibrazione |
+| `audio.js` | marce virtuali (⚠️ solo suono e telemetria: **la fisica non ha marce**), `makeEngineModel` (motore a guide d'onda), motore registrato (`snd/`), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), `audioInit`, `audioUpdate`, vibrazione |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
@@ -121,7 +121,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `auto_risposta_sterzo.py` | risposta allo sterzo delle 3 auto (velocità di imbardata, g laterali) | corta +22%, lunga −15% rispetto alla classica |
 | `stile_arcade_vs_simulazione.py` | deriva, testacoda, g laterali con i due stili | |
 | `salvataggi_auto_e_assetti.py` | salva/carica auto e assetti, incroci, ricarica pagina, esporta | |
-| `audio_clic.py [file] [scarico] [muti]` | genera 25 s di audio di un giro e conta i clic (salti di un campione) | 0–4 al limite della soglia (erano 30 prima della correzione) |
+| `audio_clic.py [file] [scarico] [muti] [altezza]` | genera 25 s di audio di un giro e conta i clic (salti di un campione) | 0–4 al limite della soglia (erano 30 prima della correzione) |
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 
@@ -132,6 +132,21 @@ avanza a mano con `__sim.step(1/240)`, `__sim.updateCam(dt)`, `__sim.updateSpark
 
 Numeri che oscillano da soli: i colpi dei cordoli sono casuali, quindi il terzo giro esce 36,9 o 37,0 s e i clic
 dell'audio vanno da 0 a 4 anche senza toccare nulla. Per sapere se la fisica è cambiata usare `confronto_esatto.py`.
+
+### Colpi sotto l'auto: dalla fisica al suono e alle scintille
+
+Conta la velocità verticale (m/s) nell'istante del contatto. Le soglie sono in `URTI`, i volumi in `MIX`.
+
+| | Livelli (da … m/s) | Suono | Scintille |
+|---|---|---|---|
+| Fondocorsa (tampone) | 5: 0 · 1 · 2 · 3,5 · 6 | gomma: basso breve più un "toc" che cresce col livello | nessuna |
+| Sottoscocca (pianale) | 3: 0 · 1,5 · 4 | lamiera: sempre più forte di ogni fondocorsa | 14 · 35 · 80, più il filo continuo mentre striscia |
+
+Al salto con 25 cm da terra: 85 km/h → fondocorsa 1; 100 → 2; 120 → 4 più sottoscocca 2; 140 → 5 più sottoscocca 3.
+
+**Regola del mix:** i suoni continui restano bassi (motore a tutto gas: picchi 0,3–0,4 su 1) e lasciano spazio ai colpi.
+Niente compressore né limitatori che abbassino il motore quando arriva un colpo. Sopra 0,8 c'è solo un arrotondamento
+di sicurezza.
 
 ---
 
@@ -146,7 +161,7 @@ dell'audio vanno da 0 a 4 anche senza toccare nulla. Per sapere se la fisica è 
   delle altezze precalcolata dimezza il costo (lista, voce 3).
 - **Audio nel processo principale** (`ScriptProcessorNode`, deprecato) e motore fisico calcolato campione
   per campione: costa ed è esposto ai rallentamenti. Piano: tabelle d'onda ricavate dal modello e riprodotte
-  coi nodi audio nativi (lista, voce 6). Il mix satura (creste tagliate da `tanh`).
+  coi nodi audio nativi (lista, voce 6).
 - **Saltello di pochi millisecondi sul labbro** ad alta velocità (stacca e ritocca subito): innocuo, filtrato
   in telemetria con `airT > 0,25 s`.
 - La linea di assistenza alla velocità non sa del salto (in volo non si frena).

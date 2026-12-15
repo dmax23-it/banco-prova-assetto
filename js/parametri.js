@@ -105,3 +105,13 @@ export const TYRES={ // tipi di gomma pronti
   'Sportive':    {tGrip:1.00,tPeak:7,  tSlide:0.70,tDrop:12},
   'Stradali':    {tGrip:0.88,tPeak:9.5,tSlide:0.86,tDrop:20},
 };
+
+/* =====================================================================
+   COLPI SOTTO L'AUTO: da quale velocità verticale (m/s) scatta ogni livello
+   Conta la velocità con cui si arriva al contatto, perché l'energia da smaltire è ½·m·v²: velocità doppia = botta quadrupla.
+   Misurate sul salto: a 25 cm da terra 85 km/h → 0,8 m/s di fondocorsa; 100 → 2,3; 120 → 4,4 (e 2,7 di sottoscocca); 140 → 6,6.
+   - fondocorsa (tampone di gomma): 5 livelli
+   - sottoscocca (lamiera sull'asfalto): 3 livelli, sempre più forte di qualsiasi fondocorsa. Lo stesso livello decide le scintille.
+   ===================================================================== */
+export const URTI={ fondocorsa:[0,1,2,3.5,6], sottoscocca:[0,1.5,4] };
+export const livello=(v,soglie)=>{ let n=0; for(const s of soglie) if(v>s) n++; return n; };   // 0 = nessun colpo
