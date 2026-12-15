@@ -14,10 +14,12 @@ e 13 moduli JavaScript in `js/`.
 
 **Va servito da un piccolo server locale.** Aperto con doppio clic non parte: il browser carica i moduli JavaScript
 (e i suoni in `snd/`) solo da un indirizzo `http://`.
+Usare `avvia.py` e non `python3 -m http.server`: quello tiene in attesa solo 5 connessioni e con 13 moduli ogni tanto
+ne perde uno, e il gioco non parte (2 volte su 80; con `avvia.py` 0 su 240).
 
 ```bash
 cd banco-prova-assetto
-python3 -m http.server 8000
+python3 avvia.py
 # poi apri http://localhost:8000 in Chrome
 ```
 

@@ -7,25 +7,18 @@ Serve:  python3.12 -m venv .venv && .venv/bin/pip install playwright numpy pillo
 Il gioco è fatto di moduli JavaScript e il browser li carica solo da un server (http://), non da un file (file://).
 Per questo ogni test accende da solo un piccolo server locale, visibile solo da questo computer, che si spegne con lui.
 """
-import os, threading
-from functools import partial
-from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import os, sys, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # cartella del progetto
+sys.path.insert(0, ROOT)
+from avvia import crea                                                  # lo stesso server con cui si gioca
 # BANCO_GIOCO: prova un'altra copia del gioco (es. una versione vecchia) con gli stessi test
 GAME = os.path.abspath(os.environ.get('BANCO_GIOCO', ROOT))
 
 
-class _Silenzioso(SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-    def end_headers(self):
-        self.send_header('Cache-Control', 'no-store')                   # mai una versione vecchia dalla cache
-        super().end_headers()
-
-
 def servi(cartella):
     """Accende un server sulla cartella (porta libera scelta dal sistema) e ne restituisce l'indirizzo."""
-    srv = ThreadingHTTPServer(('127.0.0.1', 0), partial(_Silenzioso, directory=cartella))
+    srv = crea(cartella)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return f'http://127.0.0.1:{srv.server_address[1]}/'
 
