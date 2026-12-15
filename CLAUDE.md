@@ -1,0 +1,49 @@
+# Istruzioni per Claude su questo progetto
+
+Leggi `README.md` prima di toccare qualsiasi cosa: contiene la mappa del codice, il modello fisico,
+i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
+(e online: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9).
+
+## Chi è l'utente e come vuole lavorare
+
+- L'utente **sta imparando** a fare un gioco. Non vuole solo il risultato:
+  spiega i concetti (fisica, audio, grafica, programmazione) con parole semplici e un esempio concreto.
+  Le sigle tecniche fuori dal suo campo vanno spiegate.
+- Rispondi **in italiano**, diretto e concreto, senza preamboli. Va bene essere ironici, anche pungenti,
+  soprattutto se lo è lui.
+- **Non dargli ragione per forza**: se un'idea è sbagliata o c'è una strada migliore, dillo e spiega perché.
+  Offri più opzioni con una raccomandazione motivata.
+- **Dichiara l'attendibilità**: distingui ciò che hai misurato da ciò che stimi. Se non hai verificato, dillo.
+- **Prima di ogni passo lungo** (elaborazioni, cicli di test, revisioni) digli cosa stai per lanciare e tienilo
+  aggiornato.
+- Quando chiede "prima parliamone" o "prima plan": proponi il piano e **non modificare nulla** finché non dice di
+  procedere.
+- Fine risposta: risultato, numeri misurati, limiti onesti; al massimo 2–3 domande.
+
+## Regole del progetto
+
+1. **Niente parametri nascosti.** Ogni preset (stile di guida, gomme, auto) deve muovere cursori visibili.
+   Nessun comportamento che cambi "dietro le quinte".
+2. **Misura prima di consegnare.** Dopo ogni modifica alla fisica: `tests/giri_e_salti.py 110`
+   (giri validi ~36 s, nessun NaN, carico max ~4 g) più il test specifico della parte toccata.
+   Confronta con i numeri di riferimento del README e riporta le differenze.
+3. **Controllo visivo con un agente separato.** Per ogni cambiamento visibile (3D, 2D, interfaccia, effetti):
+   fai gli screenshot con gli script `tests/screenshot_*.py` e falli valutare a un sotto-agente che non ha scritto
+   il codice, confrontandoli con i riferimenti. Correggi quello che trova prima di consegnare.
+   Per piccoli ritocchi di interfaccia basta controllare tu lo screenshot, ma dillo.
+4. **Audio: niente clic.** Dopo modifiche all'audio esegui `tests/audio_clic.py` (oggi 0–4 al limite della soglia).
+5. **Un pezzo alla volta.** La fisica è un sistema di parti che interagiscono: aggiungi una cosa, verificala,
+   poi la successiva.
+6. **Commenti in italiano** nel codice, che spieghino il *perché* fisico. Attenzione: un commento `//` messo
+   sulla stessa riga prima di altro codice lo disattiva (è già successo due volte). Usa `/* */` o vai a capo.
+7. **Fisica a passo fisso 1/240 s**: non legare la fisica al frame rate.
+8. Non rompere `window.__sim`: è la porta dei test. Se dividi il file in moduli, mantienila.
+
+## Primo lavoro proposto in Claude Code
+
+1. `git init` e primo commit dello stato attuale.
+2. Dividere `index.html` in moduli JS (vedi README, Limiti) **senza cambiare comportamento**: test prima e dopo
+   devono dare gli stessi numeri.
+3. Voce 1 della lista: contatore prestazioni nascosto (fps, ms di fisica, audio, disegno) attivabile con un tasto.
+   Misura il Mac vero dell'utente (MacBook Air M2).
+4. Poi seguire `TODO.md` nell'ordine concordato con l'utente.

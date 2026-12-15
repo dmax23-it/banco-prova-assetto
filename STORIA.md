@@ -1,0 +1,57 @@
+# Storia delle modifiche
+
+In ordine cronologico. Ogni passo è stato verificato con i test prima della pubblicazione.
+
+## Le basi
+- **Grip differenziato tra assale anteriore e posteriore** → auto sottosterzanti o sovrasterzanti. Sospensioni con
+  molle, barre antirollio e ammortizzatori che spostano il carico (rollio e beccheggio come massa-molla-smorzatore).
+- **Controller Xbox** (API Gamepad, vibrazione).
+- **Pista con superfici diverse** (asfalto, cordoli, erba, ghiaia, muri) e **cronometro** con settori e fantasma.
+- **Controllo stabilità e controllo trazione regolabili**; primo audio sintetizzato (motore, stridio, vento).
+- **Curva della gomma regolabile**: picco, aderenza in strisciamento, distacco dopo il picco; preset Slick,
+  Semi-slick, Sportive, Stradali.
+- **Telecamera** che guarda avanti, zoom indietro, cartelli di frenata.
+- **ABS** a tre modalità (spento, classico, priorità curva), pedali progressivi.
+- **Linea di assistenza velocità** (verde, giallo, rosso) con il limite della prossima curva.
+
+## Audio del motore
+- Prova con loop registrati (CC0): pochi e poveri, aumento di giri impercettibile.
+- **Motore fisico**: porting di Antonio-R1/engine-sound-generator (guide d'onda), cilindri e tubo di scarico regolabili.
+
+## Vista 3D
+- **Three.js**: vista ibrida tipo GeneRally (predefinita), plastico, 2D.
+- Telecamera morbida senza scatti, ruote grandi (cursore), rollio e beccheggio esagerati fino a ×20.
+
+## Guida
+- **Arcade e Simulazione** resi espliciti: preset che muovono cursori visibili, niente parametri nascosti
+  (rete anti-testacoda, peso dei trasferimenti di carico, sterzo ad alta velocità).
+- **Assetti salvati con nome**, ultime regolazioni ricordate; telemetria riducibile ai soli tempi, minimappa
+  ridimensionabile, riquadro comandi attivabile.
+
+## Pista nuova (stile GeneRally)
+- Larga 18 m, circa 800 m. Colline con pendenze fino al 10%, cresta che alleggerisce, avvallamento che schiaccia.
+  Tratto ondulato per veder lavorare le sospensioni. Fisica del terreno: gravità sulla pendenza, carico verticale,
+  urto per ruota.
+- Correzioni dal controllo visivo: sterzo anteriore "mangiato" da un commento, ruote che affondavano.
+
+## Assistenza e salto
+- **Striscia sulla traiettoria ideale** (K1999), 10% della pista libero, opacità 50%, colori saturi.
+- **Avviso di frenata anticipato e regolabile** (0–2 s): giallo "Preparati", rosso "Frena ora".
+- Campi di testo non più catturati dai comandi di guida.
+- **Potenza fino a 700 kW**.
+- **Salto** sul rettilineo di partenza: stacco, volo, atterraggio nelle sospensioni, fascia gialla e nera sul labbro,
+  ombra che si stacca in volo. Morbido fino a ~100 km/h.
+
+## Auto e suono
+- **Stridio delle gomme progressivo**: dipende da quanto la gomma è oltre l'angolo di picco, pesato sul carico.
+- **Tre auto**: Classica, Corta, Lunga, con carrozzeria e colori diversi.
+- **Sezione Auto**: passo, carreggiata, massa, pesi, baricentro, potenza (kW e CV), trazione.
+  **"Le mie auto"** salvate a parte; gli assetti salvano solo l'assetto.
+
+## Ultima sessione (15 dicembre 2026)
+- **Tubo di scarico fino a 7 m.**
+- **Clic dell'audio**: trovati nel motore fisico (impulso di scoppio a spigolo). Impulso a campana e filtro sopra
+  7 kHz: da 30 a 0–4 per giro.
+- **Altezza da terra**, tamponi di fine corsa, **pianale che gratta** (spinta, attrito, meno carico sulle gomme),
+  suoni del tampone e della strisciata, **scintille** in 2D e 3D, avvisi in telemetria.
+- Misure di prestazioni: 8 auto di fisica = ~3% di un core; l'audio del motore fisico è la parte costosa.
