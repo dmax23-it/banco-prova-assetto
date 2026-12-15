@@ -74,6 +74,22 @@ Due regole per aggiungere codice:
 
 ---
 
+### L'officina del suono (`officina/`)
+
+Una pagina a parte, http://localhost:8000/officina/, per costruire la voce di un motore ed esportarla in WAV. **È indipendente:** non
+usa file del gioco e il gioco non usa i suoi, quindi non lo appesantisce. Il prezzo è avere due copie del modello sonoro: una correzione
+in una non arriva nell'altra. Il gioco, per ora, suona ancora il suo modello dal vivo.
+
+| File | Cosa c'è |
+|---|---|
+| `motore.js` | il modello a guide d'onda, a piena frequenza, e il filo dell'audio per l'ascolto |
+| `effetti.js` | equalizzatore → risonanza → grinta → taglio → compressore → volume. Stessa catena per ascolto ed esportazione |
+| `campione.js` | campione ripetibile (numero intero di cicli del motore, tutti dallo stesso punto del ciclo) e WAV mono a 24 bit, 48 kHz |
+| `ricette.js` | elenco dei cursori coi limiti e suoni pronti. Per aggiungere un cursore si parte da qui |
+| `main.js` | la pagina: ascolto, grafici, salvataggi nel browser |
+
+Il modello originale manda a ogni cilindro tutta l'onda che torna dallo scarico: oltre i 4 cilindri esplode. Qui l'onda si divide.
+
 ## 3. Il modello fisico (`step`)
 
 Passo fisso **1/240 s**, Eulero semi-implicito. Un'auto è un corpo rigido 2D (x, y, imbardata) più
@@ -133,6 +149,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `linea_staccata.py` | la linea compare solo prima delle staccate | `A POSTO`, 3 volte a giro, visibile il 47–49% del tempo |
 | `marcia_consigliata.py` | la marcia consigliata compare con la linea, i lampi accelerano fino alla curva, il cambio ci arriva | `A POSTO`; pause da ~0,45 a ~0,17 s |
 | `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 7,5 s (7,0 col controllo trazione al 30% o spento), massima 186 km/h |
+| `officina.py` | officina del suono: 150 motori a caso senza esplosioni, giunzione dei campioni, WAV, pagina, nessun file del gioco; fa le foto e un WAV per suono pronto | `A POSTO` |
 | `pattinata.py` | ruote motrici con velocità propria: giri, limitatore, ritorno della presa, volano, differenziale, freno a mano | `A POSTO`; senza controllo trazione: ruote a +32 km/h sull'asfalto, presa a 43 km/h |
 | `screenshot_cambio.py` | foto di Motore e Cambio, PC e telefono | per il controllo visivo |
 | `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 40,8 m, ruote bloccate 44,5 m (frena anche il motore) |

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Officina del suono</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<header><h1>Officina del suono</h1><p>Costruisci la voce di un motore, poi esportala in un file.</p></header>
+<main>
+<section id="banco" aria-label="Ascolto">
+  <div id="fissa">
+  <div id="quadro">
+    <div class="num"><b id="nGiri">3000</b><span>giri/min</span></div>
+    <div class="num"><b id="nGas">50</b><span>% gas</span></div>
+    <div class="num"><b id="nNota">100</b><span>scoppi al secondo</span></div>
+    <div id="liv"><span id="livT">Livello: silenzio</span><div><i id="livB"></i></div></div>
+  </div>
+  <div id="comandi">
+    <button id="vai" class="forte" type="button">Accendi</button>
+    <button id="tira" type="button">Accelerata di prova</button>
+  </div>
+  <p id="fonte" role="status"></p>
+  </div>
+  <div id="due">
+  <label class="cur grande" for="giri"><span>Giri</span><output id="oGiri"></output><input id="giri" type="range" min="700" max="9000" step="10" value="3000"></label>
+  <label class="cur grande" for="gas"><span>Gas</span><output id="oGas"></output><input id="gas" type="range" min="0" max="100" step="1" value="50"></label>
+  </div>
+  <figure><figcaption>Onda: il tempo va da sinistra a destra, più è alta più il suono è forte. Vedi due cicli del motore</figcaption><canvas id="onda" role="img" aria-label="Forma dell'onda"></canvas></figure>
+  <figure><figcaption>Spettro: a sinistra i suoni gravi, a destra gli acuti. La riga gialla segna gli scoppi al secondo: se sono regolari i picchi cadono lì e sui multipli</figcaption><canvas id="spettro" role="img" aria-label="Spettro del suono"></canvas></figure>
+  <section id="esporta" aria-labelledby="espT">
+    <h2 id="espT">Esporta un campione</h2>
+    <p>Crea un pezzo di suono ai giri e al gas scelti qui sopra, pronto per ripetersi senza giunzione.</p>
+    <p id="esito" role="status">Nessun campione ancora.</p>
+    <div class="riga"><label for="durata">Durata <select id="durata"><option value="0.5">circa mezzo secondo</option><option value="1" selected>circa 1 secondo</option><option value="2">circa 2 secondi</option><option value="4">circa 4 secondi</option></select></label><button id="crea" type="button">Crea il campione</button><button id="ciclo" type="button" disabled>Ascoltalo in ciclo</button><button id="scarica" type="button" disabled>Scarica WAV</button></div>
+  </section>
+</section>
+<aside aria-label="Regolazioni">
+  <section id="ric">
+    <h2>Suoni</h2>
+    <label for="scelta">Parti da</label>
+    <select id="scelta"></select>
+    <div class="riga"><input id="nome" type="text" maxlength="40" placeholder="Nome del tuo suono" aria-label="Nome del tuo suono"><button id="salva" type="button">Salva</button><button id="togli" type="button" disabled>Elimina</button></div>
+    <p id="ricM" role="status">I suoni salvati restano in questo browser.</p>
+  </section>
+  <div id="cursori"></div>
+</aside>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+/* Stessa aria del gioco ("box di notte"), ma foglio di stile suo: l'officina non usa nessun file del gioco */
+:root{color-scheme:dark;--bg:#16171a;--panel:#1f2125;--line:#33363c;--campo:#292b30;--ink:#eceae4;--mute:#a9a8a2;--acc:#ffd23f;--blu:#3fd0ff;--bad:#ff7a5f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:23px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:14px 22px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:34px;color:var(--acc)} header p{margin:0;color:var(--mute);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px}
+#banco{padding:18px 22px 40px;max-width:980px;width:100%;margin:0 auto}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:16px 18px 40px}
+#quadro{display:flex;flex-wrap:wrap;gap:8px 34px;align-items:end}
+.num b{display:block;font:700 50px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:2.1em}
+.num span,#livT{color:var(--mute);font-size:13px}
+#liv{flex:1 1 190px} #liv div{height:10px;margin:6px 0 5px;border-radius:5px;background:var(--campo);overflow:hidden}
+#livB{display:block;height:100%;width:0;background:var(--blu)} #liv.alto #livB{background:var(--bad)} #liv.alto #livT{color:var(--bad)}
+#comandi,.riga{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--campo);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)} button:disabled{opacity:.45;cursor:default}
+/* giallo = premi qui; ciano col quadratino = sta suonando */
+button.forte{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}
+button.on{border-color:var(--blu);color:var(--blu);font-weight:600}
+#fonte{color:var(--blu);font-size:14px;min-height:21px;margin:-8px 0 8px}
+#vai{min-width:120px} #tira{min-width:176px}
+.cur{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 10px;margin:0 0 12px}
+.cur output{font-variant-numeric:tabular-nums;font-weight:600}
+.cur input{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:var(--acc);cursor:pointer}
+.cur small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.4}
+.grande span{font-weight:600}
+figure{margin:18px 0 0} figcaption{color:var(--mute);font-size:13px;margin-bottom:6px}
+canvas{display:block;width:100%;height:150px;border:1px solid var(--line);border-radius:8px;background:#101114} #spettro{height:190px}
+#esporta{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)} p{margin:6px 0} #esporta p,aside p{color:var(--mute);font-size:14px}
+#esporta label{display:flex;align-items:center;gap:8px}
+#esporta #esito{color:var(--ink)}
+select,input[type=text]{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--campo)}
+#ric label{display:block;margin:8px 0 4px;color:var(--mute);font-size:13px} #scelta{width:100%} #ric .riga{margin:10px 0 0} #nome{flex:1 1 100%}
+#cursori details{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)} #cursori details>p{margin:2px 0 14px}
+summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;list-style:none} summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;margin-right:5px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)} details[open]>summary::after{transform:rotate(225deg)} summary:hover{color:var(--acc)}
+/* sul computer le due colonne scorrono da sole: mentre tocchi un effetto in fondo, giri, gas e grafici restano sott'occhio */
+@media (min-width:901px){body{height:100vh;display:flex;flex-direction:column}main{flex:1;min-height:0}#banco,aside{overflow-y:auto}}
+@media (min-width:901px){#due{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}}
+@media (min-width:901px) and (max-height:860px){#banco{padding-top:10px}.num b{font-size:40px}#comandi{margin:10px 0}figure{margin-top:8px}#onda{height:72px}#spettro{height:110px}#esporta{margin-top:12px;padding-top:10px}#esporta p{margin:2px 0}.riga{margin:8px 0}.grande{margin-bottom:4px}}
+/* telefono: una colonna sola; giri, livello e Accendi restano attaccati in alto mentre tocchi gli effetti, l'esportazione va in fondo */
+@media (max-width:900px){main{display:flex;flex-direction:column;padding:0 14px 40px}#banco,aside{display:contents}
+  #fissa{position:sticky;top:0;z-index:2;margin:0 -14px;padding:8px 14px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+  #quadro{flex-wrap:nowrap;gap:12px}.num b{font-size:28px}.num span,#livT{font-size:12px;line-height:1.25;display:block}#liv{flex:1 1 90px}#comandi{margin:8px 0}#comandi button{flex:1;padding:8px}#fonte{min-height:0;margin:0 0 6px;font-size:13px}
+  #due{margin-top:14px}#ric{margin-top:26px}#cursori{order:1}#esporta{order:2}}
+@media (max-width:480px){header{padding:12px 14px 8px}}

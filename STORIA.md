@@ -154,3 +154,13 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - L'automatico guarda la velocità dell'auto, non delle ruote, e non scala se il motore andrebbe fuori giri.
 - **Verificato**: sul piazzale, senza pattinare, l'auto finisce nello stesso punto di prima fino all'ultima cifra.
 - `confronto_esatto.py` non partiva più da quando le sezioni si chiudono: corretto.
+
+## Officina del suono, prima versione (15 dicembre 2026)
+- Pagina a parte (`officina/`), idea di Lorenzo: il suono si modella lì, con calma, e il gioco suonerà solo i campioni. Niente file in comune col gioco.
+- 27 cursori (motore, tubi in centimetri, volumi, effetti), 5 suoni di partenza, accelerata di prova, onda e spettro, suoni salvati nel browser.
+- Esporta un campione alla volta: cicli interi del motore e coda sfumata nell'inizio, così si ripete senza giunzione.
+- Corretti due difetti del modello originale: oltre i 4 cilindri esplodeva, e ogni ricostruzione dei tubi lo rendeva 4 volte più lento.
+- **Scoperta**: nel modello originale, quindi anche nel gioco, i 4 cilindri non scoppiano a intervalli regolari: ognuno ritarda del 12,5% del ciclo sul precedente
+  (il "caso" va da 0 a 0,25, in media 0,125). Solo l'11% dell'energia grave sta sulla nota degli scoppi, contro il 100% con scoppi regolari. Qui è il cursore "Scoppi sfalsati"; il gioco non è stato toccato.
+- Revisione visiva separata: bocciata la prima volta (numeri diversi dal suono durante il ciclo, telefono e schermi bassi scomodi), poi corretta.
+- Da fare: tutta la serie di campioni (ogni 500 giri, gas aperto e chiuso), poi farli suonare al gioco.
