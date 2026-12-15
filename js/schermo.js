@@ -1,0 +1,53 @@
+import { stato, $ } from './stato.js';
+import { volumeGenerale } from './audio.js';
+import { layoutView } from './vista2d.js';
+import { saveLast } from './salvataggi.js';
+import { mapUI, hintUI } from './interfaccia.js';
+import { misure, mostraPrestazioni } from './prestazioni.js';
+
+/* =====================================================================
+   SCHERMO: pausa e riquadri chiudibili col mouse
+   Ogni riquadro ha la sua ×. Si riapre dal menu accanto al pulsante di pausa, sempre allo stesso posto.
+   ===================================================================== */
+
+/* ---- PAUSA. Si ferma il TEMPO della simulazione (main.js non chiama più step), non il disegno: si può ancora guardare
+   la scena, cambiare vista e muovere i cursori. Il cronometro conta il tempo simulato, quindi si ferma da solo. ---- */
+export function pausa(si=!stato.pausa){
+  stato.pausa=si; volumeGenerale();
+  $('pausaB').textContent=si?'▶':'❚❚'; $('pausaB').title=$('pausaB').ariaLabel=si?'Riprendi (Esc)':'Pausa (Esc)';
+  $('pausaB').classList.toggle('on',si); $('pausaV').hidden=!si;
+}
+$('pausaB').addEventListener('click',e=>{ pausa(); e.currentTarget.blur(); });      // blur: altrimenti la barra spaziatrice (freno a mano) lo ripreme
+$('riprendi').addEventListener('click',e=>{ pausa(false); e.currentTarget.blur(); });
+let startPrima=false;
+export function leggiStart(){ const b=stato.padRef&&stato.padRef.buttons[9], ora=!!(b&&b.pressed); if(ora&&!startPrima) pausa(); startPrima=ora; }   // tasto Menu del controller
+
+/* ---- RIQUADRI: per ognuno come sapere se è aperto e come aprirlo o chiuderlo ---- */
+let mappaPrima=2;                                   // misura della minimappa da ridare quando si riapre
+const RIQ={
+  tel:{nome:'Telemetria', aperto:()=>!$('tel').classList.contains('off'), metti:v=>$('tel').classList.toggle('off',!v)},
+  mappa:{nome:'Minimappa', aperto:()=>stato.mapSize>0, metti:v=>{ if(stato.mapSize) mappaPrima=stato.mapSize; stato.mapSize=v?mappaPrima:0; mapUI(); }},
+  comandi:{nome:'Comandi da tastiera', aperto:()=>$('showH').checked, metti:v=>{ $('showH').checked=v; hintUI(); }},
+  prest:{nome:'Prestazioni', aperto:()=>misure.acceso, metti:v=>{ if(v!==misure.acceso) mostraPrestazioni(v); }},
+  pannello:{nome:'Regolazioni e titolo', aperto:()=>!document.body.classList.contains('solo'), metti:v=>document.body.classList.toggle('solo',!v)},
+};
+function riquadro(id,v){ RIQ[id].metti(v); schermoUI(); layoutView(); saveLast(); }
+for(const b of document.querySelectorAll('[data-chiudi]')) b.addEventListener('click',()=>{ b.blur(); riquadro(b.dataset.chiudi,false); });
+$('panX').addEventListener('click',e=>{ e.currentTarget.blur(); riquadro('pannello',!RIQ.pannello.aperto()); });
+
+$('riqM').innerHTML=Object.entries(RIQ).map(([id,r])=>`<label><input type="checkbox" data-r="${id}"> ${r.nome}</label>`).join('')+'<div><button type="button" data-tutti="1">Mostra tutti</button><button type="button" data-tutti="0">Nascondi tutti</button></div>';
+$('riqM').addEventListener('change',e=>{ const c=e.target; if(c.dataset.r){ riquadro(c.dataset.r,c.checked); c.blur(); } });
+$('riqM').addEventListener('click',e=>{ const b=e.target.closest('[data-tutti]'); if(!b) return; for(const id in RIQ) if(id!=='prest'||b.dataset.tutti==='0') RIQ[id].metti(b.dataset.tutti==='1'); schermoUI(); layoutView(); saveLast(); b.blur(); });   // "mostra tutti" non accende il contatore: è uno strumento, non un comando
+function menu(v){ $('riqM').hidden=!v; $('riqB').classList.toggle('on',v); if(v) schermoUI(); }
+$('riqB').addEventListener('click',e=>{ menu($('riqM').hidden); e.currentTarget.blur(); });
+addEventListener('pointerdown',e=>{ if(!e.target.closest('#barra')) menu(false); });
+export function schermoUI(){
+  for(const c of document.querySelectorAll('#riqM [data-r]')) c.checked=RIQ[c.dataset.r].aperto();
+  const p=RIQ.pannello.aperto(); $('panX').textContent=p?'›':'‹'; $('panX').title=$('panX').ariaLabel=p?'Chiudi le regolazioni':'Apri le regolazioni';
+}
+addEventListener('keydown',e=>{
+  if(e.code!=='Escape' || e.repeat) return;
+  if(!$('riqM').hidden){ menu(false); return; }     // prima chiude il menu, se è aperto
+  const t=e.target; if(t.tagName==='TEXTAREA' || (t.tagName==='INPUT' && t.type==='text')){ t.blur(); return; }
+  pausa();
+});

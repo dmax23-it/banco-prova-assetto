@@ -2,7 +2,7 @@
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
-e 14 moduli JavaScript in `js/`.
+e 15 moduli JavaScript in `js/`.
 
 - Versione pubblicata (artifact): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
 - Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (copia in `TODO.md`)
@@ -27,7 +27,9 @@ Three.js (la libreria 3D, versione **187**) è in `vendor/`: il gioco non ha bis
 scritte. Sono i file ufficiali del pacchetto npm `three@0.187.0`, non modificati. Per aggiornarla: sostituire
 `three.module.js` e `three.core.js`, poi confrontare le immagini prima e dopo (luci e colori cambiano spesso).
 
-**Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria · **P prestazioni** (nascosto). Il controller Xbox
+**Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria · Esc pausa (anche col pulsante ❚❚ e col tasto Menu del
+controller) · **P prestazioni** (nascosto). Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
+bordo destro apre e chiude le regolazioni. Il controller Xbox
 funziona con l'API Gamepad del browser (premi un tasto per collegarlo) e ha la vibrazione.
 
 ---
@@ -55,6 +57,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video |
+| `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli |
 | `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
 
 Due regole per aggiungere codice:
@@ -123,6 +126,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `stile_arcade_vs_simulazione.py` | deriva, testacoda, g laterali con i due stili | |
 | `salvataggi_auto_e_assetti.py` | salva/carica auto e assetti, incroci, ricarica pagina, esporta | |
 | `audio_clic.py [file] [scarico] [muti] [altezza]` | genera 25 s di audio di un giro e conta i clic (salti di un campione) | 0–4 al limite della soglia (erano 30 prima della correzione) |
+| `pausa_e_riquadri.py` | col mouse e coi tasti: in pausa è tutto fermo e muto, ogni riquadro si chiude, si riapre e resta come l'hai lasciato; nessuna sovrapposizione da 375 a 1440 px | `A POSTO` |
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 

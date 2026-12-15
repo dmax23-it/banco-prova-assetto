@@ -10,6 +10,7 @@ export const stato={
   mode:'pista',          // 'pista' | 'piazzale'
   trackIdx:0,            // punto della linea centrale più vicino all'auto
   simT:0,                // tempo della simulazione, in secondi
+  pausa:false,           // in pausa il tempo della simulazione non avanza
   // auto
   L:2.5, T:1.5,          // passo e carreggiata: cambiano con l'auto scelta (li imposta applyCar)
   prevW:null,            // posizione delle ruote al fotogramma prima, per i segni a terra

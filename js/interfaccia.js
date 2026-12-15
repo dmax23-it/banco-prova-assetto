@@ -4,7 +4,7 @@ import { TERR, CL, N, TAN } from './pista.js';
 import { lap, laps, fmt } from './cronometro.js';
 import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
 import { VPROF, computeProfile, speedState } from './assistenza.js';
-import { AE, AU, buildModel, audioToggle } from './audio.js';
+import { AE, AU, buildModel, audioToggle, volumeGenerale } from './audio.js';
 import { size, cam, layoutView, camOff, hudOff, showA } from './vista2d.js';
 import { init3D } from './vista3d.js';
 import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
@@ -206,7 +206,7 @@ $('cylS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b
 $('pipeS').addEventListener('input',e=>{AE.pipe=+e.target.value; engUI();});
 $('pipeS').addEventListener('change',e=>{buildModel(); e.target.blur();});
 $('engS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; AE.engine=b.dataset.e; engUI(); b.blur();}); engUI();
-$('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').textContent=Math.round(AU.vol*100)+' %'; if(AU.ctx&&AU.on) AU.master.gain.setTargetAtTime(AU.vol,AU.ctx.currentTime,0.05);});
+$('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').textContent=Math.round(AU.vol*100)+' %'; volumeGenerale();});
 $('audVol').addEventListener('change',e=>e.target.blur());
 $('styleS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,STYLES[b.dataset.st]); syncUI(); setupChanged(); b.blur();});
 $('tyres').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,TYRES[b.dataset.t]); syncUI(); setupChanged(); b.blur();});

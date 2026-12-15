@@ -10,6 +10,7 @@ import { size, cam, updateCam, toS, BOARDS, SPARKS, drawOverlay, zoomV, draw, ad
 import { init3D, draw3D } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
 import { showTel, renderLaps, readPad, resetCar, syncUI, markPreset, engUI, viewUI, renderCars, renderMine, mapUI, hintUI } from './interfaccia.js';
+import { leggiStart, schermoUI } from './schermo.js';
 import { misura, gpuInizio, gpuFine } from './prestazioni.js';
 
 /* =====================================================================
@@ -22,7 +23,8 @@ const ramp={gas:0,brake:0}; let last0=performance.now();
 function frame(now){
   const t0=performance.now();                            // i tempi t0…t4 servono al contatore prestazioni (tasto P)
   acc+=Math.min(0.1,(now-last)/1000); last=now; if(window.__freeze) acc=0;   // __freeze: solo per i test (fotografa un istante)
-  readPad();
+  if(stato.pausa) acc=0;
+  readPad(); leggiStart();
   // tastiera e tasti touch sono tutto-o-niente: gas e freno salgono in ~0,3 s (al rilascio tornano a zero subito)
   const fdt0=Math.min(0.1,(now-last0)/1000); last0=now;
   for(const k of ['gas','brake']){ const on=Math.max(kb[k],tch[k]); ramp[k]=on?Math.min(1,ramp[k]+fdt0/0.3):0; }
@@ -34,12 +36,12 @@ function frame(now){
     if(stato.mode==='pista' && lap.active && stato.simT-lap.t0>=lap.rec.length*0.05) lap.rec.push([car.x,car.y,car.h,lap.prog]);
   }
   const t1=performance.now();
-  const fdt=Math.min(0.1,(now-(frame.prev||now))/1000); frame.prev=now;
+  const fdt=stato.pausa?0:Math.min(0.1,(now-(frame.prev||now))/1000); frame.prev=now;
   stato.ppm+=(stato.ppmBase*zoomV()-stato.ppm)*0.08;     // zoom fisso (scelto dal cursore), cambia solo in modo morbido
   updateCam(fdt);
-  updateGear(fdt); audioUpdate(fdt); updateSparks(fdt);
+  if(!stato.pausa){ updateGear(fdt); audioUpdate(fdt); updateSparks(fdt); }
   const t2=performance.now();
-  addSkids();
+  if(!stato.pausa) addSkids();
   if(stato.view!=='2d' && G3.ok){ gpuInizio(); draw3D(fdt); gpuFine(); drawOverlay(); } else draw();
   const t3=performance.now();
   if(now-telT>80){showTel(); telT=now;}
@@ -50,7 +52,7 @@ function frame(now){
 /* ---- avvio ---- */
 const restored=loadLast();
 if(!init3D()){ stato.view='2d'; }
-size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI();
+size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI(); schermoUI();
 if($('tel').classList.contains('mini')) $('telT').textContent='+';
 stato.WARN_T=+$('warnS').value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; $('zoomO').textContent=Math.round($('zoomS').value*100)+' %'; $('suspO').textContent='× '+$('suspX').value; $('wheelO').textContent='× '+$('wheelS').value; $('audVolO').textContent=Math.round(AU.vol*100)+' %';
 if(!restored) markPreset('Di serie'); else if(stato.mineOn) $('setupN').textContent=stato.mineOn;

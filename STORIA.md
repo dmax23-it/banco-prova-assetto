@@ -76,3 +76,8 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Three.js dalla 128 alla 187**, copia locale in `vendor/`: il 3D non dipende più da internet. Luci moltiplicate per π e
   colori convertiti dalla libreria: aspetto invariato (medie dei colori entro lo 0,5%), prestazioni uguali entro il rumore.
 - **Cartelli di frenata**: il carattere giusto arrivava dopo il disegno (7 avvii su 8). Ora si riscrivono quando è pronto.
+
+## Pausa e riquadri chiudibili (15 dicembre 2026)
+- **Pausa**: pulsante, Esc, tasto Menu del controller. Ferma tempo, cronometro e audio; si può ancora guardare e regolare.
+- **Riquadri**: telemetria, minimappa, comandi, prestazioni e regolazioni si chiudono col mouse; menu ☰ per riaprirli.
+  La scelta resta salvata. Corretto anche un errore con la minimappa nascosta su schermo verticale.

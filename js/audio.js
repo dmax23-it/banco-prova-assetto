@@ -247,12 +247,14 @@ function audioInit(){
   loadRec(c);
   return true;
 }
+/* volume finale: zero se l'audio è spento o il gioco è in pausa. Scende in ~0,1 s, non di colpo: un taglio netto farebbe clic */
+export function volumeGenerale(){ if(AU.ctx) AU.master.gain.setTargetAtTime(AU.on&&!stato.pausa?AU.vol:0,AU.ctx.currentTime,0.05); }
 export async function audioToggle(force){
   const want=force??!AU.want; AU.want=want;
   if(want){ if(!audioInit()){ $('audBtn').textContent='Audio non disponibile'; return; } try{ await AU.ctx.resume(); }catch(_){}
     AU.on=AU.ctx.state==='running'; }
   else AU.on=false;
-  if(AU.ctx) AU.master.gain.setTargetAtTime(AU.on?AU.vol:0,AU.ctx.currentTime,0.05);
+  volumeGenerale();
   audLabel();
 }
 export function audLabel(){

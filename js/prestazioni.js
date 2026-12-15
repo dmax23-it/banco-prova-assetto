@@ -51,11 +51,11 @@ function mostra(u){
     ['Processore, totale',ms(u.totale)],['Processore, picco',ms(u.peggio)],null,
     ['Scheda video',u.gpu!=null?ms(u.gpu):stato.view==='2d'?'solo in 3D':'non leggibile']];
   if(u.ordini!=null) righe.push(['Ordini di disegno',u.ordini],['Triangoli',Math.round(u.triangoli/1000)+' mila']);
-  $('prest').innerHTML='<b>Prestazioni</b> <small>medie a fotogramma · tasto P</small><table>'+righe.map(r=>r?`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`:'<tr class="sep"></tr>').join('')+'</table>';
+  $('prestT').innerHTML='<b>Prestazioni</b> <small>medie a fotogramma · tasto P</small><table>'+righe.map(r=>r?`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`:'<tr class="sep"></tr>').join('')+'</table>';
 }
 export function mostraPrestazioni(si=!misure.acceso){
   misure.acceso=si; misure.ultimo=null; da=0; prima=performance.now();
-  $('prest').hidden=!si; $('prest').textContent='Misuro…';
+  $('prest').hidden=!si; $('prestT').textContent='Misuro…';
 }
 addEventListener('keydown',e=>{
   if(e.code!=='KeyP' || e.repeat || e.metaKey || e.ctrlKey) return;

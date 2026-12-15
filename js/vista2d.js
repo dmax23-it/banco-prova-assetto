@@ -26,12 +26,13 @@ export const cam={x:0,y:0};
 export function layoutView(){
   const st=document.getElementById('stage').getBoundingClientRect();
   const rel=el=>{const r=el.getBoundingClientRect(); return {l:r.left-st.left,t:r.top-st.top,r:r.right-st.left,b:r.bottom-st.top};};
-  const tel=rel(document.getElementById('tel'));
+  const telEl=document.getElementById('tel'), tel=telEl.classList.contains('off')?{l:0,t:0,r:0,b:0}:rel(telEl);   // chiusa: non occupa spazio
   const bw=mapW(), mm=bw?{l:stato.W-bw-10,t:10,r:stato.W-10,b:10+bw*0.8}:null;
+  const mb=document.getElementById('mapBox'); mb.hidden=!bw; mb.style.width=bw+'px'; mb.style.height=bw*0.8+'px';   // la mappa è disegnata: questo riquadro vuoto le sta sopra e regge la ×
   const padEl=document.getElementById('pad'), pad=getComputedStyle(padEl).display!=='none'?rel(padEl):null;
   stato.HUD=[tel].concat(mm?[mm]:[]).concat(pad?[{l:0,t:pad.t+8,r:stato.W,b:stato.H}]:[]);
   const portrait=stato.H>stato.W*1.2;
-  stato.freeT=portrait?Math.max(tel.b,mm.b)+6:0; stato.freeB=pad?pad.t+8:stato.H;
+  stato.freeT=portrait?Math.max(tel.b,mm?mm.b:0)+6:0; stato.freeB=pad?pad.t+8:stato.H;
   stato.VCX=stato.W/2; stato.VCY=(stato.freeT+stato.freeB)/2;
 }
 /* Telecamera senza scatti:
