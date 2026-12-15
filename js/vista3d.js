@@ -228,7 +228,7 @@ function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=nu
     w.spin.scale.set(ws,ws,Math.min(ws,2.5)); });   // il cilindro della ruota ha l'asse lungo Z: X e Y = raggio, Z = larghezza
 }
 
-let wheelRot=0;
+const wheelRot=[0,0,0,0];
 
 function aggiungiSegni(G){
   const P3=G.segni.geometry.attributes.position, C4=G.segni.geometry.attributes.color; P3.clearUpdateRanges(); C4.clearUpdateRanges();
@@ -242,7 +242,7 @@ export function draw3D(dt){
   const G=G3, t=tel; if(!t.out) return;
   const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
   poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null);
-  wheelRot-=Math.hypot(car.vx,car.vy)*Math.sign(t.vx||1)*dt/(0.32*(+$('wheelS').value||1)); G.carM.wheels.forEach(w=>w.spin.rotation.z=wheelRot);
+  { const giro=Math.hypot(car.vx,car.vy)*Math.sign(t.vx||1)*dt/(0.32*(+$('wheelS').value||1)); G.carM.wheels.forEach((w,i)=>{ wheelRot[i]-=giro*(1-(t.out&&t.out[i].blocco||0)); w.spin.rotation.z=wheelRot[i]; }); }   // ruota bloccata = ferma anche a vedersi
   // fantasma
   const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active;
   G.ghostM.g.visible=!!gv;

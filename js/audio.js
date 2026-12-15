@@ -1,7 +1,7 @@
 import { stato, $, ganci } from './stato.js';
 import { P, g, D2R, URTI, livello } from './parametri.js';
 import { KERB, GRASS, GRAVEL, TERRA } from './pista.js';
-import { tel, input, EV } from './fisica.js';
+import { tel, input, EV, aidT } from './fisica.js';
 import { linea } from './assistenza.js';
 
 /* =====================================================================
@@ -296,18 +296,17 @@ export function audLabel(){
 // i browser non suonano finché la persona non interagisce: parto al primo tocco, clic o tasto
 for(const evn of ['pointerdown','keydown']) addEventListener(evn,e=>{ if(e.target&&e.target.id==='audBtn'||e.code==='KeyM') return; if(AU.want&&!AU.on) audioToggle(true); },{capture:true});
 ganci.atterraggio=vrel=>{ AE.wall=Math.max(AE.wall||0,Math.min(0.5,-vrel/16)); };   // atterraggio: tonfo di gomme e molle. Il fondocorsa e il sottoscocca hanno il loro suono
-let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9, scM=0;
+let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9;
 export function audioUpdate(dt){
   const t=tel; if(!t.out) return;
   const sp=Math.hypot(t.vx,t.vy);
   /* STRIDIO progressivo: lo decide "slit", quanto striscia ogni gomma (vedi slittamento() in fisica.js), lo stesso numero dei segni a terra.
      Metà del volume viene dalla gomma che striscia di più, metà dalla media pesata sul carico: una ruota scarica fa poco rumore.
      L'esponente 0,75 rende udibile l'inizio senza appiattire il resto: a 0,13 il volume è ~22%, a 0,5 è ~60%, a 1 è pieno. */
-  let peggio=0, wsum=0, num=0, oltre=0; const pk=Math.max(1,P.tPeak)*D2R;
+  let peggio=0, wsum=0, num=0;
   for(const o of t.out){ if(o.terr>KERB) continue;
-    const x=Math.abs(o.alpha)/pk, peso=Math.min(1,o.Fz/(P.mass*g*0.12));   // sotto metà del carico da ferma conta meno
-    peggio=Math.max(peggio,o.slit*peso); num+=o.slit*o.Fz; wsum+=o.Fz;
-    oltre+=o.Fz*Math.max(o.spin?0.4:0,Math.min(1,Math.max(0,(x-1.3)/1.7))); }      // per la vibrazione: da 1,3 a 3 volte l'angolo di picco
+    const peso=Math.min(1,o.Fz/(P.mass*g*0.12));   // sotto metà del carico da ferma conta meno
+    peggio=Math.max(peggio,o.slit*peso); num+=o.slit*o.Fz; wsum+=o.Fz; }
   const sl=(wsum>0?(0.5*peggio+0.5*num/wsum)**0.75:0)*Math.min(1,sp/8);
   const loose=t.out.filter(o=>o.terr===GRASS||o.terr===GRAVEL).length/4;
   const terra=t.out.filter(o=>o.terr===TERRA).length/4, raspa=Math.min(1,Math.hypot(t.vy,0)/6);   // sulla terra la gomma non stride: gratta, e di più se vai di traverso
@@ -325,27 +324,41 @@ export function audioUpdate(dt){
   let urto=0; if(EV.hitT!==hitVisto){ hitVisto=EV.hitT; const n=livello(EV.hit,URTI.sottoscocca); if(stato.simT-hitT>0.2||n>hitL){ AE.hit=n; hitT=stato.simT; hitL=n; urto=n/3; } }
   AE.scrape=EV.floor>0?Math.min(1,EV.floor/(P.mass*g*0.6))*Math.min(1,sp/12):0; EV.floor=0;   // strisciata: forza sul pianale × velocità
   if(wallHit) AE.wall=Math.min(1,sp/15);
-  /* il ronzio avverte quando la gomma MOLLA, poi si spegne in mezzo secondo anche se la derapata continua: conta la differenza
-     tra lo scivolamento di adesso e la sua media recente. In derapata si sta un terzo del giro: vibrare sempre non direbbe nulla */
-  const sc=(wsum>0?oltre/wsum:0)*Math.min(1,sp/8); scM+=(sc-scM)*Math.min(1,dt/0.3); const molla=sc-scM;
-  rumble(molla>0.08?Math.min(1,molla*2):0, Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto);
+  vibrazioni(t,sp,Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto);
 }
-/* VIBRAZIONE del controller (Chrome ed Edge; Safari la ignora). Deve dire qualcosa: se vibra sempre, non dice niente.
-   - motorino debole (ronzio): quando le gomme mollano, nell'istante in cui superano il limite. Lo stridio invece comincia prima
-   - motorino forte (scossa): cordoli, erba e ghiaia, barriere, botta del sottoscocca
+/* VIBRAZIONE del controller (Chrome ed Edge; Safari la ignora). Due motorini: uno leggero (ronzio) e uno pesante (scossa).
+   Quattro segnali che devi poter riconoscere senza guardare, ognuno col suo cursore:
+   - vicino al limite: ronzio leggero che cresce fino al massimo grip e cala man mano che lo superi (cursori "a partire da" e "finisce a"). Il punto in cui ronza di più è il più veloce
+   - ABS: colpetti staccati, "ABS: colpi al secondo" nel gruppo Freni. Come il pedale che pulsa in un'auto vera
+   - ruote bloccate: i due motorini insieme, pieni e continui
+   - fondo e botte: scossa del motorino pesante su cordoli, erba, ghiaia, barriere e sottoscocca
+   ABS e blocco coprono il ronzio del limite: due messaggi insieme non si distinguono.
    Ogni comando dura 110 ms e va rinnovato. Quando non serve più, lo fermo esplicitamente invece di aspettare che scada. */
-export const VIB={forza:0.6};                       // cursore "Forza della vibrazione"
+export const VIB={forza:0.6, soglia:0.85, oltre:2, limite:0.5, abs:0.9, blocco:0.8, fondo:1};
+export const vibStato={tipo:'',weak:0,strong:0};    // cosa sta dicendo adesso (per i test)
+function vibrazioni(t,sp,scossa){
+  const W=P.mass*g, assale=(a,b)=>a.Fz+b.Fz>W*0.1?(a.limite*a.Fz+b.limite*b.Fz)/(a.Fz+b.Fz):0, o=t.out;     // un assale quasi scarico non conta
+  const blocco=Math.max(...o.map(w=>w.blocco*Math.min(1,w.Fz/(W*0.12))))*Math.min(1,sp/5);
+  const lim=Math.max(assale(o[0],o[1]),assale(o[2],o[3])), s=VIB.soglia;
+  const vicino=sp<3||s>=1?0:lim<=1?(lim-s)/(1-s):1-(lim-1)/(VIB.oltre-1);                                                   // 1 = esattamente al massimo
+  let weak=0, strong=scossa*VIB.fondo, ogni=90, dura=110, tipo=strong>0.04?'fondo':'';
+  if(blocco>0.3&&VIB.blocco){ tipo='blocco'; weak=0.7*blocco*VIB.blocco; strong=Math.max(strong,blocco*VIB.blocco); }
+  else if(stato.simT-aidT.abs<0.05&&VIB.abs){ tipo='abs'; weak=0.4*VIB.abs; strong=Math.max(strong,VIB.abs); ogni=1000/P.absHz; dura=ogni*0.5; }   // metà colpo, metà silenzio
+  else if(vicino>0&&VIB.limite){ weak=(0.25+0.75*vicino)*VIB.limite; if(!tipo) tipo='limite'; }
+  Object.assign(vibStato,{tipo,weak,strong}); rumble(weak,strong,ogni,dura);
+}
 let rumbleT=0, vibra=null;                          // vibra = il motorino in funzione, o null
 /* STOP sicuro. Via Bluetooth un ordine ogni tanto si perde: se è proprio quello di fermarsi, i motorini restano accesi.
    Quindi mando "forza zero" tre volte in mezzo secondo; se nel frattempo riparte una vibrazione vera, gli altri stop saltano. */
 function zero(va){ try{ va.playEffect('dual-rumble',{duration:50,weakMagnitude:0,strongMagnitude:0}).catch(()=>{}); }catch(_){} }
 export function fermaVibrazione(va=vibra){ vibra=null; if(!va) return;
   zero(va); for(const ms of [150,500]) setTimeout(()=>{ if(!vibra) zero(va); },ms); }
-function rumble(weak,strong){
+function rumble(weak,strong,ogni,dura){
   const va=stato.padRef&&stato.padRef.vibrationActuator, ferma=weak<0.04&&strong<0.04;
   if(!va||!$('vib').checked||!VIB.forza||ferma){ if(performance.now()-rumbleT>90) fermaVibrazione(); return; }   // l'ultima scossa dura almeno 90 ms
-  const now=performance.now(); if(now-rumbleT<90) return; rumbleT=now; vibra=va;
-  try{ va.playEffect('dual-rumble',{duration:110,weakMagnitude:Math.min(1,weak)*VIB.forza,strongMagnitude:Math.min(1,strong)*VIB.forza}).catch(()=>{}); }catch(_){}
+  const now=performance.now(); if(now-rumbleT<ogni-4) return; rumbleT=now;   // 4 ms di tolleranza: i fotogrammi non cadono esatti
+  vibra=va;
+  try{ va.playEffect('dual-rumble',{duration:dura,weakMagnitude:Math.min(1,weak)*VIB.forza,strongMagnitude:Math.min(1,strong)*VIB.forza}).catch(()=>{}); }catch(_){}
 }
 /* pagina in secondo piano: il disegno si ferma da solo, l'audio no e resterebbe fisso sull'ultimo suono. Lo spengo qui */
 document.addEventListener('visibilitychange',()=>{ volumeGenerale(); if(document.hidden) fermaVibrazione(); });

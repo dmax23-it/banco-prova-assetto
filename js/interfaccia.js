@@ -1,5 +1,5 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, DEF, SL, GROUPS, CAR_KEYS, STYLES, PRESETS, SURF, g, CARS, CAR, carPreset, D2R, tyre, TYRES } from './parametri.js';
+import { P, DEF, SL, GROUPS, CAR_KEYS, STYLES, PRESETS, SURF, g, CARS, CAR, carPreset, bloccaggio, D2R, tyre, TYRES } from './parametri.js';
 import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
 import { caricaTerreno } from './terreno.js';
@@ -177,16 +177,24 @@ groupsEl.innerHTML=[6,5,0,7,1,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
   (gi===0?`<div class="seg" id="tyres">${Object.keys(TYRES).map(n=>`<button data-t="${n}">${n}</button>`).join('')}</div><canvas id="tyreCv" aria-label="Curva della gomma"></canvas><p class="why" id="tyreCap">Curva della gomma: in ciano dove sta lavorando l'anteriore, in magenta il posteriore. La linea tratteggiata è la gomma sportiva, per confronto.</p>`:'')+
-  (gi===3?`<p class="why" style="margin:10px 0 0">ABS. Senza, le ruote si bloccano (e con troppa frenata dietro l'auto gira); il classico frena forte ma in curva lascia poco grip per sterzare; quello con priorità alla curva fa girare l'auto ma frena meno.</p><div class="seg" id="absS"><button data-a="0">Spento</button><button data-a="1">Classico</button><button data-a="2">Priorità curva</button></div>`:'')+
+  (gi===3?`<p class="why" style="margin:10px 0 0">ABS. Senza, le ruote si bloccano (e con troppa frenata dietro l'auto gira); il classico frena forte ma in curva lascia poco grip per sterzare; quello con priorità alla curva fa girare l'auto ma frena meno.</p><div class="seg" id="absS"><button data-a="0">Spento</button><button data-a="1">Classico</button><button data-a="2">Priorità curva</button></div><p class="why" id="brkInfo" style="margin-top:10px"></p>`:'')+
   (gi===6?`<p class="why" style="margin:10px 0 0">Trazione.</p><div class="seg" id="drv">${[['fwd','Anteriore'],['rwd','Posteriore'],['awd','Integrale']].map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
   <p class="why" style="margin:14px 0 4px;color:var(--ink,#eee);font-weight:600">Le mie auto</p><p class="why" style="margin:0 0 6px">Salva solo l'auto (modello, passo, carreggiata, massa, pesi, baricentro, potenza, trazione). L'assetto resta quello che hai.</p>
   <form id="carF" class="mysave"><input id="carName" type="text" maxlength="40" placeholder="Nome dell'auto, es. Corta leggera" autocomplete="off"><button type="submit">Salva</button></form>
   <ul id="carList"></ul>`:'')
 ).join('');
+$('drv').after($('s_awdF').closest('.row'));                     // il cursore dell'integrale sta sotto il pulsante che lo accende
+/* ordine dei freni: prima i freni e cosa ne viene fuori, poi la scelta dell'ABS con i suoi cursori, in fondo il freno a mano */
+{ const riga=k=>$('s_'+k).closest('.row'), testo=$('absS').previousElementSibling; riga('lockT').after($('brkInfo'),testo,$('absS'),riga('absL'),riga('absHz'),riga('handG')); }
 /* abbassando (o alzando) l'auto, corsa e tamponi seguono in proporzione: si vedono muovere, e poi si possono correggere a mano */
 const ribassa=r=>{ for(const k of ['travF','travR','bsLF','bsLR']) P[k]*=r; };
+/* spiega a parole cosa fanno potenza e ripartizione dei freni con l'auto di adesso */
+function freniUI(){ const {ant,post}=bloccaggio(), n=x=>x.toFixed(2).replace('.',',')+' g', f=P.brkP, primo=ant<=post?'davanti':'dietro', t=Math.min(ant,post);
+  $('brkInfo').textContent=(P.abs?'Con l\'ABS spento: ':'')+(t>f?`i freni arrivano a ${n(f)} e su questo fondo non bastano a bloccare le ruote (servirebbero ${n(t)}).`
+    :`si bloccano prima le ruote ${primo}, a circa ${n(t)}${Math.max(ant,post)<=f?`, poi le altre a ${n(Math.max(ant,post))}`:''}. `+(primo==='davanti'?'L\'auto tira dritto ma resta stabile.':'Il retro perde tenuta: rischio testacoda.'))+' Stima in rettilineo.'; }
 export function syncUI(){
-  computeProfile();
+  computeProfile(); freniUI(); $('s_awdF').closest('.row').hidden=P.drive!=='awd';
+  $('s_absL').closest('.row').classList.toggle('spenta',P.abs!==1); $('s_absHz').closest('.row').classList.toggle('spenta',!P.abs);   // attenuati quando non hanno effetto
   document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
   document.querySelectorAll('#tyres button').forEach(b=>{const t=TYRES[b.dataset.t]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
   drawTyre();
@@ -201,7 +209,7 @@ export function syncUI(){
 }
 // ogni modifica all'assetto crea un nuovo numero di assetto (una volta per gesto)
 let dirty=false;
-function setupChanged(){ computeProfile(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
+function setupChanged(){ computeProfile(); freniUI(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
 for(const s of SL){
   const el=$('s_'+s[0]);
   el.addEventListener('input',()=>{const era=P[s[0]]; P[s[0]]=+el.value;
@@ -236,7 +244,9 @@ export const ventoUI=()=>{ $('ventoS').value=AU.vento; $('ventoO').textContent=A
 $('ventoS').addEventListener('input',e=>{AU.vento=+e.target.value; ventoUI(); saveLast();});
 $('ventoS').addEventListener('change',e=>e.target.blur());
 $('audVol').addEventListener('change',e=>e.target.blur());
-export function vibUI(){ $('vibF').value=VIB.forza; $('vibFO').textContent=Math.round(VIB.forza*100)+' %'; }
+export function vibUI(){ $('vibF').value=VIB.forza; $('vibFO').textContent=Math.round(VIB.forza*100)+' %';
+  document.querySelectorAll('[data-vib]').forEach(e=>{ const k=e.dataset.vib, v=VIB[k]; e.value=v; $('vibO_'+k).textContent=k==='soglia'?Math.round(v*100)+' % del grip':k==='oltre'?v.toFixed(1).replace('.',',')+' volte il limite':v?Math.round(v*100)+' %':'spenta'; }); }
+document.querySelectorAll('[data-vib]').forEach(e=>{ e.addEventListener('input',()=>{ VIB[e.dataset.vib]=+e.value; vibUI(); }); e.addEventListener('change',()=>e.blur()); });
 $('vibF').addEventListener('input',e=>{ VIB.forza=+e.target.value; vibUI(); });
 $('vib').addEventListener('change',()=>{ if(!$('vib').checked&&stato.padRef) fermaVibrazione(stato.padRef.vibrationActuator||undefined); });
 $('vibF').addEventListener('change',e=>e.target.blur());

@@ -30,7 +30,7 @@ let mappaPrima=2;                                   // misura della minimappa da
 const RIQ={
   tel:{nome:'Telemetria', aperto:()=>!$('tel').classList.contains('off'), metti:v=>$('tel').classList.toggle('off',!v)},
   mappa:{nome:'Minimappa', aperto:()=>stato.mapSize>0, metti:v=>{ if(stato.mapSize) mappaPrima=stato.mapSize; stato.mapSize=v?mappaPrima:0; mapUI(); }},
-  giri:{nome:'Marcia e contagiri', aperto:()=>!$('giri').classList.contains('off'), metti:v=>$('giri').classList.toggle('off',!v)},
+  giri:{nome:'Velocità, marcia e giri', aperto:()=>!$('giri').classList.contains('off'), metti:v=>$('giri').classList.toggle('off',!v)},
   comandi:{nome:'Comandi da tastiera', aperto:()=>$('showH').checked, metti:v=>{ $('showH').checked=v; hintUI(); }},
   prest:{nome:'Prestazioni', aperto:()=>misure.acceso, metti:v=>{ if(v!==misure.acceso) mostraPrestazioni(v); }},
   pannello:{nome:'Regolazioni e titolo', aperto:()=>!document.body.classList.contains('solo'), metti:v=>document.body.classList.toggle('solo',!v)},

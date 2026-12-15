@@ -141,7 +141,8 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
 #giri .pista{stroke:#34373d}
 #giri .fondo{stroke:#7a2c20;stroke-dasharray:0 85 15}            /* zona rossa: da 6800 giri in su */
 #giriV{stroke:#eceae4;stroke-dasharray:100;stroke-dashoffset:100}
-#giri .quadro{position:absolute;left:9px;top:7px;width:var(--q);height:var(--q);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#giri .arco{position:relative}
+#giri .quadro{position:absolute;left:0;top:0;width:var(--q);height:var(--q);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #giriM{font:700 calc(var(--q)*.56)/.9 "Barlow Condensed",sans-serif}
 #giriN{font-size:17px;font-weight:600;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
 #giri.lim{border-color:#ff5a3c} #giri.lim #giriM{color:#ff5a3c}
@@ -150,10 +151,17 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
 #giriC.attiva{color:var(--ink)} #giriC.attiva b{border-color:var(--c);color:var(--c)}
 #giriC.attiva.pieno b{background:var(--c);color:#111}
 #giri .chiudi{top:0;right:-31px}
+/* velocità, e sotto la spia dell'ABS. Larghezza fissa: passando da 99 a 100 il riquadro non deve muoversi */
+#giriV2{display:flex;flex-direction:column;align-items:center;width:calc(var(--q)*.5);margin-left:4px;color:var(--mute);font-size:12px;line-height:1.1}
+#giriK{font:700 calc(var(--q)*.34)/.95 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#absL{margin-top:calc(var(--q)*.07);font:700 12px/1 Inter,sans-serif;padding:3px 6px;border-radius:5px;background:#2c2e33;color:#7d8088}
+#absL.on{background:#ffb020;color:#111} #absL.senza{color:#ff8a70;background:none;box-shadow:inset 0 0 0 1px #ff8a70;text-decoration:line-through}
+#stage:has(#giri:not(.off)) :is(#tel .spd,#gear){display:none}            /* velocità, marcia e giri stanno qui: in telemetria tornano solo se chiudi questo riquadro */
+.row.spenta{opacity:.45}
 @media (max-width:1250px){#giri{--q:100px}#giriN{font-size:14px}}
 /* finestra stretta col mouse: nell'angolo a sinistra, i comandi da tastiera stanno a destra */
 @media (min-width:601px) and (max-width:1250px) and (pointer:fine){html:not(.touch) body:not(.touch) #giri{left:10px;transform:none}#prest{bottom:132px}}
-@media (max-width:600px){#giri{left:auto;right:10px;bottom:94px;transform:none;gap:8px;padding:4px 8px 4px 5px;--q:58px} #giri .quadro{left:5px;top:4px} #giriN,#giriC span{display:none} #giriC{width:40px} #giriC b{font-size:34px;padding:4px 0 6px} #giri .chiudi{right:auto;left:-31px} #msg{bottom:178px}}
+@media (max-width:600px){#giri{left:auto;right:10px;bottom:94px;transform:none;gap:8px;padding:4px 8px 4px 5px;--q:58px} #giriN{display:none} #giriM{font-size:44px} #giriC{width:40px;gap:2px;font-size:10px} #giriC b{font-size:25px;padding:3px 0 5px} #giri .chiudi{right:auto;left:-31px} #giriV2{width:36px;margin-left:2px;font-size:10px} #giriK{font-size:25px} #absL{font-size:10px;padding:2px 4px;margin-top:3px} #msg{bottom:178px}}
 @media (min-width:421px) and (max-width:600px){#giri{bottom:116px}}   /* qui il tasto GAS è più alto */
 
 /* altezza vera dello schermo: "dvh" tiene conto delle barre di Safari che compaiono e spariscono, "vh" no */
@@ -174,6 +182,6 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
   #barra{left:270px;top:10px;bottom:auto} #riqM{top:44px;bottom:auto;max-height:calc(100vh - 70px);overflow-y:auto}
   #msg{top:18%;bottom:auto}
   #pad{padding:10px 12px}
-  #giri{left:calc(50% - 32px);right:auto;bottom:8px;transform:translateX(-50%);gap:7px;padding:5px 9px 5px 7px;--q:80px} #giri .quadro{left:7px;top:5px} #giriN{font-size:13px} #giriC{font-size:11px}
+  #giri{left:calc(50% - 32px);right:auto;bottom:8px;transform:translateX(-50%);gap:7px;padding:5px 9px 5px 7px;--q:80px} #giriN{font-size:13px} #giriC{font-size:11px} #giri .chiudi{right:auto;left:-31px}
 }
 .row[hidden]{display:none}

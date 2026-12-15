@@ -22,3 +22,4 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 14 | Rilievo più visibile nel plastico | Grafica | esagerare le altezze solo nella vista plastico | Bassa | Da fare |
 | 15 | Più auto in pista e avversari | Gioco | fino a 8 auto; audio pieno solo per la propria | Bassa | Da fare |
 | 16 | Passaggio a Godot | Futuro | quando la fisica convince | Bassa | Da fare |
+| 17 | Versione per i giocatori | Gioco | quando il gioco sarà pubblico: solo preset di guida scelti da Lorenzo, senza cursori fini. I cursori restano nella versione di progettazione | Bassa | Da fare |

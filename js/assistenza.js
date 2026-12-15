@@ -10,14 +10,15 @@ import { N, RL_DS, RCURV, inTerra } from './pista.js';
      (calcolato all'indietro, dalla curva verso il rettilineo)
    Calcolata sulla traiettoria ideale (vedi pista.js): se la segui, sono velocità vere; se stai a centro pista sono un po' ottimiste.
    ===================================================================== */
-export let VPROF; let A_BRK=8;
+export let VPROF; let A_BRK=8;                            // decelerazione possibile sull'asfalto (gomme) …
+const frenata=gr=>Math.min(A_BRK*gr,0.9*P.brkP*g);       // … e quella vera: decide il più debole tra gomme e freni
 const grip=i=>inTerra(i)?P.teMu:1;                       // quanto grip c'è in quel metro, rispetto all'asfalto
 export function computeProfile(){
   if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface, aLat=0.85*mu*g; A_BRK=0.75*mu*g*(P.abs?1:0.85);
   for(let i=0;i<N;i++){ let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(RCURV[(i+j+N)%N]); k/=13;
     VPROF[i]=Math.min(75,Math.sqrt(aLat*grip(i)/Math.max(k,1e-4))); }
-  for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*A_BRK*grip(i)*RL_DS[i])); }
+  for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*frenata(grip(i))*RL_DS[i])); }
 }
 /* stato di un punto davanti, a k metri: ci arrivi alla velocità giusta frenando da adesso?
    margine = metri che restano dopo la frenata necessaria. 0 verde, 1 giallo (frena adesso), 2 rosso (non ci arrivi) */
@@ -27,7 +28,7 @@ export function computeProfile(){
 
 export function speedState(sp,i,k){
   const v=VPROF[i]; if(sp<=v) return 0;
-  const m=k-(sp*sp-v*v)/(2*A_BRK*Math.min(grip(i),grip((i-k+2*N)%N)));   // se si frena sulla terra serve più strada
+  const m=k-(sp*sp-v*v)/(2*frenata(Math.min(grip(i),grip((i-k+2*N)%N))));   // se si frena sulla terra serve più strada
   const red=sp*stato.WARN_T, yel=red+Math.max(15,sp*1.0);
   return m>yel?0:m>red?1:2;
 }
@@ -48,7 +49,7 @@ export function aggiornaLinea(sp,i0,dt,soloStaccata){
   const prima=linea.mira;        // curva superata (o auto ferma): fine
   let kMin=-1, resta=sp*(stato.WARN_T+stato.LINEA_T);                                    // metri percorsi da qui al momento di frenare, avviso compreso
   for(let k=0;k<260&&sp>5;k+=2){ const i=(i0+k)%N, v=VPROF[i]; if(sp<=v) continue;
-    const m=k-(sp*sp-v*v)/(2*A_BRK*Math.min(grip(i),grip(i0))); if(m<resta){ resta=m; kMin=k; } }
+    const m=k-(sp*sp-v*v)/(2*frenata(Math.min(grip(i),grip(i0)))); if(m<resta){ resta=m; kMin=k; } }
   const vicina=sp>5&&kMin>=0?1-Math.max(0,Math.min(1,(resta/sp-stato.WARN_T)/stato.LINEA_T)):0;
   if(kMin>=0){ let k=kMin; while(k<300 && VPROF[(i0+k+1)%N]<VPROF[(i0+k)%N]-1e-4) k++;   // dalla staccata scendo fino al punto più lento
     linea.mira=(i0+k)%N; }

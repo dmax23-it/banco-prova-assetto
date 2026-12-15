@@ -111,3 +111,11 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Marcia consigliata**: la più bassa che a centro curva resta sotto 6.200 giri. Compare con la linea per terra, va da verde a rosso
   e lampeggia da circa 1 a 6 volte al secondo; verde fissa quando la velocità è giusta.
 - **Cambio automatico**: in frenata scala prima, così arriva in curva nella marcia consigliata. Solo suono e telemetria: la fisica non ha marce.
+
+## Freni che bloccano, vibrazioni distinte, integrale regolabile (15 dicembre 2026)
+- **Potenza frenante** (0,4–2,5 g) e blocco vero: oltre il grip la ruota si ferma, striscia con l'"aderenza a ruota bloccata" (75% del massimo)
+  e non sterza più; riparte solo mollando il pedale. Il pannello dice quale assale blocca prima e a quanti g.
+- Prima una ruota bloccata frenava con tutto il grip: senza ABS si fermava più corta che con l'ABS. Ora è il contrario.
+- **Vibrazioni**: ronzio vicino al limite, colpetti con l'ABS, piena con le ruote bloccate, scossa su cordoli e botte. Un cursore per ognuna.
+- **Riquadro in basso**: velocità (tolta dalla telemetria) e spia ABS. **Integrale**: ripartizione della coppia 0–100%.
+- Diventano cursori i valori che erano fissi nel codice: taglio dell'ABS, freno a mano, aderenza quando pattina. Di serie la guida è identica al bit.

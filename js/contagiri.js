@@ -1,4 +1,6 @@
 import { stato, $ } from './stato.js';
+import { P } from './parametri.js';
+import { car, aidT } from './fisica.js';
 import { AE, GMAX, marciaPer } from './audio.js';
 import { VPROF, linea } from './assistenza.js';
 
@@ -10,7 +12,7 @@ import { VPROF, linea } from './assistenza.js';
    ===================================================================== */
 const FONDO=8000;                                     // giri a fine scala
 const fermo=matchMedia('(prefers-reduced-motion:reduce)');   // chi ha chiesto al sistema meno animazioni vede solo il colore
-let fase=0, scritto='';
+let fase=0, faseAbs=0, scritto='';
 export function aggiornaContagiri(dt){
   const el=$('giri'); if(el.classList.contains('off')) return;
   const r=Math.min(FONDO,stato.rpm), rosso=r>GMAX-400;
@@ -20,6 +22,11 @@ export function aggiornaContagiri(dt){
   el.classList.toggle('lim',!!AE.lim);                // al limitatore si accende tutto il quadrante
   const m=stato.gear<0?'R':String(stato.gear), n=String(Math.round(stato.rpm/100)*100);
   if(m+n!==scritto){ $('giriM').textContent=m; $('giriN').textContent=n; scritto=m+n; }
+
+  const k=String(Math.round(Math.hypot(car.vx,car.vy)*3.6)); if($('giriK').textContent!==k) $('giriK').textContent=k;
+  /* spia ABS: lampeggia mentre lavora, allo stesso ritmo dei colpi nel controller; barrata se l'ABS è spento nel pannello */
+  const lavora=stato.simT-aidT.abs<0.1; faseAbs=lavora?(faseAbs+dt*P.absHz)%1:0;
+  $('absL').classList.toggle('on',lavora&&(fermo.matches||faseAbs<0.5)); $('absL').classList.toggle('senza',!P.abs);
 
   const c=$('giriC'), attiva=linea.mira>=0&&$('showM').checked&&stato.mode==='pista';
   c.classList.toggle('attiva',attiva);

@@ -16,7 +16,7 @@ export const input = {gas:0,brake:0,left:0,right:0,hand:0};
 export const kb={...input}, tch={...input}, pad={...input};
 export const skids = [];
 
-export const aidT={esc:-9,tc:-9,wall:-9};   // ultimo istante in cui ESC, TC o barriera sono intervenuti
+export const aidT={esc:-9,tc:-9,wall:-9,abs:-9};   // ultimo istante in cui ESC, TC, ABS o barriera sono intervenuti
 
 export const EV={bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1,hit:0,hitT:-9};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
 let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, dietro): serve a riconoscere l'istante del colpo
@@ -27,13 +27,18 @@ let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, d
      con l'angolo fino a 0,85 a circa 3,5 volte il picco (traverso pieno)
    - in frenata: senza ABS la ruota che supera il grip si blocca = 1. Con l'ABS non si blocca ma lavora al limite = fino a 0,75
    - freno a mano: dietro bloccate = 1.   - in accelerazione: la ruota che pattina parte da 0,45 e sale con la potenza in eccesso */
+/* RUOTA BLOCCATA (solo senza ABS), da 0 = gira a 1 = ferma, per ogni ruota.
+   Si blocca quando il freno chiede più del grip massimo. Una volta ferma l'aderenza scende (cursore "Aderenza a ruota bloccata"):
+   per farla ripartire non basta tornare al limite, bisogna mollare il pedale fin sotto quel valore più basso.
+   Il passaggio da 0 a 1 dura "Tempo per bloccarsi": la ruota ha una sua inerzia. */
+const bloccata=[0,0,0,0];
 const tra01=x=>Math.max(0,Math.min(1,x));
 function slittamento(i,alpha,fxReq,Fmax,wx,terra){
   if(Fmax<1) return 0;                                  // ruota per aria o scarica: non tocca, non striscia
   if(i>1 && input.hand) return 1;
   const x=Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(terra?P.tePk:1)), lato=0.85*tra01((x-0.55)/2.95);
   const chiesta=Math.abs(fxReq)/Fmax;                   // forza richiesta da freno o motore, rispetto al grip che c'è
-  const lungo=fxReq*wx<0 ? (P.abs?0.75*tra01((chiesta-0.80)/0.2):tra01((chiesta-0.9)/0.1))
+  const lungo=fxReq*wx<0 ? (P.abs?0.75*tra01((chiesta-0.80)/0.2):Math.max(bloccata[i],0.6*tra01((chiesta-0.9)/0.1)))
     : chiesta>1&&P.tc<=0 ? 0.45+0.55*tra01(chiesta-1) : 0;
   return Math.max(lato,lungo);
 }
@@ -155,14 +160,15 @@ export function step(dt){
       drive *= 1-Math.min(1,(Math.abs(err)-thr)*10*P.esc);   // e toglie gas, deciso
     }
   }
-  const split = P.drive==='fwd'?[1,0]:P.drive==='rwd'?[0,1]:[0.4,0.6];
-  const brk = brake*W*1.2, bdir=-Math.max(-1,Math.min(1,vx*2));
+  const split = P.drive==='fwd'?[1,0]:P.drive==='rwd'?[0,1]:[P.awdF,1-P.awdF];
+  const brk = brake*W*P.brkP, bdir=-Math.max(-1,Math.min(1,vx*2));
   const FxReq=[
     (drive*split[0]+brk*P.bias*bdir)/2, (drive*split[0]+brk*P.bias*bdir)/2,
     (drive*split[1]+brk*(1-P.bias)*bdir)/2, (drive*split[1]+brk*(1-P.bias)*bdir)/2
   ];
+  const pedale=FxReq.slice();            // quello che chiede il pilota: solo questo può bloccare una ruota, l'ESC si ferma prima
   if(escW>=0) FxReq[escW]-=escF;
-  let tcOn=false;
+  let tcOn=false, absOn=false;
 
   // --- Gomme
   const Fz0=W/4, pos=[[a,stato.T/2],[a,-stato.T/2],[-b,stato.T/2],[-b,-stato.T/2]];
@@ -182,7 +188,7 @@ export function step(dt){
     // angolo di deriva; sotto 1,5 m/s il denominatore è bloccato per evitare che "esploda"
     const alpha=Math.atan2(wy, Math.max(Math.abs(wx),1.5));
     let fx=FxReq[i];
-    if(!front && input.hand) fx=-Math.sign(wx)*Fmax*0.85;          // ruote posteriori bloccate
+    if(!front && input.hand) fx=-Math.sign(wx)*Fmax*P.handG;       // ruote posteriori bloccate
     // Controllo trazione: la spinta non supera una quota del grip, così resta margine per curvare
     if(P.tc>0 && fx*wx>0 && !(!front&&input.hand)){ const lim=Fmax*(1-0.3*P.tc); if(Math.abs(fx)>lim){ fx=Math.sign(fx)*lim; tcOn=true; } }
     // ABS: in frenata non lascia superare l'85% del grip, così la ruota non si blocca e resta margine per curvare
@@ -191,21 +197,34 @@ export function step(dt){
     // ABS: 1 = classico (frena fino all'85% del grip, senza bloccare)
     //      2 = con priorità alla curva (prima la forza laterale che serve, poi frena con quello che avanza)
     if(P.abs && !(!front&&input.hand) && fx*wx<0){
-      let lim=0.85*Fmax;
+      let lim=P.absL*Fmax;
       if(P.abs===2){ const lat=Math.min(0.9,Math.abs(tyre(alpha,inT))); lim=Fmax*Math.min(0.92,Math.sqrt(Math.max(0,1-lat*lat))); }
+      if(input.brake>0 && Math.abs(pedale[i])>lim && Fmax>1 && sp>1.5) absOn=true;
       fx=Math.max(-lim,Math.min(lim,fx));
     }
+    // ruota bloccata: la soglia per ripartire è più bassa di quella per bloccarsi
+    const tiene=Fmax*(inT?P.teSl:P.lockG), frena=input.brake>0 && pedale[i]*wx<0 && !P.abs && !(!front&&input.hand) && sp>0.5;
+    const ferma=frena && Math.abs(pedale[i])>(bloccata[i]>0.5?tiene:Fmax);
+    bloccata[i]=Math.max(0,Math.min(1,bloccata[i]+(ferma?dt:-dt)/P.lockT));
     const spin=Math.abs(fx)>Fmax;
     fx=Math.max(-Fmax,Math.min(Fmax,fx));
     // cerchio d'attrito: il grip speso in spinta o frenata non è disponibile per curvare
     const room=Fmax>0?Math.sqrt(Math.max(0,1-(fx/Fmax)**2)):0;
-    const fy=-Fmax*tyre(alpha,inT)*room;
+    let fy=-Fmax*tyre(alpha,inT)*room;
+    /* ruota ferma che striscia: la forza è sempre contro il verso in cui la gomma si sposta, comunque sia girato lo sterzo.
+       Davanti bloccate = l'auto tira dritto; dietro bloccate = il retro non ha più tenuta di lato e parte in testacoda */
+    // ruota che pattina in accelerazione: più spinta in eccesso, più la gomma striscia e meno tira
+    if(spin && FxReq[i]*wx>0) fx*=1-(1-P.spinG)*tra01((Math.abs(FxReq[i])/Fmax-1)*2);
+    if(bloccata[i]>0){ const b=bloccata[i], v=Math.max(0.5,Math.hypot(wx,wy)); fx+=b*(-tiene*wx/v-fx); fy+=b*(-tiene*wy/v-fy); }
     // dalla ruota al telaio dell'auto, più la resistenza del fondo (erba, ghiaia)
     const gr=car.air?0:1, cx=fx*cw-fy*sw - gr*TR.roll*px, cy=fx*sw+fy*cw - gr*TR.roll*0.5*py;
     Fx+=cx; Fy+=cy; Mz+=pos[i][0]*cy-pos[i][1]*cx;
     // cordolo: colpi casuali alla scocca, proporzionali alla velocità
     if(terr===KERB && sp>3){ const kick=(Math.random()-0.3)*sp*0.9*dt; car.dphi+=(pos[i][1]>0?-1:1)*kick; car.dth+=(front?-1:1)*kick*0.4; }
-    out.push({slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT)*Math.min(1,sp/3),Fz:Fz[i],alpha,use:Fmax>1?Math.hypot(fx,fy)/Fmax:0,cx,cy,spin,terr});
+    /* quanto sei vicino al massimo: fino a 1 è la parte di grip usata, oltre 1 di quanto hai superato il limite (angolo o spinta) */
+    const x=Math.hypot(Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(inT?P.tePk:1)),Fmax>1?FxReq[i]*fx>0?Math.min(Math.abs(FxReq[i]),spin?1e9:Math.abs(fx))/Fmax:0:0);
+    const uso=Fmax>1?Math.hypot(fx,fy)/Fmax:0;
+    out.push({blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT)*Math.min(1,sp/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
   }
   // resistenze: rotolamento e aria
   Fx += -(car.air?0:vx*14) - 0.42*vx*sp; Fy += -0.42*vy*sp;
@@ -285,5 +304,5 @@ export function step(dt){
   stato.simT+=dt;
 
   Object.assign(tel,{out,vx,vy,ax,ay,FzF:Fz[0]+Fz[1],FzR:Fz[2]+Fz[3],a,b,hitWall,escW,tcOn,lf,slope:(gx*c+gy*s)*100,bump:Math.max(...rd.map(Math.abs))});
-  if(escW>=0) aidT.esc=stato.simT; if(tcOn) aidT.tc=stato.simT; if(hitWall) aidT.wall=stato.simT;
+  if(escW>=0) aidT.esc=stato.simT; if(tcOn) aidT.tc=stato.simT; if(absOn) aidT.abs=stato.simT; if(hitWall) aidT.wall=stato.simT;
 }
