@@ -47,10 +47,10 @@ function comandi(){
   $('giri').value=giri; $('gas').value=gas*100; manda();
 }
 
-/* ---- accelerata: minimo, tutto gas fino in cima, poi gas chiuso. Muove i cursori veri, così si vede cosa succede ---- */
+/* ---- accelerata: minimo, tutto gas fino a 12.000 giri, poi gas chiuso. Muove i cursori veri, così si vede cosa succede ---- */
 function prova(t){
   const s=(t-provaDa)/1000, su=Math.min(1,Math.max(0,(s-1)/4.5)), giu=Math.min(1,Math.max(0,(s-6)/3));
-  giri=900+(7200*Math.pow(su,0.75))*(1-Math.pow(giu,0.7)); gas=s<1||s>6?0:1;
+  giri=900+(11100*Math.pow(su,0.75))*(1-Math.pow(giu,0.7)); gas=s<1||s>6?0:1;
   if(s>10){ provaDa=0; scritte(); }
   comandi();
 }

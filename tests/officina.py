@@ -9,7 +9,7 @@ URL = ROOT_URL + 'officina/index.html'
 # valori dei cursori a caso (ripetibili) anche agli estremi: il picco deve restare un numero ragionevole
 ESTREMI = """()=>{ const {CURSORI,sana,creaVoce}=__officina, l=CURSORI.flatMap(s=>s[2]); let s=7; const c=()=>(s=(s*16807)%2147483647)/2147483647; let max=0, rotti=[];
   for(let n=0;n<150;n++){ const r=sana(Object.fromEntries(l.map(([k,,a,b,p])=>{ const q=c(), v=q<.25?a:q>.75?b:a+c()*(b-a); return [k,Math.round(v/p)*p]; }))), x=new Float32Array(72000);
-    creaVoce(48000)(x,r,700+c()*8300,c()); let p=0; for(const v of x) p=Math.max(p,Number.isFinite(v)?Math.abs(v):1e9); max=Math.max(max,p); if(p>20) rotti.push(r); }
+    creaVoce(48000)(x,r,700+c()*11300,c()); let p=0; for(const v of x) p=Math.max(p,Number.isFinite(v)?Math.abs(v):1e9); max=Math.max(max,p); if(p>20) rotti.push(r); }
   return {max,rotti:rotti.slice(0,3),n:rotti.length}; }"""
 # tubo che cambia lunghezza mentre suona: salto più grande fra due campioni, confrontato col suono fermo
 TUBI = """()=>{ const {creaVoce,PRONTE}=__officina, B=PRONTE['Come nel gioco'], f=cambia=>{ const v=creaVoce(48000), x=new Float32Array(96000); for(let i=0;i<96000;i+=128) v(x.subarray(i,i+128),cambia&&i>48000?{...B,tubo:100+Math.floor((i-48000)/480),cil:i>80000?6:4}:B,3000,1);
@@ -40,7 +40,7 @@ async def main():
         ok(f'energia sui multipli degli scoppi: regolare {nota[0]*100:.0f}%, come nel gioco {nota[1]*100:.0f}%', nota[0] > .95 and nota[1] < .7)
         rotta = 0
         for n in await g.evaluate('Object.keys(__officina.PRONTE)'):
-            for giri, gas in ((900, 0), (3000, .5), (3000, 1), (7000, 1)):
+            for giri, gas in ((900, 0), (3000, .5), (3000, 1), (7000, 1), (12000, 0), (12000, 1)):
                 c = await g.evaluate(CAMP, [n, giri, gas, 1]); x, sr, by = leggi(base64.b64decode(c['wav']))
                 y = np.concatenate([x, x]); L = len(x); d = np.abs(np.diff(y, 2)); k = L/c['cicli']; fin = lambda d, q: d[int(q)-60:int(q)+60].max()
                 giunta = fin(d, L); resto = max(fin(d, i*k) for i in range(1, c['cicli']))       # stesso scoppio negli altri cicli: la giunzione cade sempre lì
@@ -56,12 +56,13 @@ async def main():
         await g.click('#vai'); await g.wait_for_timeout(900); s = await st(); ok(f"si accende e si sente (livello {s['livello']:.2f})", s['cosa'] == 'motore' and s['livello'] > .02)
         await g.select_option('#scelta', 'p:V8 borbottone'); await g.wait_for_timeout(900); s = await st(); ok('il suono pronto muove i cursori', s['r']['cil'] == 8 and await g.input_value('#c_cil') == '8')
         await g.screenshot(path=os.path.join(OUT, 'officina_accesa.png'))
-        await g.click('#tira'); await g.wait_for_timeout(5800); s = await st(); ok(f"accelerata: arriva a {s['giri']:.0f} giri a tutto gas", s['giri'] > 7000 and s['gas'] == 1); await g.wait_for_timeout(5200); s = await st(); ok('e torna al minimo', abs(s['giri']-900) < 30 and s['gas'] == 0)
+        await g.click('#tira'); await g.wait_for_timeout(5800); s = await st(); ok(f"accelerata: arriva a {s['giri']:.0f} giri a tutto gas", s['giri'] > 11000 and s['gas'] == 1); await g.wait_for_timeout(5200); s = await st(); ok('e torna al minimo', abs(s['giri']-900) < 30 and s['gas'] == 0)
         await g.click('#crea'); await g.wait_for_function('!document.getElementById("ciclo").disabled'); await g.click('#ciclo'); await g.wait_for_timeout(800); s = await st(); ok('il campione suona in ciclo', s['cosa'] == 'ciclo' and s['livello'] > .01)
         async with g.expect_download() as d: await g.click('#scarica')
         print('   file:', (await d.value).suggested_filename); await g.screenshot(path=os.path.join(OUT, 'officina_campione.png'))
         await g.evaluate("document.querySelector('aside').scrollTo(0,99999)"); ok('scorrendo gli effetti, giri e grafici restano visibili', await g.evaluate("document.querySelector('#giri').getBoundingClientRect().top>0")); await g.screenshot(path=os.path.join(OUT, 'officina_effetti.png')); await g.evaluate("document.querySelector('aside').scrollTo(0,0)")
         await g.fill('#giri', '7000'); await g.wait_for_timeout(200); s = await st(); ok('toccare i giri durante il ciclo torna al motore dal vivo', s['cosa'] == 'motore' and await g.inner_text('#nGiri') == '7000')
+        await g.fill('#giri', '12000'); await g.wait_for_timeout(900); s = await st(); ok(f"dal vivo arriva a 12000 giri (livello {s['livello']:.2f})", s['giri'] == 12000 and await g.inner_text('#nGiri') == '12000' and .02 < s['livello'] < 1); await g.screenshot(path=os.path.join(OUT, 'officina_12000.png'))
         await g.click('#ciclo'); await g.wait_for_timeout(200); ok('nel ciclo i numeri sono quelli del campione', await g.inner_text('#nGiri') == '900')
         await g.fill('#c_grinta', '80'); ok('avvisa che il campione non è più aggiornato', 'crealo di nuovo' in await g.inner_text('#esito'))
         await g.fill('#nome', 'Prova'); await g.click('#salva'); await g.reload(); await g.wait_for_function('window.__officina'); await g.select_option('#scelta', 'm:Prova'); s = await st(); ok('il suono salvato resta dopo la ricarica', s['r']['grinta'] == 80 and s['r']['cil'] == 8)
