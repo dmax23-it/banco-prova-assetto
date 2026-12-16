@@ -14,7 +14,7 @@ async def main():
         def ok(n, v): print(('ok  ' if v else 'NO  ')+n); ko.append(n) if not v else None
         async def f(nome, o={}, i={'gas': 1}, kmh=0, sec=4):
             r = await g.evaluate(JS, [o, i, kmh, sec]); print(f"{nome}: ruote fino a +{r['sc']:.0f} km/h sull'asfalto, giri max {r['giriMax']:.0f}, al limitatore {r['limite']:.2f} s, presa {'a %.0f km/h dopo %.2f s' % (r['presa'][1], r['presa'][0]) if r['presa'] else '–'}, calore {r['kW']:.0f} kW, alla fine {r['v']:.0f} km/h"); ok('   numeri sani e mai fuori giri', r['finito'] and r['giriMax'] < 7300); return r
-        N = {'tc': 0}
+        N = {'tc': 0, 'muR': 1.1, 'tGrip': 1}                        # grip fisso: qui si prova la meccanica della pattinata, non le gomme di serie
         a = await f('partenza col controllo trazione'); ok('   non pattina', a['sc'] == 0)
         s = await f('partenza senza', N); ok('   pattina, arriva al limitatore e poi riprende presa', s['sc'] > 15 and s['limite'] > .3 and s['presa'])
         e = await f('asfalto scivoloso', {**N, 'surface': .4}); ok('   meno aderenza: pattina più a lungo e va più piano', e['limite'] > s['limite'] and e['v'] < s['v'])

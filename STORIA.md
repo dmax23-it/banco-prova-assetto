@@ -187,3 +187,11 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Crepe: scalino secco, la ruota passa da scarica a quattro volte il peso. Suono nuovo con il suo cursore; vale anche per le buche della seconda pista.
 - Dall'alto 30 gradi sembravano piatti: ombre, lastre e scarpate dipinte sul fondo. Due revisioni visive separate: cordoli spezzati, scarpata sopra la ghiaia e cartello troppo stretto, corretti.
 - La sinistra della seconda S pende verso l'esterno, apposta: lo dice il cartello PENDE FUORI.
+
+## Auto guidabili, fumo e segni neri (16 dicembre 2026)
+- Giudizio di Lorenzo: di serie «sembra di guidare sul ghiaccio», col controller il gas va dosato con parsimonia; troppo fumo e troppi segni, anche in parabolica dove la gomma tiene.
+- Misurato in uscita di curva a 65 km/h: le auto di serie si giravano già col 30% di gas (40 gradi di traverso). Due cause: gomme dietro meno aderenti di quelle davanti, e un controllo trazione che lasciava al motore fino all'82% del grip, quindi poco più di metà per tenere di lato.
+- Ora grip dietro uguale a davanti (1,21), mescola 1,25 (i valori che Lorenzo metteva a mano) e cursore nuovo «Controllo trazione: priorità alla curva». Classica e 240 cavalli: 2–5 gradi anche a gas spalancato. La 400 cavalli scivola ancora, 19–24 gradi contro 48.
+- Le altre gomme sono salite in proporzione; lo stile Simulazione resta alla tenuta di prima. Freni 1,5 g e 74% davanti, se no con più grip non si bloccavano più. «Sovrasterzante» e «Da drift» partono senza priorità alla curva.
+- Fumo: contava anche la deriva normale di una gomma che tiene. Ora conta di lato solo quello che scivola oltre l'angolo di picco. A 250 km/h in parabolica: da 67 kW a zero. Cursore fino a 200 kW.
+- Segni neri: soglia e quantità con cursori propri; di serie cominciano a circa 10 gradi di deriva, lo stridio prima.

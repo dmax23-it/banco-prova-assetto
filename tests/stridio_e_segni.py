@@ -6,7 +6,7 @@ Per ogni manovra: slittamento massimo, volume e altezza dello stridio (motore sp
 import asyncio, numpy as np
 from playwright.async_api import async_playwright
 JS = """([o,i,kmh,sec])=>{ const S=__sim, c=S.car; S.setMode('piazzale'); Object.assign(S.P,{abs:1,tc:0.3},o); S.skids.length=0;
-  Object.assign(c,{x:0,y:0,h:0,vx:kmh/3.6,vy:0,r:0,delta:0}); S.stato.prevW=null; for(const k in S.input) S.input[k]=0; S.AE.engine='none'; const x=[]; let q=0,cu=0,n=0,sl=0;
+  Object.assign(c,{x:0,y:0,h:0,vx:kmh/3.6,vy:0,r:0,delta:0}); S.stato.prevW=null; for(const k in S.input) S.input[k]=0; S.AE.engine='none'; S.AE.scoppiV=0; const x=[]; let q=0,cu=0,n=0,sl=0;
   for(let f=0;f<sec*60;f++){ const t=f/60; for(const k in i) S.input[k]=i[k]*Math.min(1,t/0.25); if(i.hand) S.input.hand=1;
     for(let s=0;s<4;s++) S.step(1/240); S.addSkids(); S.audioFrame(1/60); S.AE.engine='none'; S.AE.roll=S.AE.kerbRate=0; if(Math.hypot(c.vx,c.vy)<4) break;
     sl=Math.max(sl,...S.tel.out.map(w=>w.slit)); if(t>0.4){ q+=S.AE.sl; cu+=S.AE.slCupo; n++; }

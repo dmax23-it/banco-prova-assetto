@@ -17,7 +17,7 @@ async def main():
         def ok(n, v): print(('ok  ' if v else 'NO  ')+n); ko.append(n) if not v else None
         async def f(nome, o, i={'brake': 1}, kmh=100, sec=6):
             r = await pg.evaluate(JS, [o, i, kmh, sec]); print(f"{nome:46} {r['metri']} m  max {r['gmax']:.2f} g  blocco ant {r['ant']} post {r['post']}  ABS {r['abs']} s  traverso {r['beta']:.0f}°  a 1 s di lato {r['y1']} m"); ok('   nessun NaN', not r['nan']); return r
-        for nome, st in [('Arcade', {}), ('Simulazione', {'muF': 1.10, 'muR': 1.10, 'loadSens': .15, 'tSlide': .7, 'tDrop': 12, 'steerFade': 12, 'wtScale': 1, 'spinGuard': 0})]:
+        for nome, st in [('Arcade', {}), ('Simulazione', {'muF': .88, 'muR': .88, 'loadSens': .15, 'tSlide': .7, 'tDrop': 12, 'steerFade': 12, 'wtScale': 1, 'spinGuard': 0})]:
             print('---', nome); D = {**st}
             s = await f('ABS, 1,2 g', D); s2 = await f('ABS, 2 g', {**D, 'brkP': 2}); n = await f('senza ABS, 0,8 g', {**D, 'abs': 0, 'brkP': .8}); m = await f('senza ABS, 1,2 g (di serie)', {**D, 'abs': 0})
             a = await f('senza ABS, 2 g, 80% davanti', {**D, 'abs': 0, 'brkP': 2, 'bias': .8}); d = await f('senza ABS, 1 g, 45% davanti', {**D, 'abs': 0, 'brkP': 1.0, 'bias': .45}, {'brake': 1, 'left': .08})

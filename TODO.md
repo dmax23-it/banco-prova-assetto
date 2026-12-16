@@ -29,6 +29,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 21 | Limitatore e scoppi in rilascio con la voce del motore | Audio | scoppi nati nello scarico di ogni motore al posto di note fisse e ticchettii; cursori per volume, quantità e tagli al secondo | Alta | Fatto (16 dic 2026), da giudicare a orecchio |
 | 22 | Fruscio nel sei cilindri | Audio | rumore di fondo ai regimi intermedi | Alta | Fatto (16 dic 2026), da giudicare a orecchio |
 | 23 | Terza pista: Parabolica | Pista | 24 m di larghezza, 4 km tutti asfalto, dritta di 1 km, scollino, due S, compressione, parabolica a 30 gradi, crepe e buche | Alta | Fatto (16 dic 2026), da giudicare alla guida |
+| 24 | Auto guidabili di serie, fumo e segni neri credibili | Guida | più grip dietro e di mescola, controllo trazione con priorità alla curva; niente fumo né segni finché la gomma tiene, cursori per entrambi | Alta | Fatto (16 dic 2026), da giudicare col controller |
 
 ## Voce 3: perché la mappa delle altezze è rimandata (16 dicembre 2026)
 

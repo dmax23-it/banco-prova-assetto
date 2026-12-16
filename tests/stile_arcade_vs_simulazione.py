@@ -16,7 +16,7 @@ async def main():
               S.step(1/240); const beta=Math.atan2(S.tel.vy,Math.abs(S.tel.vx)); maxb=Math.max(maxb,Math.abs(beta)); if(Math.abs(beta)>1.5||S.tel.vx<0) spun=true;
               if(i>240){latS+=Math.abs(S.tel.ay)/9.81;n++; aF+=Math.abs(S.tel.out[0].alpha); aR+=Math.abs(S.tel.out[2].alpha);} }
             return {maxBetaDeg:(maxb*57.3).toFixed(0), spun, avgLatG:(latS/n).toFixed(2), frontSlip:(aF/n*57.3).toFixed(1), rearSlip:(aR/n*57.3).toFixed(1), endKmh:(Math.hypot(S.car.vx,S.car.vy)*3.6).toFixed(0)}; };
-          for(const scn of ['A','B']) for(const [name,cfg] of [['sim',{muF:1.10,muR:1.10,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,csAssist:0}],['arcade',{csAssist:0.6}],['arcade senza assist',{csAssist:0}]])
+          for(const scn of ['A','B']) for(const [name,cfg] of [['sim',{muF:.88,muR:.88,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,csAssist:0}],['arcade',{csAssist:0.6}],['arcade senza assist',{csAssist:0}]])
             out.push([scn,name,JSON.stringify(run(cfg,scn))]);
           return out;}""")
         for x in r: print(*x)

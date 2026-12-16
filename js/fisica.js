@@ -262,7 +262,11 @@ export function step(dt){
     let fx=FxReq[i];
     if(!front && input.hand) fx=-Math.sign(wx)*Fmax*P.handG;       // ruote posteriori bloccate
     // Controllo trazione: la spinta non supera una quota del grip, così resta margine per curvare
-    if(P.tc>0 && fx*wx>0 && !(!front&&input.hand)){ const lim=Fmax*(1-0.3*P.tc); if(Math.abs(fx)>lim){ fx=Math.sign(fx)*lim; tcOn=true; } }
+    if(P.tc>0 && fx*wx>0 && !(!front&&input.hand)){ let lim=Fmax*(1-0.3*P.tc);
+      /* PRIORITÀ ALLA CURVA: la gomma ha un grip solo, da dividere tra spinta e tenuta di lato (cerchio d'attrito: spinta² + laterale² ≤ grip²).
+         Senza, a gas aperto la spinta se ne prende fino all'82% e di lato ne resta poco più di metà: il retro parte. Con, prima la curva e al motore quello che avanza */
+      if(P.tcCurva>0){ const lat=Math.min(0.97,Math.abs(tyre(alpha,inT))); lim=Math.min(lim,Fmax*(1-P.tcCurva+P.tcCurva*Math.sqrt(1-lat*lat))); }
+      if(Math.abs(fx)>lim){ fx=Math.sign(fx)*lim; tcOn=true; } }
     // ABS: in frenata non lascia superare l'85% del grip, così la ruota non si blocca e resta margine per curvare
     // ABS con priorità alla curva: prima tiene la forza laterale che serve, poi frena con il grip che avanza
     // (cerchio d'attrito: laterale² + frenata² ≤ grip²). Senza curva frena fino al 92% del grip, senza bloccare.
@@ -296,9 +300,11 @@ export function step(dt){
     const x=Math.hypot(Math.abs(alpha)/(Math.max(1,P.tPeak)*D2R*(inT?P.tePk:1)),Fmax>1?pat?1+Math.abs(sc[i])/5:FxReq[i]*fx>0?Math.min(Math.abs(FxReq[i]),Math.abs(fx))/Fmax:0:0);
     const uso=Fmax>1?Math.hypot(fx,fy)/Fmax:0;
     /* CALORE: kilowatt bruciati dalla gomma che striscia = forza × velocità con cui scivola sull'asfalto. Decide quanto fumo esce.
-       bloccata: scivola alla velocità dell'auto · di traverso: la parte di velocità laterale · pattina: quanto il battistrada corre più
-       dell'asfalto. Con l'ABS o il controllo trazione la ruota quasi non scivola: niente fumo, come nella realtà */
-    const bl=!front&&input.hand?1:bloccata[i], scivola=Math.hypot(bl?wx*bl:sc[i],wy);
+       bloccata: scivola alla velocità dell'auto · di traverso: la parte di velocità laterale OLTRE l'angolo di picco · pattina: quanto il battistrada corre più
+       dell'asfalto. Fino al picco la gomma in curva si torce ma l'impronta resta appoggiata: lavora, si scalda, non fuma. Contarla intera faceva
+       fumare la parabolica a 250 km/h con l'auto che teneva (105 kW). Con l'ABS o il controllo trazione la ruota quasi non scivola: niente fumo, come nella realtà */
+    const bl=!front&&input.hand?1:bloccata[i], tutta=Math.max(bl,pat?Math.min(1,Math.abs(sc[i])/2):0), picco=Math.max(1,P.tPeak)*D2R*(inT?P.tePk:1),
+      oltre=Math.max(0,Math.abs(wy)-Math.abs(wx)*Math.tan(picco)), scivola=Math.hypot(bl?wx*bl:sc[i],oltre+(Math.abs(wy)-oltre)*tutta);
     out.push({kW:Math.hypot(fx,fy)*scivola/1000,blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,sc:sc[i],gira:(wx+sc[i])*(1-bl),slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT,sc[i])*Math.min(1,(sp+Math.abs(sc[i]))/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
   }
   // resistenze: rotolamento e aria

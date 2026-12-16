@@ -3,7 +3,7 @@ import { P, DEF, MOT_KEYS } from './parametri.js';
 import { PISTE } from './piste.js';
 import { SERIE } from './campioni.js';
 import { AE, AU, VIB } from './audio.js';
-import { FUMO, showF, showV, showG, showA, showL } from './vista2d.js';
+import { FUMO, SEGNI, showF, showV, showG, showA, showL } from './vista2d.js';
 
 /* =====================================================================
    ASSETTI SALVATI (nel browser, con localStorage) e ultime regolazioni
@@ -20,6 +20,7 @@ export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]
   /* salvati quando c'era solo la potenza: metto il motore di serie con la coppia che dà quei kW (110 kW = 181 N·m) e il cambio di serie */
   if(o&&typeof o.power==='number'&&!('cMax' in r)){ for(const k of MOT_KEYS) r[k]=DEF[k]; r.cMax=Math.round(DEF.cMax*o.power/110); }
   if('cMax' in r) for(const k of ['jMot','jRuo','diffL']) if(!(k in r)) r[k]=DEF[k];       // salvati prima che le ruote avessero una velocità propria
+  if('tc' in r&&!('tcCurva' in r)) r.tcCurva=DEF.tcCurva;       // salvati prima della priorità alla curva: la prendono accesa, il cursore si vede negli aiuti alla guida
   return r;};   // solo chiavi note, tipi giusti
 /* ---- LE MIE AUTO: come gli assetti, ma solo le chiavi dell'auto, in un elenco a parte ---- */
 const KC='banco.auto.v1';
@@ -31,7 +32,7 @@ export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(lis
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
 let lastT=0, lastTimer=0;
 function snapshot(){ return {P:{...P},ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
-  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},fumo:{...FUMO},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
+  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},fumo:{...FUMO},segni:{...SEGNI},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
 export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
 export function loadLast(){
   let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
@@ -46,6 +47,7 @@ export function loadLast(){
   if(Array.isArray(u.sez)) stato.sez=u.sez.filter(x=>typeof x==='string');
   if(typeof u.qual==='string') stato.qualita=u.qual;
   if(u.fumo) for(const k in FUMO) if(k!=='max'&&typeof u.fumo[k]==='number') FUMO[k]=u.fumo[k];
+  if(u.segni) for(const k in SEGNI) if(typeof u.segni[k]==='number') SEGNI[k]=u.segni[k];
   if(u.vibra) for(const k in VIB) if(typeof u.vibra[k]==='number') VIB[k]=u.vibra[k];
   if(u.scoppi) for(const k of ['scoppiV','scoppiQ','limHz','crepeV']) if(typeof u.scoppi[k]==='number') AE[k]=u.scoppi[k];
   if(SERIE.some(s=>s[0]===u.serie)) AU.scelta=u.serie;      // un file aperto a mano non si può ricaricare da soli: si torna alla serie di base

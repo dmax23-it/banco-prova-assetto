@@ -8,7 +8,7 @@ import { lap, laps, fmt, ricalcolaSettori } from './cronometro.js';
 import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
-import { FUMO, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
+import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
 import { init3D, ricostruisci3D } from './vista3d.js';
 import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
 
@@ -198,7 +198,7 @@ const ribassa=r=>{ for(const k of ['travF','travR','bsLF','bsLR']) P[k]*=r; };
 function freniUI(){ const {ant,post}=bloccaggio(), n=x=>x.toFixed(2).replace('.',',')+' g', f=P.brkP, primo=ant<=post?'davanti':'dietro', t=Math.min(ant,post);
   $('brkInfo').textContent=(P.abs?'Con l\'ABS spento: ':'')+(t>f?`i freni arrivano a ${n(f)} e su questo fondo non bastano a bloccare le ruote (servirebbero ${n(t)}).`
     :`si bloccano prima le ruote ${primo}, a circa ${n(t)}${Math.max(ant,post)<=f?`, poi le altre a ${n(Math.max(ant,post))}`:''}. `+(primo==='davanti'?'L\'auto tira dritto ma resta stabile.':'Il retro perde tenuta: rischio testacoda.'))+' Stima in rettilineo.'; }
-export function syncUI(){
+export function syncUI(){ segniUI();
   computeProfile(); freniUI(); $('s_awdF').closest('.row').hidden=P.drive!=='awd';
   $('s_absL').closest('.row').classList.toggle('spenta',P.abs!==1); $('s_absHz').closest('.row').classList.toggle('spenta',!P.abs);   // attenuati quando non hanno effetto
   document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
@@ -256,6 +256,9 @@ $('ventoS').addEventListener('input',e=>{AU.vento=+e.target.value; ventoUI(); sa
 $('ventoS').addEventListener('change',e=>e.target.blur());
 export function scoppiUI(){ document.querySelectorAll('[data-sc]').forEach(e=>{ const k=e.dataset.sc, v=AE[k]; e.value=v; $('scO_'+k).textContent=k==='limHz'?String(v):v?Math.round(v*100)+' %':k!=='scoppiQ'?'muti':'nessuno'; }); }
 document.querySelectorAll('[data-sc]').forEach(e=>{ e.addEventListener('input',()=>{ AE[e.dataset.sc]=+e.value; scoppiUI(); }); e.addEventListener('change',()=>e.blur()); });
+/* segni neri: la soglia è in "strisciamento" (0-1, lo stesso numero dello stridio); accanto c'è a che angolo della gomma corrisponde in curva */
+export function segniUI(){ for(const k in SEGNI){ $('segni_'+k).value=SEGNI[k]; const v=SEGNI[k]; $('segniO_'+k).textContent=k==='q'?(v?Math.round(v*100)+' %':'spenti'):Math.round(v*100)+' % · in curva a '+(P.tPeak*(0.55+v/0.85*2.95)).toFixed(0)+'°'; } }
+document.querySelectorAll('[data-segni]').forEach(e=>{ e.addEventListener('input',()=>{ SEGNI[e.dataset.segni]=+e.value; segniUI(); }); e.addEventListener('change',()=>e.blur()); });
 export function fumoUI(){ document.querySelectorAll('[data-fumo]').forEach(e=>{ const k=e.dataset.fumo, v=FUMO[k]; e.value=v; $('fumoO_'+k).textContent=k==='q'?(v?Math.round(v*100)+' %':'spento'):k==='vita'?v.toFixed(1).replace('.',',')+' s':v+' kW'; }); }
 document.querySelectorAll('[data-fumo]').forEach(e=>{ e.addEventListener('input',()=>{ FUMO[e.dataset.fumo]=+e.value; fumoUI(); }); e.addEventListener('change',()=>e.blur()); });
 $('audVol').addEventListener('change',e=>e.target.blur());

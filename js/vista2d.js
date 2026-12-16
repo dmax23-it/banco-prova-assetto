@@ -386,6 +386,9 @@ export function tracciaSegni(c,da,rgb){
   fasce.forEach((p,f)=>{ if(!p) return; const s=(f%20+0.5)/20; c.strokeStyle=`rgba(${rgb},${neroSegno(s).toFixed(3)})`; c.lineWidth=0.17+0.09*s; c.stroke(p); });
   c.lineCap='round';
 }
+/* da quanto strisciamento la gomma lascia il nero, e quanto. Sotto la soglia stride ma non segna: al limite di aderenza una gomma canta, la riga nera la fa quando scivola davvero */
+export const SEGNI={q:1, soglia:0.25};
+const segno=s=>Math.min(1,SEGNI.q*Math.max(0,s-SEGNI.soglia)/(1-SEGNI.soglia));
 const sfuma=[0,0,0,0];                                // quanto sta segnando ogni ruota, smussato lungo la strada
 export function addSkids(){
   const t=tel; if(!t.out) return;
@@ -395,10 +398,10 @@ export function addSkids(){
   if(stato.prevW && Math.hypot(car.vx,car.vy)>2){
     const d=now.map((w,i)=>Math.hypot(w[0]-stato.prevW[i][0],w[1]-stato.prevW[i][1]));
     if(Math.max(...d)<0.4) return;                     // tratti di almeno 40 cm: meno roba da ridisegnare, stesso risultato
-    t.out.forEach((o,i)=>{ const era=sfuma[i], vero=o.slit*Math.min(1,o.Fz/(P.mass*g*0.12))*(o.terr>1?0.6:1);      // ruota scarica o fuori dall'asfalto: segno più leggero
+    t.out.forEach((o,i)=>{ const era=sfuma[i], vero=segno(o.slit)*Math.min(1,o.Fz/(P.mass*g*0.12))*(o.terr>1?0.6:1);      // ruota scarica o fuori dall'asfalto: segno più leggero
       if(d[i]>=3){ sfuma[i]=0; return; }               // auto riposizionata: nessun tratto
       const s=sfuma[i]=era+(vero-era)*(1-Math.exp(-d[i]/1.2));   // il nero sale e scende in ~1 m: niente trattini isolati né attacchi a gradino
-      if(Math.max(s,era)>0.05) skids.push([stato.prevW[i][0],stato.prevW[i][1],now[i][0],now[i][1],s,i,era]); });
+      if(Math.max(s,era)>0.03) skids.push([stato.prevW[i][0],stato.prevW[i][1],now[i][0],now[i][1],s,i,era]); });
     if(skids.length>8000){ skids.splice(0,1000); stato.skVia+=1000; }
   }
   if(!stato.prevW) sfuma.fill(0);                    // auto appena riposizionata: gomme pulite

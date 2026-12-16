@@ -117,7 +117,7 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
 4. **Gomme.** Curva personalizzata (`tyre()`): sale a quarto di seno fino al picco (`tPeak` gradi di deriva),
    poi cala esponenzialmente fino a `tSlide` con larghezza `tDrop`. Sensibilità al carico, cerchio d'attrito,
    superfici diverse.
-5. **Aiuti.** ESC (frena una ruota), TC, ABS (spento / classico / priorità curva), controsterzo assistito,
+5. **Aiuti.** ESC (frena una ruota), TC (`tcCurva` = priorità alla curva: al motore solo il grip che avanza dopo la tenuta di lato), ABS (spento / classico / priorità curva), controsterzo assistito,
    rete anti-testacoda, sterzo che si riduce con la velocità.
 6. **Forze esterne.** Aria, rotolamento, gravità lungo la pendenza, barriere.
 7. **Integrazione** di velocità, imbardata, rollio, beccheggio, scuotimento.
@@ -146,26 +146,27 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 |---|---|---|
 | `confronto_esatto.py <cartella vecchia>` | la fisica è **identica al bit** a un'altra versione? 3 auto × 2 stili × 4 percorsi, più cursori, tasti e `__freeze`. Casualità ripetibile solo dentro `step()` | per le riscritture: `IDENTICHE AL BIT` |
 | `dipendenze.py` | import all'indietro tra i moduli, presenza di `__sim` e `__freeze` | nessuno |
-| `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 37,0–38,0 s validi (36,6 prima che le ruote avessero una velocità propria; nell'ultima curva il pilota è al limite e mezzo secondo va e viene per un nulla); salto a 82 km/h: 0,70 s, 0,46 m, atterraggio 2,7 m/s; carico max 4,0 g; nessun NaN |
+| `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 32–33 s validi (37–38 fino al 16 dicembre 2026, prima che le gomme di serie tenessero di più); salto a 82 km/h: 0,70 s, 0,46 m, atterraggio 2,7 m/s; carico max 4,0 g; nessun NaN |
 | `traiettoria_ideale.py [fattore]` | giri seguendo la traiettoria a velocità `VPROF × fattore` | 1,0 → 36,0 s, giri validi |
 | `salto_per_velocita.py` | salto a velocità fisse 50–170 km/h: volo, altezza, atterraggio, picco g | morbido fino a ~100 km/h, duro a 120, durissimo a 140 |
 | `salto_forme_a_confronto.py '<json>'` | prova forme alternative del salto (`JMP`) senza toccare il codice | |
 | `pianale_e_tamponi.py` | tempo sul tampone, sul pianale, dove, energia persa, a 25/15/10 cm | 25 cm: pianale mai; 10 cm: pianale al salto, 11 botte sui tamponi |
 | `auto_giri_e_stridio.py` | giri delle 3 auto + distribuzione del volume dello stridio (la formula dello stridio dentro al test è quella vecchia: per quella attuale usare `stridio_e_segni.py`) | giri delle 3 auto |
-| `stridio_e_segni.py` | stridio e nero dei segni crescono con lo slittamento | `A POSTO`; nero 0,2 in curva dolce → 0,67 inchiodata con ABS → 0,93 senza |
+| `stridio_e_segni.py` | stridio e nero dei segni crescono con lo slittamento | `A POSTO`; i segni cominciano dopo lo stridio: nero 0 in curva al 45% di sterzo, 0,2 al 70%, ~0,6 inchiodando, 0,75 col freno a mano |
 | `limitatore.py` | col gas aperto in volo i giri vanno al limitatore | `A POSTO`, 13 colpi al secondo |
 | `linea_staccata.py` | la linea compare solo prima delle staccate | `A POSTO`, 3 volte a giro, visibile il 47–49% del tempo |
 | `marcia_consigliata.py` | la marcia consigliata compare con la linea, i lampi accelerano fino alla curva, il cambio ci arriva | `A POSTO`; pause da ~0,45 a ~0,17 s |
-| `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 7,5 s (7,0 col controllo trazione al 30% o spento), massima 186 km/h |
+| `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 6,4 s, massima 186 km/h |
 | `officina.py` | officina del suono: 150 motori a caso senza esplosioni, giunzione dei campioni, WAV, pagina, nessun file del gioco; fa le foto e un WAV per suono pronto | `A POSTO` |
 | `campioni.py` | motore a campioni: note giuste anche a metà tra due campioni, volume senza buchi salendo di giri, clic, limitatore, file sbagliati, pannello. Salva `campioni_*.wav` da ascoltare | `A POSTO`; volume entro 2 dB dal previsto, 0 clic |
 | `scoppi.py` | scoppi al limitatore e in rilascio per ogni motore: corpo (non ticchettii), volume, irregolarità. Salva `scoppi_*.wav` da ascoltare | `A POSTO`; centro 190–350 Hz |
 | `pattinata.py` | ruote motrici con velocità propria: giri, limitatore, ritorno della presa, volano, differenziale, freno a mano | `A POSTO`; senza controllo trazione: ruote a +32 km/h sull'asfalto, presa a 43 km/h |
 | `screenshot_cambio.py` | foto di Motore e Cambio, PC e telefono | per il controllo visivo |
-| `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 40,8 m, ruote bloccate 44,5 m (frena anche il motore) |
+| `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 33 m, ruote bloccate 35 m (frena anche il motore) |
 | `fumo.py` | fumo solo quando la gomma striscia davvero (non con ABS o TC), poi sparisce; foto 3D e 2D, fotogrammi al secondo | `A POSTO`; col massimo di fumo resta a 60 |
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
+| `screenshot_gomme.py [prefisso]` | foto di parabolica a 250 km/h, freno a mano, ruote bloccate e cursori di fumo e segni | in parabolica niente fumo né segni, negli altri due sì |
 | `tamponi.py` | forza dei tamponi, effetto di corsa, lunghezza, rigidezza, assetti vecchi | `A POSTO` |
 | `telefono.py [indirizzo]` | 4 misure di telefono, orizzontale e verticale (Chrome, non Safari) | `A POSTO` |
 | `screenshot_segni_e_linea.py` | foto di segni a terra, linea e pannello | da guardare |
