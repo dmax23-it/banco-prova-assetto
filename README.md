@@ -2,7 +2,7 @@
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
-e 21 moduli JavaScript in `js/`.
+e 22 moduli JavaScript in `js/`.
 
 - **Per giocare, anche dal telefono:** https://dmax23-it.github.io/banco-prova-assetto/ (GitHub Pages: si aggiorna a ogni push su `main`)
 - Versione vecchia (artifact, non aggiornata): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
@@ -59,7 +59,8 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `campioni.js` | `SERIE` (i suoni a campioni offerti dal gioco), `leggiSerie`: apre il WAV dell'officina, lo controlla e calcola forza e somiglianza dei pezzi |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, cerchi, luci di stop. `costruisciAuto()`; il cielo finto che si riflette su vernice e vetri |
-| `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto, riflessi dell'auto) e `luceUI3D`, che la porta nella scena |
+| `suolo.js` | grana, macchie e striscia gommata della vista 3D: rumore moltiplicato sul colore dalla scheda video, niente immagini più grandi. `vestiSuolo()` |
+| `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto, riflessi dell'auto, suolo) e `luceUI3D`, che la porta nella scena |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
@@ -170,6 +171,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |
+| `screenshot_suolo.py` | il suolo da vicino, in frenata, sui dossi, coi cursori a zero e al massimo, più il pannello | per il controllo visivo |
 | `screenshot_luce.py [prefisso]` | foto della vista 3D in sei situazioni e tempo per disegnare un fotogramma (processore + scheda video), PC e formato telefono | Mac M2 circa 2,0–2,5 ms, formato telefono 0,46–0,65 ms, su 16,7 disponibili |
 | `screenshot_gomme.py [prefisso]` | foto di parabolica a 250 km/h, freno a mano, ruote bloccate e cursori di fumo e segni | in parabolica niente fumo né segni, negli altri due sì |
 | `camber_convergenza.py` | tenuta, frenata, resistenza e equilibrio con 23 regolazioni di camber e convergenza | `A POSTO`; di serie −2% di tenuta rispetto a ruote che non sentono il camber |

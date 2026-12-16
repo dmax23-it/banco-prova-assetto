@@ -218,3 +218,10 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Riflessi: un cielo finto fotografato una volta sola. Il primo tentativo aveva anche il sole: su facce piatte riempiva di colpo tutta la faccia e sembrava un adesivo bianco. Tolto.
 - Revisione visiva separata: muso e coda della gialla si confondevano, fari invisibili sul telefono, stop persi nel rosso, sterzo coperto. Corretti con fari e stop che risalgono sul piano, fascia nera sulla coda, parafanghi davanti più stretti.
 - Cursore nuovo in Vista: Riflessi dell'auto.
+
+## Suolo: grana, macchie e striscia gommata (16 dicembre 2026)
+- Terzo dei cinque passi della grafica. L'immagine della pista ha pochi pixel per metro e da vicino sembrava plastica. Invece di ingrandirla, la scheda video ci moltiplica sopra una piccola immagine di rumore ripetuta a due misure.
+- Striscia gommata: scura sulla traiettoria ideale, di più in curva e nei 50 m prima. Solo figura: il grip non cambia. Però suggerisce dove passare, quindi è anche un piccolo aiuto.
+- Prima versione bocciata dal revisore: una fascia sfumata con grumi, sembrava un'ombra. Ora ogni punto del terreno sa quanto è di lato e a che metro del giro è, e il rumore si stira lungo la marcia: striature, con due binari più scuri dove passano le ruote.
+- Trappola: il grigio chiaro dei dossi veniva scambiato per erba e diventava rosa. L'erba ora si riconosce anche da quanto è satura.
+- Tre cursori nuovi in Vista. A zero il suolo è quello di prima.

@@ -7,6 +7,7 @@ import { lap } from './cronometro.js';
 import { car, tel, skids, input } from './fisica.js';
 import { speedState, linea } from './assistenza.js';
 import { costruisciAuto } from './carrozzeria.js';
+import { SUOLO, vestiSuolo } from './suolo.js';
 import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno} from './vista2d.js';
 
 /* =====================================================================
@@ -25,8 +26,9 @@ function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2
    - contrasto: quanta luce arriva dal sole e quanta dal cielo. Il totale resta uguale: più sole = ombre più scure e volumi più leggibili
    - calore: sole giallo e ombre azzurre. All'ombra arriva solo la luce del cielo, per questo nella realtà le ombre sono fredde
    - contatto: macchie scure sfumate sotto auto, alberi e gomme. Dove due cose si toccano la luce non entra: senza, gli oggetti sembrano galleggiare
-   - riflessi: quanto vernice, vetri e cerchi dell'auto rispecchiano il cielo (carrozzeria.js). A 0 l'auto è opaca */
-export const LUCE={luminosita:1.06, contrasto:0.72, calore:0.3, contatto:0.5, riflessi:0.5};
+   - riflessi: quanto vernice, vetri e cerchi dell'auto rispecchiano il cielo (carrozzeria.js). A 0 l'auto è opaca
+   - grana, macchie, gommata: il suolo (suolo.js). Granelli fini, chiazze larghe, e la striscia scura di gomma sulla traiettoria */
+export const LUCE={luminosita:1.06, contrasto:0.72, calore:0.3, contatto:0.5, riflessi:0.5, grana:0.5, macchie:0.5, gommata:0.5};
 /* CURVA DEI TONI. Lo schermo arriva a 1, la luce al sole anche a 1,5: senza curva i chiari si tagliano e diventano macchie piatte. Fino a 0,7 non tocco nulla,
    sopra comprimo in modo morbido, in parte un colore primario alla volta (da solo fa virare la sabbia al verde) e in parte tutti insieme (da solo fa virare il giallo all'arancio). Le curve già pronte di Three.js qui andavano male: Neutral chiudeva gli scuri
    (asfalto quasi nero), ACES sbiadiva il giallo dell'auto */
@@ -38,6 +40,7 @@ export function luceUI3D(){
   G3.sun.intensity=tot*LUCE.contrasto; G3.sun.color.set(0xffffff).lerp(new T.Color(0xffd9a0),k);
   G3.cielo.intensity=tot*(1-LUCE.contrasto); G3.cielo.color.set(0xeaf3ff).lerp(new T.Color(0xa8ccff),k);
   for(const m of G3.contatti){ m.material.opacity=LUCE.contatto*m.userData.forza; m.visible=LUCE.contatto>0; }
+  for(const k of ['grana','macchie','gommata']) SUOLO[k].value=LUCE[k];
   for(const m of G3.carM.riflettono) m.envMapIntensity=2*LUCE.riflessi*m.userData.riflesso;
 }
 export function init3D(){                  // una volta sola: accende la scheda video, poi monta la scena
@@ -207,7 +210,8 @@ function montaScena(R){
     x.fillStyle='#2b2d31'; x.fillRect(0,0,128,128); speck(x,1500,128,['#26282c','#313338','#2e3035'],1);
     x.strokeStyle='rgba(255,255,255,.10)'; x.lineWidth=2; x.strokeRect(0,0,128,128);
     const gt=new T.CanvasTexture(c); gt.colorSpace=T.SRGBColorSpace; gt.wrapS=gt.wrapT=T.RepeatWrapping; gt.repeat.set(120,120); gt.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
-    const pg=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshLambertMaterial({map:gt})); pg.rotation.x=-Math.PI/2; pg.position.y=-0.01; pg.receiveShadow=true; plaza.add(pg);
+    const pg=new T.Mesh(new T.PlaneGeometry(600,600),new T.MeshLambertMaterial({map:gt})); pg.rotation.x=-Math.PI/2; pg.position.y=-0.01; pg.receiveShadow=true; plaza.add(pg); pg.userData.senzaGomma=true;
+    const suoli=[pg]; ground.traverse(o=>{ if(o.isMesh) suoli.push(o); }); vestiSuolo(suoli);
     const ring=new T.Mesh(new T.RingGeometry(19.8,20.2,96),new T.MeshBasicMaterial({color:LC(0xdddddd)})); ring.rotation.x=-Math.PI/2; ring.position.set(0,0.01,-40); plaza.add(ring);
     const coneG=new T.ConeGeometry(0.35,0.75,12), coneM=new T.MeshLambertMaterial({color:LC(0xff7a1a)});
     for(const [x0,y0] of cones){ const cn=new T.Mesh(coneG,coneM); cn.position.set(x0,0.375,-y0); cn.castShadow=true; plaza.add(cn); } }
