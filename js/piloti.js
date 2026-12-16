@@ -1,8 +1,9 @@
 import { stato } from './stato.js';
 import { P } from './parametri.js';
-import { N, CL, TAN, CURV, RL, HALF, inTerra } from './pista.js';
+import { N, CL, TAN, CURV, RCURV, RL, HALF, inTerra } from './pista.js';
 import { car, input, idxDi } from './fisica.js';
 import { profiloPer } from './assistenza.js';
+import { marciaPer, giriA, spintaA } from './motore.js';
 
 /* =====================================================================
    PILOTI: chi guida le altre auto
@@ -32,7 +33,7 @@ export const PILOTI=[
   ch('Vera','la completa',              '#ff6fae','#16171a',.88,.70,.70,.80,.85,.80),
 ];
 export const DI_SERIE=PILOTI.map(p=>({...p}));
-export const MOSSE={linea:'Traiettoria',scia:'Stare in scia',interno:'Attacco interno',esterno:'Attacco esterno',difesa:'Chiudere la porta',cedere:'Lasciare spazio'};
+export const MOSSE={linea:'Traiettoria',scia:'Stare in scia',interno:'Attacco interno',esterno:'Attacco esterno',incrocio:'Incrocio',difesa:'Chiudere la porta',cedere:'Lasciare spazio'};
 
 const serra=(x,a,b)=>Math.max(a,Math.min(b,x)), giro=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const distanza=(da,a)=>((a-da)%N+1.5*N)%N-N/2;      // metri di pista da "da" ad "a": positivo = davanti
@@ -49,15 +50,21 @@ export function profiliAuto(){      // da chiamare con l'auto montata (conAuto):
   preparaPista(); const chiave=JSON.stringify(P); let f=fatti.find(q=>q.chiave===chiave); if(f) return f;
   f={chiave,linea:profiloPer(),corsie:[]}; const W=margine();
   for(let c=0;c<CORSIE;c++){ const L=-W+2*W*c/(CORSIE-1), K=new Float64Array(N), D=new Float64Array(N); for(let i=0;i<N;i++){ const q=Math.max(.25,1-CURV[i]*L); K[i]=CURV[i]/q; D[i]=q; } f.corsie.push(profiloPer(K,D)); }
+  /* quanto accelera quest'auto a 0, 2, 4… m/s: spinta del motore nella marcia giusta (al massimo quello che tengono due ruote) meno rotolamento e aria */
+  f.lat=.85*(P.muF+P.muR)/2*P.tGrip*P.surface*9.81;
+  f.acc=Array.from({length:56},(_,k)=>{ const v=2*k, m=marciaPer(v); return (Math.min(spintaA(giriA(v,m),m),P.mass*4.5)-14*v-.42*v*v)/P.mass; });
   fatti.push(f); if(fatti.length>16) fatti.shift(); return f; }
 function limite(prof,i,lat){ i=(i%N+N)%N; const v=prof.linea[i], d=Math.abs(lat-LATO[i]), w=Math.min(1,d/2.5); if(w<.05) return v;
   const W=margine(), x=serra((lat+W)/(2*W),0,1)*(CORSIE-1), a=Math.min(CORSIE-2,x|0), c=prof.corsie[a][i]+(prof.corsie[a+1][i]-prof.corsie[a][i])*(x-a); return v*(1-w)+Math.min(c,v*1.02)*w; }
+
+/* quanta spinta resta in curva: la gomma che già tiene l'auto di lato ne ha meno per spingerla avanti */
+function resta(prof,i,lat,v){ const w=Math.min(1,Math.abs(lat-LATO[i])/2.5), k=RCURV[i]*(1-w)+CURV[i]/Math.max(.25,1-CURV[i]*lat)*w, u=v*v*k/prof.lat; return Math.sqrt(Math.max(.04,1-u*u)); }
 
 let seme=12345; const caso=()=>{ seme=seme*16807%2147483647; return seme/2147483647; };      // casuale ma ripetibile: la stessa gara si può rifare uguale
 export const semina=s=>{ seme=1+Math.abs(Math.round(s))%2147483646; };
 
 /* la testa di un pilota: cosa ha in mente adesso */
-export const nuovaTesta=ca=>({ca,mossa:'linea',da:-9,punti:{},m:0,L:0,lato:0,mira:0,T:caso()*.1,errore:1,curva:-1,onda:caso()*6,vic:[],chiusa:-1,libera:0,frenato:false,coda:0,prof:null});
+export const nuovaTesta=ca=>({ca,mossa:'linea',da:-9,punti:{},m:0,L:0,lato:0,mira:0,T:caso()*.1,errore:1,curva:-1,onda:caso()*6,vic:[],chiusa:-1,stima:{},croce:null,rit:0,ferme:-99,libera:0,frenato:false,coda:0,prof:null});
 
 /* 1) GUARDA. Ogni auto tiene una memoria di dov'era negli ultimi istanti: il pilota vede gli altri com'erano "ritardo" secondi fa e li porta avanti a occhio
    con la velocità che avevano. Se qualcuno frena di colpo, se ne accorge solo dopo i suoi riflessi */
@@ -65,11 +72,29 @@ const MEM=32;
 export function ricorda(A,t){ const q=dove(A), c=A.car, tg=TAN[q.i], o={t,s:q.s,lat:q.lat,v:c.vx*tg[0]+c.vy*tg[1],vl:-c.vx*tg[1]+c.vy*tg[0]}; const M=A.mem||(A.mem=[]); M.push(o); if(M.length>MEM) M.shift(); A.ora=o; A.ora.i=q.i; }
 function guarda(A,auto,t){ const T=A.testa, rit=.35-.27*T.ca.riflessi, io=A.ora; T.vic.length=0;
   for(const B of auto){ if(B===A||!B.mem||!B.mem.length) continue; let o=B.mem[0]; for(const q of B.mem) if(q.t<=t-rit) o=q; else break;
-    const e=Math.min(.5,t-o.t), ds=distanza(io.s,o.s+o.v*e); if(Math.abs(ds)<90) T.vic.push({B,ds,lat:o.lat+o.vl*e*.5,v:o.v,lun:(A.S.av+A.S.die+B.S.av+B.S.die)/2,lar:A.S.lar+B.S.lar}); } }
+    const e=Math.min(.5,t-o.t), ds=distanza(io.s,o.s+o.v*e); if(Math.abs(ds)<90) T.vic.push({B,ds,vl:o.vl,fila:Math.abs(o.lat-io.lat-LATO[((io.i+Math.round(distanza(io.s,o.s)))%N+N)%N]+LATO[io.i]),lat:o.lat+o.vl*e*.5,v:o.v,lun:(A.S.av+A.S.die+B.S.av+B.S.die)/2,lar:A.S.lar+B.S.lar}); } }
 
 /* la prossima curva in cui si dovrà frenare: fra quanti metri è il punto più lento, da che parte gira, a che velocità si fa */
 function prossimaCurva(prof,i,sp){ let k=0; while(k<320&&prof.linea[(i+k)%N]>=sp*.93) k+=4; if(k>=320) return null; while(k<420&&prof.linea[(i+k+4)%N]<prof.linea[(i+k)%N]) k+=4;
   const j=(i+k)%N; let g=0; for(let q=-12;q<=12;q+=3) g+=CURV[(j+q+N)%N]; return {d:k,j,verso:Math.sign(g)||1,v:prof.linea[j]}; }
+
+/* IMMAGINA. Prima di buttarsi, un pilota si fa il film dei prossimi secondi: se mi sposto da quella parte, dove siamo tutti e due fra quattro secondi?
+   Io e lui seguiamo il limite della corsia in cui siamo e acceleriamo quanto l'auto permette; se gli sono dietro e non di fianco, devo alzare il piede.
+   lato: +1 o -1 = passo a sinistra o a destra, 0 = resto in coda. Restituisce i metri di vantaggio alla fine (negativo = ancora dietro) */
+const FILM=28, FOTO=.15;
+function immagina(T,io,o,lato,sep,k){
+  const W=margine(), pr=T.prof, acc=v=>pr.acc[Math.min(55,Math.max(0,v)>>1)], su=T.stima[o.B.nome]||.97; let urto=0, s=0, v=io.v, l=io.lat, S=o.ds, V=o.v, L=o.lat, scarto=o.lat-LATO[((io.i+Math.round(o.ds))%N+N)%N]; const fermo=o.v<T.ferme;      // chi è quasi fermo resta lì: non devo immaginare che riparta
+  for(let n=0;n<FILM;n++){ const i=(io.i+Math.round(s))%N, j=((io.i+Math.round(S))%N+N)%N, gap=S-s-o.lun; scarto*=.93;
+    let lui=fermo?o.lat:serra(LATO[j]+scarto,-W,W), io1=lato?lui+lato*sep:LATO[i];
+    if(lato&&gap<-o.lun*.3){ if(Math.abs(io1)>W){ io1=lato*W; lui=io1-lato*sep; } } else io1=serra(io1,-W,W);      // se gli sono già di fianco deve lasciarmi il posto, se no il posto finisce
+    const q=serra(.14*v,.8,4)*FOTO, Q=serra(.14*V,.8,4)*FOTO; l+=serra(io1-l,-q,q); L+=serra(lui-L,-Q,Q);
+    v=Math.min(v+acc(v)*resta(pr,i,l,v)*FOTO,Math.max(v-9*FOTO,limite(pr,i,l)*k)); if(!fermo) V=Math.min(V+acc(V)*resta(pr,j,L,V)*FOTO,Math.max(V-9*FOTO,limite(pr,j,L)*su)); if(gap>-o.lun*.3&&Math.abs(l-L)<o.lar+.05) v=Math.min(v,V+Math.max(-1,gap-1)*1.2);
+    if(lato&&gap<.5&&gap>-o.lun&&Math.abs(l-L)<o.lar) urto=1;      // in quel punto mi chiuderebbe addosso
+    s+=v*FOTO/Math.max(.4,1-CURV[i]*l); S+=V*FOTO/Math.max(.4,1-CURV[j]*L); }
+  return s-S-urto*o.lun*.4; }
+
+/* INCROCIO: la stessa traiettoria fatta TARDI metri dopo. Si entra più larghi, si tocca la corda più avanti e si esce più dritti, all'interno di chi sta ancora allargando */
+const TARDI=11;
 
 /* 2) DECIDE. Punti da 0 a 100 circa. Ogni riga dice perché una mossa piace di più o di meno */
 function decidi(A,t,gara){
@@ -81,25 +106,33 @@ function decidi(A,t,gara){
   const chiude=dav?Math.max(io.v-dav.v,T.frenato?Math.min(5,T.libera-dav.v):-9):0; T.coda=T.frenato?Math.min(6,T.coda+.1):Math.max(0,T.coda-.04); const fame=T.coda/6*(10+22*ca.aggressivita);
   const vicino=dav&&dav.ds<9+sp*.55+Math.max(0,chiude-6)*1.6;      // in mezzo secondo gli sarei addosso
   T.corsia={};
+  /* quanto va forte lui in curva? Me ne faccio un'idea guardandolo, quando è vicino al limite della sua corsia */
+  if(dav&&dav.ds<60){ const q=dav.v/limite(T.prof,io.i+Math.round(dav.ds),dav.lat), e=T.stima[dav.B.nome]||.97; if(q>.88) T.stima[dav.B.nome]=e+.06*(serra(q,.8,1.05)-e); }
   if(vicino){
     const sullaMia=Math.abs(dav.lat-LATO[io.i])<dav.lar+.6; if(sullaMia) p.linea-=30+3*serra(chiude,0,6);
     p.scia=42+14*(1-ca.aggressivita)-2.5*serra(chiude,0,8);
-    /* ATTACCO: serve posto di fianco, serve essere più veloci (o staccare più tardi), e l'interno della prossima curva vale più dell'esterno */
-    const posto=dav.lar+.75, sep=posto+.35*(1-ca.aggressivita)+serra(.09*(chiude-5),0,1.1), dopo=cu?serra(1-cu.d/160,0,1):0, int=cu?cu.verso:(dav.lat>0?-1:1);
+    /* ATTACCO: serve posto di fianco, e deve riuscire: decide il film dei prossimi quattro secondi. Così si attacca dove c'è la staccata o l'uscita buona, non ovunque: un tentativo fallito costa 1-2 secondi */
+    const posto=dav.lar+.75, sep=posto+.35*(1-ca.aggressivita)+serra(.09*(chiude-5),0,1.1), int=cu?cu.verso:(dav.lat>0?-1:1);
     /* dove sarà fra poco, non dov'è: chi sta davanti seguirà più o meno la traiettoria, e quella attraversa tutta la pista */
     const qui=Math.round(io.i+dav.ds), futuro=serra(dav.lat+(LATO[((qui+Math.round(dav.v*.6))%N+N)%N]-LATO[(qui%N+N)%N])*.7,-W,W), attacco=T.mossa==='interno'||T.mossa==='esterno';
     for(const [nome,lato] of [['interno',int],['esterno',-int]]){ const L=futuro+lato*sep, fuori=Math.abs(L)-W; if(fuori>0.5) continue;      // non c'è posto
-      let q=26+34*ca.aggressivita+fame+4.5*serra(chiude,-3,7)+(nome==='interno'?6+12*dopo:-4-16*dopo)-14*Math.max(0,fuori);
-      if(cu&&dav.ds>dav.lun+1){ const tempo=(dav.ds+1)/Math.max(.5,chiude+1.5*ca.aggressivita+1), manca=cu.d/Math.max(8,sp); if(tempo>manca+1.2) q-=(26-12*ca.aggressivita); }      // la curva arriva prima che io sia di fianco
-      if(inTerra(io.i)) q-=8; if(gara.t<6) q-=10;                                    // terra e primi metri: prudenza
+      const esito=serra(immagina(T,io,dav,lato,sep,Math.min(1.03,(.86+.17*ca.velocita)*gara.bravura*(1+.05*ca.aggressivita)))/dav.lun,-2,1);      // in lunghezze d'auto: 1 = passato, 0 = affiancati, -1 = in coda
+      let q=12+32*ca.aggressivita+fame*.6+22*esito+(dav.v<T.ferme?30:0)-14*Math.max(0,fuori);      // quasi fermo: non è un avversario da battere, è un ostacolo da aggirare, e lo aggirano tutti
+      if(inTerra(io.i)) q-=8; if(gara.t<6) q+=34;                                    // terra: prudenza. Al via il film non vale (sono tutti fermi): ci si infila dove c'è un buco
       for(const o of T.vic) if(o!==dav&&Math.abs(o.lat-L)<o.lar+.3&&o.ds>-o.lun-2&&o.ds<dav.ds+12) q-=40;      // lì c'è già un altro
       if(attacco) q+=lato===T.lato?(t-T.da<1.5?22:12):-12;      // cominciato da una parte, si finisce da quella parte: "interno" ed "esterno" si scambiano a ogni curva, il lato no
       p[nome]=q; T.corsia[nome]=serra(L,-W,W); } }
+  /* INCROCIO: lui si è buttato all'interno, o ci arriva troppo forte: girerà stretto, uscirà piano e largo. Io resto largo, freno un filo prima, taglio dietro di lui
+     e accelero mentre lui sta ancora girando. Una volta scelto si porta in fondo, fin oltre la curva. Serve mano ferma: conta la precisione */
+  const cr=T.mossa==='incrocio'&&T.croce||(cu&&{j:cu.j,verso:cu.verso});
+  if(cr&&dav&&dav.v>T.ferme&&dav.ds<dav.lun+12){ const manca=distanza(io.i,cr.j), dentro=(dav.lat-LATO[((io.i+Math.round(dav.ds))%N+N)%N])*cr.verso, lungo=dav.v/limite(T.prof,io.i+Math.round(dav.ds),dav.lat)-1, va=T.mossa==='incrocio';
+    if(va?manca>-40:manca>15&&manca<80&&(dentro>1.2||lungo>.05)){ p.incrocio=(va?62:34)+14*ca.aggressivita+14*ca.precisione+fame*.5+5*serra(dentro,0,3); if(!va) T.croce=cr; } }
   /* DIFESA: qualcuno arriva da dietro e fra poco si frena. Mi sposto verso l'interno prima di lui, una volta sola per curva: zigzagare non è difendersi */
   if(die&&cu&&-die.ds<die.lun+14&&-die.ds>die.lun&&die.v>io.v-1.5&&cu.d<190&&cu.d>25&&(T.chiusa!==cu.j||T.mossa==='difesa')){ p.difesa=22+50*ca.difesa+3*serra(die.v-io.v,-2,5); T.corsia.difesa=cu.verso*W*(.35+.4*ca.difesa); }
   /* LASCIARE SPAZIO: ho uno di fianco. Non gli chiudo addosso, resto nella mia metà */
-  const fianco=T.vic.find(o=>Math.abs(o.ds)<o.lun+.8); T.fianco=fianco;
-  if(fianco&&T.mossa!=='interno'&&T.mossa!=='esterno'){ p.cedere=72; const lato=Math.sign(io.lat-fianco.lat)||1; T.corsia.cedere=serra(fianco.lat+lato*Math.max(fianco.lar+.9,Math.abs(io.lat-fianco.lat)),-W,W); }
+  /* di fianco vuol dire sovrapposti. Chi ce l'ho davanti a un palmo non è di fianco: prima anche lì ci si scansava, a metà tornante, e si perdeva mezzo secondo a giro */
+  const fianco=T.vic.find(o=>o.ds>0?o.ds<o.lun:-o.ds<o.lun+.8&&(-o.ds<o.lun||Math.abs(o.lat-io.lat)>o.lar*.8)); T.fianco=fianco;
+  if(fianco&&T.mossa!=='interno'&&T.mossa!=='esterno'&&T.mossa!=='incrocio'){ p.cedere=72; const lato=Math.sign(io.lat-fianco.lat)||1; T.corsia.cedere=serra(fianco.lat+lato*Math.max(fianco.lar+.9,Math.abs(io.lat-fianco.lat)),-W,W); }
   /* chi ha cominciato una mossa la porta avanti: senza questo premio cambierebbe idea dieci volte al secondo */
   const dura=t-T.da; if(p[T.mossa]!=null&&T.mossa!=='interno'&&T.mossa!=='esterno') p[T.mossa]+=dura<1.5?22:8;
   for(const k in p) p[k]+=(caso()-.5)*6*(1-ca.precisione);
@@ -111,19 +144,24 @@ function decidi(A,t,gara){
   if(T.errore>1&&distanza(T.curva,io.i)>6) T.errore=1;      // passata la curva, l'errore è finito
 }
 
+/* quanto saremo scostati di lato fra un attimo: se lui mi sta tagliando la strada conta come se mi fosse già davanti */
+const incrocia=(d,va)=>d*(d+va)<0?0:Math.min(Math.abs(d),Math.abs(d+va));
+
 /* 3) GUIDA. Va chiamata con l'auto montata: scrive in input, come farebbe la tua tastiera */
 export function guida(A,auto,t,dt,gara){
   const T=A.testa, ca=T.ca, io=A.ora, W=margine(), sp=Math.hypot(car.vx,car.vy), c=car;
+  T.ferme=gara.t>6?5:-99;      // sotto questa velocità un'auto è un ostacolo. Al via no: lì sono tutti fermi e stanno per partire
   guarda(A,auto,t); if((T.T-=dt)<=0){ T.T+=.1; decidi(A,t,gara); }
   /* dalla mossa alla corsia. m = quanto seguo la mia corsia (1) invece della traiettoria (0). Ci si sposta di lato con calma: più in fretta le gomme non tengono */
   const L=T.corsia&&T.corsia[T.mossa], fuori=L!=null?1:0, passo=serra(.14*sp,.8,4)*dt;
   if(fuori){ if(T.m===0) T.L=io.lat; T.L+=serra(L-T.L,-passo,passo); T.m=Math.min(1,T.m+dt*2); } else T.m=Math.max(0,T.m-dt*(T.mossa==='scia'?1.2:.7));
   const avanti=6+sp*.6, j=(io.i+Math.round(avanti))%N;
-  T.onda+=dt*.55; let mira=LATO[j]*(1-T.m)+T.L*T.m+Math.sin(T.onda)*.7*(1-ca.precisione);
+  T.onda+=dt*.55; T.rit=serra((T.mossa==='incrocio'?TARDI:0)-T.rit,-8*dt,14*dt)+T.rit; let mira=LATO[(j-Math.round(T.rit)+N)%N]*(1-T.m)+T.L*T.m+Math.sin(T.onda)*.7*(1-ca.precisione);
   /* in curva si finisce sempre un po' più larghi della corsia scelta: chi guida se ne accorge e corregge */
   mira+=T.m*serra((LATO[io.i]*(1-T.m)+T.L*T.m-io.lat)*.7,-2.5,2.5);
   /* chi ho di fianco è un muro: qualunque cosa abbia deciso, non gli vado addosso */
-  let stringe=0; for(const o of T.vic){ if(o.ds>o.lun+1.2+Math.max(0,io.v-o.v)*.5||o.ds<-o.lun-1) continue; const lato=io.lat>=o.lat?1:-1, posto=o.lar+.35+.35*(1-ca.aggressivita), lim=o.lat+lato*posto;
+  /* se ci stiamo avvicinando di lato mi scosto prima: la mano ci mette mezzo secondo a spostare l'auto */
+  let stringe=0; for(const o of T.vic){ if(o.ds>o.lun+.1+Math.max(0,io.v-o.v)*.8||o.ds<-o.lun-1) continue; const lato=io.lat>=o.lat?1:-1, posto=o.lar+.5+.35*(1-ca.aggressivita)+serra((o.vl-io.vl)*lato*.7,0,2.2), lim=o.lat+lato*posto;
     if(Math.abs(io.lat-o.lat)<o.lar*.55&&o.ds>0) continue;      // ce l'ho davanti, non di fianco: lì si frena
     if((mira-lim)*lato<0){ mira=lim; } stringe=Math.max(stringe,(Math.abs(mira)-W-.5)); }
   mira=serra(mira,-W-.6,W+.6); T.mira=mira;
@@ -131,11 +169,12 @@ export function guida(A,auto,t,dt,gara){
   const st=serra((err+beta)/(.55/(1+sp/P.steerFade)),-1,1);
   /* velocità giusta qui, per questa corsia. Il carattere "velocità" la porta dall'86% al 103% del limite calcolato (il calcolo è prudente: misurato in prova, il giro migliore esce a +3%); la bravura generale la sposta per tutti */
   const attacca=T.mossa==='interno'||T.mossa==='esterno';
-  let vt=limite(T.prof,io.i+3,io.lat)*(.86+.17*ca.velocita)*gara.bravura*T.errore*(attacca?1+.05*ca.aggressivita:1);
+  let vt=limite(T.prof,io.i+3,io.lat)*(.86+.17*ca.velocita)*gara.bravura*T.errore*(attacca?1+.05*ca.aggressivita:T.mossa==='incrocio'&&T.croce&&distanza(io.i,T.croce.j)>0?.96:1);
   if(stringe>0) vt*=1-Math.min(.3,stringe*.25);
-  /* non tamponare: se ho qualcuno davanti nella mia corsia arrivo al massimo alla sua velocità, più quanto posso recuperare nei metri che restano */
-  T.libera=vt; T.frenato=false; for(const o of T.vic){ const libero=o.ds-o.lun; if(o.ds<=0||libero>60||Math.abs(o.lat-io.lat)>o.lar+(T.mossa==='interno'||T.mossa==='esterno'?.05:.25)) continue;
-    const tiene=.9+1.6*(1-ca.aggressivita), v=libero<tiene?o.v-1.5*(tiene-libero):Math.sqrt(o.v*Math.abs(o.v)+2*(inTerra(io.i)?3.2:5.5)*(libero-tiene)); if(v<vt){ vt=Math.max(o.v<3&&L!=null&&Math.abs(L-o.lat)>o.lar?2.5:0,v); T.frenato=true; } }      // davanti a un'auto ferma non ci si ferma in coda: la si aggira a passo d'uomo
+  /* non tamponare: se ho qualcuno davanti nella mia corsia arrivo al massimo alla sua velocità, più quanto posso recuperare nei metri che restano: chi è aggressivo arriva più sotto, e da lì parte l'attacco.
+     Se invece siamo già sovrapposti e scostati non freno: alzare il piede lì vuol dire regalare il sorpasso */
+  T.libera=vt; T.frenato=false; for(const o of T.vic){ const libero=o.ds-o.lun; if(o.ds<=0||libero<-.8&&Math.abs(o.lat-io.lat)>o.lar*.8||libero>60||Math.min(incrocia(o.lat-io.lat,libero>0?(o.vl-io.vl)*.5:0),attacca||libero<0||o.v<T.ferme?99:o.fila)>o.lar+(attacca?.05:.25)) continue;
+    const tiene=.9+1.6*(1-ca.aggressivita), v=libero<tiene?o.v-1.5*(tiene-libero):o.v<T.ferme?Math.sqrt(o.v*Math.abs(o.v)+2*(inTerra(io.i)?3.2:5.5)*(libero-tiene)):o.v+Math.sqrt(2*(inTerra(io.i)?.6:1)*(.4+ca.aggressivita)*(libero-tiene)); if(v<vt){ vt=Math.max(o.v<3&&L!=null&&Math.abs(L-o.lat)>o.lar?2.5:0,v); T.frenato=true; } }      // davanti a un'auto ferma non ci si ferma in coda: la si aggira a passo d'uomo
   const dv=vt-sp; input.left=Math.max(0,st); input.right=Math.max(0,-st); input.hand=0;
   input.gas=dv>0?Math.min(Math.abs(beta)>.12?.25:1,dv*.5):0; input.brake=dv<-.5&&sp>1.5?Math.min(1,-dv*.4):0;
   if(Math.abs(err)>1.3&&sp>4){ input.gas=0; input.brake=.6; }      // girato: prima si ferma, poi riparte

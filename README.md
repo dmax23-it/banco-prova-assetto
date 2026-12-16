@@ -201,10 +201,11 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
 | `node tests/urti.mjs` | fisica degli urti: 110 mila urti casuali, quantità di moto, rotazione, energia mai creata | `A POSTO` |
 | `gara_simulata.py [gare] [pista] [giri] [uguali\|miste]` | gare intere senza grafica: finiscono tutti? NaN? sorpassi, urti, errori | `A POSTO`, circa 80 volte il tempo reale |
-| `gara_casi.py` | auto ferma in traiettoria, auto lenta davanti, il più veloce che parte ultimo (medie su 6 gare: una gara sola è quasi rumore) | lento passato da tutti in circa 26 s (Originale) e 34 s (Dossi) |
+| `gara_casi.py [gare]` | auto ferma in traiettoria, auto lenta davanti, il più veloce che parte ultimo e il «duello» contro uno più lento di 1 s a giro (medie su 6 gare o quante ne chiedi: una sola è quasi rumore) | lento passato da tutti in circa 26 s (Originale) e 34 s (Dossi) |
 | `gara_caratteri.py [gare] [pista]` | i caratteri si vedono? arrivo medio, attacchi, difese, errori per pilota | Nina la più veloce, Olga e Bruno difendono, Iris 0 errori, Tito ultimo |
 | `gara_dal_vivo.py` | la gara nel gioco acceso: G, semaforo, R, cambio pista, pausa, memoria, fluidità | `A POSTO`, 60 fps |
-| `screenshot_gara.py` | foto di griglia, gruppo, 2D, plastico, risultato, pannello, telefono | per il controllo visivo |
+| `audio_rivali.py [pista] [secondi]` | motori degli avversari: lato giusto, Doppler vero, clic, picchi, volume rispetto al tuo, costo; salva `gara_audio.wav` da ascoltare | `A POSTO` |
+| `screenshot_gara.py` | foto di griglia su tre piste, gruppo, 2D, plastico, risultato, pannello, telefono; stampa le sovrapposizioni dei riquadri sul telefono | per il controllo visivo |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 | `telefono_fluido.py` | schermo da iPhone Pro Max, processore rallentato (es. `16`): immagini al secondo e dove va il tempo | a 16×: 60 al secondo (prima dell'audio a parte 37) |
 | `sezioni_e_schermo.py` | sezioni del pannello, schermo intero, pulsante e tasto F | A POSTO |
@@ -300,6 +301,7 @@ di sicurezza.
 ## Gara: come funziona
 - **Stessa fisica per tutti.** `fisica.js` lavora su un'auto alla volta: `conAuto(A, fn)` mette sul banco l'auto A (stato, comandi, assetto, motore), esegue, e rimette la precedente. Nessun avversario riceve grip, potenza o elastici.
 - **Un passo di gara** (1/240 s): ogni auto fa il suo `step`, poi si cercano gli urti a coppie, poi la classifica.
-- **Il pilota** guarda (con 0,08–0,35 s di ritardo), dà un punteggio a ogni mossa (traiettoria, scia, attacco interno, attacco esterno, chiudere la porta, lasciare spazio) e fa la più alta. Il carattere cambia i punteggi. Si legge dal vivo in «Cosa sta pensando».
+- **Il pilota** guarda (con 0,08–0,35 s di ritardo), dà un punteggio a ogni mossa (traiettoria, scia, attacco interno, attacco esterno, incrocio, chiudere la porta, lasciare spazio) e fa la più alta. Prima di attaccare immagina i prossimi 4 secondi e si butta se il film dice che riesce. Il carattere cambia i punteggi. Si legge dal vivo in «Cosa sta pensando».
 - **Velocità giusta:** il profilo di `assistenza.js` calcolato sulla traiettoria e su cinque corsie parallele, con l'assetto di quell'auto.
+- **Motori degli avversari:** i tre più vicini, letti da campioni leggeri (`snd/rivali_*.wav`, rifatti con `strumenti/crea_serie_rivali.py`) su un filo audio stereo a parte (`creaRivali` in `sintesi.js`). `rivaliVicini` in `audio.js` decide forza, lato e Doppler.
 - **Giri di gara:** non entrano nei Tempi e non diventano fantasma (la scia aiuta).

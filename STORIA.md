@@ -257,4 +257,25 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Trappola 2: «interno» ed «esterno» si scambiano a ogni curva. Chi attaccava cambiava lato a metà sorpasso. Ora chi comincia da una parte finisce da quella parte.
 - Trappola 3: gli errori di staccata li facevano vincere, perché il limite calcolato è prudente di circa il 3%. L'ha smascherato il test dei caratteri: Nina, la più veloce, arrivava quarta.
 - Trappola 4: una gara sola è quasi rumore. Lo stesso codice dava 35 o 64 secondi. Si misura su medie.
-- Non c'è ancora: suono dei motori avversari, danni, finte e incroci di traiettoria, messa a punto automatica dei caratteri.
+- Non c'è ancora: danni, messa a punto automatica dei caratteri.
+
+## Motori degli avversari (16 dicembre 2026)
+- Si sentono i tre più vicini: più forti quando si avvicinano, dal lato dello schermo in cui li vedi, e col tono che cala quando ti passano (Doppler, calcolato con la velocità vera del suono). Due cursori in Audio: volume ed effetto Doppler.
+- Il motore fisico calcolato per ogni auto sarebbe costato troppo: usano campioni ridotti (metà numeri al secondo, metà gradini di giri), 0,9 MB a timbro, scaricati solo alla prima gara. Due timbri, quattro e sei cilindri, e ogni pilota è appena più alto o più basso.
+- Trappola nel test: misurare il Doppler cercando «la nota» inganna, perché il programma aggancia un'armonica per l'altra. Si fanno scorrere i due spettri interi finché combaciano.
+
+## Rifiniture della gara (16 dicembre 2026)
+- Piazzole di partenza dipinte (staffa e numero) in 3D e in 2D: una sola funzione, `piazzola()` in `gara.js`, decide dove si parte e dove si dipinge. Posizioni di partenza identiche al bit a prima.
+- Nomi sopra le auto anche nel 2D, che si spostano se coprirebbero un'altra auto. In 3D salgono quando l'auto punta in su o in giù sullo schermo, se no coprono il muso.
+- Sul telefono la classifica ridotta mostra chi ti precede e chi ti segue col distacco; al semaforo e al traguardo la telemetria sparisce, perché finiva sotto gli altri riquadri. «Rifai la gara» in evidenza, e una riga di spiegazione per ogni tratto dei piloti.
+- In gara il pannello dei tempi mostra il tuo miglior giro di quella gara (che non entra nei Tempi).
+- Costo: un ordine di disegno in più in 3D, meno di 0,1 ms in 2D.
+- Scartato: spostare la telecamera in verticale per vedere l'auto davanti. Quando è entro 1 secondo è coperta solo il 2-3% del tempo, e si cambierebbe anche la guida normale: basta lo zoom.
+
+## Sorpassi, seconda versione (16 dicembre 2026)
+- Nel duello contro uno più lento di circa 1 secondo a giro si passava nel 6-8% dei casi, ora nel 44-76% secondo la pista. In gruppo l'asso che parte ultimo non guadagna posizioni in modo misurabile: da solo non è più veloce di Nina.
+- Gli attacchi si decidono con un «film» dei prossimi 4 secondi. Nuova mossa: l'incrocio, cioè la stessa traiettoria fatta 11 m più tardi, per uscire all'interno di chi ha chiuso la porta.
+- Trappola 5: «di fianco» comprendeva chi era attaccato alla coda. Chi inseguiva si scansava a metà tornante e perdeva circa 0,6 s a giro. Ora di fianco vuol dire sovrapposti.
+- Trappola 6: chi era già affiancato all'interno frenava per non tamponare, e regalava il sorpasso.
+- Trappola 7: il film immaginava che un'auto ferma ripartisse, e le rimesse erano salite da 0,4 a 4-5. Sotto i 5 m/s un'auto è un ostacolo, ma non al via, dove sono tutte ferme.
+- Finta provata e tolta: chi difende si sposta comunque, quindi ingannarlo non cambia nulla (15 sorpassi su 30 contro 16).

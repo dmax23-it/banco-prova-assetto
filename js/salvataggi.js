@@ -37,7 +37,7 @@ export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(lis
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
 let lastT=0, lastTimer=0;
 function snapshot(){ return {P:{...P},ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
-  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},gara:{...GARA},urto:{...URTO},piloti:Object.fromEntries(PILOTI.map(p=>[p.nome,Object.fromEntries(Object.keys(TRATTI).map(k=>[k,p[k]]))])),fumo:{...FUMO},segni:{...SEGNI},luce:{...LUCE},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
+  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,rivali:AU.rivali,doppler:AU.doppler,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},gara:{...GARA},urto:{...URTO},piloti:Object.fromEntries(PILOTI.map(p=>[p.nome,Object.fromEntries(Object.keys(TRATTI).map(k=>[k,p[k]]))])),fumo:{...FUMO},segni:{...SEGNI},luce:{...LUCE},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
 export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
 export function loadLast(){
   let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
@@ -48,6 +48,7 @@ export function loadLast(){
   for(const [el,k] of [[showF,'showF'],[showV,'showV'],[showG,'showG'],[showA,'showA'],[showL,'showL'],[$('showM'),'showM']]) if(typeof u[k]==='boolean') el.checked=u[k];
   if(typeof u.vol==='number'){ AU.vol=u.vol; $('audVol').value=u.vol; }
   if(typeof u.vento==='number') AU.vento=u.vento;
+  for(const k of ['rivali','doppler']) if(typeof u[k]==='number') AU[k]=u[k];
   if(typeof u.vib==='boolean') $('vib').checked=u.vib; if(typeof u.vibF==='number') VIB.forza=u.vibF;
   if(Array.isArray(u.sez)) stato.sez=u.sez.filter(x=>typeof x==='string');
   if(typeof u.qual==='string') stato.qualita=u.qual;

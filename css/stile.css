@@ -225,9 +225,16 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
 #pilS button{display:flex;align-items:center;justify-content:center;gap:7px} #pilS i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 #testa>div{display:grid;grid-template-columns:8.6em 1fr 2em;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-height:24px;font-variant-numeric:tabular-nums} #testa>div.no{opacity:.45}
 #testa u{height:8px;border-radius:4px;background:#3a3d43;overflow:hidden} #testa u i{display:block;height:100%;background:#7d8088} #testa em{font-style:normal;text-align:right} #testa .on{color:var(--ink);font-weight:600} #testa .on u i{background:var(--acc)} #testa p{margin-top:8px;min-height:5em}
-@media (max-width:600px),(max-height:500px){#garaH{width:auto;min-width:96px;padding:6px 9px} #garaH ul{display:none} #garaH>div{margin:0} #garaH>div b{font-size:28px} #garaH>div span{margin-left:10px;font-size:16px} #semaforo i{width:30px;height:30px}}
+@media (max-width:600px),(max-height:500px){#garaH{width:auto;min-width:96px;padding:6px 9px;font-size:12px} #garaH li:not(.vic){display:none} #garaH li{gap:5px;padding:1px 0} #garaH li i{height:11px} #garaH>div{margin-bottom:3px} #garaH>div b{font-size:28px} #garaH>div span{margin-left:10px;font-size:16px} #semaforo i{width:30px;height:30px}}
 @media (max-height:500px){#garaF{padding:10px 16px} #garaF>b{font-size:26px} #garaF li{font-size:13px;padding:1px 0} #garaF .seg{margin-top:6px}}
 #garaP h3 span{color:var(--acc)}
-.garaFine #msg{display:none} @media (max-width:600px),(max-height:500px){.garaFine #giri{display:none}}
+.garaFine #msg{display:none} @media (max-width:600px),(max-height:500px){.garaFine :is(#giri,#barra){display:none}}
 @media (max-height:500px){#garaH{right:34px}}
 #versione{font:600 13px/1 Inter,sans-serif;background:#ffd23f;color:#111;border-radius:5px;padding:4px 7px;vertical-align:middle;white-space:nowrap}
+/* telefono in verticale: accanto alla × della minimappa, non sotto, così anche con i distacchi non scende più in basso della telemetria */
+@media (max-width:600px){#garaH{right:40px;width:104px;padding:5px 7px 4px} #garaH>div b{font-size:25px} #garaH>div small{font-size:15px} #garaH>div span{margin-left:auto;font-size:14px}}
+/* telefono: al semaforo e al traguardo la telemetria non serve e starebbe sotto gli altri riquadri. Il semaforo prende il suo posto, in alto a sinistra, dove non copre né auto né classifica */
+@media (max-width:600px),(max-height:500px){:is(.garaLuci,.garaFine) #tel{display:none} .garaFine #mapBox .chiudi{display:none}
+  #semaforo{left:10px;top:10px;transform:none;padding:10px 14px;gap:8px} #semaforo i{width:26px;height:26px}}
+#garaF .seg .on{flex-basis:100%;min-height:46px;font-size:16px} @media (max-height:500px){#garaF .seg .on{flex-basis:auto;min-height:40px}}
+#garaP .row .why{grid-column:1/-1;margin:-2px 0 4px;line-height:1.35}

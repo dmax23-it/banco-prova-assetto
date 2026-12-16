@@ -4,7 +4,7 @@ import { PISTA, inTerra, pathTerra, QUOTA, INCL, HALF, KERBW, GRASSW, CL, N, TAN
 import { JMP, HmR, HbR, Hm, crepaS } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
 import { car, tel, skids, EV, angoloRuota, TUA, conAuto } from './fisica.js';
-import { gara, inGara } from './gara.js';
+import { gara, GARA, inGara } from './gara.js';
 import { speedState, linea } from './assistenza.js';
 
 /* =====================================================================
@@ -34,7 +34,7 @@ export function layoutView(){
   const portrait=stato.H>stato.W*1.2;
   /* tasti touch: in verticale occupano tutta la fascia in basso; in orizzontale solo i due angoli, e in mezzo la pista si vede */
   const tasti=!pad?[]:portrait?[{l:0,t:pad.t+8,r:stato.W,b:stato.H}]:[...padEl.children].map(rel);
-  const gh=document.getElementById('garaH'); gh.style.top=(bw?bw*0.8+(stato.W<=600?46:20):10)+'px';      // la classifica sta sotto la minimappa
+  const gh=document.getElementById('garaH'); gh.style.top=(bw?bw*0.8+(stato.W<=600?14:20):10)+'px';      // la classifica sta sotto la minimappa
   stato.HUD=[tel].concat(mm?[mm]:[]).concat(tasti); if(!gh.hidden) stato.HUD.push(rel(gh));
   const gEl=document.getElementById('giri'), gr=gEl.classList.contains('off')?null:rel(gEl); if(gr) stato.HUD.push(gr);
   stato.freeT=portrait?Math.max(tel.b,mm?mm.b:0)+6:0; stato.freeB=portrait?Math.min(pad?pad.t+8:stato.H,gr?gr.t-4:stato.H):stato.H;
@@ -208,6 +208,13 @@ function segnaRilievi(c){
       macchia(0.70,-0.12,0.14,'#191a1d'); macchia(0.34,0.30,-0.34,'rgba(150,140,122,.45)'); }              // fondo in ombra verso la luce, riflesso dal lato opposto
   }
 }
+/* PIAZZOLE DI PARTENZA. Lo stesso disegno serve al 2D e all'immagine che il 3D stende sul terreno. Metri, visti dall'auto: x avanti, y a sinistra, zero sulla riga davanti.
+   Il numero è girato di quarti di giro finché sullo schermo, che ha sempre il nord in alto, si legge dritto */
+export const PIAZZ={dietro:2.6,avanti:2.9,lato:2.1,stacco:.35};      // ingombro del disegno, e quanto la riga sta davanti al muso
+export function dipingiPiazzola(c,n,h){
+  c.fillStyle='#f4f1ea'; c.fillRect(-.2,-1.95,.2,3.9); for(const y of [-1.95,1.75]) c.fillRect(-2.4,y,2.4,.2);
+  c.save(); c.translate(1.5,0); c.rotate(-Math.round(h/(Math.PI/2))*Math.PI/2); c.scale(.02,-.02); c.font='700 112px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(n,0,6); c.restore(); }
+const piazzole2D=(c,zona)=>gara.piazzole.forEach((q,k)=>{ if(!vicino([q.x,q.y],zona)) return; const d=q.av+PIAZZ.stacco; c.save(); c.translate(q.x+Math.cos(q.h)*d,q.y+Math.sin(q.h)*d); c.rotate(q.h); dipingiPiazzola(c,k+1,q.h); c.restore(); });
 export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null){   // zona = [x, y, raggio] da dipingere, se non è quello che vede la telecamera
   setT(c); c.lineJoin='round'; c.lineCap='round';
   const zn=zona||[cam.x,cam.y,Math.hypot(stato.W,stato.H)/stato.ppm+HALF+30]; if(INCL) scarpate(c,zn);
@@ -231,6 +238,7 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null){   // zona
       const q=(i,y)=>[CL[i][0]-TAN[i][1]*y, CL[i][1]+TAN[i][0]*y];
       const A=q(i0,y0),B=q(i0,y1),C=q(i1,y1+0.6),D=q(i1,y0+0.6);
       c.fillStyle=k%2?'#1a1a1a':'#ffd23f'; c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.lineTo(...C); c.lineTo(...D); c.fill(); } }
+  if(dyn) piazzole2D(c,zn);
   if(dyn) drawShade(c);
   if(dyn) drawSpeedLine();
   // traguardo a scacchi
@@ -356,7 +364,23 @@ export function draw(){
   if(showV.checked){
     const sx=csx, sy=csy; arrow(sx,sy,sx+car.vx*u*0.25,sy-car.vy*u*0.25,'rgba(255,255,255,.8)');
   }
+  if(inGara()&&GARA.nomi) nomi2D();
   if(stato.mode==='pista') drawMinimap();
+}
+/* targhetta col nome, centrata in (x,y): la stessa per il 3D e per il 2D. s = scala, 1 = scritta da 40 pixel */
+export function targhetta(c,A,x,y,s=1){ c.save(); c.translate(x,y); c.scale(s,s); c.font='700 40px "Barlow Condensed",sans-serif'; c.textAlign='left'; c.textBaseline='middle'; const w=c.measureText(A.nome).width+46;
+  c.fillStyle='rgba(14,15,17,.82)'; c.beginPath(); c.roundRect(-w/2,-24,w,48,12); c.fill(); c.fillStyle=A.col; c.fillRect(-w/2+10,-14,10,28); c.fillStyle='#fff'; c.fillText(A.nome,-w/2+30,2); c.restore(); return w*s; }
+export const scalaNomi=()=>(stato.W<600?84:104)/256;      // sul telefono un po' più piccola
+/* NOMI NEL 2D. Di norma la targhetta sta sopra l'auto. Se lì c'è un'altra auto o un altro nome prova sotto, a destra, a sinistra; poi resta dov'è finché il posto è libero, se no salterebbe di continuo */
+function nomi2D(){
+  const s=scalaNomi(), u=stato.ppm, alto=24*s, pieni=gara.auto.filter(A=>A.S).map(A=>{ const [x,y]=toS(A.car.x,A.car.y), c=Math.abs(Math.cos(A.car.h)), q=Math.abs(Math.sin(A.car.h)), m=(A.S.av+A.S.die)/2; return {A,x,y,w:(m*c+A.S.lar*q)*u+2,h:(m*q+A.S.lar*c)*u+2}; });
+  if(gara.fase==='luci') for(const q of gara.piazzole){ const d=q.av+PIAZZ.stacco+1.5, [x,y]=toS(q.x+Math.cos(q.h)*d,q.y+Math.sin(q.h)*d); pieni.push({x,y,w:u,h:u}); }      // in griglia si deve leggere anche il numero dipinto
+  ctx.save(); ctx.font='700 40px "Barlow Condensed",sans-serif';
+  for(const B of pieni.slice()){ if(!B.A||B.A===TUA||B.x<-60||B.y<-60||B.x>stato.W+60||B.y>stato.H+60) continue; const w=(ctx.measureText(B.A.nome).width+46)*s/2;
+    const posti=[[0,-B.h-alto-3],[0,B.h+alto+3],[B.w+w+3,0],[-B.w-w-3,0]], libero=k=>{ const x=B.x+posti[k][0], y=B.y+posti[k][1]; return !pieni.some(O=>O!==B&&Math.abs(O.x-x)<O.w+w&&Math.abs(O.y-y)<O.h+alto); };
+    let k=B.A.lato2D||0; if(!libero(k)){ k=[0,1,2,3].find(libero)??k; B.A.lato2D=k; }
+    const x=B.x+posti[k][0], y=B.y+posti[k][1]; targhetta(ctx,B.A,x,y,s); pieni.push({x,y,w,h:alto}); }
+  ctx.restore();
 }
 
 const mapW=()=>[0,0.68,1,1.55][stato.mapSize]*Math.min(170,stato.W*(stato.W<600?0.27:0.34));   // nascosta, piccola, media, grande

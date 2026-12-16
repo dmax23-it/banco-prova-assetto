@@ -16,7 +16,7 @@ export function leggiSerie(buf){
     if(t==='data') dati=new Int16Array(buf.slice(q,q+(n&~1)));
     p=q+n+(n&1); }
   if(!info||!dati) throw new Error('manca l\'elenco dei pezzi. Serve il file di «Scarica la serie», non un campione singolo');
-  if(sr!==48000||bit!==16||can!==1||info.versione!==1||!Array.isArray(info.pezzi)) throw new Error('formato non riconosciuto');
+  if((sr!==48000&&sr!==24000)||bit!==16||can!==1||info.versione!==1||!Array.isArray(info.pezzi)) throw new Error('formato non riconosciuto');
   const metti=gas=>info.pezzi.filter(p=>p.gas===gas).sort((a,b)=>a.giri-b.giri), su=metti(1), giu=metti(0);
   if(su.length<2||su.length!==giu.length||info.pezzi.some(p=>!(p.giri>0&&p.cicli>0&&p.n>0&&p.da>=0&&p.da+p.n<=dati.length))) throw new Error('l\'elenco dei pezzi è sbagliato');
   const sc=(info.scoppi||[]).filter(p=>p.n>2&&p.da>=0&&p.da+p.n<=dati.length);          // le serie del 16 dicembre 2026 mattina non li hanno: il gioco usa quelli del modello fisico

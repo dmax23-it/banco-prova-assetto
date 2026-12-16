@@ -68,7 +68,7 @@ function makeEngineModel(sr, opt){
    Così un botto si sente perché è davvero più forte del motore, senza abbassare il motore quando arriva
    e senza tagliare le creste (un suono tagliato perde proprio l'attacco, cioè la parte che fa "botta"). */
 export const MIX={ fis:0.16, syn:0.21, rec:0.26, camp:0.13, stridio:0.07, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085, scoppi:0.30, crepe:0.68,
-  fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
+  rivali:0.15, fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
 /* FONDOCORSA: la gomma del tampone. Corpo basso e breve + "toc" medio, che cresce col livello: un colpo forte non è solo
    più alto di volume, è anche più secco e brillante. Il toc serve anche alle casse piccole, che sotto i 150 Hz sono mute. */
 function voceTampone(t,L,nz){ const k=(L-1)/4;
@@ -237,10 +237,33 @@ export function creaSintesi(sr){
   return calcola;
 }
 
+/* MOTORI DEGLI AVVERSARI. Non il modello fisico (uno per auto costerebbe troppo) ma la voce a campioni, che legge numeri già pronti.
+   Esce in stereo: ogni auto ha forza a sinistra e a destra, e un filtro che toglie gli acuti a chi è lontano (l'aria li mangia per primi).
+   auto = [{id, tipo, giri, gas, sx, dx, aria}]; giri comprende già l'effetto Doppler. Chi sparisce dall'elenco sfuma, non si interrompe */
+export function creaRivali(sr){
+  const serie=[], voci=new Map(); let N=0;
+  const f=(sx,dx,auto)=>{ const n=sx.length; sx.fill(0); dx.fill(0); if(!serie.length) return; N++;
+    for(const a of auto){ let v=voci.get(a.id); const S=serie[a.tipo%serie.length];
+      if(!v){ if(a.sx+a.dx<0.0005) continue; voci.set(a.id,v={suona:voceCampioni(S,sr),giri:a.giri,gas:a.gas,sx:0,dx:0,aria:a.aria,l1:0,l2:0}); for(let q=((a.id*7919)%97)*40;q>0;q--) v.suona(3000,1); }      // ognuno parte da un punto diverso del ciclo: se no due motori uguali suonano come uno solo
+      v.a=a; v.N=N; }
+    for(const [id,v] of voci){ const a=v.a, viva=v.N===N, vs=viva?a.sx:0, vd=viva?a.dx:0; if(vs+vd+v.sx+v.dx<0.0004){ if(!viva) voci.delete(id); continue; }
+      for(let i=0;i<n;i++){ v.giri+=(a.giri-v.giri)*0.0015; v.gas+=(a.gas-v.gas)*0.003; v.sx+=(vs-v.sx)*0.0006; v.dx+=(vd-v.dx)*0.0006; v.aria+=(a.aria-v.aria)*0.0006;      // tutto scivola in 10-40 millesimi: niente scalini
+        const x=v.suona(v.giri,v.gas); v.l1+=v.aria*(x-v.l1); v.l2+=v.aria*(v.l1-v.l2); sx[i]+=v.l2*v.sx*MIX.rivali; dx[i]+=v.l2*v.dx*MIX.rivali; } }
+    for(let i=0;i<n;i++){ sx[i]=morbido(sx[i]); dx[i]=morbido(dx[i]); } };
+  f.serie=S=>{ serie.length=0; serie.push(...S); }; f.voci=voci;
+  return f;
+}
+/* sei auto appiccicate in griglia sommerebbero sei motori: oltre 0,2 il totale si arrotonda e non passa mai 0,35, così resta spazio per il tuo motore e per i colpi */
+const morbido=x=>{ const a=Math.abs(x); return a<=0.2?x:Math.sign(x)*(0.2+0.15*Math.tanh((a-0.2)/0.15)); };
+
 /* ---- lato filo dell'audio: registerProcessor esiste solo lì. La pagina manda i valori a ogni fotogramma, gli eventi si sommano finché non suonano */
 if(typeof registerProcessor==='function') registerProcessor('motore',class extends AudioWorkletProcessor{
   constructor(){ super(); this.calcola=creaSintesi(sampleRate); this.v=null;
     this.port.onmessage=e=>{ if(e.data.serie){ this.calcola.serie(e.data.serie); return; }   // la serie di campioni arriva una volta sola, non a ogni fotogramma
       const n=e.data, v=this.v; if(v){ n.wall=Math.max(n.wall,v.wall); n.bump=Math.max(n.bump,v.bump); n.hit=Math.max(n.hit,v.hit); n.crepa=Math.max(n.crepa,v.crepa); } this.v=n; }; }
   process(_,uscite){ if(this.v) this.calcola(uscite[0][0],this.v); return true; }
+});
+if(typeof registerProcessor==='function') registerProcessor('rivali',class extends AudioWorkletProcessor{
+  constructor(){ super(); this.calcola=creaRivali(sampleRate); this.auto=[]; this.port.onmessage=e=>{ if(e.data.serie) this.calcola.serie(e.data.serie); else this.auto=e.data; }; }
+  process(_,uscite){ const [s,d]=uscite[0]; this.calcola(s,d||s,this.auto); return true; }
 });

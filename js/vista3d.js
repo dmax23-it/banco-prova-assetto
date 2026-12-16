@@ -10,7 +10,7 @@ import { speedState, linea } from './assistenza.js';
 import { costruisciAuto } from './carrozzeria.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
 import { aZone, piantaBosco } from './alberi.js';
-import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno} from './vista2d.js';
+import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
 
 /* =====================================================================
    VISTA 3D (Three.js)
@@ -240,7 +240,7 @@ function montaScena(R){
     let sotto=null; if(!ghost){ sotto=new T.Mesh(piano,macchia()); sotto.scale.set(A.len+1.1,1,C.wid+1.5); sotto.position.set(A.ox,0.1,0); sotto.renderOrder=3; sotto.userData.forza=1.5; A.mats.push(sotto.material); tilt.add(sotto); }
     return {...A,g,tilt,sotto,roll:0};
   }
-  G3.buildCar=buildCar; G3.rivali=[]; G3.garaN=-1;      // avversari: li monta rivali3D() quando serve
+  G3.buildCar=buildCar; G3.rivali=[]; G3.griglia=null; G3.garaN=-1;      // avversari: li monta rivali3D() quando serve
   const carM=buildCar(CAR(),false), ghostM=buildCar(CAR(),true);
   S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
@@ -287,20 +287,32 @@ function aggiungiSegni(G){
 }
 /* AVVERSARI. Stessa carrozzeria e stessa posa della tua auto, con il loro colore. Per ognuno si "monta" la sua auto (conAuto), così ruote, rollio e altezza vengono dai SUOI numeri.
    Chi è fuori inquadratura non si disegna */
-function nomeSopra(A){ const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d'), scrivi=()=>{ x.clearRect(0,0,256,64); x.font='700 40px "Barlow Condensed",sans-serif'; const w=x.measureText(A.nome).width+46;
-    x.fillStyle='rgba(14,15,17,.82)'; x.beginPath(); x.roundRect(128-w/2,8,w,48,12); x.fill(); x.fillStyle=A.col; x.fillRect(128-w/2+10,18,10,28); x.fillStyle='#fff'; x.textBaseline='middle'; x.fillText(A.nome,128-w/2+30,34); }; scrivi();
+function nomeSopra(A){ const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d'), scrivi=()=>{ x.clearRect(0,0,256,64); targhetta(x,A,128,32); }; scrivi();
   const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace; document.fonts.load('700 40px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});
   const s=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false,depthTest:false})); s.renderOrder=10; return s; }
 /* nel plastico le auto sono vicinissime e i nomi si coprirebbero: lì basta un bollino del loro colore */
 function bollino(col){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); x.fillStyle=col; x.strokeStyle='#111'; x.lineWidth=9; x.beginPath(); x.arc(32,32,25,0,7); x.fill(); x.stroke(); const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace; const s=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false,depthTest:false})); s.renderOrder=9; return s; }
+/* PIAZZOLE: un pezzetto di griglia per ognuna, coi punti appoggiati al terreno ogni mezzo metro (segue le pendenze), e una sola immagine con tutti i numeri: un ordine di disegno in tutto.
+   Come i segni delle gomme: 4 cm sopra l'asfalto, davanti a lui nella profondità (polygonOffset) e senza scriverla. renderOrder -1: segni e ombre di contatto ci passano sopra */
+function dipingiGriglia(G){
+  const L=PIAZZ.dietro+PIAZZ.avanti, W=2*PIAZZ.lato, q=gara.piazzole, a=12, b=8, px=48, cw=Math.ceil(L*px), ch=Math.ceil(W*px), pos=[], uv=[], ix=[], c=document.createElement('canvas'); c.width=cw; c.height=ch*q.length; const x=c.getContext('2d');
+  q.forEach((p,k)=>{ const co=Math.cos(p.h), se=Math.sin(p.h), o=pos.length/3;
+    for(let j=0;j<=b;j++) for(let i=0;i<=a;i++){ const u=p.av+PIAZZ.stacco-PIAZZ.dietro+L*i/a, v=W*j/b-PIAZZ.lato, X=p.x+co*u-se*v, Y=p.y+se*u+co*v; pos.push(X,Hall(X,Y)+.04,-Y); uv.push(i/a,1-(k+1-j/b)/q.length);
+      if(i<a&&j<b){ const n=o+j*(a+1)+i; ix.push(n,n+1,n+a+1, n+1,n+a+2,n+a+1); } } });
+  /* il fondo è bianco quasi trasparente e non vuoto: il vuoto vale nero, e da lontano la scheda video mescolerebbe quel nero nei bordi della vernice */
+  const scrivi=()=>{ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,c.width,c.height); x.fillStyle='rgba(255,255,255,.01)'; x.fillRect(0,0,c.width,c.height); q.forEach((p,k)=>{ x.setTransform(px,0,0,-px,PIAZZ.dietro*px,(k+.5)*ch); dipingiPiazzola(x,k+1,p.h); }); }; scrivi();
+  const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace; tx.anisotropy=Math.min(8,G.R.capabilities.getMaxAnisotropy()); document.fonts.load('700 112px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(pos,3)); g.setAttribute('uv',new T.Float32BufferAttribute(uv,2)); g.setIndex(ix); g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({map:tx,transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})); m.receiveShadow=true; m.renderOrder=-1; G.S.add(m); G.griglia=m; }
+function togliGriglia(G){ const m=G.griglia; if(!m) return; G.S.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); G.griglia=null; }
 function togliRivali(G){ for(const r of G.rivali){ G.S.remove(r.M.g,r.nome,r.punto); r.M.g.traverse(x=>{ if(x.geometry&&x!==r.M.sotto) x.geometry.dispose(); }); r.M.mats.forEach(m=>m.dispose()); for(const s of [r.nome,r.punto]){ s.material.map.dispose(); s.material.dispose(); } G.contatti=G.contatti.filter(m=>m!==r.M.sotto); } G.rivali=[]; }
 function rivali3D(G,dt,ex,raggio,plast){
   const ws=+$('wheelS').value||2;
-  if(G.garaN!==gara.id||G.rivali.some(r=>r.M.ws!==ws)){ togliRivali(G); G.garaN=gara.id; if(inGara()) for(const A of gara.auto) if(A!==TUA) conAuto(A,()=>{ const M=G.buildCar({...CAR(),col:A.col,acc:A.acc},false), nome=nomeSopra(A), punto=bollino(A.col); G.S.add(M.g,nome,punto); G.contatti.push(M.sotto); G.rivali.push({A,M,nome,punto,rot:[0,0,0,0]}); }); luceUI3D(); }
+  if(G.garaN!==gara.id||G.rivali.some(r=>r.M.ws!==ws)){ togliRivali(G); if(G.garaN!==gara.id){ togliGriglia(G); if(inGara()) dipingiGriglia(G); } G.garaN=gara.id; if(inGara()) for(const A of gara.auto) if(A!==TUA) conAuto(A,()=>{ const M=G.buildCar({...CAR(),col:A.col,acc:A.acc},false), nome=nomeSopra(A), punto=bollino(A.col); G.S.add(M.g,nome,punto); G.contatti.push(M.sotto); G.rivali.push({A,M,nome,punto,rot:[0,0,0,0]}); }); luceUI3D(); }
   for(const {A,M,nome,punto,rot} of G.rivali){ const c=A.car, t=A.tel, si=!!t.out&&(plast||Math.hypot(c.x-cam.x,c.y-cam.y)<raggio); M.g.visible=si; nome.visible=si&&GARA.nomi&&!plast; punto.visible=si&&plast; if(!si) continue;
     conAuto(A,()=>poseCar(M,c.x,c.y,c.h,c.phi,c.th,c.delta,t.a,t.b,ex,true,c.air?[-.1,-.1,-.1,-.1]:c.rd,c.zb,c.air?c:null,t.out.map(o=>o.camber)));
     const R=.32*ws; M.wheels.forEach((w,i)=>{ rot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=rot[i]; }); M.sotto.visible=LUCE.contatto>0&&!c.air; M.stop.color.set(A.input.brake>.05?0xff2a1c:0x8f120d);
-    const k=(stato.W<600?84:104)/(G.ppm3||10); nome.scale.set(k,k/4,1); nome.position.set(c.x,(c.air?c.z:Hm(c.x,c.y))+2.5+k*.24,-c.y);
+    const k=256*scalaNomi()/(G.ppm3||10); nome.scale.set(k,k/4,1); nome.position.set(c.x,(c.air?c.z:Hm(c.x,c.y))+2.5+k*.24,-c.y-1.7*Math.abs(Math.sin(c.h)));      // se l'auto punta in su o in giù sullo schermo è più alta: la targhetta sale di mezza auto, se no copre il muso
     if(plast){ const q=15/(G.ppm3||10); punto.scale.set(q,q,1); punto.position.set(c.x,Hm(c.x,c.y)+2,-c.y); } }
 }
 export function draw3D(dt){

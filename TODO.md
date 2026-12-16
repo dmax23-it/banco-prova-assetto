@@ -20,7 +20,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 12 | Grafica 3D migliore senza appesantire | Grafica | cinque passi: luce e ombre (fatto), auto (fatto), asfalto ed erba (fatto), alberi (fatto), alleggerimento (fatto per alberi e barriere; resta il terreno, un pezzo solo). Scartati bagliore e occlusione ambientale a tutto schermo: costano troppo al telefono | Alta | In corso |
 | 13 | Tratto ondulato più profondo | Pista | per far grattare il pianale anche sui dossi | Bassa | Da fare |
 | 14 | Rilievo più visibile nel plastico | Grafica | esagerare le altezze solo nella vista plastico | Bassa | Da fare |
-| 15 | Più auto in pista e avversari | Gioco | prima versione giocabile: fino a 7 avversari, urti, caratteri a cursori (README, «Gara»). Restano: suono dei motori avversari, sorpassi più furbi (finte, incroci), messa a punto automatica | Bassa | In prova (16 dic 2026) |
+| 15 | Più auto in pista e avversari | Gioco | prima versione giocabile: fino a 7 avversari, urti, caratteri a cursori (README, «Gara»). Resta: messa a punto automatica | Bassa | In prova (16 dic 2026) |
 | 16 | Passaggio a Godot | Futuro | quando la fisica convince | Bassa | Da fare |
 | 17 | Versione per i giocatori | Gioco | quando il gioco sarà pubblico: solo preset di guida scelti da Lorenzo, senza cursori fini. I cursori restano nella versione di progettazione | Bassa | Da fare |
 | 18 | Ruote motrici con velocità propria | Fisica | se pattinano i giri salgono davvero; fumo e suono usano lo scivolamento vero. Passo 2 del piano motore | Alta | Fatto (15 dic 2026) |

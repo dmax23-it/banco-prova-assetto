@@ -1,9 +1,10 @@
 import { stato, $, ganci } from './stato.js';
 import { P, g, D2R, URTI, livello } from './parametri.js';
 import { KERB, GRASS, GRAVEL, TERRA } from './pista.js';
-import { tel, input, EV, aidT } from './fisica.js';
+import { tel, input, EV, aidT, car, TUA } from './fisica.js';
+import { gara, inGara } from './gara.js';
 import { tras, giriA } from './motore.js';
-import { MIX, creaSintesi } from './sintesi.js';
+import { MIX, creaSintesi, creaRivali } from './sintesi.js';
 import { SERIE, leggiSerie } from './campioni.js';
 
 /* =====================================================================
@@ -32,7 +33,7 @@ export function updateGear(dt){
    Il suono è calcolato campione per campione in sintesi.js, su un filo a parte, con i valori di AE aggiornati dal gioco.
    ===================================================================== */
 export const AE={crepa:0,crepeV:1,scoppiV:1,scoppiQ:1,limHz:13,engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slCupo:0,lim:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0,mCyl:4,mPipe:128,recFail:false};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
-export const AU={ctx:null,on:false,want:true,vol:0.8,vento:0,rec:null,model:null,serie:null,scelta:'quattro',campNota:''};   // serie = quella caricata, scelta = quale voglio (o 'mio': file aperto a mano)
+export const AU={ctx:null,on:false,want:true,vol:0.8,vento:0,rivali:0.8,doppler:1,rec:null,model:null,serie:null,scelta:'quattro',campNota:''};   // serie = quella caricata, scelta = quale voglio (o 'mio': file aperto a mano)
 export function buildModel(){ AE.mCyl=AE.cyl; AE.mPipe=AE.pipe; }                // la sintesi se ne accorge e ricostruisce i tubi
 
 /* ---- motore REGISTRATO: 6 loop veri (OpenGameArt, CC0), sfumati tra loro e accelerati o rallentati coi giri ----
@@ -88,6 +89,19 @@ export async function apriSerie(file){ const io=++richiesta;
   catch(e){ AU.campNota='Non posso usare «'+file.name+'»: '+e.message+'.'; recLabel(); } }
 export { SERIE };
 
+/* ---- MOTORI DEGLI AVVERSARI: si caricano alla prima gara (1,8 MB in tutto), poi per le tre auto più vicine calcolo tre cose che dipendono da dove è rispetto a te:
+   FORZA: cala con la distanza, a 8 m è circa metà, a 90 m zero.   LATO: quello dello schermo, a sinistra se la vedi a sinistra (la telecamera non gira).
+   DOPPLER: chi si avvicina comprime le onde e suona più acuto, chi si allontana più grave. A 100 km/h di differenza il tono cambia dell'8%: il "niiiaaao" di chi ti passa. Cursore a 1 = vero ---- */
+let rivCarica=false;
+async function caricaRivali(){ if(rivCarica) return; rivCarica=true;
+  try{ const S=await Promise.all(['quattro','sei'].map(n=>fetch('snd/rivali_'+n+'.wav').then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(leggiSerie)));
+    AU.rivSerie=S; if(AU.riv&&AU.filo) AU.riv.port.postMessage({serie:S}); }catch(_){ rivCarica=false; AU.rivKO=(AU.rivKO||0)+1; } }
+export function rivaliVicini(){ if(!inGara()||!AU.rivali) return [];
+  const L=[]; gara.auto.forEach((A,id)=>{ if(A===TUA) return; const c=A.car, dx=c.x-car.x, dy=c.y-car.y, d=Math.hypot(dx,dy); if(d<90) L.push({A,id,dx,dy,d}); });
+  return L.sort((p,q)=>p.d-q.d).slice(0,3).map(({A,id,dx,dy,d},k)=>{ const c=A.car, vic=d>1?((car.vx-c.vx)*dx+(car.vy-c.vy)*dy)/d:0;      // m/s con cui la distanza si accorcia
+    const forza=AU.rivali*(1-d/90)/(1+(d/8)**1.4)*(k===2?.6:1), lato=Math.max(-.8,Math.min(.8,dx/18)), ang=(lato+1)*Math.PI/4;      // mai tutto in un orecchio solo
+    const M=A.mot.tras, tono=1+Math.max(-.35,Math.min(.35,vic/343*AU.doppler)), gas=M.cambia>0||A.P.rpmMax-60<M.giri&&gara.t*13%1<.5?0:A.input.gas;
+    return {id,tipo:id,giri:Math.max(900,M.giri)*tono*(1+((id*37)%7-3)*.012),gas,sx:forza*Math.cos(ang),dx:forza*Math.sin(ang),aria:1/(1+d/14)}; }); }
 function audioInit(){
   if(AU.ctx) return true;
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
@@ -102,14 +116,19 @@ function audioInit(){
   Object.assign(AU,{master,an,bus});
   /* sintesi sulla pagina: la usano i test (calcolano il suono a comando) e i browser troppo vecchi per il filo a parte */
   let qui=null, quiS=null; const blocco=ev=>{ const t0=performance.now(); qui=qui||creaSintesi(sr); if(AU.serie!==quiS) qui.serie(quiS=AU.serie); qui(ev.outputBuffer.getChannelData(0),AE); AU.ms=(AU.ms||0)+performance.now()-t0; };
-  const ripiego=()=>{ AU.node=c.createScriptProcessor(2048,0,1); AU.node.onaudioprocess=blocco; AU.node.connect(bus); };
+  const ripiego=()=>{ AU.node=c.createScriptProcessor(2048,0,1); AU.node.onaudioprocess=blocco; AU.node.connect(bus); AU.riv=c.createScriptProcessor(2048,0,2); AU.riv.onaudioprocess=bloccoRiv; AU.riv.connect(bus); };
+  const rivQui=creaRivali(sr); let rivS=null; const bloccoRiv=ev=>{ if(AU.rivSerie!==rivS) rivQui.serie(rivS=AU.rivSerie); rivQui(ev.outputBuffer.getChannelData(0),ev.outputBuffer.getChannelData(1),AU.rivAuto||[]); };
   AU.pronto=c.audioWorklet?c.audioWorklet.addModule(new URL('./sintesi.js',import.meta.url)).then(()=>{
-    AU.node=new AudioWorkletNode(c,'motore',{numberOfInputs:0,outputChannelCount:[1]}); AU.filo=true; AU.node.onaudioprocess=blocco; AU.node.connect(bus); if(AU.serie) AU.node.port.postMessage({serie:AU.serie}); }).catch(ripiego):Promise.resolve(ripiego());
+    AU.node=new AudioWorkletNode(c,'motore',{numberOfInputs:0,outputChannelCount:[1]}); AU.filo=true; AU.node.onaudioprocess=blocco; AU.node.connect(bus);
+    AU.riv=new AudioWorkletNode(c,'rivali',{numberOfInputs:0,outputChannelCount:[2]}); AU.riv.onaudioprocess=bloccoRiv; AU.riv.connect(bus); if(AU.rivSerie) AU.riv.port.postMessage({serie:AU.rivSerie}); if(AU.serie) AU.node.port.postMessage({serie:AU.serie}); }).catch(ripiego):Promise.resolve(ripiego());
   loadRec(c);
   return true;
 }
 /* a ogni fotogramma spedisco i valori al filo dell'audio. Gli eventi partono una volta sola. Ad audio fermo non spedisco: si accumulerebbero */
-export function inviaAudio(){ if(!AU.filo||AU.ctx.state!=='running') return; AU.node.port.postMessage(AE); AE.wall=AE.bump=AE.hit=AE.crepa=0; }
+let rivMuti=true;
+export function inviaAudio(){ if(AU.ctx&&inGara()&&!(AU.rivKO>2)) caricaRivali(); AU.rivAuto=rivaliVicini();
+  if(AU.filo&&AU.ctx.state==='running'&&!(rivMuti&&!AU.rivAuto.length)){ AU.riv.port.postMessage(AU.rivAuto); rivMuti=!AU.rivAuto.length; }
+  if(!AU.filo||AU.ctx.state!=='running') return; AU.node.port.postMessage(AE); AE.wall=AE.bump=AE.hit=AE.crepa=0; }
 /* volume finale: zero se l'audio è spento o il gioco è in pausa. Scende in ~0,1 s, non di colpo: un taglio netto farebbe clic */
 let dormi=0;
 export function volumeGenerale(){ if(!AU.ctx) return;

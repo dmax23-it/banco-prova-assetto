@@ -14,7 +14,7 @@ import { PILOTI, nuovaTesta, profiliAuto, ricorda, guida, distanza, semina, marg
 /* scelte del pannello */
 export const GARA={avversari:5, giri:3, bravura:1, parto:6, scia:0.3, auto:'uguali', nomi:true, classifica:true};
 /* fase: no → luci → corsa → fine (tu hai finito, gli altri continuano) */
-export const gara={fase:'no', t:0, luci:0, auto:[], ordine:[], bravura:1, giri:3, urti:0, tocchi:[], finiti:0, n:0, id:0};
+export const gara={fase:'no', t:0, luci:0, auto:[], ordine:[], bravura:1, giri:3, urti:0, tocchi:[], finiti:0, n:0, id:0, piazzole:[]};
 /* id: cambia a ogni gara che comincia o finisce; la vista 3D lo guarda per sapere quando montare e smontare le auto */
 export const inGara=()=>gara.fase!=='no';
 
@@ -22,9 +22,14 @@ export const inGara=()=>gara.fase!=='no';
 function sagoma(A){ const p=A===TUA?P:A.P, C=CARS[p.car]||CARS.classica, a=p.wb*(1-p.wf), b=p.wb*p.wf; return {av:a+C.ovF,die:b+C.ovR,lar:(C.wid+(p.tr-C.T))/2,m:p.mass,I:p.mass*a*b*1.1}; }
 
 const NUDA={vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rdOK:false,air:false,vz:0,ap:0,apr:0,airT:0,airH:0};
-/* mette un'auto ferma sulla pista, a "metro" metri dal traguardo e lat metri di lato */
-function posa(A,metro,lat){ const i=((Math.round(metro)%N)+N)%N, t=TAN[i], x=CL[i][0]-t[1]*lat, y=CL[i][1]+t[0]*lat;
-  conAuto(A,()=>{ Object.assign(A.car,NUDA,{x,y,h:Math.atan2(t[1],t[0]),z:Hm(x,y),rd:[0,0,0,0]}); stato.trackIdx=i; stato.prevW=null; }); A.mem=[]; A.fermo=0; }
+/* punto e direzione della pista a "metro" metri dal traguardo e lat metri di lato */
+function luogo(metro,lat){ const i=((Math.round(metro)%N)+N)%N, t=TAN[i]; return {i,x:CL[i][0]-t[1]*lat,y:CL[i][1]+t[0]*lat,h:Math.atan2(t[1],t[0])}; }
+/* PIAZZOLE: due file sfalsate, 7,5 metri tra una posizione e l'altra, la prima a 7 metri dalla linea. Il conto si fa sul muso: av = quanto sporge davanti al baricentro.
+   È l'unico posto in cui si decide dove si parte: la griglia ci mette le auto, le viste ci dipingono la staffa (gara.piazzole) */
+function piazzola(k,av){ const metro=-7-7.5*k-av, lat=(k%2?-1:1)*Math.min(4.2,HALF*.45); return {metro,lat,av,...luogo(metro,lat)}; }
+/* mette un'auto ferma sulla pista */
+function posa(A,metro,lat){ const {i,x,y,h}=luogo(metro,lat);
+  conAuto(A,()=>{ Object.assign(A.car,NUDA,{x,y,h,z:Hm(x,y),rd:[0,0,0,0]}); stato.trackIdx=i; stato.prevW=null; }); A.mem=[]; A.fermo=0; }
 
 export function avviaGara(opz={}){
   const G={...GARA,...opz}, n=Math.min(G.avversari,PILOTI.length); semina(opz.seme||Date.now()%100000);
@@ -35,14 +40,14 @@ export function avviaGara(opz={}){
     const p={...DEF,surface:P.surface}; if(G.auto==='uguali') for(const q of CAR_KEYS) p[q]=P[q]; else Object.assign(p,carPreset(modelli[k%modelli.length]));
     const A=nuovaAuto(p); A.nome=ca.nome; A.col=ca.col; A.acc=ca.acc; A.testa=nuovaTesta(ca); gara.auto.push(A); }
   if(opz.anchIo){ TUA.testa=nuovaTesta(opz.anchIo); } else TUA.testa=null;      // solo per le prove: guida un pilota anche al posto tuo
-  /* griglia: due file sfalsate, 9 metri tra una posizione e l'altra, la prima a 8 metri dalla linea. Tu parti dove dice il cursore, gli altri si mescolano */
+  /* griglia: tu parti dove dice il cursore, gli altri si mescolano */
   const altre=gara.auto.slice(1); for(let i=altre.length-1;i>0;i--){ const j=opz.seme?(opz.seme*7+i*3)%(i+1):Math.random()*(i+1)|0; [altre[i],altre[j]]=[altre[j],altre[i]]; }
-  const griglia=[...altre]; griglia.splice(Math.min(G.parto-1,altre.length),0,TUA);
-  griglia.forEach((A,k)=>{ A.S=sagoma(A); const lat=(k%2?-1:1)*Math.min(4.2,HALF*.45); posa(A,-7-7.5*k-A.S.av,lat); A.giro=0; A.partita=false; A.prog=-7-7.5*k-A.S.av; A.idxP=idxDi(A); A.fine=0; A.parte=k+1; A.pos=k+1; A.errori=0; A.rimessa=0; A.giriT=[]; A.tGiro=0; A.aria=1; A.contatti=0;
+  const griglia=[...altre]; griglia.splice(Math.min(G.parto-1,altre.length),0,TUA); gara.piazzole=[];
+  griglia.forEach((A,k)=>{ A.S=sagoma(A); const q=gara.piazzole[k]=piazzola(k,A.S.av); posa(A,q.metro,q.lat); A.giro=0; A.partita=false; A.prog=q.metro; A.idxP=idxDi(A); A.fine=0; A.parte=k+1; A.pos=k+1; A.errori=0; A.rimessa=0; A.giriT=[]; A.tGiro=0; A.aria=1; A.contatti=0;
     conAuto(A,()=>{ if(A.testa) A.testa.prof=profiliAuto(); const era=stato.simT; for(let q=0;q<40;q++) step(1/240); if(A===TUA) stato.simT=era; }); });      // qualche passo da ferme: le sospensioni si assestano
   gara.ordine=griglia; gara.id++; stato.gara=true; lap.active=false; gara.fase='luci'; ganci.gara();
 }
-export function fermaGara(){ if(!inGara()) return; gara.fase='no'; gara.id++; stato.gara=false; gara.auto=[]; gara.ordine=[]; stato.aria=1; ganci.gara(); }
+export function fermaGara(){ if(!inGara()) return; gara.fase='no'; gara.id++; stato.gara=false; gara.auto=[]; gara.ordine=[]; gara.piazzole=[]; stato.aria=1; ganci.gara(); }
 
 /* fuori strada o incastrata: rimessa in mezzo alla pista, ferma, nel punto in cui è. Il tempo perso è la penalità */
 export function rimetti(A){ const i=idxDi(A); let m=i; for(let k=0;k<12;k++){ if(!gara.auto.some(B=>B!==A&&Math.abs(distanza(m,idxDi(B)))<9)) break; m-=9; } const s=distanza(i,m); posa(A,m,0); A.prog+=s; A.idxP=idxDi(A); A.rimessa++; }

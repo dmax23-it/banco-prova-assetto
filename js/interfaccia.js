@@ -86,7 +86,7 @@ export function showTel(){
       } else { $('lapD').textContent=lap.valid?'':'non valido'; $('lapD').style.color='#ff5a3c'; }
       $('lapS').textContent='Settore '+Math.min(3,lap.splits.length+1)+'/3';
     } else { $('lapT').textContent='—'; $('lapD').textContent=''; $('lapS').textContent='Passa dal traguardo'; }
-    $('lapB').textContent='Migliore '+(stato.best?fmt(stato.best.time):'—');
+    const gg=inGara()?TUA.giriT:null; $('lapB').textContent=gg?'Miglior giro '+(gg.length?fmt(Math.min(...gg)):'—'):'Migliore '+(stato.best?fmt(stato.best.time):'—');      // in gara i giri non entrano nei Tempi: qui si vede il migliore di questa gara
   }
 }
 export function renderLaps(){
@@ -259,7 +259,9 @@ $('pipeS').addEventListener('input',e=>{AE.pipe=+e.target.value; engUI();});
 $('pipeS').addEventListener('change',e=>{buildModel(); e.target.blur();});
 $('engS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; AE.engine=b.dataset.e; engUI(); b.blur();}); engUI();
 $('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').textContent=Math.round(AU.vol*100)+' %'; volumeGenerale();});
-export const ventoUI=()=>{ $('ventoS').value=AU.vento; $('ventoO').textContent=AU.vento?Math.round(AU.vento*100)+' %':'spento'; };
+const rivUI=()=>{ $('rivaliS').value=AU.rivali; $('rivaliO').textContent=AU.rivali?Math.round(AU.rivali*100)+' %':'spenti'; $('dopplerS').value=AU.doppler; $('dopplerO').textContent=AU.doppler===1?'vero':AU.doppler?'× '+AU.doppler:'spento'; };
+for(const k of ['rivali','doppler']){ $(k+'S').addEventListener('input',e=>{ AU[k]=+e.target.value; rivUI(); saveLast(); }); $(k+'S').addEventListener('change',e=>e.target.blur()); }
+export const ventoUI=()=>{ rivUI(); $('ventoS').value=AU.vento; $('ventoO').textContent=AU.vento?Math.round(AU.vento*100)+' %':'spento'; };
 $('ventoS').addEventListener('input',e=>{AU.vento=+e.target.value; ventoUI(); saveLast();});
 $('ventoS').addEventListener('change',e=>e.target.blur());
 export function scoppiUI(){ document.querySelectorAll('[data-sc]').forEach(e=>{ const k=e.dataset.sc, v=AE[k]; e.value=v; $('scO_'+k).textContent=k==='limHz'?String(v):v?Math.round(v*100)+' %':k!=='scoppiQ'?'muti':'nessuno'; }); }
