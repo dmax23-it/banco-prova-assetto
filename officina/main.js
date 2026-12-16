@@ -5,10 +5,10 @@
 import { CURSORI, PRONTE, sana } from './ricette.js';
 import { creaVoce } from './motore.js';
 import { creaCatena } from './effetti.js';
-import { creaCampione, creaSerie, scriviWav, SR } from './campione.js';
+import { creaCampione, creaSerie, creaScoppi, scriviWav, SR } from './campione.js';
 const $=id=>document.getElementById(id);
 let r=sana(PRONTE['Come nel gioco']), giri=3000, gas=0.5;
-let ctx=null, voce=null, catena=null, an=null, gVoce=null, gCiclo=null, sorg=null, camp=null, cosa='', giro=0, provaDa=0;   // cosa = '' spento, 'motore' dal vivo, 'ciclo' il campione
+let ctx=null, voce=null, catena=null, an=null, gVoce=null, gCiclo=null, gProva=null, provati=0, sorg=null, camp=null, cosa='', giro=0, provaDa=0;   // cosa = '' spento, 'motore' dal vivo, 'ciclo' il campione
 
 /* ---- suono ---- */
 async function avvia(){
@@ -18,7 +18,7 @@ async function avvia(){
     if(ctx) return ctx.resume();                   // due clic veloci: il secondo trova già tutto pronto
     voce=new AudioWorkletNode(c,'officina',{numberOfInputs:0,outputChannelCount:[1]}); catena=creaCatena(c); an=c.createAnalyser(); an.fftSize=16384; an.smoothingTimeConstant=0.6;
     gVoce=c.createGain(); gCiclo=c.createGain(); gVoce.gain.value=gCiclo.gain.value=0;
-    voce.connect(catena.ingresso); catena.uscita.connect(gVoce); gVoce.connect(an); gCiclo.connect(an); an.connect(c.destination); ctx=c; manda();
+    voce.connect(catena.ingresso); catena.uscita.connect(gVoce); gVoce.connect(an); gCiclo.connect(an); gProva=c.createGain(); gProva.connect(an); an.connect(c.destination); ctx=c; manda();
   }
   await ctx.resume();
 }
@@ -119,6 +119,12 @@ $('crea').onclick=async()=>{
 $('ciclo').onclick=()=>suona(cosa==='ciclo'?'':'ciclo');
 function scaricaFile(blob,nome){ const a=document.createElement('a'), u=URL.createObjectURL(blob); a.href=u; a.download=nome; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000); }
 $('scarica').onclick=()=>scaricaFile(scriviWav(camp.dati),`motore_${camp.cil}cil_${Math.round(camp.giri)}giri_gas${Math.round(camp.gas*100)}.wav`);
+/* sequenza di prova: una manciata di scoppi a caso, come rilasciando il gas */
+$('scoppi').onclick=async()=>{ $('scoppi').disabled=true;
+  try{ await avvia(); const l=await creaScoppi(r); let t=ctx.currentTime+0.05; gProva.gain.setValueAtTime(0.5,t);
+    for(let i=0;i<14;i++){ const k=Math.floor(Math.random()*l.length), b=ctx.createBuffer(1,l[k].length,SR), s=ctx.createBufferSource(), g=ctx.createGain(); b.copyToChannel(l[k],0); s.buffer=b; g.gain.value=1-0.09*k; s.playbackRate.value=0.94+Math.random()*0.12; s.connect(g).connect(gProva); s.start(t); t+=0.03+Math.random()**2*0.35; }
+    provati++; setTimeout(()=>{ if(!cosa) ctx.suspend(); $('scoppi').disabled=false; },(t-ctx.currentTime)*1000+600);
+  }catch(e){ $('serM').textContent='Non riesco a far sentire gli scoppi: '+e.message; $('scoppi').disabled=false; } };
 let serie=null;
 $('serie').onclick=async()=>{
   const mia=r, v=$('scelta').value, nome=v==='x:'?($('nome').value.trim()||'Suono senza nome'):v.slice(2); $('serie').disabled=$('serieG').disabled=true; serie=null;
@@ -136,4 +142,4 @@ $('vai').onclick=()=>suona(cosa==='motore'?'':'motore');
 $('tira').onclick=async()=>{ if(provaDa){ provaDa=0; scritte(); return; } await suona('motore'); if(cosa==='motore'){ provaDa=performance.now(); scritte(); } };
 addEventListener('keydown',e=>{ if(e.code==='Space'&&!e.target.closest?.('button,select,input[type=text]')){ e.preventDefault(); $('vai').click(); } });
 elenco('p:Come nel gioco'); mostra(); requestAnimationFrame(ciclo);
-window.__officina={ creaVoce, creaCampione, creaSerie, scriviWav, PRONTE, CURSORI, sana, get stato(){ return {r,giri,gas,cosa,livello,camp}; } };   // porta per i test
+window.__officina={ creaVoce, creaCampione, creaSerie, creaScoppi, scriviWav, PRONTE, CURSORI, sana, get stato(){ return {r,giri,gas,cosa,livello,camp}; } };   // porta per i test

@@ -35,16 +35,17 @@ function makeEngineModel(sr, opt){
         pis=x=>Math.cos(4*Math.PI*x),
         // scoppio: impulso a campana (sin²) lungo il doppio, stessa energia: niente spigolo iniziale = niente clic
         ign=(x,t)=>(x>0&&x<t)?0.71*Math.sin(Math.PI*x/t)**2:0;
-  return function step(rpm,load){
-    let noise=lpIn(2*Math.random()-1); if(rpm<25) noise=0;
+  /* sparo = pressione di uno scoppio dentro lo scarico; muto = cilindri fermi: serve ai motori non fisici, che dello scarico usano solo gli scoppi */
+  return function step(rpm,load,sparo=0,muto=false){
+    let noise=muto?0:lpIn(2*Math.random()-1); if(rpm<25) noise=0;
     noise*=0.06+0.94*load;                            // farfalla chiusa = passa pochissima aria = quasi niente soffio
     const crank=lpCrank(0.25*Math.random());
-    let block=0, intake=0, pipeIn=0;
+    let block=0, intake=0, pipeIn=sparo;
     for(let i=0;i<o.cylinders;i++){ const C=cyl[i], x=(rev+i*(inv+crank))%1;
       const ev=exV(x), iv=inV(x);
       C.in.rr=o.intakeOpen*iv+o.intakeClosed*(1-iv); C.c.rl=C.in.rr;
       C.ex.rl=o.exhaustOpen*ev+o.exhaustClosed*(1-ev); C.c.rr=C.ex.rl;
-      const amp=pis(x)*1.5+ign(x,o.ignitionTime)*5*(0.4+0.6*load);
+      const amp=muto?0:pis(x)*1.5+ign(x,o.ignitionTime)*5*(0.4+0.6*load);
       const xtL=C.xt.oL, cL=C.c.oL, cR=C.c.oR, inR=C.in.oR;
       C.xt.add(C.ex.oR, pipe.oL);
       C.ex.add(cR, xtL);
@@ -66,7 +67,7 @@ function makeEngineModel(sr, opt){
    I suoni continui (motore, gomme, vento, cordoli) insieme restano sotto ~0,45: il resto è spazio LIBERO per i colpi.
    Così un botto si sente perché è davvero più forte del motore, senza abbassare il motore quando arriva
    e senza tagliare le creste (un suono tagliato perde proprio l'attacco, cioè la parte che fa "botta"). */
-export const MIX={ fis:0.16, syn:0.21, rec:0.26, camp:0.13, stridio:0.07, limite:0.30, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085,
+export const MIX={ fis:0.16, syn:0.21, rec:0.26, camp:0.13, stridio:0.07, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085, scoppi:0.30,
   fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
 /* FONDOCORSA: la gomma del tampone. Corpo basso e breve + "toc" medio, che cresce col livello: un colpo forte non è solo
    più alto di volume, è anche più secco e brillante. Il toc serve anche alle casse piccole, che sotto i 150 Hz sono mute. */
@@ -105,18 +106,40 @@ function voceCampioni(S,sr){
   };
 }
 
+/* SCOPPI NELLO SCARICO: benzina non bruciata che prende fuoco nei tubi caldi, al limitatore e in rilascio. Ogni motore ha i suoi:
+   - a campioni: registrati nell'officina dentro lo scarico di QUEL motore (S.scoppi, dal più forte al più debole)
+   - tutti gli altri: calcolati adesso, mandando un colpo di pressione nello scarico del modello fisico
+   Un colpo = BOTTA (pressione che sale in un attimo e crolla) + STRAPPO (rumore smussato). Solo rumore, com'era prima, suona come un sassolino sulla carrozzeria */
+function creaScoppi(sr){
+  let voci=[], colpi=[], r1=0, r2=0, coda=0; const D=0.014, K=2*Math.PI*3200/sr/(2*Math.PI*3200/sr+1);
+  return {
+    spara(forza,S){
+      if(S&&S.scoppi.length){ const n=S.scoppi.length, k=Math.max(0,Math.min(n-1,Math.round((1-forza)*n+(Math.random()-0.5)*2)));
+        voci.push({D:S.dati,da:S.scoppi[k].da,n:S.scoppi[k].n-1,q:0,passo:0.93+Math.random()*0.14,v:0.25+0.75*forza}); if(voci.length>14) voci.shift(); }
+      else { let t=0, f=forza; for(let k=0;k<3;k++){ colpi.push([-t,f]); t+=0.012+Math.random()*0.035; f*=0.45+Math.random()*0.4; } coda=0.35; } },
+    campioni(){ if(!voci.length) return 0; let e=0;                    // scoppi registrati
+      for(const o of voci){ const i=Math.floor(o.q), f=o.q-i; e+=(o.D[o.da+i]*(1-f)+o.D[o.da+i+1]*f)/32768*o.v; o.q+=o.passo; }
+      if(voci[0].q>=voci[0].n||voci.some(o=>o.q>=o.n)) voci=voci.filter(o=>o.q<o.n); return e; },
+    get attivo(){ return coda>0; },
+    pressione(dt){ if(coda<=0) return 0; coda-=dt; let e=0, z=0;         // da mandare nello scarico del modello
+      for(const c of colpi){ const s=c[0]; c[0]+=dt; if(s>0&&s<D*6){ const su=c[1]*(1-Math.exp(-s/0.0003)); e+=su*Math.exp(-s/(D*0.07)); z+=su*Math.exp(-s/(D*0.35)); } }
+      if(colpi.length&&colpi[0][0]>D*6) colpi.shift();
+      r1+=K*(2*Math.random()-1-r1); r2+=K*(r1-r2); return 10*e+23*z*r2; } };   // tarato perché uno scoppio forte arrivi allo stesso picco di quelli a campioni (MIX.scoppi)
+}
+
 /* creaSintesi(campioni al secondo) → funzione(blocco da riempire, valori di AE). wall, bump e hit sono eventi: letti una volta, tornano a zero */
 export function creaSintesi(sr){
   let model=null, mCyl=0, mPipe=0;
   const CYL=[1,0.92,1.06,0.96];                  // ogni cilindro è un po' diverso
-  let rpmS=900, fp=0, cyl=0, pulses=[], pops=[];
-  let sqPh=0, sqF=800, rough=1, roughS=1, roughN=0, r1=0, r2=0, slS=0, cuS=0, liPh=0.999, taglio=false, paT=9;
+  let rpmS=900, fp=0, cyl=0, pulses=[];
+  const scoppi=creaScoppi(sr), mezzo=2/sr; let benzina=0, gruppo=false, gruppoT=0, chiuso=false, ritmo=1;   // benzina = quanta ne resta nello scarico dopo aver chiuso il gas, da 0 a 1
+  let sqPh=0, sqF=800, rough=1, roughS=1, roughN=0, r1=0, r2=0, slS=0, cuS=0, liPh=0.999, taglio=false;
   let pP=0, pN=0, hpX=0, hpY=0;
   let colpi=[], cN=0, scS=0, rs=[[0,0],[0,0],[0,0]], crk=0;
   const RS=[[1900,0.986],[3300,0.982],[5200,0.978]].map(([f,r])=>[2*r*Math.cos(2*Math.PI*f/sr),r*r]);   // tre risonanze metalliche
   let lpA=0, lpB=0, lpW1=0, lpW2=0, lpR=0, kPh=0, kEnv=0, wEnv=0, wPh=0, shiftS=0, gasS=0;
   const TAU=Math.PI*2;
-  let serie=null, attesa=null, campS=0;            // serie = voce che suona, attesa = la nuova che aspetta che la vecchia sfumi
+  let serie=null, S1=null, attesa=null, campS=0;            // serie = voce che suona, attesa = la nuova che aspetta che la vecchia sfumi
   const calcola=(out,AE)=>{ const n=out.length, camp=AE.engine==='camp'&&!!(serie||attesa), fisico=AE.engine==='phys'||AE.engine==='camp'&&!camp;   // finché la serie non è arrivata suona il motore fisico
     if(AE.mCyl!==mCyl||AE.mPipe!==mPipe){ mCyl=AE.mCyl; mPipe=AE.mPipe; model=makeEngineModel(sr/2,{cylinders:mCyl,pipe:mPipe}); }   // il modello gira a metà frequenza (metà calcoli) e viene interpolato: per un motore basta
     const wall=AE.wall; if(wall>0){ wEnv=Math.min(1.2,wEnv+wall); AE.wall=0; }
@@ -125,39 +148,47 @@ export function creaSintesi(sr){
     if(AE.hit>0){ colpi.push([voceLamiera,AE.hit,MIX.sottoscocca[AE.hit],0]); AE.hit=0; }
     if(colpi.length>6) colpi=colpi.filter(v=>v[3]>sr*0.15);
     for(let i=0;i<n;i++){
-      // ---- limitatore: 13 volte al secondo mezzo ciclo senza scintilla, e ogni taglio è uno scoppio nello scarico
-      if(AE.lim){ liPh+=13/sr; if(liPh>=1){ liPh-=1; paT=0; } taglio=liPh<0.5; } else { liPh=0.999; taglio=false; }
-      rpmS+=(AE.rpm*(taglio?0.94:1)-rpmS)*0.0015;
+      // ---- limitatore: per metà del tempo niente scintilla, il motore si ammutolisce, e la benzina saltata scoppia nello scarico
+      /* il ritmo balla del ±15% e ogni scoppio ha la sua forza: una centralina vera non è un metronomo. I giri calano appena (2,5%): un motore ha inerzia */
+      if(AE.lim){ liPh+=AE.limHz*ritmo/sr; if(liPh>=1){ liPh-=1; ritmo=0.85+0.3*Math.random(); scoppi.spara(0.6+0.4*Math.random(),camp?S1:null); } taglio=liPh<0.5; } else { liPh=0.999; taglio=false; }
+      rpmS+=(AE.rpm*(taglio?0.975:1)-rpmS)*0.0015;
       gasS+=(AE.gas*(AE.shift>0||taglio?0:1)-gasS)*0.003;
       shiftS+=((AE.shift>0?1:0)-shiftS)*0.004;
-      const load=gasS, over=Math.max(0,(rpmS-2200)/4800)*(1-load);
+      const load=gasS;
+      // ---- rilascio: a gas appena chiuso resta benzina, che scoppia a GRUPPI (borbottio) con pause in mezzo. Poi finisce e restano colpetti rari
+      const giu=AE.gas<0.05&&!AE.lim&&AE.shift<=0;
+      if(!giu){ benzina=Math.min(1,benzina+AE.gas*3/sr); chiuso=false; } else benzina+=(0.25-benzina)*0.6/sr;
+      if(giu&&!chiuso){ chiuso=true; gruppo=true; gruppoT=0.15+0.25*benzina; }
+      if((gruppoT-=1/sr)<0){ gruppo=!gruppo; gruppoT=gruppo?0.08+Math.random()*0.3:0.12+Math.random()*0.6; }
       // ---- scoppi
       fp+=rpmS/30/sr;
       if(fp>=1){ fp-=1; cyl=(cyl+1)&3;
         const a=(AE.engine==='syn'||(AE.engine==='rec'&&AE.recFail)?1:0)*(0.3+0.7*load)*CYL[cyl]*(1+0.16*(Math.random()-0.5))*(1-0.6*shiftS);
         pulses.push([0,a]); if(pulses.length>10) pulses.shift();
-        if(over>0.25 && Math.random()<0.05*over) pops.push([0,0.5+Math.random()*0.7]);
+        /* uno scoppio cade sempre a tempo con un cilindro. Quanti al secondo: 24 dentro un gruppo, 2,5 fuori, per la benzina rimasta e per i giri (sotto 2200 niente) */
+        const caldo=Math.max(0,Math.min(1,(rpmS-2200)/2800));
+        if(giu&&Math.random()<(gruppo?24:2.5)*benzina*caldo*AE.scoppiQ/(rpmS/30)) scoppi.spara((0.35+0.65*Math.random()**1.5)*(0.6+0.4*benzina),camp?S1:null);
       }
       let e=0;
       for(const p of pulses){ const t=p[0]/sr;
         e+=p[1]*Math.exp(-t*170)*(Math.sin(TAU*165*t)+0.5*Math.sin(TAU*540*t+1.1)+0.22*Math.sin(TAU*1250*t+2.3)) + p[1]*load*0.5*(Math.random()-0.5)*Math.exp(-t*900);
         p[0]++; }
       if(pulses.length && pulses[0][0]>sr*0.035) pulses.shift();
-      for(const p of pops){ const t=p[0]/sr; e+=p[1]*(Math.random()-0.5)*Math.exp(-t*140)*1.6; p[0]++; }
-      if(pops.length && pops[0][0]>sr*0.05) pops.shift();
       // aspirazione: soffio che pulsa con gli scoppi
       const wn=Math.random()*2-1; lpA+=(wn-lpA)*0.08;
       if(AE.engine==='syn'||(AE.engine==='rec'&&AE.recFail)) e+=lpA*(0.05+0.35*load)*(rpmS/7000)*(0.6+0.4*Math.sin(TAU*fp));
       // motore FISICO: aspirazione, vibrazioni del blocco e uscita dello scarico, mescolati
-      if(fisico && model){
-        if((i&1)===0){ pP=pN; const r=model(rpmS,load); pN=r[0]*0.18+r[1]*0.22+r[2]*(0.30+0.25*load); }
+      let scarico=0; const sparo=(i&1)===0?scoppi.pressione(mezzo)*AE.scoppiV*0.55/(0.55+0.45*load):0;   // a gas aperto tutto lo scarico suona più forte: lo scoppio no
+      if(model && (fisico||scoppi.attivo)){
+        if((i&1)===0){ pP=pN; const r=model(rpmS,load,sparo,!fisico); pN=r[0]*0.18+r[1]*0.22+r[2]*(0.30+0.25*load); }
         const raw=(i&1)?(pP+pN)/2:pP;
         hpY=raw-hpX+0.995*hpY; hpX=raw;           // toglie la componente continua (il modello ne ha molta)
-        e+=hpY*(0.55+0.45*load)*1.6;
+        scarico=hpY*(0.55+0.45*load)*1.6;
       }
       e*=fisico||camp?MIX.fis:MIX.syn;         // solo volume, nessun taglio: le creste degli scoppi restano intere
+      e+=scarico*MIX.fis+scoppi.campioni()*MIX.scoppi*AE.scoppiV;
       /* campioni: entra ed esce sfumando (~20 ms), anche quando si cambia serie. Limitatore e cambiata arrivano da rpmS e load, come per il motore fisico */
-      if(campS<0.002&&attesa){ serie=attesa; attesa=null; }
+      if(campS<0.002&&attesa){ serie=attesa; attesa=null; S1=serie.S; }
       campS+=((camp&&!attesa?1:0)-campS)*0.002;
       if(serie&&campS>0.0005) e+=serie(rpmS,load)*MIX.camp*campS;
       // ---- stridio gomme: tono che "trema" (strisciamento a scatti) + rumore risonante
@@ -195,11 +226,10 @@ export function creaSintesi(sr){
         for(let k=0;k<3;k++){ const y=RS[k][0]*rs[k][0]-RS[k][1]*rs[k][1]+nz*0.05; rs[k][1]=rs[k][0]; rs[k][0]=y; met+=y; }
         if(Math.random()<scS*0.004) crk=0.8+Math.random()*0.6; crk*=0.985; met=met*1.4+crk*(Math.random()*2-1); }
       const scrape=scS*met;
-      let pa=0; if(paT<0.15){ pa=Math.min(1,paT*1500)*Math.exp(-paT*50)*(0.75*Math.sin(TAU*125*paT)+0.45*Math.sin(TAU*390*paT+0.6)+1.1*cN); paT+=1/sr; }
-      out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+pa*MIX.limite+scrape*MIX.striscia);
+      out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+scrape*MIX.striscia);
     }
   };
-  calcola.serie=S=>{ attesa=voceCampioni(S,sr); };
+  calcola.serie=S=>{ attesa=voceCampioni(S,sr); attesa.S=S; };
   return calcola;
 }
 

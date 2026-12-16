@@ -19,6 +19,10 @@ export const CURSORI=[
     ['vBlo','Volume blocco motore',0,300,1,'%','La vibrazione grave del metallo.'],
     ['vSca','Volume scarico',0,300,1,'%','Il suono dietro.'],
     ['soffio','Soffio dell\'aria',0,300,1,'%','Il fruscio dell\'aria aspirata.']]],
+  ['Scoppi nello scarico','La benzina che brucia fuori dal cilindro: in rilascio e al limitatore. Risuonano nei tubi e passano dagli effetti di questo motore.',[
+    ['botD','Durata dello scoppio in scarico',4,40,1,'ms','Corto = secco, una fucilata. Lungo = cupo, un tonfo.'],
+    ['botA','Asprezza',0,100,1,'%','Quanta parte strappata c\'è nello scoppio. A 0 è solo un colpo sordo.'],
+    ['botC','Borbottio',0,100,1,'%','Scoppietti più piccoli che seguono il primo, come benzina che finisce di bruciare.']]],
   ['Effetti','Lavorano in fila, in quest\'ordine. Hz = quanto un suono è acuto. dB = quanto è forte: 6 in più è circa il doppio dell\'ampiezza.',[
     ['bassi','Bassi',-18,18,0.5,'dB','Il rombo che senti nella pancia, sotto i 140 Hz circa. Le casse piccole quasi non lo fanno sentire.'],
     ['medi','Medi',-18,18,0.5,'dB','Il corpo del suono, la parte che si sente anche dal telefono. Intorno a 900 Hz.'],
@@ -33,12 +37,13 @@ export const CURSORI=[
     ['vol','Volume',-24,12,0.5,'dB','Volume finale. Se il livello tocca 0 dB, abbassalo.']]],
 ];
 const B={cil:4,scoppio:1.6,zoppia:0,sfasa:12.5,diversi:0,irreg:25,aspir:78,coll:78,estr:78,tubo:100,marm:100,rimbalzo:10,vAsp:100,vBlo:100,vSca:100,soffio:100,
+  botD:14,botA:60,botC:50,
   bassi:0,medi:0,alti:0,risG:0,risF:300,risQ:3,grinta:0,taglio:16000,chiudi:0,comp:0,vol:-3};
 export const PRONTE={
   'Come nel gioco':B,
   'Quattro grintoso':{...B,sfasa:0,diversi:15,irreg:35,bassi:4,medi:2,risG:6,risF:420,risQ:2,grinta:55,taglio:7000,chiudi:55,comp:30,vol:-5},
   'Bicilindrico a V':{...B,cil:2,sfasa:0,zoppia:50,diversi:20,irreg:45,scoppio:2.2,tubo:70,bassi:6,grinta:45,taglio:6000,chiudi:50,comp:25,vol:-7},
-  'Sei in linea':{...B,cil:6,sfasa:0,diversi:6,irreg:15,coll:60,estr:60,tubo:130,vAsp:140,medi:3,grinta:30,taglio:10000,chiudi:55,comp:20,vol:-5},
+  'Sei in linea':{...B,cil:6,sfasa:0,diversi:6,irreg:4,coll:60,estr:60,tubo:130,vAsp:90,soffio:25,medi:3,grinta:30,taglio:10000,chiudi:55,comp:20,vol:-5},
   'V8 borbottone':{...B,cil:8,sfasa:0,zoppia:45,diversi:35,irreg:40,coll:90,estr:110,tubo:200,marm:160,bassi:7,alti:-3,grinta:50,taglio:5500,chiudi:50,comp:30,vol:-7},
 };
 const tutti=CURSORI.flatMap(s=>s[2]);

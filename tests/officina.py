@@ -60,6 +60,8 @@ async def main():
         await g.click('#crea'); await g.wait_for_function('!document.getElementById("ciclo").disabled'); await g.click('#ciclo'); await g.wait_for_timeout(800); s = await st(); ok('il campione suona in ciclo', s['cosa'] == 'ciclo' and s['livello'] > .01)
         async with g.expect_download() as d: await g.click('#scarica')
         print('   file:', (await d.value).suggested_filename); await g.screenshot(path=os.path.join(OUT, 'officina_campione.png'))
+        sc = await g.evaluate("async()=>{ const o=__officina,R=[]; for(const n of Object.keys(o.PRONTE)) for(const d of await o.creaScoppi(o.PRONTE[n])){ let p=0; for(const v of d) p=Math.max(p,Math.abs(v)); R.push([p,Math.abs(d[d.length-1])]); } return R; }"); ok(f'scoppi nello scarico: {len(sc)}, tutti allo stesso picco e finiti a zero', len(sc) == 40 and all(.85 < p < .92 and f < .002 for p, f in sc))
+        await g.click('#scoppi'); await g.wait_for_timeout(700); ok('«Senti gli scoppi» suona', (await st())['livello'] > .02)
         await g.click('#serie'); await g.wait_for_function("document.querySelector('#serM').textContent.startsWith('Pronta')", timeout=90000); print('  ', await g.inner_text('#serM'))
         async with g.expect_download() as d: await g.click('#serieG')
         q = open(await (await d.value).path(), 'rb').read(); ok(f'serie per il gioco: {(await d.value).suggested_filename}, {len(q)/1e6:.1f} MB', q[:4] == b'RIFF' and b'moto' in q[:60] and len(q) > 3e6)

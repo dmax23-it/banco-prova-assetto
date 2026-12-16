@@ -32,11 +32,12 @@ function costruisci(sr,r){
   const fAria=lp(11000), fGiro=lp(75), fBlocco=lp(125), f1=lp(7000), f2=lp(7000), f3=lp(7000), f4=lp(7000);
   const pieno=2/Math.sqrt(r.cil);                                         // più cilindri = più scoppi sommati: così il volume resta simile
   let mS=0, mD=0, fase=0;
-  return (rpm,gas,r)=>{
-    let aria=fAria(2*Math.random()-1)*(0.06+0.94*gas)*r.soffio/100;        // farfalla chiusa = passa poca aria = poco soffio
+  /* sparo = pressione di uno scoppio dentro lo scarico; muto = cilindri fermi, si sente solo quello */
+  return (rpm,gas,r,sparo=0,muto=false)=>{
+    let aria=muto?0:fAria(2*Math.random()-1)*(0.06+0.94*gas)*r.soffio/100;        // farfalla chiusa = passa poca aria = poco soffio
     const tremo=fGiro(0.01*r.irreg*(Math.random()-0.5));                  // l'istante dello scoppio balla un po', in media di zero, allo stesso modo con 4 o 12 cilindri
     /* nell'originale (e nel gioco) il caso va da 0 a 0,25: in media 0,125, cioè ogni cilindro scoppia in ritardo fisso sul precedente. Qui quel ritardo è un cursore: sfasa */
-    let blocco=0, aspira=0, alTubo=0; const inv=1/r.cil, torna=4/r.cil, durata=r.scoppio/100;
+    let blocco=0, aspira=0, alTubo=sparo; const inv=1/r.cil, torna=4/r.cil, durata=r.scoppio/100;
     for(const m of camere) m.rd=r.rimbalzo/100;
     for(let i=0;i<r.cil;i++){ const k=C[i];
       /* zoppia: i cilindri dispari scoppiano in ritardo. È ciò che distingue un bicilindrico a V da uno regolare */
@@ -46,7 +47,7 @@ function costruisci(sr,r){
       k.sc.rs=k.c.rd=0.01*vs+0.95*(1-vs);
       const botto=x<durata?0.71*Math.sin(Math.PI*x/durata)**2:0;          // a campana: niente spigolo = niente clic
       const forza=1+DIVERSI[i]*r.diversi/100;
-      const spinta=Math.cos(4*Math.PI*x)*1.5+botto*5*(0.4+0.6*gas)*forza;
+      const spinta=muto?0:Math.cos(4*Math.PI*x)*1.5+botto*5*(0.4+0.6*gas)*forza;
       const daEs=k.es.us, cS=k.c.us, cD=k.c.ud, aD=k.asp.ud;
       k.es.entra(k.sc.ud,tubo.us*torna);                                  // l'onda che torna si DIVIDE tra i cilindri. Nell'originale ognuno la riceveva intera: oltre i 4 cresceva a ogni rimbalzo fino a esplodere
       k.sc.entra(cD,daEs);
@@ -59,6 +60,19 @@ function costruisci(sr,r){
     for(const m of camere){ mS+=m.us; mD+=m.ud; m.entra(aM,daU); }
     return pieno*(f1(f2(aspira))*0.18*r.vAsp/100 + fBlocco(blocco)*0.22*r.vBlo/100 + f3(f4(uscita.ud))*(0.30+0.25*gas)*r.vSca/100);
   };
+}
+
+/* SCOPPIO NELLO SCARICO: benzina non bruciata che prende fuoco nei tubi caldi. Forza da 0 a 1: quelli deboli sono anche più cupi.
+   Due parti: la BOTTA (pressione che sale in un attimo e crolla: dà il corpo) e lo STRAPPO (rumore smussato, più lungo: dà la grana).
+   Il vecchio scoppio del gioco era solo un soffio di rumore bianco di 7 ms: per questo suonava come un sassolino */
+export function creaScoppio(sr,r,forza,secondi=0.45){
+  const n=Math.round(sr*secondi), out=new Float32Array(n), m=costruisci(sr,r), colpi=[[0,1]], D=r.botD/1000; let t=0, a=1;
+  for(let k=0;k<Math.round(r.botC/100*5);k++){ t+=0.012+Math.random()*0.035; a*=0.45+Math.random()*0.4; colpi.push([t,a]); }
+  const f=500+4500*r.botA/100*forza, K=2*Math.PI*f/sr/(2*Math.PI*f/sr+1), aspro=r.botA/100*(0.5+0.5*forza); let r1=0, r2=0, ux=0, uy=0;
+  for(let i=0;i<n;i++){ let e=0, z=0; for(const [q,w] of colpi){ const s=i/sr-q; if(s>0&&s<D*6){ const su=w*(1-Math.exp(-s/0.0003)); e+=su*Math.exp(-s/(D*0.07)); z+=su*Math.exp(-s/(D*0.35)); } }
+    r1+=K*(2*Math.random()-1-r1); r2+=K*(r1-r2);
+    const v=m(900,0.5,r,forza*(14*e+60*aspro*z*r2),true); uy=v-ux+0.9975*uy; ux=v; out[i]=uy*0.31; }
+  return out;
 }
 
 /* creaVoce(campioni al secondo) → riempi(blocco, ricetta, giri, gas). Quando cambia un tubo, il motore vecchio sfuma nel nuovo: niente clic */

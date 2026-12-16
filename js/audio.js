@@ -12,7 +12,7 @@ import { SERIE, leggiSerie } from './campioni.js';
    ===================================================================== */
 /* GIRI E MARCIA da mostrare e suonare: sono quelli veri della fisica (motore.js), anche quando le ruote pattinano o sono in aria.
    Il LIMITATORE è la centralina che toglie la scintilla oltre i giri massimi: il motore cala un attimo, la scintilla torna, risale, la ritoglie...
-   13 volte al secondo. La benzina non bruciata scoppia nello scarico: pa pa pa pa. */
+   13 volte al secondo (cursore "Limitatore: tagli al secondo"). La benzina non bruciata scoppia nello scarico: pa pa pa pa. */
 export function updateGear(dt){
   AE.lim=input.gas>0.05&&tras.giri>P.rpmMax-60?1:0;
   const m=(tel.vx||0)<-0.5&&input.gas<0.05?-1:tras.m;   // a gas aperto è in prima anche se sta ancora scivolando all'indietro
@@ -31,7 +31,7 @@ export function updateGear(dt){
    - col gas aperto scoppi forti e aspirazione che soffia; in rilascio scoppi deboli e qualche scoppiettio
    Il suono è calcolato campione per campione in sintesi.js, su un filo a parte, con i valori di AE aggiornati dal gioco.
    ===================================================================== */
-export const AE={engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slCupo:0,lim:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0,mCyl:4,mPipe:128,recFail:false};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
+export const AE={scoppiV:1,scoppiQ:1,limHz:13,engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slCupo:0,lim:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0,mCyl:4,mPipe:128,recFail:false};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
 export const AU={ctx:null,on:false,want:true,vol:0.8,vento:0,rec:null,model:null,serie:null,scelta:'quattro',campNota:''};   // serie = quella caricata, scelta = quale voglio (o 'mio': file aperto a mano)
 export function buildModel(){ AE.mCyl=AE.cyl; AE.mPipe=AE.pipe; }                // la sintesi se ne accorge e ricostruisce i tubi
 

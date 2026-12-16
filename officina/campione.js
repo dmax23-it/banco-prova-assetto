@@ -1,7 +1,7 @@
 /* =====================================================================
    CAMPIONE: un pezzetto di suono a giri e gas fissi che si può ripetere all'infinito senza che si senta la giunzione, e il file WAV.
    ===================================================================== */
-import { creaVoce } from './motore.js';
+import { creaVoce, creaScoppio } from './motore.js';
 import { creaCatena } from './effetti.js';
 export const SR=48000;
 
@@ -52,6 +52,15 @@ function allinea(c,rif){ const m=cicloMedio(c); let best=-Infinity, dove=0;
   for(let s=0;s<PT;s++){ let q=0; for(let i=0;i<PT;i++) q+=rif[i]*m[(i+s)%PT]; if(q>best){ best=q; dove=s; } }
   const L=c.dati.length, g=Math.round(dove/PT*L/c.cicli), d=new Float32Array(L); d.set(c.dati.subarray(g)); d.set(c.dati.subarray(0,g),L-g); c.dati=d; }
 
+/* gli scoppi nello scarico, dal più forte al più debole. Ognuno alzato allo stesso picco: quanto forte suonarlo lo decide il gioco, qui conta il timbro */
+export const FORZE=[1,0.9,0.8,0.7,0.6,0.5,0.4,0.3];
+export async function creaScoppi(r){ const tutti=[];
+  for(const f of FORZE){ const x=creaScoppio(SR,r,f), n=x.length, oc=new OfflineAudioContext(1,n,SR), b=oc.createBuffer(1,n,SR), s=oc.createBufferSource(), c=creaCatena(oc);
+    b.copyToChannel(x,0); c.imposta(r,0.6,true); s.buffer=b; s.connect(c.ingresso); c.uscita.connect(oc.destination); s.start();
+    const d=(await oc.startRendering()).getChannelData(0); let p=1e-6; for(const v of d) p=Math.max(p,Math.abs(v));
+    for(let i=0;i<n;i++) d[i]*=0.9/p*Math.min(1,(n-i)/(0.08*SR)); tutti.push(d); }                       // coda sfumata: il file deve finire a zero, se no fa clic
+  return tutti; }
+
 export async function creaSerie(r,nome,secondi=1,avanza=()=>{}){
   const pezzi=[]; let rif=null, picco=0;
   for(const giri of GIRI_SERIE) for(const gas of [1,0]){                   // prima il gas aperto: è il riferimento per quello chiuso e per i giri dopo
@@ -60,7 +69,8 @@ export async function creaSerie(r,nome,secondi=1,avanza=()=>{}){
   const scala=0.9/Math.max(1e-6,picco); let da=0;                          // un solo volume per tutti: le differenze tra giri e tra gas devono restare
   for(const c of pezzi) for(let i=0;i<c.dati.length;i++) c.dati[i]*=scala;
   const info={ versione:1, nome, cil:r.cil, ricetta:r, pezzi:pezzi.map(c=>{ const p={giri:+c.giri.toFixed(3),gas:c.gas,cicli:c.cicli,da,n:c.dati.length}; da+=p.n; return p; }) };
-  return { info, pezzi, file:scriviSerie(info,pezzi,da) };
+  const scoppi=(await creaScoppi(r)).map(d=>({dati:d})); info.scoppi=scoppi.map(c=>{ const p={da,n:c.dati.length}; da+=p.n; return p; });
+  return { info, pezzi, file:scriviSerie(info,[...pezzi,...scoppi],da) };
 }
 /* WAV a 16 bit: si apre con qualunque programma (senti i giri salire a gradini). L'elenco dei pezzi sta in un blocco in più, "moto", che gli altri programmi saltano */
 function scriviSerie(info,pezzi,n){

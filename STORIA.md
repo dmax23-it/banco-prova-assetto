@@ -171,3 +171,10 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - I campioni vicini si leggono allo stesso punto del ciclo e si sfumano. Prima di salvarli l'officina li gira finché gli scoppi combaciano, se no le onde si cancellerebbero a vicenda.
 - Il motore in sé costa circa un quarto (0,2% di un core contro 0,8%), ma il resto dell'audio pesa 2%: il totale scende solo da 2,8% a 2,2%. Il guadagno vero è la libertà sul suono, non la velocità.
 - Manca: l'eco, che nei campioni non può stare perché cambierebbe tono coi giri.
+
+## Limitatore, scoppi in rilascio e fruscio del sei (16 dicembre 2026)
+- Giudizio di Lorenzo: campioni meglio del motore fisico, bene i quattro cilindri; nel sei un fruscio di fondo; limitatore artificiale; in rilascio ticchettii "come un sasso sulla carrozzeria".
+- Fruscio: veniva da «Irregolarità» (scoppi che ballano a caso = rumore) e dal soffio d'aria. Irregolarità da 15 a 4, aspirazione da 140 a 90, soffio da 100 a 25: rumore sopra 1 kHz sceso di 8–17 dB.
+- Ticchettii: ogni scoppio era rumore bianco di 7 ms, energia centrata a 13.000 Hz. Ora è una botta di pressione dentro lo scarico di quel motore, centrata a 200–350 Hz.
+- Rilascio: scoppi a gruppi con pause, finché finisce la benzina rimasta. Limitatore: ritmo e forza un po' irregolari, giri che calano del 2,5% invece del 6% (era quello a farlo suonare come una sirena).
+- Le serie contengono anche 8 scoppi; quelle create prima usano gli scoppi del motore fisico.

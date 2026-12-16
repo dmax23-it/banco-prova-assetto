@@ -81,10 +81,11 @@ Una pagina a parte, http://localhost:8000/officina/, per costruire la voce di un
 usa file del gioco e il gioco non usa i suoi, quindi non lo appesantisce. Il prezzo è avere due copie del modello sonoro: una correzione
 in una non arriva nell'altra. Il gioco parte col suo modello dal vivo; con Audio → «A campioni» suona le serie create qui.
 
-**La serie** (`creaSerie`) è un solo WAV a 16 bit con 40 pezzi: 20 gradini di giri da 900 a 12.000, ognuno a gas aperto e chiuso, circa 3,9 MB.
+**La serie** (`creaSerie`) è un solo WAV a 16 bit con 40 pezzi: 20 gradini di giri da 900 a 12.000, ognuno a gas aperto e chiuso, più 8 scoppi nello scarico. Circa 4,2 MB.
 L'elenco dei pezzi (giri, gas, cicli, posizione) sta nel blocco `moto` del file: **un programma audio che lo riscrive può perderlo**, e il gioco lo rifiuta.
 I gradini sono in proporzione (~15%), così nessun pezzo viene accelerato o rallentato più del ~7%. Nel gioco un solo contatore di cicli decide dove leggere
-in tutti i pezzi: scoppiano insieme e si sfumano a tempo. Limitatore, cambiata, scoppiettii, gomme e botte restano calcolati dal vivo.
+in tutti i pezzi: scoppiano insieme e si sfumano a tempo. Quando far partire gli scoppi (limitatore, rilascio) lo decide `creaSintesi`;
+gomme e botte restano calcolate dal vivo. I motori non a campioni mandano lo scoppio nello scarico del modello fisico (`creaScoppi`).
 Le serie già pronte (`snd/serie_*.wav`) si rifanno con `strumenti/crea_serie.py`.
 
 | File | Cosa c'è |
@@ -158,6 +159,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 7,5 s (7,0 col controllo trazione al 30% o spento), massima 186 km/h |
 | `officina.py` | officina del suono: 150 motori a caso senza esplosioni, giunzione dei campioni, WAV, pagina, nessun file del gioco; fa le foto e un WAV per suono pronto | `A POSTO` |
 | `campioni.py` | motore a campioni: note giuste anche a metà tra due campioni, volume senza buchi salendo di giri, clic, limitatore, file sbagliati, pannello. Salva `campioni_*.wav` da ascoltare | `A POSTO`; volume entro 2 dB dal previsto, 0 clic |
+| `scoppi.py` | scoppi al limitatore e in rilascio per ogni motore: corpo (non ticchettii), volume, irregolarità. Salva `scoppi_*.wav` da ascoltare | `A POSTO`; centro 190–350 Hz |
 | `pattinata.py` | ruote motrici con velocità propria: giri, limitatore, ritorno della presa, volano, differenziale, freno a mano | `A POSTO`; senza controllo trazione: ruote a +32 km/h sull'asfalto, presa a 43 km/h |
 | `screenshot_cambio.py` | foto di Motore e Cambio, PC e telefono | per il controllo visivo |
 | `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 40,8 m, ruote bloccate 44,5 m (frena anche il motore) |

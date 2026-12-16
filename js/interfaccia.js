@@ -254,6 +254,8 @@ $('audVol').addEventListener('input',e=>{AU.vol=+e.target.value; $('audVolO').te
 export const ventoUI=()=>{ $('ventoS').value=AU.vento; $('ventoO').textContent=AU.vento?Math.round(AU.vento*100)+' %':'spento'; };
 $('ventoS').addEventListener('input',e=>{AU.vento=+e.target.value; ventoUI(); saveLast();});
 $('ventoS').addEventListener('change',e=>e.target.blur());
+export function scoppiUI(){ document.querySelectorAll('[data-sc]').forEach(e=>{ const k=e.dataset.sc, v=AE[k]; e.value=v; $('scO_'+k).textContent=k==='limHz'?String(v):v?Math.round(v*100)+' %':k==='scoppiV'?'muti':'nessuno'; }); }
+document.querySelectorAll('[data-sc]').forEach(e=>{ e.addEventListener('input',()=>{ AE[e.dataset.sc]=+e.value; scoppiUI(); }); e.addEventListener('change',()=>e.blur()); });
 export function fumoUI(){ document.querySelectorAll('[data-fumo]').forEach(e=>{ const k=e.dataset.fumo, v=FUMO[k]; e.value=v; $('fumoO_'+k).textContent=k==='q'?(v?Math.round(v*100)+' %':'spento'):k==='vita'?v.toFixed(1).replace('.',',')+' s':v+' kW'; }); }
 document.querySelectorAll('[data-fumo]').forEach(e=>{ e.addEventListener('input',()=>{ FUMO[e.dataset.fumo]=+e.value; fumoUI(); }); e.addEventListener('change',()=>e.blur()); });
 $('audVol').addEventListener('change',e=>e.target.blur());

@@ -10,7 +10,7 @@ import { updateGear, AE, AU, audioToggle, audLabel, audioUpdate, inviaAudio, vib
 import { size, cam, updateCam, toS, BOARDS, SPARKS, PUFF, FUMO, updateFumo, drawOverlay, zoomV, draw, addSkids, updateSparks, showL } from './vista2d.js';
 import { init3D, draw3D } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
-import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, fumoUI, ventoUI, lineaUI } from './interfaccia.js';
+import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, scoppiUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, fumoUI, ventoUI, lineaUI } from './interfaccia.js';
 import { leggiStart, schermoUI, sezUI, giraTelefono } from './schermo.js';
 import { aggiornaContagiri } from './contagiri.js';
 import { misure, qual, controllaQualita, scegliQualita, misura, gpuInizio, gpuFine } from './prestazioni.js';
@@ -63,7 +63,7 @@ const restored=loadLast();
 if(stato.pista!=='originale') montaPista(stato.pista);   // l'ultima usata, prima di accendere il 3D
 scegliQualita(stato.qualita);                            // prima del 3D: così nasce già della misura giusta
 if(!init3D()){ stato.view='2d'; }
-size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); mapUI(); hintUI(); vibUI(); fumoUI(); ventoUI(); schermoUI(); sezUI(); giraTelefono(true);
+size(); resetCar(); syncUI(); audLabel(); viewUI(); engUI(); scoppiUI(); mapUI(); hintUI(); vibUI(); fumoUI(); ventoUI(); schermoUI(); sezUI(); giraTelefono(true);
 if($('tel').classList.contains('mini')) $('telT').textContent='+';
 lineaUI(); stato.WARN_T=+$('warnS').value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; $('zoomO').textContent=Math.round($('zoomS').value*100)+' %'; $('suspO').textContent='× '+$('suspX').value; $('wheelO').textContent='× '+$('wheelS').value; $('audVolO').textContent=Math.round(AU.vol*100)+' %';
 if(!restored) markPreset('Di serie'); else if(stato.mineOn) $('setupN').textContent=stato.mineOn;
