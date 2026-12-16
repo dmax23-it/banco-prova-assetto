@@ -22,8 +22,8 @@ async def main():
         await vai('dossi'); await pg.wait_for_timeout(400); m1 = await mem()
         for _ in range(8): await vai('originale'); await pg.wait_for_timeout(150); await vai('dossi'); await pg.wait_for_timeout(150)
         await pg.wait_for_timeout(400); m2 = await mem(); ok(f'memoria video stabile dopo 16 cambi {m1} → {m2}', m1 == m2)
-        ms = await E("""async()=>{const r=[]; for(const k of ['originale','dossi']){const t=performance.now(); __sim.cambiaPista(k); __sim.G3.R.getContext().finish(); r.push(Math.round(performance.now()-t));} return r;}"""); print('     millisecondi per cambiare', ms)
-        for k in ['originale', 'dossi']:
+        ms = await E("""async()=>{const r=[]; for(const k of ['originale','dossi','parabolica']){const t=performance.now(); __sim.cambiaPista(k); __sim.G3.R.getContext().finish(); r.push(Math.round(performance.now()-t));} return r;}"""); print('     millisecondi per cambiare', ms)
+        for k in ['originale', 'dossi', 'parabolica']:
             for v in ['ibrida', '2d']:
                 await E("([k,v])=>{__sim.cambiaPista(k); __sim.setView(v);}", [k, v]); await pg.keyboard.down('w'); await pg.wait_for_timeout(800)
                 f = await E("()=>new Promise(r=>{let n=0,t0=0,w=0,p=0; const q=t=>{ if(!t0){t0=p=t;} else {w=Math.max(w,t-p);p=t;n++;} t-t0<2500?requestAnimationFrame(q):r([Math.round(n/(t-t0)*1000),Math.round(w)]); }; requestAnimationFrame(q); })"); await pg.keyboard.up('w')

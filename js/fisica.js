@@ -1,7 +1,7 @@
 import { stato, ganci } from './stato.js';
 import { P, g, CAR, D2R, tyre, tampone, inizioTampone } from './parametri.js';
 import { trasmissione, tras } from './motore.js';
-import { KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
+import { PISTA, KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
 import { lap, lapProgress } from './cronometro.js';
 
@@ -19,7 +19,8 @@ export const skids = [];
 
 export const aidT={esc:-9,tc:-9,wall:-9,abs:-9};   // ultimo istante in cui ESC, TC, ABS o barriera sono intervenuti
 
-export const EV={bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1,hit:0,hitT:-9};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
+let drdP=[0,0,0,0];
+export const EV={crepa:0,bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1,hit:0,hitT:-9};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
 let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, dietro): serve a riconoscere l'istante del colpo
 
 /* QUANTO STRISCIA una gomma, da 0 (aderisce) a 1 (bloccata). Un numero solo, usato sia dallo stridio sia dai segni a terra:
@@ -109,7 +110,7 @@ export function step(dt){
   const Izz=m*a*b*1.1, Ixx=0.41*m, Iyy=1.45*m;
   const c=Math.cos(car.h), s=Math.sin(car.h);
   // velocità nel telaio dell'auto
-  const vx = car.vx*c + car.vy*s, vy = -car.vx*s + car.vy*c, r = car.r;
+  const sp0=Math.hypot(car.vx,car.vy), vx = car.vx*c + car.vy*s, vy = -car.vx*s + car.vy*c, r = car.r;
 
   // --- Sterzo: meno angolo massimo ad alta velocità, e lo sterzo non è istantaneo
   const steer = input.left - input.right;
@@ -137,7 +138,7 @@ export function step(dt){
     let lfRaw=1, hss=0;
     if(v2>1){ const sv=Math.sqrt(v2), ux=car.vx/sv, uy=car.vy/sv, q=1.5;
       hss=(Hm(car.x+ux*q,car.y+uy*q)-2*h0+Hm(car.x-ux*q,car.y-uy*q))/(q*q);   // curvatura verticale lungo la marcia
-      lfRaw=1+v2*hss/g; lf=Math.max(0,Math.min(2,lfRaw)); }
+      lfRaw=1+v2*hss/g; lf=Math.max(0,Math.min(PISTA.pesoMax||2,lfRaw)); }
     /* STACCO: se per restare attaccata al suolo l'auto dovrebbe scendere con un'accelerazione maggiore di g
        (lf < 0: il suolo "scappa" sotto più in fretta di quanto lei cada), la gravità non basta più e decolla. */
     // velocità verticale vera: pendenza del tratto APPENA percorso (sul labbro, quella davanti è già in discesa)
@@ -157,6 +158,8 @@ export function step(dt){
   if(car.air){ lf=0; rd.fill(-0.10); }                                // in volo le ruote pendono: sospensioni tutte estese
   if(!car.rdOK){ car.rd=rd.slice(); car.rdOK=true; }      // dopo un riposizionamento non c'è un "salto" del suolo da far sentire
   const drd=rd.map((v,i)=>Math.max(-4,Math.min(4,(v-car.rd[i])/dt))); car.rd=rd;
+  /* SPIGOLO: una ruota che da un passo all'altro cambia di colpo velocità verticale ha preso uno scalino (crepa, bordo di una buca). Serve solo al suono e alla vibrazione */
+  if(!car.air&&sp0>3){ let c=0; for(let i=0;i<4;i++) c=Math.max(c,Math.abs(drd[i]-drdP[i])); if(c>0.7) EV.crepa=Math.max(EV.crepa,c); } drdP=drd;
   // ingressi della strada: rollio e beccheggio "imposti" dal suolo, e alza-abbassa medio per assale
   const rrF=(rd[1]-rd[0])/stato.T, rrR=(rd[3]-rd[2])/stato.T, drrF=(drd[1]-drd[0])/stato.T, drrR=(drd[3]-drd[2])/stato.T;
   const rF=(rd[0]+rd[1])/2, rR=(rd[2]+rd[3])/2, drF=(drd[0]+drd[1])/2, drR=(drd[2]+drd[3])/2;

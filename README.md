@@ -47,7 +47,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 |---|---|
 | `stato.js` | **`stato`**: tutto ciò che cambia ed è condiviso tra moduli (modalità, tempo, passo e carreggiata, vista, giro migliore…). **`ganci`**: i campanelli con cui un modulo di base avvisa chi sta sopra. `G3` (scena 3D), `$` |
 | `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `tyre()` (curva della gomma), `DT`, `URTI` (soglie in m/s dei livelli di fondocorsa e sottoscocca) |
-| `piste.js` | **`PISTE`**: i dati di ogni pista (punti, colline, rilievi, tratto in terra, cartelli). Per aggiungerne una basta un altro blocco |
+| `piste.js` | **`PISTE`**: i dati di ogni pista (punti, colline, rilievi, tratto in terra, cartelli). Per aggiungerne una basta un altro blocco. La terza, «Parabolica», è **a tratti**: vedi sotto |
 | `pista.js` | `caricaPista(id)` ricalcola tutto da `PISTE`: superfici rasterizzate in `TMAP`, linea centrale `CL`/`TAN`/`CURV`/`N`, **traiettoria ideale** K1999 (`RL`, `RL_DS`, `RCURV`, `RL_W`), `terrainAt`, `nearestIdx` |
 | `terreno.js` | altezze: colline, salto e dossi (`HmR`, `JMP`), tratto ondulato, cunette, buche e avvallamenti (`HbR`, `rilievo`), `Hm`/`Hb`/`Hall` |
 | `cronometro.js` | giri, settori, fantasma |
@@ -174,6 +174,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `salvataggi_auto_e_assetti.py` | salva/carica auto e assetti, incroci, ricarica pagina, esporta | |
 | `audio_clic.py [file] [scarico] [muti] [altezza]` | genera 25 s di audio di un giro e conta i clic (salti di un campione). Con `BANCO_MOTORE=quattro` (o `gioco`, `sei`) suona i campioni | 0–4 al limite della soglia (erano 30 prima della correzione) |
 | `pista_dossi_e_terra.py` | dosso, conche, buche, terra battuta e giri sulla seconda pista | 80 km/h: volo 0,61 s a 24 cm; giri 42,8–44,3 s validi; terra 0,79 g contro 1,08 |
+| `pista_parabolica.py` | forma della terza pista, scollino, parabolica a velocità costante, crepe e giri con tre potenze | `A POSTO`; giri 94,5 / 86,6 / 75,9 s con 120 / 260 / 800 cv circa |
+| `screenshot_parabolica.py` | foto della terza pista in 3D, 2D e plastico | da guardare |
 | `cambio_pista.py` | tempi separati, scelta ricordata, memoria video stabile, fluidità | `A POSTO`, 60 fps |
 | `screenshot_piste.py` | foto della seconda pista nei punti che contano | da guardare |
 | `pausa_e_riquadri.py` | col mouse e coi tasti: in pausa è tutto fermo e muto, ogni riquadro si chiude, si riapre e resta come l'hai lasciato; nessuna sovrapposizione da 375 a 1440 px | `A POSTO` |
@@ -192,6 +194,15 @@ avanza a mano con `__sim.step(1/240)`, `__sim.updateCam(dt)`, `__sim.updateSpark
 
 Numeri che oscillano da soli: i colpi dei cordoli sono casuali, quindi il terzo giro esce 36,9 o 37,0 s e i clic
 dell'audio vanno da 0 a 4 anche senza toccare nulla. Per sapere se la fisica è cambiata usare `confronto_esatto.py`.
+
+### Piste a tratti
+
+La pista «Parabolica» non è disegnata a punti ma a pezzi, come si racconta a voce: `[metri, raggio, salita %, inclinazione °]` nel campo
+`tratti` di `js/piste.js` (raggio negativo = destra, 0 = dritto). `daTratti` in `js/pista.js` li ammorbidisce, ne ricava percorso (`CL`), quota
+(`QUOTA`) e inclinazione (`INCL`). Per cambiarla si modifica l'elenco in `strumenti/disegna_pista.py`, che trova da solo le misure mancanti
+per richiudere il giro, stampa i nuovi `tratti` e ne fa il disegno. Campi in più: `larga` (metri), `pesoMax` (quanto può pesare al massimo
+l'auto in compressione), `frenate` (cartelli), `ppm` e `maglia` (dettaglio del terreno 3D). Rilievi nuovi: `crepa` (scalino secco) e `conche`.
+La strada inclinata è dipinta con ombre, lastre e scarpate perché dall'alto i gradi non si vedono: è solo disegno, il grip è quello dell'asfalto.
 
 ### Slittamento: un numero solo per suono e segni a terra
 

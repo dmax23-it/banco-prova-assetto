@@ -31,7 +31,7 @@ export function updateGear(dt){
    - col gas aperto scoppi forti e aspirazione che soffia; in rilascio scoppi deboli e qualche scoppiettio
    Il suono è calcolato campione per campione in sintesi.js, su un filo a parte, con i valori di AE aggiornati dal gioco.
    ===================================================================== */
-export const AE={scoppiV:1,scoppiQ:1,limHz:13,engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slCupo:0,lim:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0,mCyl:4,mPipe:128,recFail:false};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
+export const AE={crepa:0,crepeV:1,scoppiV:1,scoppiQ:1,limHz:13,engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slCupo:0,lim:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0,mCyl:4,mPipe:128,recFail:false};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
 export const AU={ctx:null,on:false,want:true,vol:0.8,vento:0,rec:null,model:null,serie:null,scelta:'quattro',campNota:''};   // serie = quella caricata, scelta = quale voglio (o 'mio': file aperto a mano)
 export function buildModel(){ AE.mCyl=AE.cyl; AE.mPipe=AE.pipe; }                // la sintesi se ne accorge e ricostruisce i tubi
 
@@ -109,7 +109,7 @@ function audioInit(){
   return true;
 }
 /* a ogni fotogramma spedisco i valori al filo dell'audio. Gli eventi partono una volta sola. Ad audio fermo non spedisco: si accumulerebbero */
-export function inviaAudio(){ if(!AU.filo||AU.ctx.state!=='running') return; AU.node.port.postMessage(AE); AE.wall=AE.bump=AE.hit=0; }
+export function inviaAudio(){ if(!AU.filo||AU.ctx.state!=='running') return; AU.node.port.postMessage(AE); AE.wall=AE.bump=AE.hit=AE.crepa=0; }
 /* volume finale: zero se l'audio è spento o il gioco è in pausa. Scende in ~0,1 s, non di colpo: un taglio netto farebbe clic */
 let dormi=0;
 export function volumeGenerale(){ if(!AU.ctx) return;
@@ -132,7 +132,7 @@ export function audLabel(){
 // i browser non suonano finché la persona non interagisce: parto al primo tocco, clic o tasto
 for(const evn of ['pointerdown','keydown']) addEventListener(evn,e=>{ if(e.target&&e.target.id==='audBtn'||e.code==='KeyM') return; if(AU.want&&!AU.on) audioToggle(true); },{capture:true});
 ganci.atterraggio=vrel=>{ AE.wall=Math.max(AE.wall||0,Math.min(0.5,-vrel/16)); };   // atterraggio: tonfo di gomme e molle. Il fondocorsa e il sottoscocca hanno il loro suono
-let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9;
+let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9, crepaT=-9;
 export function audioUpdate(dt){
   const t=tel; if(!t.out) return;
   const sp=Math.hypot(t.vx,t.vy);
@@ -159,9 +159,11 @@ export function audioUpdate(dt){
   if(EV.bump>0){ const n=livello(EV.bump,URTI.fondocorsa); if(stato.simT-bumpT>0.12||n>bumpL){ AE.bump=n; bumpT=stato.simT; bumpL=n; } EV.bump=0; }
   /* il pianale può rimbalzare più volte in un decimo di secondo: è una botta sola, si ripete solo se la seconda è più forte */
   let urto=0; if(EV.hitT!==hitVisto){ hitVisto=EV.hitT; const n=livello(EV.hit,URTI.sottoscocca); if(stato.simT-hitT>0.2||n>hitL){ AE.hit=n; hitT=stato.simT; hitL=n; urto=n/3; } }
+  /* crepe e buche: un colpo per assale (a 160 km/h davanti e dietro distano 55 millesimi: "ta-tac") */
+  let colpo=0; if(EV.crepa>0){ if(stato.simT-crepaT>0.03){ AE.crepa=colpo=Math.min(1,0.25+EV.crepa/5)*Math.min(1,sp/12); crepaT=stato.simT; } EV.crepa=0; }
   AE.scrape=EV.floor>0?Math.min(1,EV.floor/(P.mass*g*0.6))*Math.min(1,sp/12):0; EV.floor=0;   // strisciata: forza sul pianale × velocità
   if(wallHit) AE.wall=Math.min(1,sp/15);
-  vibrazioni(t,sp,Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto);
+  vibrazioni(t,sp,Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto+colpo*0.6);
 }
 /* VIBRAZIONE del controller (Chrome ed Edge; Safari la ignora). Due motorini: uno leggero (ronzio) e uno pesante (scossa).
    Quattro segnali che devi poter riconoscere senza guardare, ognuno col suo cursore:

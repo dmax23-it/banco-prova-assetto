@@ -67,7 +67,7 @@ function makeEngineModel(sr, opt){
    I suoni continui (motore, gomme, vento, cordoli) insieme restano sotto ~0,45: il resto è spazio LIBERO per i colpi.
    Così un botto si sente perché è davvero più forte del motore, senza abbassare il motore quando arriva
    e senza tagliare le creste (un suono tagliato perde proprio l'attacco, cioè la parte che fa "botta"). */
-export const MIX={ fis:0.16, syn:0.21, rec:0.26, camp:0.13, stridio:0.07, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085, scoppi:0.30,
+export const MIX={ fis:0.16, syn:0.21, rec:0.26, camp:0.13, stridio:0.07, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085, scoppi:0.30, crepe:0.68,
   fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
 /* FONDOCORSA: la gomma del tampone. Corpo basso e breve + "toc" medio, che cresce col livello: un colpo forte non è solo
    più alto di volume, è anche più secco e brillante. Il toc serve anche alle casse piccole, che sotto i 150 Hz sono mute. */
@@ -80,6 +80,9 @@ const LAMIERA=[[151,0.42],[237,0.38],[389,0.34],[617,0.26],[953,0.18]].map(([f,a
 function voceLamiera(t,L,nz){ const d=26-5*L; let s=0.45*Math.exp(-t*16)*Math.sin(365*t)+0.75*Math.exp(-t*48)*nz;
   for(let k=0;k<5;k++) s+=LAMIERA[k][1]*Math.exp(-t*(d+5*k))*Math.sin(LAMIERA[k][0]*t+k);
   return Math.min(1,t*1200)*s; }
+/* SPIGOLO di una crepa o di una buca: "toc" secco della ruota e un corpo corto della sospensione. Più breve e più chiaro del fondocorsa: lì cede la molla, qui urta il cerchio */
+function voceCrepa(t,f,nz){ return Math.min(1,t*1600)*(Math.exp(-t*55)*0.6*Math.sin(TAU2*92*t)+Math.exp(-t*110)*(0.5*Math.sin(TAU2*245*t)+0.3*f*Math.sin(TAU2*510*t+0.5))+Math.exp(-t*190)*0.45*f*nz); }
+const TAU2=Math.PI*2;
 /* limite di sicurezza: fino a 0,8 non tocca nulla, oltre arrotonda. Serve solo se capitano insieme urto, lamiera e stridio */
 const sicuro=x=>{ const a=Math.abs(x); return a<=0.8?x:Math.sign(x)*(0.8+0.2*Math.tanh((a-0.8)/0.2)); };
 
@@ -146,6 +149,7 @@ export function creaSintesi(sr){
     /* ogni colpo è una voce nuova che si somma a quelle ancora in aria: nessuna viene troncata, quindi niente clic */
     if(AE.bump>0){ colpi.push([voceTampone,AE.bump,MIX.fondocorsa[AE.bump],0]); AE.bump=0; }
     if(AE.hit>0){ colpi.push([voceLamiera,AE.hit,MIX.sottoscocca[AE.hit],0]); AE.hit=0; }
+    if(AE.crepa>0){ if(AE.crepeV>0) colpi.push([voceCrepa,AE.crepa,MIX.crepe*AE.crepa*AE.crepeV,0]); AE.crepa=0; }
     if(colpi.length>6) colpi=colpi.filter(v=>v[3]>sr*0.15);
     for(let i=0;i<n;i++){
       // ---- limitatore: per metà del tempo niente scintilla, il motore si ammutolisce, e la benzina saltata scoppia nello scarico
@@ -237,6 +241,6 @@ export function creaSintesi(sr){
 if(typeof registerProcessor==='function') registerProcessor('motore',class extends AudioWorkletProcessor{
   constructor(){ super(); this.calcola=creaSintesi(sampleRate); this.v=null;
     this.port.onmessage=e=>{ if(e.data.serie){ this.calcola.serie(e.data.serie); return; }   // la serie di campioni arriva una volta sola, non a ogni fotogramma
-      const n=e.data, v=this.v; if(v){ n.wall=Math.max(n.wall,v.wall); n.bump=Math.max(n.bump,v.bump); n.hit=Math.max(n.hit,v.hit); } this.v=n; }; }
+      const n=e.data, v=this.v; if(v){ n.wall=Math.max(n.wall,v.wall); n.bump=Math.max(n.bump,v.bump); n.hit=Math.max(n.hit,v.hit); n.crepa=Math.max(n.crepa,v.crepa); } this.v=n; }; }
   process(_,uscite){ if(this.v) this.calcola(uscite[0][0],this.v); return true; }
 });

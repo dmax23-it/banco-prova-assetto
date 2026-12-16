@@ -19,15 +19,14 @@ export const TERR = [
   {mu:0.50, roll:0,   name:'barriera'},
   {mu:1.00, roll:6,   name:'terra battuta'},            // il suo grip è un cursore (P.teMu), come la forma della curva della gomma
 ];
-export const HALF=9, KERBW=1.6, GRASSW=10;        // mezza larghezza asfalto (carreggiata di 18 m, stile GeneRally), cordolo, erba (m)
+export let HALF=9; export const KERBW=1.6, GRASSW=10;   // mezza larghezza asfalto (18 m, stile GeneRally, se la pista non dice altro con "larga"), cordolo, erba (m)
 
 /* Qui sotto tutto è "let" e non "const": caricaPista() lo ricalcola quando si cambia pista.
    Chi ha importato questi nomi vede da solo il valore nuovo: negli import dei moduli il nome resta collegato all'originale. */
-export let PISTA, CL, N, TAN, CURV, RL, RL_DS, RCURV, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel, pathTerra, MW, MH, TMAP;
+export let PISTA, CL, N, TAN, CURV, RL, RL_DS, RCURV, minX, minY, maxX, maxY, pathAll, pathKerb, CORDOLI, pathGravel, pathTerra, MW, MH, TMAP;
 export const inTerra=i=>!!PISTA.terra&&i>=PISTA.terra[0]&&i<=PISTA.terra[1];   // il metro i della linea centrale è in terra?
 
 export const MPX=2;                                     // pixel per metro della mappa del terreno
-const MARGIN=HALF+KERBW+GRASSW+15;                      // bordo attorno alla pista
 
 function buildCenterline(ctrl){
   const n=ctrl.length, dense=[];
@@ -58,7 +57,7 @@ function buildCenterline(ctrl){
    Il centro dell'auto resta entro ±RL_W dalla mezzeria: auto (~0,9 m per lato) più 0,9 m di margine per lato,
    cioè il 10% della larghezza lasciato libero. Chi è bravo può allargare ancora.
    ===================================================================== */
-export const RL_W=HALF-0.9-0.9;
+export let RL_W=HALF-0.9-0.9;
 function racingLine(W){
   const off=new Float64Array(N), nx=TAN.map(t=>-t[1]), ny=TAN.map(t=>t[0]);
   const P=i=>{i=(i%N+N)%N;return [CL[i][0]+nx[i]*off[i],CL[i][1]+ny[i]*off[i]]};
@@ -81,8 +80,58 @@ function racingLine(W){
   const px=[],py=[]; for(let i=0;i<N;i++){const q=P(i);px.push(q[0]);py.push(q[1]);} return {off,px,py};
 }
 
+/* =====================================================================
+   PISTE A TRATTI: [metri, raggio, salita %, inclinazione °], uno dopo l'altro come li percorri.
+   Le altre piste passano per dei punti e hanno colline; qui si scrive la strada, e quota e inclinazione sono sue. Tre passaggi:
+   1) ogni valore viene "lisciato" su qualche decina di metri: una strada vera non passa di colpo da dritta a curva, né da salita a discesa.
+      Per la quota è quello che decide quanto è secco uno scollino: raggio = metri di lisciatura / cambio di pendenza
+   2) curvatura → direzione → posizione, sommando metro per metro; salita → quota allo stesso modo
+   3) i pochi centimetri che mancano perché il giro si chiuda si spalmano su tutta la lunghezza
+   ===================================================================== */
+export let QUOTA=null, INCL=null;                       // quota (m) e inclinazione (tangente, + = più basso a sinistra) per ogni metro; null sulle piste a punti
+const LISCIO={curva:25, quota:51, incl:45};             // metri (dispari)
+function liscia(a,w){ const n=a.length, h=w>>1; for(let giro=0;giro<2;giro++){ const b=new Float64Array(n); let s=0; for(let j=-h;j<=h;j++) s+=a[(j+n)%n];
+    for(let i=0;i<n;i++){ b[i]=s/w; s+=a[(i+h+1)%n]-a[(i-h+n)%n]; } a=b; } return a; }
+function daTratti(tr){
+  const L=tr.reduce((s,t)=>s+t[0],0), n=Math.round(L), ds=L/n;
+  /* media del valore dentro ogni metro: i confini dei tratti non cadono su metri interi */
+  const perMetro=f=>{ const a=new Float64Array(n); let s=0; for(const t of tr){ const e=s+t[0], v=f(t); for(let i=Math.floor(s/ds);i<n&&i*ds<e;i++) a[i]+=v*(Math.min(e,(i+1)*ds)-Math.max(s,i*ds))/ds; s=e; } return a; };
+  const somma=a=>a.reduce((s,v)=>s+v,0);
+  const k=liscia(perMetro(t=>t[1]?1/t[1]:0),LISCIO.curva), avanzo=(Math.sign(somma(k))*2*Math.PI/ds-somma(k))/n;
+  const p=perMetro(t=>t[2]/100), q=liscia(p,LISCIO.quota), dq=somma(q)/n;
+  const cl=[]; let x=0,y=0,h=0,z=0; QUOTA=new Float64Array(n);
+  for(let i=0;i<n;i++){ cl.push([x,y]); QUOTA[i]=z; const kk=(k[i]+avanzo)*ds; x+=Math.cos(h+kk/2)*ds; y+=Math.sin(h+kk/2)*ds; h+=kk; z+=(q[i]-dq)*ds; }
+  for(let i=0;i<n;i++){ cl[i][0]-=x*i/n; cl[i][1]-=y*i/n; }
+  INCL=liscia(perMetro(t=>Math.tan(t[3]*Math.PI/180)),LISCIO.incl);
+  return cl;
+}
+/* DOVE SONO SULLA STRADA: da un punto (x, y) ai metri percorsi s (con la virgola) e ai metri di lato.
+   Una griglia larga dice subito qual è il metro più vicino; poi poche correzioni di Newton trovano il piede della perpendicolare sulla curva
+   liscia che passa per i punti. Serve preciso: un millimetro di scalino nella quota, a 250 km/h, si sentirebbe come un sasso */
+const CELLA=4; let CEL=null, CW=0, CH=0; export let CORRIDOIO=0;   // fin dove (metri di lato) vale: oltre è paesaggio
+function grigliaVicini(){
+  CW=Math.ceil((maxX-minX)/CELLA)+1; CH=Math.ceil((maxY-minY)/CELLA)+1; CEL=new Int32Array(CW*CH).fill(-1); const bd=new Float32Array(CW*CH).fill(1e9), R=Math.ceil((CORRIDOIO+CELLA)/CELLA);
+  for(let i=0;i<N;i++){ const cx=Math.round((CL[i][0]-minX)/CELLA), cy=Math.round((CL[i][1]-minY)/CELLA);
+    for(let b=Math.max(0,cy-R);b<=Math.min(CH-1,cy+R);b++) for(let a=Math.max(0,cx-R);a<=Math.min(CW-1,cx+R);a++){ const d=(minX+a*CELLA-CL[i][0])**2+(minY+b*CELLA-CL[i][1])**2, o=b*CW+a; if(d<bd[o]){ bd[o]=d; CEL[o]=i; } } }
+}
+const QUI={x:NaN,y:NaN,ok:false,s:0,lat:0};
+export function sullaStrada(x,y){
+  if(x===QUI.x&&y===QUI.y) return QUI; QUI.x=x; QUI.y=y; QUI.ok=false;     // quota e buche chiedono lo stesso punto una dopo l'altra
+  const a=Math.round((x-minX)/CELLA), b=Math.round((y-minY)/CELLA); if(!(a>=0&&b>=0&&a<CW&&b<CH)) return QUI;
+  const i0=CEL[b*CW+a]; if(i0<0) return QUI;
+  let s=i0, dx=0, dy=0, tx=1, ty=0;
+  for(let n=0;n<8;n++){ const i=Math.floor(s), t=s-i, A=CL[(i-1+N)%N], B=CL[(i+N)%N], C=CL[(i+1+N)%N], D=CL[(i+2+N)%N];
+    const X=j=>B[j]+t*0.5*(C[j]-A[j]+t*(2*A[j]-5*B[j]+4*C[j]-D[j]+t*(3*(B[j]-C[j])+D[j]-A[j]))), V=j=>0.5*(C[j]-A[j])+t*(2*A[j]-5*B[j]+4*C[j]-D[j]+t*1.5*(3*(B[j]-C[j])+D[j]-A[j]));
+    dx=x-X(0); dy=y-X(1); tx=V(0); ty=V(1); const l2=tx*tx+ty*ty, lat=(dy*tx-dx*ty)/Math.sqrt(l2), c=(dx*tx+dy*ty)/l2/Math.max(0.2,1-CURV[(i+N)%N]*lat);
+    s+=Math.max(-6,Math.min(6,c)); if(Math.abs(c)<1e-7) break; }
+  QUI.s=((s%N)+N)%N; QUI.lat=(dy*tx-dx*ty)/Math.hypot(tx,ty); QUI.ok=Math.abs(QUI.lat)<=CORRIDOIO; return QUI;
+}
+/* valore di una tabella "uno per metro" a metà tra un metro e l'altro, senza spigoli */
+export function traMetri(a,s){ const i=Math.floor(s), t=s-i, A=a[(i-1+N)%N], B=a[i%N], C=a[(i+1)%N], D=a[(i+2)%N]; return B+t*0.5*(C-A+t*(2*A-5*B+4*C-D+t*(3*(B-C)+D-A))); }
+
 export function caricaPista(id){
-PISTA=PISTE[id]; CL=buildCenterline(PISTA.ctrl); N=CL.length;
+PISTA=PISTE[id]; HALF=(PISTA.larga||18)/2; RL_W=HALF-0.9-0.9; QUOTA=INCL=null; CL=PISTA.tratti?daTratti(PISTA.tratti):buildCenterline(PISTA.ctrl); N=CL.length;
+const MARGIN=HALF+KERBW+GRASSW+15;                      // bordo attorno alla pista
 TAN=CL.map((p,i)=>{const a=CL[(i-2+N)%N],b=CL[(i+2)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
 // curvatura con segno (positiva = curva a sinistra)
 CURV=TAN.map((t,i)=>{const a=TAN[(i-3+N)%N],b=TAN[(i+3)%N];return (a[0]*b[1]-a[1]*b[0])/6;});
@@ -95,16 +144,19 @@ RCURV=RL.map((p,i)=>{const a=RL[(i-3+N)%N], b=RL[(i+3)%N]; const ax=p[0]-a[0],ay
 minX=1e9; minY=1e9; maxX=-1e9; maxY=-1e9;
 for(const [x,y] of CL){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
 minX-=MARGIN;minY-=MARGIN;maxX+=MARGIN;maxY+=MARGIN;
+CORRIDOIO=HALF+KERBW+GRASSW+12; QUI.x=NaN; if(QUOTA) grigliaVicini();
 
 // percorsi riusati sia per la mappa del terreno sia per il disegno a schermo
 pathAll=new Path2D(); CL.forEach((p,i)=>i?pathAll.lineTo(p[0],p[1]):pathAll.moveTo(p[0],p[1])); pathAll.closePath();
 pathKerb=new Path2D(); pathGravel=new Path2D();
 pathTerra=new Path2D(); if(PISTA.terra) for(let i=PISTA.terra[0];i<=PISTA.terra[1];i++) i>PISTA.terra[0]?pathTerra.lineTo(CL[i][0],CL[i][1]):pathTerra.moveTo(CL[i][0],CL[i][1]);
-{ // cordoli dove il raggio di curva è sotto i 90 m, ghiaia all'esterno sotto i 55 m
-  const hot=CURV.map(k=>Math.abs(k)>1/90); const ext=hot.map((_,i)=>{for(let k=-6;k<=6;k++) if(hot[(i+k+N)%N]) return true; return false;});
+{ // cordoli dove il raggio di curva è sotto i 90 m, ghiaia all'esterno sotto i 55 m (su una pista più larga, in proporzione)
+  const hot=CURV.map(k=>Math.abs(k)>1/(10*HALF)); const ext=hot.map((_,i)=>{for(let k=-6;k<=6;k++) if(hot[(i+k+N)%N]) return true; return false;});
+  if(QUOTA) for(let i=0;i<N;i++) if(!ext[i]&&ext[(i+N-1)%N]){ let k=0; while(k<30&&!ext[(i+k)%N]) k++; if(k<30) for(let j=0;j<k;j++) ext[(i+j)%N]=true; }   // tra due curve attaccate il cordolo non si interrompe per pochi metri
+  CORDOLI=ext;
   let on=false;
   for(let i=0;i<=N;i++){const j=i%N; if(ext[j]&&!inTerra(j-3)&&!inTerra(j+3)){ if(!on){pathKerb.moveTo(CL[j][0],CL[j][1]); on=true;} else pathKerb.lineTo(CL[j][0],CL[j][1]); } else on=false;}
-  for(let i=0;i<N;i+=4){ const k=CURV[i]; if(Math.abs(k)<1/55) continue;
+  for(let i=0;i<N;i+=4){ const k=CURV[i]; if(Math.abs(k)<1/(55/9*HALF)) continue;
     const s=k>0?1:-1, nx=TAN[i][1]*s, ny=-TAN[i][0]*s, off=HALF+KERBW+6.5;   // resta dentro la barriera   // normale verso l'esterno
     const cx=CL[i][0]+nx*off, cy=CL[i][1]+ny*off; pathGravel.moveTo(cx+7,cy); pathGravel.arc(cx,cy,7,0,Math.PI*2); }
 }
@@ -116,7 +168,7 @@ TMAP=new Uint8Array(MW*MH).fill(WALL);
   o.setTransform(MPX,0,0,-MPX,-minX*MPX,maxY*MPX); o.lineJoin='round'; o.lineCap='round';
   o.strokeStyle='#00ff00'; o.lineWidth=2*(HALF+KERBW+GRASSW); o.stroke(pathAll);
   o.fillStyle='#ffff00'; o.fill(pathGravel);
-  o.strokeStyle='#ff0000'; o.lineWidth=2*(HALF+KERBW); o.stroke(pathKerb);
+  o.lineCap=QUOTA?'butt':'round'; o.strokeStyle='#ff0000'; o.lineWidth=2*(HALF+KERBW); o.stroke(pathKerb); o.lineCap='round';   // su una pista larga la punta tonda allungherebbe il cordolo di 14 m
   o.strokeStyle='#0000ff'; o.lineWidth=2*HALF; o.stroke(pathAll);
   const d=o.getImageData(0,0,MW,MH).data;
   for(let i=0;i<MW*MH;i++){

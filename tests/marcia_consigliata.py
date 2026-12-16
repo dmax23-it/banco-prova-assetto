@@ -17,7 +17,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel='chromium', args=['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio']); pg = await b.new_page(viewport={'width': 1440, 'height': 860}, device_scale_factor=1.5); errs = []; ko = []; pg.on('pageerror', lambda e: errs.append(str(e))); await pg.add_init_script('window.__freeze=true'); await pg.goto(PAGE); await pg.wait_for_function('()=>!!window.__sim')
         def ok(n, v): print(('ok  ' if v else 'NO  ')+n); ko.append(n) if not v else None
-        for pista in ['originale', 'dossi']:
+        for pista in ['originale', 'dossi', 'parabolica']:
             await pg.evaluate(JS, pista); ev = (await pg.evaluate('()=>__passo()'))[1:7]; print('---', pista)
             for e in ev:
                 d = [round(b_-a, 2) for a, b_ in zip(e['colpi'], e['colpi'][1:]) if e['ok'] is None or b_ < e['ok']]; print(f"metro {e['m']:4}: in {e['da']}ª, consigliata {e['cons']}ª per {e['vc']} km/h, più bassa usata {e['min']}ª · visibile {e['t']:.1f} s, a posto dopo {e['ok']} s · pause tra i lampi {d}")

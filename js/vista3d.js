@@ -31,6 +31,27 @@ export function ricostruisci3D(){
   G3.S.traverse(o=>{ if(o.geometry) o.geometry.dispose(); for(const m of [].concat(o.material||[])){ if(m.map) m.map.dispose(); if(m.uniforms&&m.uniforms.map) m.uniforms.map.value.dispose(); /* il fumo tiene la sua immagine nello shader */ m.dispose(); } if(o.isInstancedMesh||o.isLight) o.dispose(); });
   montaScena(G3.R); size3D();
 }
+/* TERRENO A PIASTRELLE, per le piste lunghe (PISTA.ppm = pixel per metro). Una pista di un chilometro e mezzo su una sola immagine sarebbe o sfocata o
+   troppo grande per la scheda video di un telefono. Divisa in quadrati: ognuno ha la sua immagine, e quelli fuori inquadratura non si disegnano nemmeno */
+function terrenoAPiastrelle(S,R,bw,bh){
+  const G=new T.Group(), M=PISTA.maglia, LATO=160, BORDO=4, ppm=PISTA.ppm, px=Math.ceil(bw/M), py=Math.ceil(bh/M), dx=bw/px, dy=bh/py, W=px+1, H=py+1, z=new Float32Array(W*H); let minH=1e9;
+  for(let j=0;j<H;j++) for(let i=0;i<W;i++){ const x=minX+i*dx, y=minY+j*dy, h=HmR(x,y)+HbR(x,y); z[j*W+i]=h; minH=Math.min(minH,h); }
+  const Z=(i,j)=>z[Math.max(0,Math.min(H-1,j))*W+Math.max(0,Math.min(W-1,i))], passo=Math.round(LATO/M), LUCE=2.2; let P3=null;   // LUCE: la luce vede le pendenze 2,2 volte più ripide. Dall'alto 5 gradi veri non si distinguerebbero. La forma resta quella vera
+  for(let j0=0;j0<py;j0+=passo) for(let i0=0;i0<px;i0+=passo){
+    const i1=Math.min(px,i0+passo), j1=Math.min(py,j0+passo), n=i1-i0+1, m=j1-j0+1, x0=minX+i0*dx, y0=minY+j0*dy, lx=(i1-i0)*dx, ly=(j1-j0)*dy;
+    const c=document.createElement('canvas'); c.width=Math.ceil(lx*ppm)+2*BORDO; c.height=Math.ceil(ly*ppm)+2*BORDO; const t=c.getContext('2d');   // 4 pixel di bordo in più: da lontano le giunture non si vedono
+    const metri=k=>k.setTransform(ppm,0,0,-ppm,BORDO-x0*ppm,BORDO+(y0+ly)*ppm);
+    if(!P3){ P3=makePAT(t); P3.gravel=tile(128,6,(x,n)=>{x.fillStyle='#d2bd92';x.fillRect(0,0,n,n); speck(x,1400,n,['#c4ae83','#ddc9a1','#bfa77c'],1);},t); P3.out=tile(256,16,(x,n)=>{x.fillStyle='#6f9a4c';x.fillRect(0,0,n,n); speck(x,6000,n,['#678f46','#79a555','#6a9449'],1);},t); }
+    metri(t); t.fillStyle=P3.out; t.fillRect(x0-2,y0-2,lx+4,ly+4); drawTrack(t,P3,metri,false,[x0+lx/2,y0+ly/2,Math.max(lx,ly)/2+40]);
+    const tex=new T.CanvasTexture(c); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy()); tex.onUpdate=()=>{ c.width=c.height=1; tex.onUpdate=null; };   // copiata nella scheda video: la tela non serve più
+    const pos=new Float32Array(n*m*3), nor=new Float32Array(n*m*3), uv=new Float32Array(n*m*2), ix=new Uint32Array((n-1)*(m-1)*6); let q=0;
+    for(let b=0;b<m;b++) for(let a=0;a<n;a++){ const o=b*n+a, i=i0+a, j=j0+b, gx=LUCE*(Z(i+1,j)-Z(i-1,j))/(2*dx), gy=LUCE*(Z(i,j+1)-Z(i,j-1))/(2*dy), l=Math.hypot(gx,gy,1);
+      pos.set([x0+a*dx,Z(i,j),-(y0+b*dy)],3*o); nor.set([-gx/l,1/l,gy/l],3*o); uv.set([(BORDO+a*dx*ppm)/c.width,1-(BORDO+(ly-b*dy)*ppm)/c.height],2*o);
+      if(a<n-1&&b<m-1){ ix.set([o,o+1,o+n, o+1,o+n+1,o+n],q); q+=6; } }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('normal',new T.BufferAttribute(nor,3)); g.setAttribute('uv',new T.BufferAttribute(uv,2)); g.setIndex(new T.BufferAttribute(ix,1));
+    const me=new T.Mesh(g,new T.MeshLambertMaterial({map:tex})); me.receiveShadow=true; G.add(me); }
+  S.add(G); return [G,minH];
+}
 function montaScena(R){
   /* COLORI. I codici come 0x2f6fd0 sono "sRGB": numeri pensati per l'occhio, non proporzionali alla luce. I conti della luce
      vogliono numeri "lineari" (doppio = doppia luce). Three.js converte da solo i codici esadecimali; resta da dirgli:
@@ -48,6 +69,8 @@ function montaScena(R){
   // ---- il plastico: la pista viene dipinta (stesso disegno della vista 2D) su una texture
   // tela quadrata, 2048×2048 o più (PISTA.tela: potenza di 2: la scheda video può farne le versioni ridotte e da lontano non "sfarfalla")
   const bw=maxX-minX, bh=maxY-minY, cx=(minX+maxX)/2, cy=(minY+maxY)/2, TS=PISTA.tela, PX=TS/Math.max(bw,bh);
+  let minH=0, ground;
+  if(PISTA.ppm){ [ground,minH]=terrenoAPiastrelle(S,R,bw,bh); } else {
   const tc=document.createElement('canvas'); tc.width=TS; tc.height=TS;
   const t2=tc.getContext('2d'), P3=makePAT(t2);
   P3.gravel=tile(128,6,(x,n)=>{x.fillStyle='#d2bd92';x.fillRect(0,0,n,n); speck(x,1400,n,['#c4ae83','#ddc9a1','#bfa77c'],1);},t2);
@@ -58,10 +81,10 @@ function montaScena(R){
   tex.repeat.set(bw*PX/TS,bh*PX/TS); tex.offset.set(0,1-bh*PX/TS);   // uso solo la parte di tela con la pista
   // terreno: una griglia di punti ogni ~1 m (PISTA.maglia), sollevata all'altezza del suolo (colline + asperità)
   const gg=new T.PlaneGeometry(bw,bh,Math.round(bw/PISTA.maglia),Math.round(bh/PISTA.maglia)), gpa=gg.attributes.position;
-  let minH=0; for(let k=0;k<gpa.count;k++){ const h=HmR(cx+gpa.getX(k),cy+gpa.getY(k))+HbR(cx+gpa.getX(k),cy+gpa.getY(k)); gpa.setZ(k,h); minH=Math.min(minH,h); }
+  for(let k=0;k<gpa.count;k++){ const h=HmR(cx+gpa.getX(k),cy+gpa.getY(k))+HbR(cx+gpa.getX(k),cy+gpa.getY(k)); gpa.setZ(k,h); minH=Math.min(minH,h); }
   gg.computeVertexNormals();
-  const ground=new T.Mesh(gg,new T.MeshLambertMaterial({map:tex}));
-  ground.rotation.x=-Math.PI/2; ground.position.set(cx,0,-cy); ground.receiveShadow=true; S.add(ground);
+  ground=new T.Mesh(gg,new T.MeshLambertMaterial({map:tex}));
+  ground.rotation.x=-Math.PI/2; ground.position.set(cx,0,-cy); ground.receiveShadow=true; S.add(ground); }
   // base del plastico (i bordi chiari che si vedono in GeneRally)
   const baseTop=minH-0.6, baseMat=new T.MeshLambertMaterial({color:LC(0xe9e1cf),side:T.DoubleSide});
   const base=new T.Mesh(new T.BoxGeometry(bw,3.4,bh),baseMat);
@@ -140,7 +163,7 @@ function montaScena(R){
 
   // ---- cartelli di frenata (sempre rivolti verso la telecamera)
   for(const b of BOARDS){
-    const c=document.createElement('canvas'); const LG=b.giallo?220:128; c.width=LG; c.height=72; const x=c.getContext('2d');
+    const c=document.createElement('canvas'); const LG=b.giallo?Math.max(220,b.t.length*22+36):128; c.width=LG; c.height=72; const x=c.getContext('2d');
     const scrivi=()=>{ x.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; x.fillRect(0,0,LG,72); x.strokeStyle=b.giallo?'#111':'#d8322b'; x.lineWidth=8; x.strokeRect(4,4,LG-8,64);
     x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,LG/2,39); }; scrivi();
     const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace;

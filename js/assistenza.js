@@ -1,6 +1,6 @@
 import { stato } from './stato.js';
 import { P, g } from './parametri.js';
-import { N, RL_DS, RCURV, inTerra } from './pista.js';
+import { N, RL_DS, RCURV, inTerra, QUOTA, INCL } from './pista.js';
 
 /* =====================================================================
    ASSISTENZA VELOCITÀ
@@ -17,7 +17,12 @@ export function computeProfile(){
   if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface, aLat=0.85*mu*g; A_BRK=0.75*mu*g*(P.abs?1:0.85);
   for(let i=0;i<N;i++){ let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(RCURV[(i+j+N)%N]); k/=13;
-    VPROF[i]=Math.min(75,Math.sqrt(aLat*grip(i)/Math.max(k,1e-4))); }
+    if(!QUOTA) VPROF[i]=Math.min(75,Math.sqrt(aLat*grip(i)/Math.max(k,1e-4)));
+    else { /* STRADA INCLINATA E SCOLLINI. Inclinata verso l'interno (e>0): una parte del peso tira già l'auto dentro la curva, e la curva stessa la schiaccia a terra.
+              Uno scollino (quota che curva in giù, z<0) toglie peso e quindi grip, una compressione ne aggiunge:
+              v²·curvatura = e·g + μ·(g + v²·(e·curvatura + z)), e da qui si ricava v */
+      const m=0.85*mu*grip(i), e=INCL[i]*Math.sign(RCURV[i]), q=j=>QUOTA[(i+j+N)%N], z=(q(5)-2*q(0)+q(-5))/25;
+      VPROF[i]=Math.min(110,Math.sqrt(g*Math.max(0.1,m+e)/Math.max(k-m*(e*k+z),1e-4))); } }
   for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*frenata(grip(i))*RL_DS[i])); }
 }
 /* stato di un punto davanti, a k metri: ci arrivi alla velocità giusta frenando da adesso?
@@ -45,13 +50,14 @@ export const linea={a:0,fine:0,mira:-1,urg:0,arrivo:0,ok:false,dRosso:0};
    punto di frenata (0) e il centro curva (1); ok = sei già alla velocità giusta per quella curva */
 export function aggiornaLinea(sp,i0,dt,soloStaccata){
   const avanti=i=>(i-i0+N)%N;
-  if(linea.mira>=0){ const d=avanti(linea.mira); if(d>300||sp<2) linea.mira=-1; }
+  const LUNGA=QUOTA?700:300;                              // da 280 km/h si frena per più di 300 m
+  if(linea.mira>=0){ const d=avanti(linea.mira); if(d>LUNGA||sp<2) linea.mira=-1; }
   const prima=linea.mira;        // curva superata (o auto ferma): fine
   let kMin=-1, resta=sp*(stato.WARN_T+stato.LINEA_T);                                    // metri percorsi da qui al momento di frenare, avviso compreso
   for(let k=0;k<260&&sp>5;k+=2){ const i=(i0+k)%N, v=VPROF[i]; if(sp<=v) continue;
     const m=k-(sp*sp-v*v)/(2*frenata(Math.min(grip(i),grip(i0)))); if(m<resta){ resta=m; kMin=k; } }
   const vicina=sp>5&&kMin>=0?1-Math.max(0,Math.min(1,(resta/sp-stato.WARN_T)/stato.LINEA_T)):0;
-  if(kMin>=0){ let k=kMin; while(k<300 && VPROF[(i0+k+1)%N]<VPROF[(i0+k)%N]-1e-4) k++;   // dalla staccata scendo fino al punto più lento
+  if(kMin>=0){ let k=kMin; while(k<LUNGA && VPROF[(i0+k+1)%N]<VPROF[(i0+k)%N]-1e-4) k++;   // dalla staccata scendo fino al punto più lento
     linea.mira=(i0+k)%N; }
   const salto=prima<0||linea.mira<0||Math.abs((linea.mira-prima+1.5*N)%N-N/2)>25;      // curva nuova (più di 25 m da quella di prima): si riparte da zero
   stato.staccata=linea.mira>=0;

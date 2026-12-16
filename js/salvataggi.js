@@ -31,7 +31,7 @@ export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(lis
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
 let lastT=0, lastTimer=0;
 function snapshot(){ return {P:{...P},ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
-  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},fumo:{...FUMO},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
+  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},fumo:{...FUMO},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
 export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
 export function loadLast(){
   let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
@@ -47,7 +47,7 @@ export function loadLast(){
   if(typeof u.qual==='string') stato.qualita=u.qual;
   if(u.fumo) for(const k in FUMO) if(k!=='max'&&typeof u.fumo[k]==='number') FUMO[k]=u.fumo[k];
   if(u.vibra) for(const k in VIB) if(typeof u.vibra[k]==='number') VIB[k]=u.vibra[k];
-  if(u.scoppi) for(const k of ['scoppiV','scoppiQ','limHz']) if(typeof u.scoppi[k]==='number') AE[k]=u.scoppi[k];
+  if(u.scoppi) for(const k of ['scoppiV','scoppiQ','limHz','crepeV']) if(typeof u.scoppi[k]==='number') AE[k]=u.scoppi[k];
   if(SERIE.some(s=>s[0]===u.serie)) AU.scelta=u.serie;      // un file aperto a mano non si può ricaricare da soli: si torna alla serie di base
   if(['phys','rec','syn','camp'].includes(u.engine)) AE.engine=u.engine; if([3,4,6,8].includes(u.cyl)) AE.cyl=u.cyl; if(typeof u.pipe==='number'){ AE.pipe=u.pipe; $('pipeS').value=u.pipe; }
   if(typeof u.mine==='string'){ stato.mineOn=u.mine; setupNames[1]=u.mine; } if(typeof u.carOn==='string') stato.carOn=u.carOn;

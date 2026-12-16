@@ -8,7 +8,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 0 | Dividere `index.html` in moduli | Struttura | prima di tutto in Claude Code, senza cambiare comportamento (test uguali prima e dopo) | Alta | Fatto (15 dic 2026) |
 | 1 | Contatore prestazioni nascosto | Strumenti | fps, ms di fisica, audio e disegno, tasto P; legge anche la scheda video | Alta | Fatto (15 dic 2026) |
 | 2 | Tamponi di fine corsa realistici | Fisica | corsa in compressione, lunghezza del tampone (mm), rigidezza (N/mm), anteriore e posteriore separati | Alta | Fatto (15 dic 2026) |
-| 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | il terreno è il 60% del costo della fisica | Media | Da fare |
+| 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | rimandata: oggi non conviene. Si riapre se con gli avversari (15) o su un telefono il tasto P mostra un rallentamento vero. Ragionamento sotto la tabella | Bassa | Rimandata (16 dic 2026) |
 | 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici | Media | Da fare |
 | 5 | Camber | Fisica | statico per assale e variazione col rollio; effetto su forza laterale e impronta | Media | Da fare |
 | 6 | Suono del motore a campioni | Audio | fatti: officina del suono (`officina/`), serie di campioni fino a 12.000 giri, motore «A campioni» nel gioco (Lorenzo: meglio del motore fisico). Manca l'eco nel gioco | Alta | In corso |
@@ -28,3 +28,32 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 20 | Controsterzo assistito che si oppone al pilota | Aiuti | oltre un certo angolo l'aiuto impedisce di controsterzare e sembra sterzare dalla parte opposta, anche se il pilota sta controsterzando. Deve aiutare senza mai togliere il comando. Da controllare in `step` (`fisica.js`): l'aiuto si somma allo sterzo del pilota e può cambiare segno quando l'auto ruota in fretta (ipotesi, non verificata) | Alta | Da fare |
 | 21 | Limitatore e scoppi in rilascio con la voce del motore | Audio | scoppi nati nello scarico di ogni motore al posto di note fisse e ticchettii; cursori per volume, quantità e tagli al secondo | Alta | Fatto (16 dic 2026), da giudicare a orecchio |
 | 22 | Fruscio nel sei cilindri | Audio | rumore di fondo ai regimi intermedi | Alta | Fatto (16 dic 2026), da giudicare a orecchio |
+| 23 | Terza pista: Parabolica | Pista | 24 m di larghezza, 4 km tutti asfalto, dritta di 1 km, scollino, due S, compressione, parabolica a 30 gradi, crepe e buche | Alta | Fatto (16 dic 2026), da giudicare alla guida |
+
+## Voce 3: perché la mappa delle altezze è rimandata (16 dicembre 2026)
+
+**Idea:** calcolare le altezze una volta sola al caricamento, su una griglia, e in gara leggere i 4 punti vicini invece di rifare le formule.
+
+**Misurato sul MacBook Air M2, una sola auto:**
+
+| Pista | Tempo per passo di fisica | Quota dovuta alla pista (stima: differenza col piazzale, misura che oscilla) |
+|---|---|---|
+| Originale | 4,4 µs | circa 35% |
+| Dossi | 6,2 µs | circa 66% |
+| Parabolica | 5,1 µs | circa 66% |
+
+Il terreno pesa molto sulla fisica, ma la fisica pesa pochissimo: al massimo lo 0,15% di un core, circa l'1,2% con 8 auto (calcolato).
+
+**Pro:** forse metà del tempo di fisica (stima, mai costruita); costo quasi fisso anche con più buche e dossi; utile con molte auto o dispositivi lenti.
+
+**Contro:**
+- Smussa gli spigoli: con un punto ogni 50 cm l'errore massimo è 18 mm, sul salto della pista originale e sulle crepe della Parabolica.
+- Disturba il peso dell'auto, che si ricava dalla curvatura del terreno: a 250 km/h un errore di 0,1 mm può spostare il carico fino al 9% (calcolo sul caso peggiore). Servirebbe una lettura più raffinata, che si mangia parte del guadagno.
+- Con un punto ogni 25 cm la Parabolica occuperebbe 147 MB e 2,4 s di caricamento in più.
+- Cambia la fisica: test e numeri di riferimento da rifare.
+
+**Se servirà, in quest'ordine:**
+1. Versione leggera: togliere solo i conti doppi (sulla Parabolica la posizione sulla strada sotto ogni ruota si cerca due volte). Guadagna meno, ma può restare identica al bit: lo verifica `tests/confronto_esatto.py`.
+2. Mappa completa, solo se la prima non basta.
+
+Le voci 4 (gomma e massa della ruota) e 5 (camber) non devono aspettarla.

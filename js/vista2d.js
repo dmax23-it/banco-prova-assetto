@@ -1,7 +1,7 @@
 import { stato, G3, $, ganci } from './stato.js';
 import { P, g, CAR, URTI, livello } from './parametri.js';
-import { PISTA, inTerra, pathTerra, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, pathGravel } from './pista.js';
-import { JMP, HmR, HbR, Hm } from './terreno.js';
+import { PISTA, inTerra, pathTerra, QUOTA, INCL, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, CORDOLI, pathGravel } from './pista.js';
+import { JMP, HmR, HbR, Hm, crepaS } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
 import { car, tel, skids, EV } from './fisica.js';
 import { speedState, linea } from './assistenza.js';
@@ -85,12 +85,12 @@ const PAT=makePAT(ctx);
 export const BOARDS=[];
 export function nuovaPista2D(){                               // quando si cambia pista: cartelli nuovi, ombreggiatura da rifare
   BOARDS.length=0; SHADE=null;
-  const hot=CURV.map(k=>Math.abs(k)>1/45);
+  const hot=CURV.map(k=>Math.abs(k)>1/(5*HALF));
   for(let e=0;e<N;e++){
     if(!hot[e]||hot[(e-1+N)%N]) continue;                    // inizio di una curva
     let k=0; for(let j=0;j<20;j++) k+=CURV[(e+j)%N];
     const side=k>0?1:-1;                                      // curva a sinistra → cartelli a destra (esterno)
-    for(const dist of [100,50,25]){
+    for(const dist of PISTA.frenate||[100,50,25]){
       const i=(e-dist+N)%N; let clear=true;
       for(let j=1;j<dist;j++) if(hot[(e-j+N)%N]){clear=false;break;}
       if(!clear) continue;
@@ -126,13 +126,13 @@ function drawSpeedLine(){
 /* ombreggiatura del terreno per la vista 2D: chiaro dove il pendio guarda la luce (da nord-ovest), scuro dall'altra parte */
 function drawShade(c){
   if(stato.mode!=='pista') return;
-  if(!SHADE){ const PXs=2, w=Math.ceil((maxX-minX)*PXs), h=Math.ceil((maxY-minY)*PXs);
+  if(!SHADE){ const PXs=QUOTA?1:2, w=Math.ceil((maxX-minX)*PXs), h=Math.ceil((maxY-minY)*PXs);
     SHADE=document.createElement('canvas'); SHADE.width=w; SHADE.height=h; const x=SHADE.getContext('2d'), im=x.createImageData(w,h);
     const H=(px,py)=>HmR(px,py)+HbR(px,py), Lx=-0.45, Ly=0.55, Lz=0.70;
     for(let j=0;j<h;j++) for(let i=0;i<w;i++){
       const px=minX+i/PXs, py=minY+j/PXs, hx=(H(px+0.5,py)-H(px-0.5,py)), hy=(H(px,py+0.5)-H(px,py-0.5));
       const n=Math.hypot(hx,hy,1), sh=(-hx*Lx-hy*Ly+Lz)/n-Lz, o=(j*w+i)*4;   // riga 0 = sud: con l'asse y in su l'immagine esce dritta
-      if(sh<0){ im.data[o+3]=Math.min(170,-sh*900); } else { im.data[o]=im.data[o+1]=im.data[o+2]=255; im.data[o+3]=Math.min(120,sh*700); }
+      if(sh<0){ im.data[o+3]=Math.min(QUOTA?100:170,-sh*900); } else { im.data[o]=im.data[o+1]=im.data[o+2]=255; im.data[o+3]=Math.min(QUOTA?70:120,sh*700); }   /* sulla pista a tratti l'inclinazione è già ombreggiata nel disegno */
     }
     x.putImageData(im,0,0); }
   c.drawImage(SHADE,minX,minY,maxX-minX,maxY-minY);
@@ -141,6 +141,34 @@ function drawShade(c){
 function striscia(c,s0,s1,l0,l1){
   const q=(s,l)=>{ const i=Math.max(0,Math.min(N-1,Math.floor(s))), u=s-i; return [CL[i][0]+TAN[i][0]*u-TAN[i][1]*l, CL[i][1]+TAN[i][1]*u+TAN[i][0]*l]; };
   c.beginPath(); c.moveTo(...q(s0,l0)); c.lineTo(...q(s0,l1)); c.lineTo(...q(s1,l1)); c.lineTo(...q(s1,l0)); c.fill();
+}
+/* PENDENZE DELLE PISTE A TRATTI, dipinte sul fondo. Dall'alto pochi gradi non si vedono, quindi:
+   - di lato: lato basso in ombra, lato alto in luce, e dietro le barriere una scarpata di terra larga quanto il dislivello
+   - lungo la strada: salita un po' più chiara, discesa più scura (così si legge lo scollino)
+   - oltre i 9°: lastre con i giunti, come le vecchie sopraelevate. È solo disegno: il grip è quello dell'asfalto */
+function fascia(c,s0,s1,l0,l1){ const q=(s,l)=>{ const i=(s+N)%N; return [CL[i][0]-TAN[i][1]*l,CL[i][1]+TAN[i][0]*l]; };     // come striscia(), ma segue la curva metro per metro
+  c.beginPath(); for(let s=s0;s<=s1;s++) c.lineTo(...q(s,l0)); for(let s=s1;s>=s0;s--) c.lineTo(...q(s,l1)); c.fill(); }
+/* sfumatura lungo la strada tra due metri: senza, l'ombra cambierebbe a scalini */
+function sfumaLungo(c,i,e,r,a0,a1){ const g=c.createLinearGradient(CL[i][0],CL[i][1],CL[e%N][0],CL[e%N][1]); g.addColorStop(0,`rgba(${r},${a0.toFixed(3)})`); g.addColorStop(1,`rgba(${r},${a1.toFixed(3)})`); return g; }
+const vicino=(p,z)=>Math.abs(p[0]-z[0])<=z[2]&&Math.abs(p[1]-z[1])<=z[2];
+/* scarpate di terra dietro le barriere: larghe in proporzione all'inclinazione. Si disegnano prima di erba e ghiaia, che restano sopra */
+function scarpate(c,zona){ const FR=HALF+KERBW+GRASSW, largo=i=>Math.min(10,Math.max(0,(Math.abs(INCL[i%N])-0.06)*45));
+  for(let i=0;i<N;i+=3){ if(!vicino(CL[i],zona)) continue; const e=Math.min(N,i+3), w0=largo(i), w1=largo(e); if(w0+w1<=0) continue;
+    const q=(s,l)=>[CL[s%N][0]-TAN[s%N][1]*l,CL[s%N][1]+TAN[s%N][0]*l], f=Math.min(1,w0/8);
+    for(const l of [1,-1]){ c.fillStyle='#9b8552'; c.beginPath(); c.moveTo(...q(i,l*FR)); c.lineTo(...q(e,l*FR)); c.lineTo(...q(e,l*(FR+1+w1))); c.lineTo(...q(i,l*(FR+1+w0))); c.fill();
+      c.fillStyle=`rgba(70,54,34,${(0.45*f).toFixed(3)})`; striscia(c,i,i+0.5,l*(FR+1),l*(FR+1+w0)); } }
+}
+/* cordoli delle piste a tratti: blocchi da 2 m disegnati uno per uno. Il tratteggio di una linea larga 30 m in curva si spezza */
+function cordoli(c,zona){ for(let i=0;i<N;i+=2){ if(!CORDOLI[i]||!vicino(CL[i],zona)) continue; c.fillStyle=i%4?'#f2efe8':'#d8322b'; for(const l of [1,-1]) fascia(c,i,Math.min(N,i+2),l*(HALF-0.4),l*(HALF+KERBW)); } }
+function lastre(c,zona){
+  const [zx,zy,zr]=zona, B=HALF-0.3, sf=(r,a)=>`rgba(${r},${a.toFixed(3)})`;   // solo i metri inquadrati: su 4 km il resto sarebbe lavoro buttato a ogni fotogramma
+  for(let i=0;i<N;i+=3){ const p=CL[i]; if(Math.abs(p[0]-zx)>zr||Math.abs(p[1]-zy)>zr) continue; const e=Math.min(N,i+3), j=Math.min(N-1,i+1);
+    const al=m=>{ const a=Math.max(0,m-4), b=Math.min(N-1,m+4), q=(QUOTA[b]-QUOTA[a])/(b-a), d=Math.max(0,Math.abs(q)-0.004); return {v:Math.min(1,Math.max(0,Math.abs(INCL[m%N])-0.02)/0.12), su:q>0?Math.min(.13,d*2):0, gi:q<0?Math.min(.26,d*4.5):0}; }, A=al(i), E=al(e), giu=INCL[j]>0?1:-1;
+    if(A.su+E.su>0){ c.fillStyle=sfumaLungo(c,i,e,'255,255,255',A.su,E.su); fascia(c,i,e,-B,B); } if(A.gi+E.gi>0){ c.fillStyle=sfumaLungo(c,i,e,'0,0,0',A.gi,E.gi); fascia(c,i,e,-B,B); }
+    if(A.v+E.v>0) for(let k=0;k<12;k++){ const l=giu*B*(1-k/6), a=0.36-0.047*k; c.fillStyle=sfumaLungo(c,i,e,a>0?'0,0,0':'255,255,255',Math.abs(a)*A.v,Math.abs(a)*E.v); fascia(c,i,e,l,l-giu*B/6); }
+  }
+  for(let i=0;i<N;i+=9){ const p=CL[i], j=Math.min(N-1,i+4), f=Math.min(1,(Math.abs(INCL[j])-0.16)/0.18); if(f<=0||Math.abs(p[0]-zx)>zr||Math.abs(p[1]-zy)>zr) continue; const e=Math.min(N,i+9);
+    c.fillStyle=sf('205,199,184',0.42*f); fascia(c,i,e,-HALF+0.4,HALF-0.4); c.fillStyle=sf('30,30,32',0.55*f); striscia(c,i,i+0.22,-HALF+0.4,HALF-0.4); for(const l of [-HALF/2,0,HALF/2]) fascia(c,i,e,l-0.08,l+0.08); }
 }
 function disegnaTerra(c,P){
   c.lineCap='butt'; c.strokeStyle=P.terra; c.lineWidth=2*HALF+1.2; c.stroke(pathTerra);      // copre asfalto e righe bianche
@@ -162,6 +190,15 @@ function segnaRilievi(c){
     if(r.tipo==='avvallamento'){ for(let u=0;u<r.lungo;u+=0.5){ const T=TAN[Math.floor(r.s+u)], verso=T[0]*0.45-T[1]*0.55>0?1:-1, pend=verso*Math.sin(2*Math.PI*(u+0.25)/r.lungo);   // il sole è a nord-ovest (come in drawShade): >0 parete in ombra, <0 in luce
         c.fillStyle=pend>0?`rgba(6,6,10,${(0.62*pend).toFixed(3)})`:`rgba(235,235,225,${(-0.40*pend).toFixed(3)})`; striscia(c,r.s+u,r.s+u+0.5,-L,L); }
       c.fillStyle='rgba(255,210,63,.85)'; for(let l=-L;l<L-0.5;l+=2.4) for(const s of [r.s-0.5,r.s+r.lungo+0.2]) striscia(c,s,s+0.35,l,Math.min(L,l+1.4)); }
+    /* crepa: riga scura e spezzata, con la striscia di catrame della riparazione e qualche ramo */
+    if(r.tipo==='crepa'){ const q=(s,l)=>{ const i=Math.floor(s)%N, u=s-Math.floor(s); return [CL[i][0]+TAN[i][0]*u-TAN[i][1]*l, CL[i][1]+TAN[i][1]*u+TAN[i][0]*l]; };
+      const riga=(sp,col,f)=>{ c.strokeStyle=col; c.lineWidth=sp; const l1=Math.min(r.a,HALF-0.5); c.beginPath(); for(let l=Math.max(r.da,0.5-HALF);l<=l1;l+=0.3) c.lineTo(...q(f(l),l)); c.stroke(); };
+      c.lineCap='butt'; riga(1.3,'rgba(205,200,186,.20)',l=>crepaS(r,l)+0.8); riga(0.75,'rgba(20,20,23,.55)',l=>crepaS(r,l)); riga(0.28,'#08080a',l=>crepaS(r,l)+0.1*Math.sin(l*9));
+      c.lineWidth=0.2; c.strokeStyle='#101013'; for(let l=r.da+0.8;l<r.a-0.5;l+=1.7){ const v=Math.sin(l*12.9+r.s)*43758.5, f=v-Math.floor(v), s=crepaS(r,l), d=f>0.6?1:-1; if(f<0.3) continue; c.beginPath(); c.moveTo(...q(s,l)); c.lineTo(...q(s+d*(0.6+f),l+0.4)); c.lineTo(...q(s+d*(1+2*f),l+0.2+f)); c.stroke(); }
+      c.lineCap='round'; }
+    /* conca larga e dolce: macchia d'asfalto rappezzato, più scura */
+    if(r.tipo==='conche') for(const [s,l,ra] of r.lista){ const i=Math.floor(s); c.save(); if(QUOTA){ c.fillStyle='rgba(0,0,0,0)'; fascia(c,i-Math.ceil(ra)-2,i+Math.ceil(ra)+2,-HALF+0.3,HALF-0.3); c.clip(); }   /* l'ombra si ferma alla riga bianca */ const x=CL[i][0]-TAN[i][1]*l, y=CL[i][1]+TAN[i][0]*l, g=c.createRadialGradient(x,y,0,x,y,ra); g.addColorStop(0,'rgba(10,10,14,.55)'); g.addColorStop(0.6,'rgba(10,10,14,.28)'); g.addColorStop(1,'rgba(10,10,14,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,ra,0,7); c.fill();
+      c.lineCap='butt'; for(const [m,col] of [[0,'rgba(225,220,205,.05)'],[Math.PI,'rgba(0,0,0,.07)']]) for(let q=1;q<=5;q++){ c.strokeStyle=col; c.lineWidth=0.35*q; c.beginPath(); c.arc(x,y,ra*.93,m-1.5+q*.2,m+1.5-q*.2); c.stroke(); } c.restore(); }   // ciglio: in luce da una parte, in ombra dall'altra. Senza sembrerebbe una macchia d'olio
     if(r.tipo==='buche') for(const [s,l,ra] of r.lista){ const i=Math.floor(s), x=CL[i][0]-TAN[i][1]*l, y=CL[i][1]+TAN[i][0]*l;
       /* contorno irregolare ma sempre uguale: il "caso" viene dalla posizione della buca, non da Math.random */
       const macchia=(k,dx,dy,col)=>{ c.fillStyle=col; c.beginPath(); for(let a=0;a<14;a++){ const f=Math.sin(s*12.9+l*78.2+a*37.7)*43758.5, q=ra*k*(0.80+0.28*(f-Math.floor(f))), t=a/14*Math.PI*2; c.lineTo(x+dx+q*Math.cos(t),y+dy+q*Math.sin(t)); } c.closePath(); c.fill(); };
@@ -169,18 +206,21 @@ function segnaRilievi(c){
       macchia(0.70,-0.12,0.14,'#191a1d'); macchia(0.34,0.30,-0.34,'rgba(150,140,122,.45)'); }              // fondo in ombra verso la luce, riflesso dal lato opposto
   }
 }
-export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true){
+export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null){   // zona = [x, y, raggio] da dipingere, se non è quello che vede la telecamera
   setT(c); c.lineJoin='round'; c.lineCap='round';
+  const zn=zona||[cam.x,cam.y,Math.hypot(stato.W,stato.H)/stato.ppm+HALF+30]; if(INCL) scarpate(c,zn);
   // barriera di gomme al bordo dell'erba
   c.strokeStyle='#0e0e10'; c.lineWidth=2*(HALF+KERBW+GRASSW)+1.4; c.stroke(pathAll);
   c.setLineDash([1.1,1.1]); c.strokeStyle='#d9d6cf'; c.lineCap='butt'; c.stroke(pathAll); c.setLineDash([]); c.lineCap='round';
   c.strokeStyle=P.grass; c.lineWidth=2*(HALF+KERBW+GRASSW); c.stroke(pathAll);
   c.fillStyle=P.gravel; c.fill(pathGravel);
+  if(QUOTA) cordoli(c,zn); else {
   c.strokeStyle='#d8322b'; c.lineWidth=2*(HALF+KERBW); c.stroke(pathKerb);
-  c.setLineDash([2,2]); c.strokeStyle='#f2efe8'; c.lineCap='butt'; c.stroke(pathKerb); c.setLineDash([]); c.lineCap='round';
+  c.setLineDash([2,2]); c.strokeStyle='#f2efe8'; c.lineCap='butt'; c.stroke(pathKerb); c.setLineDash([]); c.lineCap='round'; }
   // asfalto con linea bianca di bordo pista
   c.strokeStyle='#e9e6df'; c.lineWidth=2*HALF; c.stroke(pathAll);
   c.strokeStyle=P.asph; c.lineWidth=2*HALF-0.5; c.stroke(pathAll);
+  if(INCL) lastre(c,zn);
   if(PISTA.terra) disegnaTerra(c,P);
   if(PISTA.rilievi) segnaRilievi(c);
   // labbro del salto: fascia gialla e nera di traverso, come sulle rampe vere (ultimi 2 m prima dello stacco)
@@ -193,7 +233,7 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true){
   if(dyn) drawSpeedLine();
   // traguardo a scacchi
   const [sx,sy]=CL[0], [tx,ty]=TAN[0], nx=-ty, ny=tx;
-  for(let k=-6;k<6;k++) for(let j=0;j<2;j++){
+  for(let k=-Math.round(HALF*2/3);k<Math.round(HALF*2/3);k++) for(let j=0;j<2;j++){
     c.fillStyle=(k+j)%2?'#111':'#fff';
     const ox=sx+nx*(k+0.5)+tx*(j-1), oy=sy+ny*(k+0.5)+ty*(j-1);
     c.beginPath(); c.moveTo(ox-nx*0.5,oy-ny*0.5); c.lineTo(ox+nx*0.5,oy+ny*0.5); c.lineTo(ox+nx*0.5+tx,oy+ny*0.5+ty); c.lineTo(ox-nx*0.5+tx,oy-ny*0.5+ty); c.fill();
@@ -237,7 +277,7 @@ function drawBoards(){
   ctx.font=`700 ${Math.round(bh*0.72)}px "Barlow Condensed",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
   for(const b of BOARDS){
     const [sx,sy]=toS(b.x,b.y); if(sx<-40||sy<-40||sx>stato.W+40||sy>stato.H+40) continue;
-    const bw=b.giallo?bw0*1.7:bw0;
+    const bw=b.giallo?Math.max(bw0*1.7,ctx.measureText(b.t).width+bh*.7):bw0;
     ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(sx-bw/2+3,sy-bh/2+3,bw,bh);
     ctx.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; ctx.fillRect(sx-bw/2,sy-bh/2,bw,bh);
     ctx.strokeStyle=b.giallo?'#111':'#d8322b'; ctx.lineWidth=2; ctx.strokeRect(sx-bw/2+1,sy-bh/2+1,bw-2,bh-2);

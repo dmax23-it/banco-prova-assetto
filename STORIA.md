@@ -178,3 +178,12 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Ticchettii: ogni scoppio era rumore bianco di 7 ms, energia centrata a 13.000 Hz. Ora è una botta di pressione dentro lo scarico di quel motore, centrata a 200–350 Hz.
 - Rilascio: scoppi a gruppi con pause, finché finisce la benzina rimasta. Limitatore: ritmo e forza un po' irregolari, giri che calano del 2,5% invece del 6% (era quello a farlo suonare come una sirena).
 - Le serie contengono anche 8 scoppi; quelle create prima usano gli scoppi del motore fisico.
+
+## Terza pista: Parabolica (16 dicembre 2026)
+- Richiesta di Lorenzo: 24 m di larghezza, un chilometro di dritta, scollino, semicurva e staccata, destra in salita, due S, compressione, parabolica molto inclinata; pendenze, crepe e buche sparse.
+- È fatta a tratti (metri, raggio, salita, inclinazione) e non a punti: si corregge una curva alla volta e il programma richiude il giro. 3.996 m.
+- Scollino: a 150 km/h l'auto pesa il 71%, a 240 il 28%, a 290 si stacca per 0,16 s. Con l'auto di serie (181 km/h) si alleggerisce e basta.
+- Parabolica: prima versione a 24 gradi, testacoda a 200 km/h. Non era colpa delle crepe: la curva stringeva prima che la strada si inclinasse. Ora 30 gradi al centro, ingresso e uscita larghi: tiene 250 km/h in tutte le corsie.
+- Crepe: scalino secco, la ruota passa da scarica a quattro volte il peso. Suono nuovo con il suo cursore; vale anche per le buche della seconda pista.
+- Dall'alto 30 gradi sembravano piatti: ombre, lastre e scarpate dipinte sul fondo. Due revisioni visive separate: cordoli spezzati, scarpata sopra la ghiaia e cartello troppo stretto, corretti.
+- La sinistra della seconda S pende verso l'esterno, apposta: lo dice il cartello PENDE FUORI.
