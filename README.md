@@ -2,7 +2,7 @@
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
-e 22 moduli JavaScript in `js/`.
+e 23 moduli JavaScript in `js/`.
 
 - **Per giocare, anche dal telefono:** https://dmax23-it.github.io/banco-prova-assetto/ (GitHub Pages: si aggiorna a ogni push su `main`)
 - Versione vecchia (artifact, non aggiornata): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
@@ -60,6 +60,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, cerchi, luci di stop. `costruisciAuto()`; il cielo finto che si riflette su vernice e vetri |
 | `suolo.js` | grana, macchie e striscia gommata della vista 3D: rumore moltiplicato sul colore dalla scheda video, niente immagini più grandi. `vestiSuolo()` |
+| `alberi.js` | gli alberi della vista 3D (pino a tre piani, due latifoglie, varietà col seme fisso) e `aZone()`, che divide alberi e barriere in quadrati di 120 m: quelli fuori schermo non si disegnano |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto, riflessi dell'auto, suolo) e `luceUI3D`, che la porta nella scena |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |

@@ -225,3 +225,10 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Prima versione bocciata dal revisore: una fascia sfumata con grumi, sembrava un'ombra. Ora ogni punto del terreno sa quanto è di lato e a che metro del giro è, e il rumore si stira lungo la marcia: striature, con due binari più scuri dove passano le ruote.
 - Trappola: il grigio chiaro dei dossi veniva scambiato per erba e diventava rosa. L'erba ora si riconosce anche da quanto è satura.
 - Tre cursori nuovi in Vista. A zero il suolo è quello di prima.
+
+## Alberi e alleggerimento (16 dicembre 2026)
+- Quarto e quinto passo della grafica. I coni erano tende: ora ci sono pini a tre piani e latifoglie, con grandezza, inclinazione e tinta diverse. Due cursori in Vista: quante latifoglie, quanta varietà.
+- Alberi e barriere divisi in quadrati di 120 m: ciò che è fuori schermo non parte nemmeno. Sulla Parabolica i triangoli scendono da 581 a 224 mila.
+- Onestà sui numeri: sul Mac i millisecondi restano uguali (1,65 → 1,66 sull'Originale), perché lì costa colorare i pixel, non i triangoli. In formato telefono sulla Parabolica da 0,72 a 0,63. Gli alberi più ricchi quindi non costano niente, ma il gioco non è diventato più veloce.
+- Nel plastico le zone peggioravano (si vede tutto, e gli ordini di disegno passavano da 137 a 700): lì si usa un pezzo unico.
+- Revisione separata: pini dentro la tribuna, alberi uno nell'altro o col ciuffo nel vuoto. C'erano già coi coni. Corretti.

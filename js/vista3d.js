@@ -8,6 +8,7 @@ import { car, tel, skids, input } from './fisica.js';
 import { speedState, linea } from './assistenza.js';
 import { costruisciAuto } from './carrozzeria.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
+import { aZone, piantaBosco } from './alberi.js';
 import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno} from './vista2d.js';
 
 /* =====================================================================
@@ -27,8 +28,9 @@ function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2
    - calore: sole giallo e ombre azzurre. All'ombra arriva solo la luce del cielo, per questo nella realtà le ombre sono fredde
    - contatto: macchie scure sfumate sotto auto, alberi e gomme. Dove due cose si toccano la luce non entra: senza, gli oggetti sembrano galleggiare
    - riflessi: quanto vernice, vetri e cerchi dell'auto rispecchiano il cielo (carrozzeria.js). A 0 l'auto è opaca
-   - grana, macchie, gommata: il suolo (suolo.js). Granelli fini, chiazze larghe, e la striscia scura di gomma sulla traiettoria */
-export const LUCE={luminosita:1.06, contrasto:0.72, calore:0.3, contatto:0.5, riflessi:0.5, grana:0.5, macchie:0.5, gommata:0.5};
+   - grana, macchie, gommata: il suolo (suolo.js). Granelli fini, chiazze larghe, e la striscia scura di gomma sulla traiettoria
+   - latifoglie, varieta: gli alberi (alberi.js). Quanti non sono pini, e quanto sono diversi uno dall'altro */
+export const LUCE={luminosita:1.06, contrasto:0.72, calore:0.3, contatto:0.5, riflessi:0.5, grana:0.5, macchie:0.5, gommata:0.5, latifoglie:0.25, varieta:0.5};
 /* CURVA DEI TONI. Lo schermo arriva a 1, la luce al sole anche a 1,5: senza curva i chiari si tagliano e diventano macchie piatte. Fino a 0,7 non tocco nulla,
    sopra comprimo in modo morbido, in parte un colore primario alla volta (da solo fa virare la sabbia al verde) e in parte tutti insieme (da solo fa virare il giallo all'arancio). Le curve già pronte di Three.js qui andavano male: Neutral chiudeva gli scuri
    (asfalto quasi nero), ACES sbiadiva il giallo dell'auto */
@@ -41,6 +43,7 @@ export function luceUI3D(){
   G3.cielo.intensity=tot*(1-LUCE.contrasto); G3.cielo.color.set(0xeaf3ff).lerp(new T.Color(0xa8ccff),k);
   for(const m of G3.contatti){ m.material.opacity=LUCE.contatto*m.userData.forza; m.visible=LUCE.contatto>0; }
   for(const k of ['grana','macchie','gommata']) SUOLO[k].value=LUCE[k];
+  G3.bosco.vesti(LUCE.latifoglie,LUCE.varieta);
   for(const m of G3.carM.riflettono) m.envMapIntensity=2*LUCE.riflessi*m.userData.riflesso;
 }
 export function init3D(){                  // una volta sola: accende la scheda video, poi monta la scena
@@ -144,30 +147,23 @@ function montaScena(R){
     const px=CL[i][0]+nx*(o+0.7), py=CL[i][1]+ny*(o+0.7);
     if(tmapAt(px,py)===WALL && tmapAt(CL[i][0]+nx*(o-1),CL[i][1]+ny*(o-1))!==WALL) tyres.push([px,py,(i/2)%2]);
   }
-  const ty=new T.InstancedMesh(new T.CylinderGeometry(0.5,0.5,0.9,10),new T.MeshLambertMaterial({color:0xffffff}),tyres.length);
   const m4=new T.Matrix4(), col=new T.Color();
-  tyres.forEach((t,k)=>{ m4.makeTranslation(t[0],HmR(t[0],t[1])+0.45,-t[1]); ty.setMatrixAt(k,m4); ty.setColorAt(k,col.set(t[2]?0xe8e4dc:0x1b1b1e)); });
-  ty.castShadow=true;
+  const ty=aZone(new T.CylinderGeometry(0.5,0.5,0.9,10),new T.MeshLambertMaterial({color:0xffffff}),tyres,(t,m,c)=>{ m.makeTranslation(t[0],HmR(t[0],t[1])+0.45,-t[1]); c.set(t[2]?0xe8e4dc:0x1b1b1e); });
 
   // ---- alberi fuori pista (posizioni casuali ma sempre uguali)
   const r2=rnd(42), trees=[];
   for(let k=0;k<9000 && trees.length<PISTA.alberi;k++){
     const x=minX+r2()*bw, y=minY+r2()*bh; if(tmapAt(x,y)!==WALL) continue;
     let ok=true; for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]) if(tmapAt(x+dx,y+dy)!==WALL) ok=false;
-    if(ok) trees.push([x,y,1.0+r2()*1.1,r2()]);
+    if(!ok) continue; const s=1.0+r2()*1.1, c=r2(), q=8, dx=x-CL[q][0], dy=y-CL[q][1], lungo=dx*TAN[q][0]+dy*TAN[q][1], lato=Math.abs(dy*TAN[q][0]-dx*TAN[q][1])-HALF-KERBW-GRASSW;
+    /* niente alberi dentro la tribuna (accanto al traguardo), con la chioma nel vuoto oltre il bordo, o uno dentro l'altro */
+    if(Math.abs(lungo)<17&&lato>0&&lato<19||Math.min(x-minX,maxX-x,y-minY,maxY-y)<2.3*s||trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<1.5*(t[2]+s))) continue;
+    trees.push([x,y,s,c]);
   }
-  const trunk=new T.InstancedMesh(new T.CylinderGeometry(0.35,0.45,2.2,6),new T.MeshLambertMaterial({color:LC(0x7a5536)}),trees.length);
-  const crown=new T.InstancedMesh(new T.ConeGeometry(2.4,5.5,7),new T.MeshLambertMaterial({color:0xffffff}),trees.length);
-  const q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
-  trees.forEach((t,k)=>{ const s=t[2];
-    const hb=HmR(t[0],t[1]);
-    m4.compose(pv.set(t[0],hb+1.1*s,-t[1]),q,sv.set(s,s,s)); trunk.setMatrixAt(k,m4);
-    m4.compose(pv.set(t[0],hb+(2.2+2.6)*s,-t[1]),q,sv.set(s,s,s)); crown.setMatrixAt(k,m4);
-    crown.setColorAt(k,col.setHSL(0.27+t[3]*0.07,0.55,0.26+t[3]*0.12,T.SRGBColorSpace)); });
-  trunk.castShadow=crown.castShadow=true;
+  const bosco=piantaBosco(trees), q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
 
   // ---- tutto l'arredo della pista sta in un gruppo, così sul piazzale si nasconde con un interruttore
-  const decor=new T.Group(); decor.add(ty,trunk,crown); S.add(decor);
+  const decor=new T.Group(); decor.add(ty,bosco); S.add(decor);
   /* ombre di contatto: un disco sfumato per oggetto, steso sul terreno (inclinato come lui). Tutti insieme sono un solo ordine di disegno per tipo */
   const mc=document.createElement('canvas'); mc.width=mc.height=64; { const x=mc.getContext('2d'), rg=x.createRadialGradient(32,32,3,32,32,32); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(0.5,'rgba(0,0,0,.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.fillRect(0,0,64,64); }
   const contatti=[], piano=new T.PlaneGeometry(1,1); piano.rotateX(-Math.PI/2);
@@ -247,7 +243,7 @@ function montaScena(R){
   S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
     G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; G3.contatti[0]=G3.carM.sotto; luceUI3D(); };
-  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,contatti:[carM.sotto,...contatti]}); luceUI3D();
+  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,bosco,barriere:ty,contatti:[carM.sotto,...contatti]}); luceUI3D();
 }
 
 const zRuota=ws=>Math.max(stato.T/2,0.81+0.13*Math.min(ws,2.5));      // ruote ingrandite: le sposto in fuori, se no entrerebbero nella scocca
@@ -318,7 +314,7 @@ export function draw3D(dt){
   if(skids.length>G.skDrawn) aggiungiSegni(G); else if(!G.sgN) G.segni.geometry.setDrawRange(0,0);
   // telecamera: stessa inclinazione di GeneRally (~55°), orientata sempre a nord
   const EL=55*Math.PI/180, vf=Math.tan(G.C.fov*Math.PI/360); let tx,ty,D,sx0,sy0;
-  const plast=stato.view==='plastico' && stato.mode==='pista';
+  const plast=stato.view==='plastico' && stato.mode==='pista'; G.bosco.intero(plast); G.barriere.intero(plast);
   if(plast){
     // zona libera: a destra della telemetria se lo schermo è orizzontale, tra telemetria e tasti se è verticale
     const tl=stato.HUD[0]||{l:0,t:0,r:0,b:0}, land=stato.W>stato.H*1.05;
