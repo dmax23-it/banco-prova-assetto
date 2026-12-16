@@ -7,7 +7,7 @@ import { caricaTerreno } from './terreno.js';
 import { lap, laps, fmt, ricalcolaSettori } from './cronometro.js';
 import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
-import { AE, AU, buildModel, audioToggle, volumeGenerale, VIB, fermaVibrazione } from './audio.js';
+import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
 import { FUMO, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
 import { init3D, ricostruisci3D } from './vista3d.js';
 import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
@@ -239,8 +239,13 @@ $('absS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b
 $('audBtn').addEventListener('click',()=>audioToggle());
 export function engUI(){document.querySelectorAll('#engS button').forEach(b=>b.classList.toggle('on',b.dataset.e===AE.engine));
   document.querySelectorAll('#cylS button').forEach(b=>b.classList.toggle('on',+b.dataset.c===AE.cyl));
-  $('physOpts').style.display=AE.engine==='phys'?'':'none';
+  $('physOpts').style.display=AE.engine==='phys'?'':'none'; $('campOpts').style.display=AE.engine==='camp'?'':'none';
+  if(AE.engine==='camp'&&!AU.serie&&!AU.campNota) caricaSerie(AU.scelta);             // prima volta: si scarica adesso, non all'avvio
+  document.querySelectorAll('#serieS [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===AU.scelta)); recLabel();
   $('pipeO').textContent=(AE.pipe/44100*343).toFixed(2)+' m';}   // lunghezza in campioni → metri (velocità del suono 343 m/s)
+$('serieS').innerHTML=SERIE.map(([k,n])=>`<button type="button" data-s="${k}">${n}</button>`).join('')+'<button type="button" data-s="mio">Carica un file…</button>';
+$('serieS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; if(b.dataset.s==='mio') $('serieF').click(); else caricaSerie(b.dataset.s); engUI(); b.blur();});
+$('serieF').addEventListener('change',async e=>{ const f=e.target.files[0]; if(f) await apriSerie(f); e.target.value=''; engUI(); });   // svuoto: così puoi riaprire lo stesso file dopo averlo rifatto
 $('cylS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; AE.cyl=+b.dataset.c; buildModel(); engUI(); b.blur();});
 $('pipeS').addEventListener('input',e=>{AE.pipe=+e.target.value; engUI();});
 $('pipeS').addEventListener('change',e=>{buildModel(); e.target.blur();});

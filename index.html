@@ -68,7 +68,13 @@
   <h2>Audio</h2>
   <p class="why">Motore, gomme al limite, erba, ghiaia e cordoli. Con le cuffie si sente prima del cronometro.</p>
   <div class="seg"><button id="audBtn">Attiva audio</button></div>
-  <div class="seg" id="engS"><button data-e="phys">Motore fisico</button><button data-e="rec">Registrato</button><button data-e="syn">Sintetico</button></div>
+  <div class="seg due" id="engS"><button data-e="phys">Motore fisico</button><button data-e="rec">Registrato</button><button data-e="syn">Sintetico</button><button data-e="camp">A campioni</button></div>
+  <div id="campOpts">
+  <h3>Scegli il suono</h3>
+  <div class="seg due" id="serieS"></div>
+  <p class="why">Ogni suono pesa circa 4 MB e si scarica quando lo scegli. Per farne uno tuo: <a href="officina/">apri l'officina del suono</a></p>
+  <input type="file" id="serieF" accept=".wav,audio/wav" hidden>
+  </div>
   <div id="physOpts">
   <p class="why" style="margin:8px 0 2px">Cilindri. Gli scoppi al secondo sono giri/60 × cilindri/2: più cilindri, suono più fitto e acuto.</p>
   <div class="seg" id="cylS"><button data-c="3">3</button><button data-c="4">4</button><button data-c="6">6</button><button data-c="8">8</button></div>

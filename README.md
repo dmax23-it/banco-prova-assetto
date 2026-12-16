@@ -55,7 +55,8 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState`, `aggiornaLinea` (quando mostrare la linea sulla pista) |
 | `motore.js` | **motore e cambio veri**: curva di coppia come elenco di punti (`curva`), rapporti, punti di cambiata, cambio automatico, frizione, freno motore, limitatore (`trasmissione`, chiamata da `step`), `marciaPer` |
 | `audio.js` | giri e marcia da mostrare e suonare (quelli veri di `motore.js`), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
-| `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), `creaSintesi`. Non importa niente |
+| `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), **`voceCampioni`** (motore a campioni), `creaSintesi`. Non importa niente |
+| `campioni.js` | `SERIE` (i suoni a campioni offerti dal gioco), `leggiSerie`: apre il WAV dell'officina, lo controlla e calcola forza e somiglianza dei pezzi |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
@@ -78,13 +79,19 @@ Due regole per aggiungere codice:
 
 Una pagina a parte, http://localhost:8000/officina/, per costruire la voce di un motore ed esportarla in WAV. **È indipendente:** non
 usa file del gioco e il gioco non usa i suoi, quindi non lo appesantisce. Il prezzo è avere due copie del modello sonoro: una correzione
-in una non arriva nell'altra. Il gioco, per ora, suona ancora il suo modello dal vivo.
+in una non arriva nell'altra. Il gioco parte col suo modello dal vivo; con Audio → «A campioni» suona le serie create qui.
+
+**La serie** (`creaSerie`) è un solo WAV a 16 bit con 40 pezzi: 20 gradini di giri da 900 a 12.000, ognuno a gas aperto e chiuso, circa 3,9 MB.
+L'elenco dei pezzi (giri, gas, cicli, posizione) sta nel blocco `moto` del file: **un programma audio che lo riscrive può perderlo**, e il gioco lo rifiuta.
+I gradini sono in proporzione (~15%), così nessun pezzo viene accelerato o rallentato più del ~7%. Nel gioco un solo contatore di cicli decide dove leggere
+in tutti i pezzi: scoppiano insieme e si sfumano a tempo. Limitatore, cambiata, scoppiettii, gomme e botte restano calcolati dal vivo.
+Le serie già pronte (`snd/serie_*.wav`) si rifanno con `strumenti/crea_serie.py`.
 
 | File | Cosa c'è |
 |---|---|
 | `motore.js` | il modello a guide d'onda, a piena frequenza, e il filo dell'audio per l'ascolto |
 | `effetti.js` | equalizzatore → risonanza → grinta → taglio → compressore → volume. Stessa catena per ascolto ed esportazione |
-| `campione.js` | campione ripetibile (numero intero di cicli del motore, tutti dallo stesso punto del ciclo) e WAV mono a 24 bit, 48 kHz |
+| `campione.js` | campione ripetibile (numero intero di cicli del motore) in WAV mono a 24 bit, 48 kHz; serie completa per il gioco |
 | `ricette.js` | elenco dei cursori coi limiti e suoni pronti. Per aggiungere un cursore si parte da qui |
 | `main.js` | la pagina: ascolto, grafici, salvataggi nel browser |
 
@@ -150,6 +157,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `marcia_consigliata.py` | la marcia consigliata compare con la linea, i lampi accelerano fino alla curva, il cambio ci arriva | `A POSTO`; pause da ~0,45 a ~0,17 s |
 | `cambio.py` | spinta misurata contro conti in ogni marcia, rapporti, coppia, regime massimo, cambiate, freno motore, limitatore, velocità massima, salvataggi vecchi | `A POSTO`; di serie 0–100 in 7,5 s (7,0 col controllo trazione al 30% o spento), massima 186 km/h |
 | `officina.py` | officina del suono: 150 motori a caso senza esplosioni, giunzione dei campioni, WAV, pagina, nessun file del gioco; fa le foto e un WAV per suono pronto | `A POSTO` |
+| `campioni.py` | motore a campioni: note giuste anche a metà tra due campioni, volume senza buchi salendo di giri, clic, limitatore, file sbagliati, pannello. Salva `campioni_*.wav` da ascoltare | `A POSTO`; volume entro 2 dB dal previsto, 0 clic |
 | `pattinata.py` | ruote motrici con velocità propria: giri, limitatore, ritorno della presa, volano, differenziale, freno a mano | `A POSTO`; senza controllo trazione: ruote a +32 km/h sull'asfalto, presa a 43 km/h |
 | `screenshot_cambio.py` | foto di Motore e Cambio, PC e telefono | per il controllo visivo |
 | `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 40,8 m, ruote bloccate 44,5 m (frena anche il motore) |
@@ -162,7 +170,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `auto_risposta_sterzo.py` | risposta allo sterzo delle 3 auto (velocità di imbardata, g laterali) | corta +22%, lunga −15% rispetto alla classica |
 | `stile_arcade_vs_simulazione.py` | deriva, testacoda, g laterali con i due stili | |
 | `salvataggi_auto_e_assetti.py` | salva/carica auto e assetti, incroci, ricarica pagina, esporta | |
-| `audio_clic.py [file] [scarico] [muti] [altezza]` | genera 25 s di audio di un giro e conta i clic (salti di un campione) | 0–4 al limite della soglia (erano 30 prima della correzione) |
+| `audio_clic.py [file] [scarico] [muti] [altezza]` | genera 25 s di audio di un giro e conta i clic (salti di un campione). Con `BANCO_MOTORE=quattro` (o `gioco`, `sei`) suona i campioni | 0–4 al limite della soglia (erano 30 prima della correzione) |
 | `pista_dossi_e_terra.py` | dosso, conche, buche, terra battuta e giri sulla seconda pista | 80 km/h: volo 0,61 s a 24 cm; giri 42,8–44,3 s validi; terra 0,79 g contro 1,08 |
 | `cambio_pista.py` | tempi separati, scelta ricordata, memoria video stabile, fluidità | `A POSTO`, 60 fps |
 | `screenshot_piste.py` | foto della seconda pista nei punti che contano | da guardare |
@@ -227,6 +235,7 @@ di sicurezza.
 
 - Motore fisico dell'audio: porting di **Antonio-R1/engine-sound-generator** (licenza MIT), basato su
   Baldan et al., *Physically informed car engine sound synthesis*.
+- Serie di campioni `snd/serie_*.wav`: create da noi con l'officina del suono.
 - Suoni motore registrati `snd/engine_0…5.wav`: loop di domasx2 su OpenGameArt, licenza **CC0**.
 - Traiettoria ideale: algoritmo **K1999** di Rémi Coulom.
 - Three.js r187: licenza MIT (`vendor/three.LICENSE.txt`).

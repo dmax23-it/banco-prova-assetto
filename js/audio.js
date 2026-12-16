@@ -4,6 +4,7 @@ import { KERB, GRASS, GRAVEL, TERRA } from './pista.js';
 import { tel, input, EV, aidT } from './fisica.js';
 import { tras, giriA } from './motore.js';
 import { MIX, creaSintesi } from './sintesi.js';
+import { SERIE, leggiSerie } from './campioni.js';
 
 /* =====================================================================
    GIRI E MARCIA DA MOSTRARE E DA SUONARE. Li decide il cambio vero (motore.js, dentro la fisica); qui si aggiunge quello che la fisica
@@ -21,7 +22,7 @@ export function updateGear(dt){
 }
 
 /* =====================================================================
-   AUDIO (tutto sintetizzato nella pagina, nessun file)
+   AUDIO. Tutto sintetizzato nella pagina, tranne due motori a scelta: «Registrato» (snd/engine_*.wav) e «A campioni» (serie create nell'officina)
    Il motore non è un oscillatore: è una sequenza di SCOPPI, uno per ogni cilindro che si accende.
    - 4 cilindri, 4 tempi: 2 scoppi per giro → a 6000 giri sono 200 scoppi al secondo
    - ogni scoppio è un colpo di pressione che fa "suonare" lo scarico alle sue frequenze di risonanza
@@ -31,7 +32,7 @@ export function updateGear(dt){
    Il suono è calcolato campione per campione in sintesi.js, su un filo a parte, con i valori di AE aggiornati dal gioco.
    ===================================================================== */
 export const AE={engine:'phys',cyl:4,pipe:128,rpm:900,gas:0,shift:0,sl:0,slCupo:0,lim:0,wind:0,roll:0,rollTone:0.02,kerbRate:0,wall:0,loose:0,bump:0,hit:0,scrape:0,mCyl:4,mPipe:128,recFail:false};   // bump e hit = LIVELLO del colpo (1–5 e 1–3), 0 = niente
-export const AU={ctx:null,on:false,want:true,vol:0.8,vento:0,rec:null,model:null};
+export const AU={ctx:null,on:false,want:true,vol:0.8,vento:0,rec:null,model:null,serie:null,scelta:'quattro',campNota:''};   // serie = quella caricata, scelta = quale voglio (o 'mio': file aperto a mano)
 export function buildModel(){ AE.mCyl=AE.cyl; AE.mPipe=AE.pipe; }                // la sintesi se ne accorge e ricostruisce i tubi
 
 /* ---- motore REGISTRATO: 6 loop veri (OpenGameArt, CC0), sfumati tra loro e accelerati o rallentati coi giri ----
@@ -68,10 +69,24 @@ function recUpdate(){
   AU.recLP.frequency.setTargetAtTime(700+5200*load+stato.rpm*0.25,now,0.05);
   AU.recG.gain.setTargetAtTime(use?(0.46+0.54*load)*MIX.rec:0,now,0.05);
 }
-function recLabel(){
+export function recLabel(){
   const el=document.getElementById('engNote'); if(!el) return;
+  if(AE.engine!=='rec'){ el.textContent=AE.engine==='camp'?AU.campNota:''; return; }
   el.textContent=AU.recFail?'Non riesco a caricare i suoni registrati: uso il motore sintetico.':AU.rec?'':'Carico i suoni…';
 }
+
+/* ---- motore A CAMPIONI: le serie pesano ~4 MB l'una, quindi si scaricano solo quando le scegli. Finché non arrivano suona il motore fisico ---- */
+let richiesta=0;
+export function usaSerie(S){ AU.serie=S; AU.campNota=`Suona «${S.nome}».`; if(AU.filo) AU.node.port.postMessage({serie:S}); recLabel(); }
+export async function caricaSerie(quale){
+  if(quale==='mio') return; const io=++richiesta; AU.scelta=quale; AU.campNota='Carico i campioni… intanto suona il motore fisico.'; recLabel();
+  try{ const r=await fetch('snd/serie_'+quale+'.wav'); if(!r.ok) throw new Error('file non trovato'); const S=leggiSerie(await r.arrayBuffer()); S.nome=SERIE.find(s=>s[0]===quale)[1]; if(io===richiesta) usaSerie(S); }
+  catch(e){ if(io!==richiesta) return; AU.campNota='Non riesco a caricare i campioni ('+e.message+').'+(AU.serie?' Resta «'+AU.serie.nome+'».':' Suona il motore fisico.'); recLabel(); }
+}
+export async function apriSerie(file){ const io=++richiesta;
+  try{ const S=leggiSerie(await file.arrayBuffer()); if(io===richiesta){ AU.scelta='mio'; usaSerie(S); } }
+  catch(e){ AU.campNota='Non posso usare «'+file.name+'»: '+e.message+'.'; recLabel(); } }
+export { SERIE };
 
 function audioInit(){
   if(AU.ctx) return true;
@@ -86,10 +101,10 @@ function audioInit(){
   bus.connect(master).connect(c.destination); master.connect(an);
   Object.assign(AU,{master,an,bus});
   /* sintesi sulla pagina: la usano i test (calcolano il suono a comando) e i browser troppo vecchi per il filo a parte */
-  let qui=null; const blocco=ev=>{ const t0=performance.now(); (qui=qui||creaSintesi(sr))(ev.outputBuffer.getChannelData(0),AE); AU.ms=(AU.ms||0)+performance.now()-t0; };
+  let qui=null, quiS=null; const blocco=ev=>{ const t0=performance.now(); qui=qui||creaSintesi(sr); if(AU.serie!==quiS) qui.serie(quiS=AU.serie); qui(ev.outputBuffer.getChannelData(0),AE); AU.ms=(AU.ms||0)+performance.now()-t0; };
   const ripiego=()=>{ AU.node=c.createScriptProcessor(2048,0,1); AU.node.onaudioprocess=blocco; AU.node.connect(bus); };
   AU.pronto=c.audioWorklet?c.audioWorklet.addModule(new URL('./sintesi.js',import.meta.url)).then(()=>{
-    AU.node=new AudioWorkletNode(c,'motore',{numberOfInputs:0,outputChannelCount:[1]}); AU.filo=true; AU.node.onaudioprocess=blocco; AU.node.connect(bus); }).catch(ripiego):Promise.resolve(ripiego());
+    AU.node=new AudioWorkletNode(c,'motore',{numberOfInputs:0,outputChannelCount:[1]}); AU.filo=true; AU.node.onaudioprocess=blocco; AU.node.connect(bus); if(AU.serie) AU.node.port.postMessage({serie:AU.serie}); }).catch(ripiego):Promise.resolve(ripiego());
   loadRec(c);
   return true;
 }

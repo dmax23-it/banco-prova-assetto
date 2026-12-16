@@ -5,7 +5,7 @@
 import { CURSORI, PRONTE, sana } from './ricette.js';
 import { creaVoce } from './motore.js';
 import { creaCatena } from './effetti.js';
-import { creaCampione, scriviWav, SR } from './campione.js';
+import { creaCampione, creaSerie, scriviWav, SR } from './campione.js';
 const $=id=>document.getElementById(id);
 let r=sana(PRONTE['Come nel gioco']), giri=3000, gas=0.5;
 let ctx=null, voce=null, catena=null, an=null, gVoce=null, gCiclo=null, sorg=null, camp=null, cosa='', giro=0, provaDa=0;   // cosa = '' spento, 'motore' dal vivo, 'ciclo' il campione
@@ -106,7 +106,8 @@ $('salva').onclick=()=>{ const n=$('nome').value.trim(); if(!n){ $('ricM').textC
 $('togli').onclick=()=>{ const n=$('scelta').value.slice(2); if(!confirm(`Eliminare «${n}»?`)) return; delete miei[n]; conserva(); $('ricM').textContent=`«${n}» eliminato. I cursori restano come sono.`; elenco('p:Come nel gioco'); ritocco(); };
 
 /* ---- esportazione ---- */
-function vecchio(){ if(camp&&!camp.vecchio){ camp.vecchio=true; $('esito').textContent+=' Hai cambiato qualcosa: per sentirlo nel file crealo di nuovo.'; } }
+function vecchio(){ if(camp&&!camp.vecchio){ camp.vecchio=true; $('esito').textContent+=' Hai cambiato qualcosa: per sentirlo nel file crealo di nuovo.'; }
+  if(serie&&!serie.vecchia){ serie.vecchia=true; $('serM').textContent+=' Hai cambiato qualcosa: creala di nuovo.'; } }
 $('crea').onclick=async()=>{
   $('crea').disabled=true; $('esito').textContent='Calcolo…'; await new Promise(f=>setTimeout(f,30));    // un attimo perché la scritta compaia
   try{ const c=await creaCampione(r,Math.round(giri),gas,+$('durata').value); camp={...c,cil:r.cil};
@@ -116,7 +117,17 @@ $('crea').onclick=async()=>{
   $('crea').disabled=false;
 };
 $('ciclo').onclick=()=>suona(cosa==='ciclo'?'':'ciclo');
-$('scarica').onclick=()=>{ const a=document.createElement('a'), u=URL.createObjectURL(scriviWav(camp.dati)); a.href=u; a.download=`motore_${camp.cil}cil_${Math.round(camp.giri)}giri_gas${Math.round(camp.gas*100)}.wav`; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000); };
+function scaricaFile(blob,nome){ const a=document.createElement('a'), u=URL.createObjectURL(blob); a.href=u; a.download=nome; a.click(); setTimeout(()=>URL.revokeObjectURL(u),5000); }
+$('scarica').onclick=()=>scaricaFile(scriviWav(camp.dati),`motore_${camp.cil}cil_${Math.round(camp.giri)}giri_gas${Math.round(camp.gas*100)}.wav`);
+let serie=null;
+$('serie').onclick=async()=>{
+  const mia=r, v=$('scelta').value, nome=v==='x:'?($('nome').value.trim()||'Suono senza nome'):v.slice(2); $('serie').disabled=$('serieG').disabled=true; serie=null;
+  try{ serie=await creaSerie(r,nome,1,(i,n)=>{ $('serM').textContent=`Calcolo il campione ${i} di ${n}…`; });
+    $('serM').textContent=`Pronta: «${nome}», ${serie.pezzi.length} campioni, ${(serie.file.size/1e6).toFixed(1).replace('.',',')} MB.`; $('serieG').disabled=false; if(r!==mia) vecchio();   // cursore toccato mentre calcolava: la serie è del suono di prima
+  }catch(e){ $('serM').textContent='Non riesco a creare la serie: '+e.message; }
+  $('serie').disabled=false;
+};
+$('serieG').onclick=()=>scaricaFile(serie.file,'serie_'+serie.info.nome.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.wav');
 
 /* ---- comandi ---- */
 const aMano=()=>{ if(provaDa){ provaDa=0; scritte(); } dalVivo(); };
@@ -125,4 +136,4 @@ $('vai').onclick=()=>suona(cosa==='motore'?'':'motore');
 $('tira').onclick=async()=>{ if(provaDa){ provaDa=0; scritte(); return; } await suona('motore'); if(cosa==='motore'){ provaDa=performance.now(); scritte(); } };
 addEventListener('keydown',e=>{ if(e.code==='Space'&&!e.target.closest?.('button,select,input[type=text]')){ e.preventDefault(); $('vai').click(); } });
 elenco('p:Come nel gioco'); mostra(); requestAnimationFrame(ciclo);
-window.__officina={ creaVoce, creaCampione, scriviWav, PRONTE, CURSORI, sana, get stato(){ return {r,giri,gas,cosa,livello,camp}; } };   // porta per i test
+window.__officina={ creaVoce, creaCampione, creaSerie, scriviWav, PRONTE, CURSORI, sana, get stato(){ return {r,giri,gas,cosa,livello,camp}; } };   // porta per i test

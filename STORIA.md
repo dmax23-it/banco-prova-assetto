@@ -163,4 +163,11 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Scoperta**: nel modello originale, quindi anche nel gioco, i 4 cilindri non scoppiano a intervalli regolari: ognuno ritarda del 12,5% del ciclo sul precedente
   (il "caso" va da 0 a 0,25, in media 0,125). Solo l'11% dell'energia grave sta sulla nota degli scoppi, contro il 100% con scoppi regolari. Qui è il cursore "Scoppi sfalsati"; il gioco non è stato toccato.
 - Revisione visiva separata: bocciata la prima volta (numeri diversi dal suono durante il ciclo, telefono e schermi bassi scomodi), poi corretta.
-- Da fare: tutta la serie di campioni (ogni 500 giri, gas aperto e chiuso), poi farli suonare al gioco.
+- Da fare (fatto il giorno dopo, vedi sotto): tutta la serie di campioni (ogni 500 giri, gas aperto e chiuso), poi farli suonare al gioco.
+
+## Motore a campioni nel gioco (16 dicembre 2026)
+- Officina: giri fino a 12.000 e pulsante «Crea la serie»: 40 campioni in un file unico. Gradini in proporzione invece che ogni 500 giri: in basso 500 giri sono un salto enorme.
+- Gioco: quarto motore, «A campioni», con tre suoni pronti e «Carica un file». Si scarica solo se lo scegli; finché non arriva suona il motore fisico, che resta quello di partenza.
+- I campioni vicini si leggono allo stesso punto del ciclo e si sfumano. Prima di salvarli l'officina li gira finché gli scoppi combaciano, se no le onde si cancellerebbero a vicenda.
+- Il motore in sé costa circa un quarto (0,2% di un core contro 0,8%), ma il resto dell'audio pesa 2%: il totale scende solo da 2,8% a 2,2%. Il guadagno vero è la libertà sul suono, non la velocità.
+- Manca: l'eco, che nei campioni non può stare perché cambierebbe tono coi giri.

@@ -66,7 +66,7 @@ function makeEngineModel(sr, opt){
    I suoni continui (motore, gomme, vento, cordoli) insieme restano sotto ~0,45: il resto è spazio LIBERO per i colpi.
    Così un botto si sente perché è davvero più forte del motore, senza abbassare il motore quando arriva
    e senza tagliare le creste (un suono tagliato perde proprio l'attacco, cioè la parte che fa "botta"). */
-export const MIX={ fis:0.16, syn:0.21, rec:0.26, stridio:0.07, limite:0.30, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085,
+export const MIX={ fis:0.16, syn:0.21, rec:0.26, camp:0.13, stridio:0.07, limite:0.30, vento:1.1, rotola:0.34, cordoli:0.34, muro:0.75, striscia:0.085,
   fondocorsa:[0,0.17,0.24,0.31,0.37,0.43], sottoscocca:[0,0.47,0.52,0.57] };   // in fila: livello 0 (niente), 1, 2, 3…
 /* FONDOCORSA: la gomma del tampone. Corpo basso e breve + "toc" medio, che cresce col livello: un colpo forte non è solo
    più alto di volume, è anche più secco e brillante. Il toc serve anche alle casse piccole, che sotto i 150 Hz sono mute. */
@@ -82,6 +82,29 @@ function voceLamiera(t,L,nz){ const d=26-5*L; let s=0.45*Math.exp(-t*16)*Math.si
 /* limite di sicurezza: fino a 0,8 non tocca nulla, oltre arrotonda. Serve solo se capitano insieme urto, lamiera e stridio */
 const sicuro=x=>{ const a=Math.abs(x); return a<=0.8?x:Math.sign(x)*(0.8+0.2*Math.tanh((a-0.8)/0.2)); };
 
+/* MOTORE A CAMPIONI: riceve una serie preparata da campioni.js. Un solo contatore di cicli del motore (ciclo) decide dove leggere in TUTTI i pezzi:
+   scoppiano insieme, quindi due pezzi vicini si sfumano senza battimenti, e l'intonazione segue i giri da sola (contatore più veloce = lettura più veloce).
+   Ogni istante si leggono 4 pezzi: i giri sotto e sopra, ognuno a gas aperto e chiuso */
+function voceCampioni(S,sr){
+  const D=S.dati, G=S.giri, ult=G.length-2; let ciclo=0, k=0;
+  /* tra un numero e l'altro del campione passo con una curva, non con una retta: la retta smussa gli acuti e aggiunge un filo di fruscio */
+  const leggi=p=>{ const t=ciclo/p.cicli, q=(t-Math.floor(t))*p.n, i=Math.min(Math.floor(q),p.n-1), f=q-i, n=p.n, a=D[p.da+(i?i-1:n-1)], b=D[p.da+i], c=D[p.da+(i+1)%n], d=D[p.da+(i+2)%n];
+    return (b+0.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a))))/32768; };
+  /* mescola x e y (forza fx e fy, somiglianza so) e corregge il volume: quello giusto sta a metà strada tra i due */
+  let F=0; const mesci=(x,y,w,fx,fy,so)=>{ const a=(1-w)*fx, b=w*fy; F=a+b; const vera=a*a+b*b+2*a*b*so; return ((1-w)*x+w*y)*(vera>0?Math.min(1.6,F/Math.sqrt(vera)):1); };
+  return (giri,gas)=>{
+    ciclo+=giri/120/sr;
+    while(k<ult&&giri>G[k+1]) k++; while(k>0&&giri<G[k]) k--;
+    const w=Math.max(0,Math.min(1,(giri-G[k])/(G[k+1]-G[k])));   // sotto il primo e sopra l'ultimo: un pezzo solo, rallentato o accelerato
+    /* a tutto gas o a gas chiuso ne bastano due: gli altri due peserebbero zero */
+    const A=S.aperto, C=S.chiuso; if(gas>0.9995) return mesci(leggi(A[k]),leggi(A[k+1]),w,A[k].forza,A[k+1].forza,A[k].so)*S.vol;
+    if(gas<0.0005) return mesci(leggi(C[k]),leggi(C[k+1]),w,C[k].forza,C[k+1].forza,C[k].so)*S.vol;
+    const x=mesci(leggi(A[k]),leggi(A[k+1]),w,A[k].forza,A[k+1].forza,A[k].so), fx=F,
+          y=mesci(leggi(C[k]),leggi(C[k+1]),w,C[k].forza,C[k+1].forza,C[k].so), fy=F;
+    return mesci(y,x,gas,fy,fx,S.tra[k]+(S.tra[k+1]-S.tra[k])*w)*S.vol;
+  };
+}
+
 /* creaSintesi(campioni al secondo) → funzione(blocco da riempire, valori di AE). wall, bump e hit sono eventi: letti una volta, tornano a zero */
 export function creaSintesi(sr){
   let model=null, mCyl=0, mPipe=0;
@@ -93,7 +116,8 @@ export function creaSintesi(sr){
   const RS=[[1900,0.986],[3300,0.982],[5200,0.978]].map(([f,r])=>[2*r*Math.cos(2*Math.PI*f/sr),r*r]);   // tre risonanze metalliche
   let lpA=0, lpB=0, lpW1=0, lpW2=0, lpR=0, kPh=0, kEnv=0, wEnv=0, wPh=0, shiftS=0, gasS=0;
   const TAU=Math.PI*2;
-  return (out,AE)=>{ const n=out.length;
+  let serie=null, attesa=null, campS=0;            // serie = voce che suona, attesa = la nuova che aspetta che la vecchia sfumi
+  const calcola=(out,AE)=>{ const n=out.length, camp=AE.engine==='camp'&&!!(serie||attesa), fisico=AE.engine==='phys'||AE.engine==='camp'&&!camp;   // finché la serie non è arrivata suona il motore fisico
     if(AE.mCyl!==mCyl||AE.mPipe!==mPipe){ mCyl=AE.mCyl; mPipe=AE.mPipe; model=makeEngineModel(sr/2,{cylinders:mCyl,pipe:mPipe}); }   // il modello gira a metà frequenza (metà calcoli) e viene interpolato: per un motore basta
     const wall=AE.wall; if(wall>0){ wEnv=Math.min(1.2,wEnv+wall); AE.wall=0; }
     /* ogni colpo è una voce nuova che si somma a quelle ancora in aria: nessuna viene troncata, quindi niente clic */
@@ -125,13 +149,17 @@ export function creaSintesi(sr){
       const wn=Math.random()*2-1; lpA+=(wn-lpA)*0.08;
       if(AE.engine==='syn'||(AE.engine==='rec'&&AE.recFail)) e+=lpA*(0.05+0.35*load)*(rpmS/7000)*(0.6+0.4*Math.sin(TAU*fp));
       // motore FISICO: aspirazione, vibrazioni del blocco e uscita dello scarico, mescolati
-      if(AE.engine==='phys' && model){
+      if(fisico && model){
         if((i&1)===0){ pP=pN; const r=model(rpmS,load); pN=r[0]*0.18+r[1]*0.22+r[2]*(0.30+0.25*load); }
         const raw=(i&1)?(pP+pN)/2:pP;
         hpY=raw-hpX+0.995*hpY; hpX=raw;           // toglie la componente continua (il modello ne ha molta)
         e+=hpY*(0.55+0.45*load)*1.6;
       }
-      e*=AE.engine==='phys'?MIX.fis:MIX.syn;         // solo volume, nessun taglio: le creste degli scoppi restano intere
+      e*=fisico||camp?MIX.fis:MIX.syn;         // solo volume, nessun taglio: le creste degli scoppi restano intere
+      /* campioni: entra ed esce sfumando (~20 ms), anche quando si cambia serie. Limitatore e cambiata arrivano da rpmS e load, come per il motore fisico */
+      if(campS<0.002&&attesa){ serie=attesa; attesa=null; }
+      campS+=((camp&&!attesa?1:0)-campS)*0.002;
+      if(serie&&campS>0.0005) e+=serie(rpmS,load)*MIX.camp*campS;
       // ---- stridio gomme: tono che "trema" (strisciamento a scatti) + rumore risonante
       /* gomma che lavora: fischio sottile e alto, quasi fermo. Gomma che striscia forte o bloccata: più grave (la gomma si scalda,
          si ammorbidisce e vibra a scatti più grossi), più ruvido e con rumore basso dentro */
@@ -171,11 +199,14 @@ export function creaSintesi(sr){
       out[i]=sicuro(e+sq*MIX.stridio+wind*MIX.vento+roll*MIX.rotola+kerb*MIX.cordoli+thud*MIX.muro+urti+pa*MIX.limite+scrape*MIX.striscia);
     }
   };
+  calcola.serie=S=>{ attesa=voceCampioni(S,sr); };
+  return calcola;
 }
 
 /* ---- lato filo dell'audio: registerProcessor esiste solo lì. La pagina manda i valori a ogni fotogramma, gli eventi si sommano finché non suonano */
 if(typeof registerProcessor==='function') registerProcessor('motore',class extends AudioWorkletProcessor{
   constructor(){ super(); this.calcola=creaSintesi(sampleRate); this.v=null;
-    this.port.onmessage=e=>{ const n=e.data, v=this.v; if(v){ n.wall=Math.max(n.wall,v.wall); n.bump=Math.max(n.bump,v.bump); n.hit=Math.max(n.hit,v.hit); } this.v=n; }; }
+    this.port.onmessage=e=>{ if(e.data.serie){ this.calcola.serie(e.data.serie); return; }   // la serie di campioni arriva una volta sola, non a ogni fotogramma
+      const n=e.data, v=this.v; if(v){ n.wall=Math.max(n.wall,v.wall); n.bump=Math.max(n.bump,v.bump); n.hit=Math.max(n.hit,v.hit); } this.v=n; }; }
   process(_,uscite){ if(this.v) this.calcola(uscite[0][0],this.v); return true; }
 });

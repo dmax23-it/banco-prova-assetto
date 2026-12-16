@@ -32,8 +32,9 @@ button.on{border-color:var(--blu);color:var(--blu);font-weight:600}
 figure{margin:18px 0 0} figcaption{color:var(--mute);font-size:13px;margin-bottom:6px}
 canvas{display:block;width:100%;height:150px;border:1px solid var(--line);border-radius:8px;background:#101114} #spettro{height:190px}
 #esporta{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)} p{margin:6px 0} #esporta p,aside p{color:var(--mute);font-size:14px}
+#esporta #serT{margin-top:22px}
 #esporta label{display:flex;align-items:center;gap:8px}
-#esporta #esito{color:var(--ink)}
+#esporta #esito,#esporta #serM{color:var(--ink)}
 select,input[type=text]{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--campo)}
 #ric label{display:block;margin:8px 0 4px;color:var(--mute);font-size:13px} #scelta{width:100%} #ric .riga{margin:10px 0 0} #nome{flex:1 1 100%}
 #cursori details{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)} #cursori details>p{margin:2px 0 14px}

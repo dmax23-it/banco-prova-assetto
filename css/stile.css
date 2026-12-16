@@ -78,6 +78,8 @@ aside .why{margin:0 0 8px;color:var(--mute);font-size:13px}
 .row input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .seg button{flex:1 1 auto;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#292b30;cursor:pointer;font-size:14px}
+#campOpts{margin:10px 0 4px;padding-left:12px;border-left:2px solid var(--acc)} #campOpts h3{margin:0;font-size:14px;font-weight:600} #campOpts a{display:inline-block;padding:10px 0;color:var(--acc)} #serieS [data-s=mio]{grid-column:1/-1;border-style:dashed}
+.seg.due{display:grid;grid-template-columns:1fr 1fr}
 .seg button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
 .chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px}
 .chk input{width:20px;height:20px;flex-shrink:0;accent-color:var(--acc)}
