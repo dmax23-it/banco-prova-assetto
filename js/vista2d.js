@@ -3,7 +3,8 @@ import { P, g, CAR, URTI, livello, D2R } from './parametri.js';
 import { PISTA, inTerra, pathTerra, QUOTA, INCL, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, CORDOLI, pathGravel } from './pista.js';
 import { JMP, HmR, HbR, Hm, crepaS } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
-import { car, tel, skids, EV } from './fisica.js';
+import { car, tel, skids, EV, angoloRuota, TUA, conAuto } from './fisica.js';
+import { gara, inGara } from './gara.js';
 import { speedState, linea } from './assistenza.js';
 
 /* =====================================================================
@@ -33,7 +34,8 @@ export function layoutView(){
   const portrait=stato.H>stato.W*1.2;
   /* tasti touch: in verticale occupano tutta la fascia in basso; in orizzontale solo i due angoli, e in mezzo la pista si vede */
   const tasti=!pad?[]:portrait?[{l:0,t:pad.t+8,r:stato.W,b:stato.H}]:[...padEl.children].map(rel);
-  stato.HUD=[tel].concat(mm?[mm]:[]).concat(tasti);
+  const gh=document.getElementById('garaH'); gh.style.top=(bw?bw*0.8+(stato.W<=600?46:20):10)+'px';      // la classifica sta sotto la minimappa
+  stato.HUD=[tel].concat(mm?[mm]:[]).concat(tasti); if(!gh.hidden) stato.HUD.push(rel(gh));
   const gEl=document.getElementById('giri'), gr=gEl.classList.contains('off')?null:rel(gEl); if(gr) stato.HUD.push(gr);
   stato.freeT=portrait?Math.max(tel.b,mm?mm.b:0)+6:0; stato.freeB=portrait?Math.min(pad?pad.t+8:stato.H,gr?gr.t-4:stato.H):stato.H;
   stato.VCX=stato.W/2; stato.VCY=(stato.freeT+stato.freeB)/2;
@@ -298,11 +300,12 @@ export function draw(){
   const t=tel; if(!t.out) return;
   const a=t.a,b=t.b,u=stato.ppm;
   // fantasma del giro migliore, alla stessa posizione temporale del giro in corso
-  if(stato.mode==='pista' && showG.checked && stato.best && lap.active){
+  if(stato.mode==='pista' && showG.checked && stato.best && lap.active && !stato.gara){
     const gt=(stato.simT-lap.t0)/0.05, i=Math.floor(gt), gh=stato.best.ghost;
     if(i+1<gh.length){ const f=gt-i, p0=gh[i], p1=gh[i+1]; carShape(p0[0]+(p1[0]-p0[0])*f, p0[1]+(p1[1]-p0[1])*f, p0[2]+(p1[2]-p0[2])*f, a,b,'#ffffff',0.35); }
   }
   const CC=CAR(), lenF=a+CC.ovF, lenR=b+CC.ovR, half=CC.wid*0.43;
+  if(inGara()) for(const A of gara.auto) if(A!==TUA&&A.tel.out) conAuto(A,()=>{ const c=A.car, q=A.tel; carShape(c.x+.25,c.y-.3,c.h,q.a,q.b,'#000',.3); carShape(c.x,c.y,c.h,q.a,q.b,A.col,1); const [x,y]=toS(c.x,c.y); ctx.save(); ctx.translate(x,y); ctx.rotate(-c.h); ctx.fillStyle='#16171a'; roundRect(-1.1*u,-.55*u,1.7*u,1.1*u,.2*u); ctx.fill(); ctx.restore(); });
   // fumo: sotto l'auto, così nella vista dall'alto non la nasconde
   if(PUFF.length){ ctx.save(); for(const p of PUFF){ const [r,a]=aspetto(p), [x,y]=toS(p[0],p[1]), d=r*stato.ppm; ctx.globalAlpha=a; ctx.drawImage(batuffolo,x-d,y-d,2*d,2*d); } ctx.restore(); }
   // ombra: spostata in coordinate SCHERMO (la luce non gira con l'auto)
@@ -317,7 +320,7 @@ export function draw(){
   // ruote: non sospese, non si muovono con la carrozzeria. Colore = carico
   const wpos=[[a,-stato.T/2],[a,stato.T/2],[-b,-stato.T/2],[-b,stato.T/2]];
   t.out.forEach((o,i)=>{
-    ctx.save(); ctx.translate(wpos[i][0]*u,wpos[i][1]*u); ctx.rotate(-(i<2?car.delta:0)-(i%2?1:-1)*(i<2?P.convF:P.convR)*D2R*4);      // convergenza esagerata 4 volte, come rollio e beccheggio: quella vera non si vedrebbe
+    ctx.save(); ctx.translate(wpos[i][0]*u,wpos[i][1]*u); ctx.rotate(-(i<2?angoloRuota(car.delta,-wpos[i][1]):0)-(i%2?1:-1)*(i<2?P.convF:P.convR)*D2R*4);      // convergenza esagerata 4 volte, come rollio e beccheggio: quella vera non si vedrebbe
     const k=Math.min(1,o.Fz/(P.mass*g/4)/2);
     ctx.fillStyle=i===t.escW?'#ffffff':o.use>0.97?'#ff5a3c':`rgb(${90+k*140|0},${90+k*140|0},${96+k*140|0})`;
     ctx.fillRect(-0.33*u,-0.13*u,0.66*u,0.26*u);
@@ -368,7 +371,8 @@ function drawMinimap(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const mp=(x,y)=>[ox+(x-minX)*sc, oy+(maxY-y)*sc];
   const [fx,fy]=mp(CL[0][0],CL[0][1]); ctx.fillStyle='#fff'; ctx.fillRect(fx-1,fy-5,2,10);
-  if(stato.best&&lap.active&&showG.checked){const gi=Math.floor((stato.simT-lap.t0)/0.05); const gp=stato.best.ghost[gi]; if(gp){const [gx,gy]=mp(gp[0],gp[1]); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(gx,gy,3.5,0,7); ctx.fill();}}
+  if(stato.best&&lap.active&&showG.checked&&!stato.gara){const gi=Math.floor((stato.simT-lap.t0)/0.05); const gp=stato.best.ghost[gi]; if(gp){const [gx,gy]=mp(gp[0],gp[1]); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(gx,gy,3.5,0,7); ctx.fill();}}
+  if(inGara()) for(const A of gara.auto) if(A!==TUA){ const [x,y]=mp(A.car.x,A.car.y); ctx.fillStyle=A.col; ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fill(); }
   const [cx,cy]=mp(car.x,car.y); ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(cx,cy,4.5,0,7); ctx.fill();
 }
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
@@ -389,8 +393,8 @@ export function tracciaSegni(c,da,rgb){
 /* da quanto strisciamento la gomma lascia il nero, e quanto. Sotto la soglia stride ma non segna: al limite di aderenza una gomma canta, la riga nera la fa quando scivola davvero */
 export const SEGNI={q:1, soglia:0.25};
 const segno=s=>Math.min(1,SEGNI.q*Math.max(0,s-SEGNI.soglia)/(1-SEGNI.soglia));
-const sfuma=[0,0,0,0];                                // quanto sta segnando ogni ruota, smussato lungo la strada
-export function addSkids(){
+const mieGomme=[0,0,0,0];                                // quanto sta segnando ogni ruota, smussato lungo la strada
+export function addSkids(sfuma=mieGomme){      // in gara ogni auto ha la sua memoria
   const t=tel; if(!t.out) return;
   const c=Math.cos(car.h), s=Math.sin(car.h);
   const loc=[[t.a,stato.T/2],[t.a,-stato.T/2],[-t.b,stato.T/2],[-t.b,-stato.T/2]];
@@ -430,9 +434,13 @@ export function updateSparks(dt){
    Quante e quanto dense lo decide il calore della gomma (kW, vedi fisica.js): sotto la soglia niente, poi cresce fino al pieno 45 kW più su.
    Nascono a terra dove tocca la ruota, seguono l'auto per un attimo, frenano nell'aria, salgono piano e si allargano sbiadendo. */
 export const FUMO={q:1, vita:2.2, soglia:10, max:600}, PUFF=[], MAXPUFF=600;      // cursori: quantità, durata in secondi, da quanti kW comincia
-const calda=[0,0,0,0], daFare=[0,0,0,0]; let primaF=null;
-export function updateFumo(dt){
-  const t=tel; if(!t.out||!dt) return;
+const fumoNuovo=()=>({calda:[0,0,0,0],daFare:[0,0,0,0],prima:null}), mioFumo=fumoNuovo();
+/* segni e fumo degli avversari vicini: le stesse regole della tua auto, con la loro montata */
+export function tracceRivali(dt){ if(!inGara()) return; for(const A of gara.auto){ if(A===TUA||Math.hypot(A.car.x-car.x,A.car.y-car.y)>130) continue; const M=A.tracce||(A.tracce={s:[0,0,0,0],f:fumoNuovo()}); conAuto(A,()=>{ addSkids(M.s); nasceFumo(dt,M.f); }); } }
+/* urto tra auto: qualche scintilla nel punto di contatto, tante quanto è forte */
+export function scintilleUrto(v,x,y){ if(v<1.5) return; for(let k=0;k<Math.min(30,v*5);k++) SPARKS.push([x,y,Hm(x,y)+.5,car.vx*.5+(Math.random()-.5)*8,car.vy*.5+(Math.random()-.5)*8,1+Math.random()*2.5,.25+Math.random()*.35]); }
+function nasceFumo(dt,F){
+  const t=tel, calda=F.calda, daFare=F.daFare; let primaF=F.prima; if(!t.out||!dt) return;
   const c=Math.cos(car.h), s=Math.sin(car.h), ora=[[t.a,stato.T/2],[t.a,-stato.T/2],[-t.b,stato.T/2],[-t.b,-stato.T/2]].map(([x,y])=>[car.x+x*c-y*s,car.y+x*s+y*c]);
   if(!primaF||Math.hypot(ora[0][0]-primaF[0][0],ora[0][1]-primaF[0][1])>4) { primaF=ora; calda.fill(0); }      // auto riposizionata: niente scia tra i due punti
   /* nasce mezzo metro DIETRO il punto di contatto, rispetto a dove va l'auto: dentro la ruota verrebbe tagliato in due, e davanti al muso sembrerebbe spinto */
@@ -446,7 +454,10 @@ export function updateFumo(dt){
     while(daFare[i]>=1){ daFare[i]--; const k=Math.random(), r=()=>Math.random()-0.5, x=primaF[i][0]+(ora[i][0]-primaF[i][0])*k+r()*0.35-dx*0.55, y=primaF[i][1]+(ora[i][1]-primaF[i][1])*k+r()*0.35-dy*0.55, tr=0.03+Math.random()*0.1;
       PUFF.push([x,y,Hm(x,y)+0.15, car.vx*tr+r()*1.6,car.vy*tr+r()*1.6,0.5+Math.random()*0.7, 0,FUMO.vita*(0.5+0.5*f)*(0.7+Math.random()*0.6),
         Math.min(1,(0.25+0.75*f)*FUMO.q), (1.0+1.3*f)*(0.75+Math.random()*0.5), 0.78+Math.random()*0.14]); } });
-  primaF=ora;
+  F.prima=ora;
+}
+export function updateFumo(dt){
+  if(!tel.out||!dt) return; nasceFumo(dt,mioFumo);
   const fr=Math.exp(-dt*1.8); let n=0;
   for(const p of PUFF){ p[6]+=dt; if(p[6]>=p[7]) continue; p[0]+=p[3]*dt; p[1]+=p[4]*dt; p[2]+=p[5]*dt; p[3]*=fr; p[4]*=fr; p[5]*=1-dt*0.5; PUFF[n++]=p; }
   PUFF.length=n; if(n>FUMO.max) PUFF.splice(0,n-FUMO.max);

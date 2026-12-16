@@ -2,12 +2,13 @@
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
-e 23 moduli JavaScript in `js/`.
+e 27 moduli JavaScript in `js/`.
 
 - **Per giocare, anche dal telefono:** https://dmax23-it.github.io/banco-prova-assetto/ (GitHub Pages: si aggiorna a ogni push su `main`)
 - Versione vecchia (artifact, non aggiornata): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
 - Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (copia in `TODO.md`)
 - Storia delle modifiche: `STORIA.md`
+- Versioni pubblicate e giudizio di Lorenzo: `VERSIONI.md` (il numero si legge accanto al titolo e in pausa)
 
 ---
 
@@ -53,6 +54,9 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `cronometro.js` | giri, settori, fantasma |
 | `fisica.js` | **`step(dt)`**, stato dell'auto (`car`, `tel`, `input`), eventi brevi (`EV`). Vedi sezione 3 |
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState`, `aggiornaLinea` (quando mostrare la linea sulla pista) |
+| `urti.js` | urti tra auto: rettangoli orientati, spinta e attrito con massa e rotazione vere (`urta`), due cursori (`URTO`) |
+| `piloti.js` | **i piloti virtuali**: `PILOTI` (caratteri), cosa vedono (in ritardo), `decidi` (punteggi delle mosse, 10 volte al secondo), `guida` (sterzo, gas, freno). Vedi sezione «Gara» |
+| `gara.js` | griglia, semaforo, `passoGara(dt)` (al posto di `step` quando si gareggia), scia, classifica, rimessa in pista; `GARA` sono le scelte del pannello |
 | `motore.js` | **motore e cambio veri**: curva di coppia come elenco di punti (`curva`), rapporti, punti di cambiata, cambio automatico, frizione, freno motore, limitatore (`trasmissione`, chiamata da `step`), `marciaPer` |
 | `audio.js` | giri e marcia da mostrare e suonare (quelli veri di `motore.js`), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
 | `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), **`voceCampioni`** (motore a campioni), `creaSintesi`. Non importa niente |
@@ -64,6 +68,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto, riflessi dell'auto, suolo) e `luceUI3D`, che la porta nella scena |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
+| `garaui.js` | sezione Gara del pannello, semaforo, classifica, risultato, «Cosa sta pensando» |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video; **qualità grafica** (`LIVELLI`, automatica in `controllaQualita`) |
 | `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli; sezioni richiudibili del pannello (ogni `h2` lo diventa da solo) e schermo intero |
@@ -122,6 +127,7 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
    superfici diverse. **Convergenza** (`convF/R`): ogni ruota è girata di suo, quindi ha la sua deriva. **Camber**: `pende[i]` in `step` è
    l'inclinazione della ruota sull'asfalto = camber da ferma + rollio − recupero (`recF/R`, dalla compressione di *quella* ruota); `gripCamber()` ne ricava
    il grip, `SPINTA_CAMBER` la spinta di lato. I coefficienti sono stime; con `camS`, `convF` e `convR` a 0 la fisica è identica al bit a quella di prima.
+   **Ackermann** (`ack`, di serie 0,6): `angoloRuota()` dà a ogni ruota davanti il suo angolo; 0 = parallele (identico al bit a prima), 1 = ognuna segue il suo cerchio.
 5. **Aiuti.** ESC (frena una ruota), TC (`tcCurva` = priorità alla curva: al motore solo il grip che avanza dopo la tenuta di lato), ABS (spento / classico / priorità curva), controsterzo assistito,
    rete anti-testacoda, sterzo che si riduce con la velocità.
 6. **Forze esterne.** Aria, rotolamento, gravità lungo la pendenza, barriere.
@@ -176,6 +182,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `screenshot_luce.py [prefisso]` | foto della vista 3D in sei situazioni e tempo per disegnare un fotogramma (processore + scheda video), PC e formato telefono | Mac M2 circa 2,0–2,5 ms, formato telefono 0,46–0,65 ms, su 16,7 disponibili |
 | `screenshot_gomme.py [prefisso]` | foto di parabolica a 250 km/h, freno a mano, ruote bloccate e cursori di fumo e segni | in parabolica niente fumo né segni, negli altri due sì |
 | `camber_convergenza.py` | tenuta, frenata, resistenza e equilibrio con 23 regolazioni di camber e convergenza | `A POSTO`; di serie −2% di tenuta rispetto a ruote che non sentono il camber |
+| `ackermann.py` | angoli delle ruote davanti, risposta allo sterzo e tenuta con sei valori di Ackermann | `A POSTO`; tenuta 1,414 g con tutti i valori |
+| `collaudo.py` (manovre in `collaudo.js`) | il collaudo completo: una cinquantina di manovre fisse, ognuna tre volte, confronto con l'ultimo salvato in `collaudi/` (vedi sotto) | si legge il briefing |
 | `screenshot_camber.py` | foto delle ruote in 3D e 2D e del pannello | da guardare |
 | `tamponi.py` | forza dei tamponi, effetto di corsa, lunghezza, rigidezza, assetti vecchi | `A POSTO` |
 | `telefono.py [indirizzo]` | 4 misure di telefono, orizzontale e verticale (Chrome, non Safari) | `A POSTO` |
@@ -191,6 +199,12 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `screenshot_piste.py` | foto della seconda pista nei punti che contano | da guardare |
 | `pausa_e_riquadri.py` | col mouse e coi tasti: in pausa è tutto fermo e muto, ogni riquadro si chiude, si riapre e resta come l'hai lasciato; nessuna sovrapposizione da 375 a 1440 px | `A POSTO` |
 | `prestazioni.py` | µs per passo di fisica, ms per blocco audio | cloud 2 core: pista 15–17 µs, piazzale 7 µs; audio motore fisico 4,7% di un core. MacBook Air M2 (dic. 2026): pista 6–6,5 µs, piazzale 2,3–2,5 µs, audio 3,2% |
+| `node tests/urti.mjs` | fisica degli urti: 110 mila urti casuali, quantità di moto, rotazione, energia mai creata | `A POSTO` |
+| `gara_simulata.py [gare] [pista] [giri] [uguali\|miste]` | gare intere senza grafica: finiscono tutti? NaN? sorpassi, urti, errori | `A POSTO`, circa 80 volte il tempo reale |
+| `gara_casi.py` | auto ferma in traiettoria, auto lenta davanti, il più veloce che parte ultimo (medie su 6 gare: una gara sola è quasi rumore) | lento passato da tutti in circa 26 s (Originale) e 34 s (Dossi) |
+| `gara_caratteri.py [gare] [pista]` | i caratteri si vedono? arrivo medio, attacchi, difese, errori per pilota | Nina la più veloce, Olga e Bruno difendono, Iris 0 errori, Tito ultimo |
+| `gara_dal_vivo.py` | la gara nel gioco acceso: G, semaforo, R, cambio pista, pausa, memoria, fluidità | `A POSTO`, 60 fps |
+| `screenshot_gara.py` | foto di griglia, gruppo, 2D, plastico, risultato, pannello, telefono | per il controllo visivo |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 | `telefono_fluido.py` | schermo da iPhone Pro Max, processore rallentato (es. `16`): immagini al secondo e dove va il tempo | a 16×: 60 al secondo (prima dell'audio a parte 37) |
 | `sezioni_e_schermo.py` | sezioni del pannello, schermo intero, pulsante e tasto F | A POSTO |
@@ -205,6 +219,22 @@ avanza a mano con `__sim.step(1/240)`, `__sim.updateCam(dt)`, `__sim.updateSpark
 
 Numeri che oscillano da soli: i colpi dei cordoli sono casuali, quindi il terzo giro esce 36,9 o 37,0 s e i clic
 dell'audio vanno da 0 a 4 anche senza toccare nulla. Per sapere se la fisica è cambiata usare `confronto_esatto.py`.
+
+### Perché l'auto si riprende anche senza aiuti
+
+Obiettivo di Lorenzo: auto simile a una vera, controllabile senza controllo stabilità, perché gli aiuti li sceglierà il giocatore. Non si ottiene col grip diverso tra gli assali, ma con quattro valori:
+`wtScale` 1 (tutto il peso si sposta davvero), `loadSens` 0,15 (la gomma caricata il doppio non tiene il doppio), `arbF` 35000 contro `arbR` 10000 (in curva il peso va sulla gomma anteriore esterna: il muso cede
+prima del retro) e `fMot` 0,15 (togliendo il gas le ruote dietro frenano meno). Le barre contano solo se c'è la sensibilità al carico. La prova che lo controlla è `__c.riprendi`.
+La velocità consigliata (`computeProfile`) tiene conto del grip perso per il peso che si sposta: chi cambia il modello delle gomme deve aggiornarla.
+
+### Il collaudatore
+
+L'agente `collaudatore` (`.claude/agents/collaudatore.md`) prova l'auto dopo ogni cambiamento e scrive un briefing in `collaudi/`. Due parti separate:
+- **Il protocollo** (`tests/collaudo.py`) guida sempre allo stesso modo e misura. Il pilota automatico vede l'auto con 0,15 s di ritardo, come una persona: uno perfetto
+  correggerebbe qualunque difetto. Ogni manovra si ripete tre volte con differenze impercettibili di peso e grip: il `±` è quanto balla la misura da sola.
+- **L'agente** legge i numeri, inventa manovre mirate (`--extra`, `--par`) e giudica.
+
+Se si cambia una manovra in `collaudo.js` va alzato `VERSIONE` in `collaudo.py`: i collaudi vecchi non si confrontano più e bisogna rifare il riferimento.
 
 ### Piste a tratti
 
@@ -246,7 +276,7 @@ di sicurezza.
 - **Frizione semplice**: da fermo il motore sta ai giri di partenza finché le ruote non lo raggiungono. La retromarcia è ancora una spinta fissa.
 - **Sospensioni indipendenti a metà**: molle, ammortizzatori e camber lavorano ruota per ruota (la barra antirollio lega le due dello stesso assale), ma
   tampone di fine corsa e pianale sono calcolati per assale, sulla media delle due ruote.
-- **Sterzo parallelo**: le ruote davanti girano dello stesso angolo (niente Ackermann), quindi l'anteriore aperta non rende l'auto più pronta in ingresso.
+- **Anteriore aperta**: non rende l'auto più pronta nel primo istante, come invece si legge di solito. Non dipende dall'Ackermann (provato). Probabile: gomme e sospensioni senza elasticità laterale.
 - **Gomma rigida in verticale e ruota senza massa**: i dossi veloci colpiscono più duro che nella realtà.
 - **Terreno costoso**: è il 60% del costo della fisica (il salto cerca il punto più vicino tra 130). Una mappa
   delle altezze precalcolata dimezza il costo (lista, voce 3).
@@ -266,3 +296,10 @@ di sicurezza.
 - Suoni motore registrati `snd/engine_0…5.wav`: loop di domasx2 su OpenGameArt, licenza **CC0**.
 - Traiettoria ideale: algoritmo **K1999** di Rémi Coulom.
 - Three.js r187: licenza MIT (`vendor/three.LICENSE.txt`).
+
+## Gara: come funziona
+- **Stessa fisica per tutti.** `fisica.js` lavora su un'auto alla volta: `conAuto(A, fn)` mette sul banco l'auto A (stato, comandi, assetto, motore), esegue, e rimette la precedente. Nessun avversario riceve grip, potenza o elastici.
+- **Un passo di gara** (1/240 s): ogni auto fa il suo `step`, poi si cercano gli urti a coppie, poi la classifica.
+- **Il pilota** guarda (con 0,08–0,35 s di ritardo), dà un punteggio a ogni mossa (traiettoria, scia, attacco interno, attacco esterno, chiudere la porta, lasciare spazio) e fa la più alta. Il carattere cambia i punteggi. Si legge dal vivo in «Cosa sta pensando».
+- **Velocità giusta:** il profilo di `assistenza.js` calcolato sulla traiettoria e su cinque corsie parallele, con l'assetto di quell'auto.
+- **Giri di gara:** non entrano nei Tempi e non diventano fantasma (la scia aiuta).

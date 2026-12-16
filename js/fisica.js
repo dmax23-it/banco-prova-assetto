@@ -1,6 +1,6 @@
 import { stato, ganci } from './stato.js';
-import { P, g, CAR, D2R, tyre, gripCamber, SPINTA_CAMBER, tampone, inizioTampone } from './parametri.js';
-import { trasmissione, tras } from './motore.js';
+import { P, g, CAR, D2R, tyre, gripCamber, SPINTA_CAMBER, tampone, inizioTampone, montaP } from './parametri.js';
+import { trasmissione, tras, motoreNuovo, salvaMotore, montaMotore } from './motore.js';
 import { PISTA, KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
 import { lap, lapProgress } from './cronometro.js';
@@ -10,17 +10,17 @@ import { lap, lapProgress } from './cronometro.js';
    Mondo: x a destra, y in alto. heading h in senso antiorario.
    Telaio auto: x avanti, y a sinistra.
    ===================================================================== */
-export const car = {x:0,y:0,h:0,vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0]};   // zb = scuotimento (alza-abbassa) della scocca
-export const tel = {};
-export const input = {gas:0,brake:0,left:0,right:0,hand:0};
+export let car = {x:0,y:0,h:0,vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0]};   // zb = scuotimento (alza-abbassa) della scocca
+export let tel = {};
+export let input = {gas:0,brake:0,left:0,right:0,hand:0};
 // tre sorgenti di comandi, unite a ogni fotogramma: tastiera, tasti touch, controller
 export const kb={...input}, tch={...input}, pad={...input};
 export const skids = [];
 
-export const aidT={esc:-9,tc:-9,wall:-9,abs:-9};   // ultimo istante in cui ESC, TC, ABS o barriera sono intervenuti
+export let aidT={esc:-9,tc:-9,wall:-9,abs:-9};   // ultimo istante in cui ESC, TC, ABS o barriera sono intervenuti
 
 let drdP=[0,0,0,0];
-export const EV={crepa:0,bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1,hit:0,hitT:-9};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
+export let EV={crepa:0,bump:0,bumpT:-9,floor:0,floorT:-9,floorSide:1,hit:0,hitT:-9};   // eventi brevi della fisica, raccolti tra un fotogramma e l'altro
 let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, dietro): serve a riconoscere l'istante del colpo
 
 /* QUANTO STRISCIA una gomma, da 0 (aderisce) a 1 (bloccata). Un numero solo, usato sia dallo stridio sia dai segni a terra:
@@ -33,7 +33,7 @@ let toccaF=false, toccaR=false;      // il pianale sta già toccando (davanti, d
    Si blocca quando il freno chiede più del grip massimo. Una volta ferma l'aderenza scende (cursore "Aderenza a ruota bloccata"):
    per farla ripartire non basta tornare al limite, bisogna mollare il pedale fin sotto quel valore più basso.
    Il passaggio da 0 a 1 dura "Tempo per bloccarsi": la ruota ha una sua inerzia. */
-const bloccata=[0,0,0,0];
+let bloccata=[0,0,0,0];
 const tra01=x=>Math.max(0,Math.min(1,x));
 function slittamento(i,alpha,fxReq,Fmax,wx,terra,sc){
   if(Fmax<1) return 0;                                  // ruota per aria o scarica: non tocca, non striscia
@@ -104,6 +104,26 @@ function pattinata(drive,split,FxReq,dt){
     else sc[i]=prima!==0&&prima*v<=0||prima===0&&v*drive<=0?0:v; }                                        // ha ripreso la velocità dell'asfalto: fa presa
   return lib;
 }
+
+/* ACKERMANN: di quanto sterza davvero la ruota anteriore che sta a y metri dal centro (+ = sinistra) quando il volante chiede l'angolo d.
+   Tutta l'auto gira attorno a un punto sulla linea dell'asse posteriore, a distanza passo/tan(d). La ruota interna gli è più vicina: il suo cerchio è più stretto
+   e l'angolo che lo segue è più grande. P.ack dice quanta di questa differenza c'è nei braccetti dello sterzo */
+export function angoloRuota(d,y){ const t=Math.tan(d); return d+P.ack*(Math.atan(t/(1-y*t/stato.L))-d); }
+
+/* TANTE AUTO, UNA FISICA SOLA
+   step() lavora sempre sull'auto "montata": car, tel, input, P, motore… Per far correre un'altra auto con la STESSA fisica non si riscrive niente:
+   si smonta la tua, si monta la sua, si fa il passo e si rimette la tua. Come un banco prova solo, dove le auto salgono a turno.
+   Non si copiano i numeri, si cambia solo a quale scatola puntano i nomi: costa quasi niente. Fuori da conAuto() è sempre montata la tua. */
+const ZERO={...car};
+export const TUA={nome:'Tu',car,tel,input,aidT,EV,P,mot:motoreNuovo()};
+export const nuovaAuto=p=>({car:{...ZERO,rd:[0,0,0,0]},tel:{},input:{gas:0,brake:0,left:0,right:0,hand:0},aidT:{esc:-9,tc:-9,wall:-9,abs:-9},EV:{...EV,crepa:0,bump:0,floor:0,hit:0},
+  drdP:[0,0,0,0],toccaF:false,toccaR:false,bloccata:[0,0,0,0],P:p,mot:motoreNuovo(),L:p.wb,T:p.tr,idx:0,staccata:false,aria:1,prevW:null});
+let sopra=TUA;
+function smonta(A){ A.drdP=drdP; A.toccaF=toccaF; A.toccaR=toccaR; A.bloccata=bloccata; A.P=P; salvaMotore(A.mot); A.L=stato.L; A.T=stato.T; A.idx=stato.trackIdx; A.staccata=stato.staccata; A.aria=stato.aria; A.prevW=stato.prevW; }
+function monta(A){ car=A.car; tel=A.tel; input=A.input; aidT=A.aidT; EV=A.EV; drdP=A.drdP; toccaF=A.toccaF; toccaR=A.toccaR; bloccata=A.bloccata; montaP(A.P); montaMotore(A.mot);
+  stato.L=A.L; stato.T=A.T; stato.trackIdx=A.idx; stato.staccata=A.staccata; stato.aria=A.aria; stato.prevW=A.prevW; sopra=A; stato.altra=A!==TUA; }
+export function conAuto(A,fn){ if(A===sopra) return fn(); const B=sopra; smonta(B); monta(A); try{ return fn(); } finally{ smonta(A); monta(B); } }
+export const idxDi=A=>A===sopra?stato.trackIdx:A.idx;      // a che metro della pista è un'auto
 
 export function step(dt){
   const m=P.mass, a=stato.L*(1-P.wf), b=stato.L*P.wf;   // a: baricentro→asse ant., b: baricentro→asse post.
@@ -256,7 +276,7 @@ export function step(dt){
     const Fdritta=Math.max(0, mu*Fz[i]*Math.max(0.3,1-P.loadSens*(Fz[i]/Fz0-1)));
     /* convergenza: ogni ruota è girata di suo, la sinistra verso destra e la destra verso sinistra (se chiusa). Il resto viene da sé: ognuna ha la sua deriva,
        quindi sul dritto le due si tirano contro e frenano un poco, in curva lavora di più quella esterna, che porta più peso */
-    const dw=(front?d:0)+(i%2?1:-1)*(front?P.convF:P.convR)*D2R, cw=Math.cos(dw), sw=Math.sin(dw);
+    const dw=(front?angoloRuota(d,pos[i][1]):0)+(i%2?1:-1)*(front?P.convF:P.convR)*D2R, cw=Math.cos(dw), sw=Math.sin(dw);
     // velocità del punto ruota (telaio auto), poi nel riferimento della ruota sterzata
     const px=vx - r*pos[i][1], py=vy + r*pos[i][0];
     const wx=px*cw+py*sw, wy=-px*sw+py*cw;
@@ -319,7 +339,7 @@ export function step(dt){
     out.push({camber:(i%2?1:-1)*pende[i]/D2R,presa:ruote[i].presa,kW:Math.hypot(fx,fy)*scivola/1000,blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,sc:sc[i],gira:(wx+sc[i])*(1-bl),slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT,sc[i])*Math.min(1,(sp+Math.abs(sc[i]))/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
   }
   // resistenze: rotolamento e aria
-  Fx += -(car.air?0:vx*14) - 0.42*vx*sp; Fy += -0.42*vy*sp;
+  Fx += -(car.air?0:vx*14) - 0.42*stato.aria*vx*sp; Fy += -0.42*stato.aria*vy*sp;
   // pianale che striscia: attrito acciaio su asfalto (≈0,45) contro il moto
   const fl=flF+flR; if(fl>0 && sp>0.3){ Fx-=0.45*fl*vx/sp; Fy-=0.45*fl*vy/sp; }
   // gravità lungo la pendenza: in salita frena, in discesa spinge
@@ -366,8 +386,8 @@ export function step(dt){
       car.dzb+=vrel;                                                 // la scocca continua a scendere: le molle la fermano
       // quello che resta tra assetto di volo e pendenza del suolo lo prende il beccheggio (muso più alto → tocca prima il retro)
       car.dth+=Math.max(-1.2,Math.min(1.2,(pg-car.ap)*-4));
-      tel.land=vrel; stato.lastLand={v:vrel,t:car.airT,h:car.airH,at:stato.simT};
-      if(-vrel>1.5) ganci.atterraggio(vrel);
+      tel.land=vrel; if(!stato.altra) stato.lastLand={v:vrel,t:car.airT,h:car.airH,at:stato.simT};
+      if(-vrel>1.5&&!stato.altra) ganci.atterraggio(vrel);
     }
   }
 
@@ -376,7 +396,7 @@ export function step(dt){
   if(stato.mode==='pista'){
     let [ix,dist]=nearestIdx(car.x,car.y,stato.trackIdx,40);
     if(dist>HALF+KERBW+GRASSW+12) [ix,dist]=nearestIdx(car.x,car.y,ix,N);
-    const prevIdx=stato.trackIdx; stato.trackIdx=ix; lapProgress(prevIdx,ix);
+    const prevIdx=stato.trackIdx; stato.trackIdx=ix; if(!stato.altra) lapProgress(prevIdx,ix);      // il cronometro è solo il tuo
     // barriera: se un angolo dell'auto è sulla barriera, torna indietro e rimbalza verso la pista
     const cs=Math.cos(car.h), sn=Math.sin(car.h);
     const CC=CAR(), qw=CC.wid/2-0.06;
@@ -391,9 +411,9 @@ export function step(dt){
       car.vx*=0.8; car.vy*=0.8; car.r*=0.4; car.x+=nx*0.05; car.y+=ny*0.05;
     }
     // limiti della pista: tutte e quattro le ruote fuori da asfalto e cordoli = giro non valido
-    if(lap.active && out.every(o=>fuori(o.terr))) lap.valid=false;
+    if(!stato.altra && lap.active && out.every(o=>fuori(o.terr))) lap.valid=false;
   }
-  stato.simT+=dt;
+  if(!stato.altra) stato.simT+=dt;
 
   Object.assign(tel,{out,vx,vy,ax,ay,FzF:Fz[0]+Fz[1],FzR:Fz[2]+Fz[3],a,b,hitWall,escW,tcOn,lf,slope:(gx*c+gy*s)*100,bump:Math.max(...rd.map(Math.abs))});
   if(escW>=0) aidT.esc=stato.simT; if(tcOn) aidT.tc=stato.simT; if(absOn) aidT.abs=stato.simT; if(hitWall) aidT.wall=stato.simT;

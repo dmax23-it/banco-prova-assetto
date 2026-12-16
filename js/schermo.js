@@ -17,6 +17,7 @@ export function pausa(si=!stato.pausa){
   $('pausaB').textContent=si?'▶':'❚❚'; $('pausaB').title=$('pausaB').ariaLabel=si?'Riprendi (Esc)':'Pausa (Esc)';
   $('pausaB').classList.toggle('on',si); $('pausaV').hidden=!si;
 }
+$('versioneP').textContent=$('versione').textContent;      // a schermo intero e sul telefono girato la testata non si vede: il numero si legge qui
 $('pausaB').addEventListener('click',e=>{ pausa(); e.currentTarget.blur(); });      // blur: altrimenti la barra spaziatrice (freno a mano) lo ripreme
 $('riprendi').addEventListener('click',e=>{ pausa(false); e.currentTarget.blur(); });
 const attuatore=()=>stato.padRef&&stato.padRef.vibrationActuator||undefined;

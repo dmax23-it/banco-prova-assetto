@@ -54,7 +54,11 @@ export function marciaPer(v){ const t=motore(); let m=t.tot.length; while(m>1 &&
    giri = giri del motore secondo la fisica, coppia = N·m in questo istante
    sc = di quanti m/s il battistrada di ogni ruota corre più dell'asfalto (0 = fa presa, positivo = pattina, negativo = gira troppo piano)
    peso = chili che il motore "pesa" sul bordo delle ruote: vedi sotto */
-export const tras={m:1,cambia:0,giri:MINIMO,coppia:0,sc:[0,0,0,0],peso:0};
+export let tras={m:1,cambia:0,giri:MINIMO,coppia:0,sc:[0,0,0,0],peso:0};
+/* in gara ogni auto ha il suo motore: tabella e stato del cambio si mettono da parte e si rimontano (conAuto in fisica.js) */
+export const motoreNuovo=()=>({V:{},T:null,tras:{m:1,cambia:0,giri:MINIMO,coppia:0,sc:[0,0,0,0],peso:0}});
+export function salvaMotore(M){ M.V=V; M.T=T; M.tras=tras; }
+export function montaMotore(M){ V=M.V; T=M.T; tras=M.tras; }
 export function azzeraCambio(){ Object.assign(tras,{m:1,cambia:0,giri:MINIMO,coppia:0,sc:[0,0,0,0],peso:0}); }
 
 /* Un passo del cambio. Restituisce la spinta totale in newton (negativa = freno motore). inAria: le ruote girano libere, non si cambia marcia.

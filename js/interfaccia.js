@@ -5,7 +5,8 @@ import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
 import { caricaTerreno } from './terreno.js';
 import { lap, laps, fmt, ricalcolaSettori } from './cronometro.js';
-import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
+import { car, tel, kb, tch, pad, skids, aidT, EV, TUA } from './fisica.js';
+import { gara, inGara, fermaGara, rimetti } from './gara.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
 import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
@@ -77,7 +78,7 @@ export function showTel(){
     if(lap.active){
       const lt=stato.simT-lap.t0; $('lapT').textContent=fmt(lt); $('lapT').style.color=lap.valid?'':'#ff5a3c';
       // distacco dal migliore: confronto alla stessa distanza percorsa (dalla registrazione del fantasma)
-      if(stato.best && lap.valid){
+      if(stato.best && lap.valid && !stato.gara){
         let i=Math.min(stato.best.ghost.length-1,Math.floor(lt/0.05)); const target=lap.prog;
         // cerca nel fantasma il tempo in cui aveva percorso la stessa distanza
         const gp=stato.best.ghost; let lo=0,hi=gp.length-1; while(lo<hi){const mid=(lo+hi)>>1; if(gp[mid][3]<target) lo=mid+1; else hi=mid;}
@@ -147,11 +148,14 @@ for(const btn of document.querySelectorAll('#pad button')){
   btn.addEventListener('pointerup',off); btn.addEventListener('pointercancel',off); btn.addEventListener('lostpointercapture',off);
 }
 // partenza: in pista 20 m prima del traguardo, sulla linea centrale; sul piazzale tra coni e skidpad
+/* telecamera di colpo sull'auto, senza farla scivolare da dove guardava prima */
+export function centra(){ cam.x=car.x; cam.y=car.y; camOff.x=camOff.y=hudOff.x=hudOff.y=0; }
 export function resetCar(){
+  if(inGara()){ if(stato.mode==='pista'){ if(gara.fase!=='luci') rimetti(TUA); centra(); return; } fermaGara(); }      // in gara "riparti" ti rimette in pista dove sei
   Object.assign(car,{vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0],rdOK:false,air:false,z:0,vz:0,ap:0,apr:0,airT:0,airH:0}); stato.prevW=null; azzeraCambio(); linea.mira=-1; linea.a=0;
   if(stato.mode==='pista'){ const i=N-20; car.x=CL[i][0]; car.y=CL[i][1]; car.h=Math.atan2(TAN[i][1],TAN[i][0]); stato.trackIdx=i; }
   else { car.x=0; car.y=6; car.h=Math.PI/2; }
-  cam.x=car.x; cam.y=car.y; camOff.x=camOff.y=hudOff.x=hudOff.y=0;
+  centra();
   lap.active=false;
 }
 /* CAMBIO PISTA. Ogni modulo ricalcola la sua parte, dal basso verso l'alto: tracciato → altezze → settori → velocità → disegno.
@@ -161,7 +165,7 @@ export function montaPista(id){
 }
 const tempi={};                                  // per ogni pista: i suoi giri e il suo migliore
 export function cambiaPista(id){
-  if(!PISTE[id]) return;
+  if(!PISTE[id]) return; fermaGara();
   if(id!==stato.pista){
     tempi[stato.pista]={laps:[...laps],best:stato.best};
     montaPista(id); const t=tempi[id]||{laps:[],best:null};

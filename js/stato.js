@@ -10,6 +10,9 @@ export const stato={
   mode:'pista',          // 'pista' | 'piazzale'
   pista:'originale',     // quale pista è montata (vedi piste.js)
   trackIdx:0,            // punto della linea centrale più vicino all'auto
+  gara:false,            // true mentre c'è una gara: i giri non contano come record delle prove (la scia aiuta) e il fantasma non si vede
+  altra:false,           // in gara: true mentre la fisica lavora per l'auto di un avversario
+  aria:1,                // quanta resistenza dell'aria prende l'auto: 1 = tutta, meno se è nella scia di un'altra (gara.js)
   simT:0,                // tempo della simulazione, in secondi
   pausa:false,           // in pausa il tempo della simulazione non avanza
   // auto
@@ -45,6 +48,8 @@ export const stato={
    Come un campanello: chi suona non sa chi c'è in casa. Se non c'è nessuno (default), non succede nulla. */
 export const ganci={
   atterraggio(vrel){},   // dalla fisica, con la velocità verticale in m/s → audio: botto
+  urto(v,x,y){},         // dalla gara: la tua auto ha toccato un'altra a v m/s nel punto x, y → botto e scintille
+  gara(){},              // dalla gara: è cambiata la fase (griglia, via, arrivo, fine) → interfaccia e vista 3D
   giroFinito(){},        // dal cronometro → interfaccia: aggiorna l'elenco dei giri
   ridimensiona(){},      // dalla vista 2D, quando cambia la finestra → vista 3D
 };

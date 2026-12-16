@@ -2,18 +2,19 @@
    PARAMETRI REGOLABILI
    Unità SI: metri, chili, newton, secondi, radianti.
    ===================================================================== */
-export const P = {
-  muF:1.21, muR:1.21, loadSens:0.06,   // uguali davanti e dietro: col retro a 1,10 bastava un filo di gas in curva per girarsi
+export let P = {
+  muF:1.21, muR:1.21, loadSens:0.15,   // uguali davanti e dietro. Sensibilità al carico 0,15: è lei che dà un effetto alle barre antirollio (a 0,06 quasi nessuno)
   tGrip:1.25, tPeak:7, tSlide:0.93, tDrop:25,   // gomma: grip mescola, picco (°), aderenza in strisciamento, distacco (°)
   springF:30000, springR:30000,     // rigidezza molla alla ruota, N/m
-  arbF:22000, arbR:10000,           // barra antirollio, N·m/rad
+  arbF:35000, arbR:10000,           // barra antirollio, N·m/rad. Più rigida davanti: in curva il peso si sposta soprattutto sulla gomma anteriore esterna, il muso cede un po' prima del retro e l'auto si riprende anche senza aiuti
   dampF:3000, dampR:3000,           // ammortizzatore alla ruota, N·s/m
   convF:0, convR:0,                 // convergenza, gradi per ruota: + = punte verso l'interno (chiusa), − = aperte
+  ack:0.6,                          // Ackermann: 0 = le ruote davanti sterzano uguale, 1 = ognuna segue esattamente il suo cerchio
   camF:-1.5, camR:-1.5,             // camber da ferma, gradi: − = la ruota pende in dentro in alto
   recF:0.7, recR:0.7, camS:1,       // quanto camber recupera la sospensione comprimendosi (1 = la ruota resta dritta quando l'auto rolla); quanto lo sente la gomma
   mass:1100, wf:0.55, cgH:0.50,     // massa, quota di peso davanti, altezza baricentro
   /* motore: coppia massima (N·m), a quanti giri, quota che resta ai bassi e al regime massimo, freno motore (quota della coppia massima) */
-  cMax:181, cGiri:4500, cBassi:0.70, cAlti:0.80, rpmMax:7200, fMot:0.25,
+  cMax:181, cGiri:4500, cBassi:0.70, cAlti:0.80, rpmMax:7200, fMot:0.15,   /* freno motore 15%: a 0,25 bastava togliere il gas in curva per far partire il retro, perché frena solo le ruote dietro */
   /* cambio: numero di marce, rapporti, rapporto finale, raggio della ruota (m), rendimento, tempo di cambiata (s), giri in partenza */
   nM:6, r1:4.47, r2:2.68, r3:1.92, r4:1.45, r5:1.14, r6:0.87, r7:0.72, r8:0.62, rFin:4.10, rRuota:0.30, rend:0.90, cambT:0.13, frizG:3000,
   jMot:0.12, jRuo:0.9, diffL:0.30,   /* quanto motore e ruote resistono a cambiare giri (kg·m²), bloccaggio del differenziale */
@@ -24,10 +25,11 @@ export const P = {
   bsKF:90000, bsKR:90000,            // rigidezza del tampone al primo contatto, N/m (poi indurisce: vedi tampone())
   esc:0, tc:0.6, tcCurva:1, steerRate:2.2,      // aiuti alla guida: livello ESC e TC (0 = spenti), rapidità sterzo in rad/s
   csAssist:0.6,                      // controsterzo assistito
-  steerFade:30, wtScale:0.6, spinGuard:1, spinAngle:32,   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
+  steerFade:30, wtScale:1, spinGuard:1, spinAngle:32,   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
   teMu:0.72, tePk:2, teSl:0.98         // terra battuta: grip rispetto all'asfalto, quanto si sposta il picco, aderenza in strisciamento
 };
 export const DEF = {...P};
+export const montaP=p=>{ P=p; };      // in gara ogni auto ha i suoi parametri: la fisica legge quelli dell'auto montata (vedi conAuto in fisica.js)
 
 /* TAMPONE di fine corsa: un cilindretto di gomma espansa infilato sullo stelo dell'ammortizzatore. x = quanto è schiacciato (m).
    Restituisce la forza in newton di UNA ruota. Tre fasi:
@@ -63,6 +65,7 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['dampR','Ammortizzatori post.',500,9000,100,v=>v+' N·s/m',1],
   ['convF','Convergenza ant.',-3,3,0.05,verso,11],
   ['convR','Convergenza post.',-3,3,0.05,verso,11],
+  ['ack','Ackermann (sterzo interna-esterna)',-0.5,1.5,0.05,v=>v===0?'ruote parallele':(v<0?'contrario · ':'')+Math.round(v*100).toString().replace('-','−')+' %',11],
   ['camF','Camber ant.',-6,3,0.1,v=>gradi(v,1),11],
   ['camR','Camber post.',-6,3,0.1,v=>gradi(v,1),11],
   ['recF','Recupero di camber ant.',0,1,0.05,v=>Math.round(v*100)+' % del rollio',11],
@@ -127,11 +130,11 @@ GROUPS[7]=['Terra battuta','Come cambia la gomma sul fondo smosso. Il grip massi
 GROUPS[8]=['Fine corsa e tamponi','La corsa è quanto può comprimersi la sospensione prima di metallo contro metallo; il tampone di gomma ne occupa l\'ultimo tratto e attutisce l\'arrivo. Lungo e morbido = arrivo dolce ma la ruota lo tocca prima, e in curva l\'auto diventa più rigida da quella parte. Corto e duro = corsa libera più lunga, poi una botta secca. Abbassando l\'auto la corsa e i tamponi si accorciano in proporzione, come in un kit ribassato: vedi muoversi i cursori.'];
 GROUPS[9]=['Motore','La coppia è quanto forte il motore torce l\'albero; la potenza è coppia per giri. Coppia che arriva presto = riprende bene anche ai bassi; coppia che tiene in alto e regime massimo alto = più potenza, ma devi tenerlo su di giri.'];
 GROUPS[10]=['Cambio','Numero grande = marcia corta: spinge di più e finisce prima. Accanto a ogni rapporto c\'è la velocità al regime massimo. Il rapporto finale e il raggio della ruota accorciano o allungano tutte le marce insieme.'];
-GROUPS[11]=['Camber e convergenza','CONVERGENZA, vista dall\'alto: chiusa = punte delle ruote verso l\'interno. Dietro chiusa rende stabile, aperta fa partire il retro. Davanti chiusa risponde di più ai piccoli colpi di sterzo, aperta la rende più calma. Oltre un grado le gomme si tirano contro: l\'auto rallenta e tiene meno.<br><br>CAMBER, visto da davanti: negativo = ruote inclinate in dentro in alto. In curva l\'auto rolla e raddrizza la ruota esterna, che così appoggia bene. Se esageri, sul dritto la gomma lavora su un bordo solo e frena meno.<br><br>Su strada si usano decimi di grado di convergenza e 1 o 2 gradi di camber.'];
+GROUPS[11]=['Camber e convergenza','CONVERGENZA, vista dall\'alto: chiusa = punte delle ruote verso l\'interno. Dietro chiusa rende stabile, aperta fa partire il retro. Davanti chiusa risponde di più ai piccoli colpi di sterzo, aperta la rende più calma. Oltre un grado le gomme si tirano contro: l\'auto rallenta e tiene meno.<br><br>ACKERMANN: in curva la ruota interna fa un cerchio più stretto, quindi deve sterzare più dell\'esterna. A 100 % ognuna segue il suo cerchio e non striscia: ideale piano e nello stretto. Forte in curva le gomme lavorano di traverso e conta l\'esterna: per questo le auto da corsa ne usano poco, a volte al contrario.<br><br>CAMBER, visto da davanti: negativo = ruote inclinate in dentro in alto. In curva l\'auto rolla e raddrizza la ruota esterna, che così appoggia bene. Se esageri, sul dritto la gomma lavora su un bordo solo e frena meno.<br><br>Su strada si usano decimi di grado di convergenza e 1 o 2 gradi di camber.'];
 export const MOT_KEYS=['cMax','cGiri','cBassi','cAlti','rpmMax','fMot','nM','r1','r2','r3','r4','r5','r6','r7','r8','rFin','rRuota','rend','cambT','frizG','jMot','jRuo','diffL'];
 export const CAR_KEYS=['car','wb','tr','mass','wf','cgH',...MOT_KEYS,'drive','awdF'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
-  'Arcade':     {muF:1.21,muR:1.21,loadSens:0.06,tSlide:0.93,tDrop:25,steerFade:30,wtScale:0.6,spinGuard:1,spinAngle:32},
+  'Arcade':     {muF:1.21,muR:1.21,loadSens:0.15,tSlide:0.93,tDrop:25,steerFade:30,wtScale:1,spinGuard:1,spinAngle:32},
   'Simulazione':{muF:0.88,muR:0.88,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,spinAngle:32},
 };
 /* CHI BLOCCA PRIMA. Decelerazione (in g) a cui ogni assale esaurisce il suo grip, contando il carico che passa davanti:

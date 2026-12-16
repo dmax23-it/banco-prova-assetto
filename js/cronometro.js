@@ -30,6 +30,7 @@ export function lapProgress(prev,now){
 function startLap(now){ Object.assign(lap,{active:true,t0:stato.simT,prog:now,valid:true,splits:[],setup:stato.setupN,mixed:false,rec:[]}); }
 function finishLap(){
   const time=stato.simT-lap.t0;
+  if(stato.gara) return flash(fmt(time),'#eceae4');
   const rec={n:laps.length+1,time,valid:lap.valid,setup:lap.setup,mixed:lap.mixed};
   const isBest=lap.valid && (!stato.best || time<stato.best.time);
   if(isBest) stato.best={time,splits:[...lap.splits],ghost:lap.rec};
@@ -38,7 +39,7 @@ function finishLap(){
   flash(!lap.valid?'Giro non valido':isBest?'Giro migliore '+fmt(time):fmt(time), !lap.valid?'#ff5a3c':isBest?'#6be38b':'#eceae4');
 }
 function showSplit(k){
-  if(!stato.best||!lap.valid) return;
+  if(!stato.best||!lap.valid||stato.gara) return;
   const dd=lap.splits[k]-stato.best.splits[k];
   flash(`S${k+1} ${dd<0?'−':'+'}${Math.abs(dd).toFixed(2)}`, dd<0?'#6be38b':'#ff5a3c');
 }

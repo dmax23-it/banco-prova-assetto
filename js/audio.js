@@ -131,6 +131,7 @@ export function audLabel(){
 }
 // i browser non suonano finché la persona non interagisce: parto al primo tocco, clic o tasto
 for(const evn of ['pointerdown','keydown']) addEventListener(evn,e=>{ if(e.target&&e.target.id==='audBtn'||e.code==='KeyM') return; if(AU.want&&!AU.on) audioToggle(true); },{capture:true});
+let botta=0; ganci.urto=v=>{ AE.wall=Math.max(AE.wall||0,Math.min(1,v/7)); botta=Math.max(botta,Math.min(1,v/6)); };      // lamiera contro lamiera: lo stesso tonfo della barriera, forte quanto l'urto
 ganci.atterraggio=vrel=>{ AE.wall=Math.max(AE.wall||0,Math.min(0.5,-vrel/16)); };   // atterraggio: tonfo di gomme e molle. Il fondocorsa e il sottoscocca hanno il loro suono
 let lastWall=-9, bumpT=-9, bumpL=0, hitT=-9, hitL=0, hitVisto=-9, crepaT=-9;
 export function audioUpdate(dt){
@@ -149,7 +150,7 @@ export function audioUpdate(dt){
   const terra=t.out.filter(o=>o.terr===TERRA).length/4, raspa=Math.min(1,Math.hypot(t.vy,0)/6);   // sulla terra la gomma non stride: gratta, e di più se vai di traverso
   const gravel=t.out.some(o=>o.terr===GRAVEL);
   const kerb=t.out.some(o=>o.terr===KERB);
-  const wallHit=t.hitWall && stato.simT-lastWall>0.25; if(wallHit) lastWall=stato.simT;
+  const urtoAuto=botta; botta=0; const wallHit=t.hitWall && stato.simT-lastWall>0.25; if(wallHit) lastWall=stato.simT;
   recUpdate();
   AE.rpm=stato.rpm; AE.gas=input.gas; AE.shift=Math.max(0,AE.shift-dt);
   AE.sl=sl; AE.slCupo=Math.max(0,Math.min(1,(peggio-0.1)/0.75));   // più striscia, più il suono scende e si sporca
@@ -163,7 +164,7 @@ export function audioUpdate(dt){
   let colpo=0; if(EV.crepa>0){ if(stato.simT-crepaT>0.03){ AE.crepa=colpo=Math.min(1,0.25+EV.crepa/5)*Math.min(1,sp/12); crepaT=stato.simT; } EV.crepa=0; }
   AE.scrape=EV.floor>0?Math.min(1,EV.floor/(P.mass*g*0.6))*Math.min(1,sp/12):0; EV.floor=0;   // strisciata: forza sul pianale × velocità
   if(wallHit) AE.wall=Math.min(1,sp/15);
-  vibrazioni(t,sp,Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urto+colpo*0.6);
+  vibrazioni(t,sp,Math.min(1,sp/15)*(loose*0.6+(kerb?0.6:0))+(wallHit?1:0)+urtoAuto+urto+colpo*0.6);
 }
 /* VIBRAZIONE del controller (Chrome ed Edge; Safari la ignora). Due motorini: uno leggero (ronzio) e uno pesante (scossa).
    Quattro segnali che devi poter riconoscere senza guardare, ognuno col suo cursore:

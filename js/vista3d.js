@@ -4,7 +4,8 @@ import { P, CAR, D2R } from './parametri.js';
 import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
-import { car, tel, skids, input } from './fisica.js';
+import { car, tel, skids, input, angoloRuota, TUA, conAuto } from './fisica.js';
+import { gara, GARA, inGara } from './gara.js';
 import { speedState, linea } from './assistenza.js';
 import { costruisciAuto } from './carrozzeria.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
@@ -44,7 +45,7 @@ export function luceUI3D(){
   for(const m of G3.contatti){ m.material.opacity=LUCE.contatto*m.userData.forza; m.visible=LUCE.contatto>0; }
   for(const k of ['grana','macchie','gommata']) SUOLO[k].value=LUCE[k];
   G3.bosco.vesti(LUCE.latifoglie,LUCE.varieta);
-  for(const m of G3.carM.riflettono) m.envMapIntensity=2*LUCE.riflessi*m.userData.riflesso;
+  for(const M of [G3.carM,...G3.rivali.map(r=>r.M)]) for(const m of M.riflettono) m.envMapIntensity=2*LUCE.riflessi*m.userData.riflesso;
 }
 export function init3D(){                  // una volta sola: accende la scheda video, poi monta la scena
   if(G3.tried) return G3.ok; G3.tried=true;
@@ -215,7 +216,7 @@ function montaScena(R){
   // ---- segnaposto sopra l'auto, solo nel plastico intero (lì l'auto è di pochi pixel)
   const mk=document.createElement('canvas'); mk.width=mk.height=64; { const x=mk.getContext('2d'); x.fillStyle='#ffd23f'; x.strokeStyle='#111'; x.lineWidth=5; x.beginPath(); x.moveTo(32,60); x.lineTo(8,16); x.lineTo(56,16); x.closePath(); x.fill(); x.stroke(); }
   const mkt=new T.CanvasTexture(mk); mkt.colorSpace=T.SRGBColorSpace;
-  const marker=new T.Sprite(new T.SpriteMaterial({toneMapped:false,map:mkt,depthTest:false})); marker.renderOrder=9; S.add(marker);
+  const marker=new T.Sprite(new T.SpriteMaterial({toneMapped:false,map:mkt,depthTest:false})); marker.renderOrder=11; S.add(marker);
   // in volo la macchia di contatto resta a terra, dritta sotto l'auto: si allarga e sbiadisce con l'altezza. Insieme all'ombra vera del sole, che si stacca, fa capire quanto è in alto
   const blob=new T.Mesh(piano,macchia()); blob.renderOrder=2; blob.visible=false; S.add(blob); G3.blob=blob;
   /* fumo delle gomme: un punto per nuvoletta, con dimensione, opacità e tono propri. Serve un piccolo programma per la scheda video (shader)
@@ -239,6 +240,7 @@ function montaScena(R){
     let sotto=null; if(!ghost){ sotto=new T.Mesh(piano,macchia()); sotto.scale.set(A.len+1.1,1,C.wid+1.5); sotto.position.set(A.ox,0.1,0); sotto.renderOrder=3; sotto.userData.forza=1.5; A.mats.push(sotto.material); tilt.add(sotto); }
     return {...A,g,tilt,sotto,roll:0};
   }
+  G3.buildCar=buildCar; G3.rivali=[]; G3.garaN=-1;      // avversari: li monta rivali3D() quando serve
   const carM=buildCar(CAR(),false), ghostM=buildCar(CAR(),true);
   S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
@@ -266,7 +268,7 @@ function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=nu
     w.hold.position.set(wp[i][0],wr+rd[i],Math.sign(wp[i][1])*wz);   // la ruota segue il suolo vero: sale sui dossi, scende nelle buche
     /* convergenza (attorno alla verticale) e camber (attorno all'asse lungo), esagerati come il rollio: quelli veri sono pochi gradi. tetto a 25 gradi */
     const sx=i%2?-1:1, conv=-sx*(i<2?P.convF:P.convR)*D2R, cam=sx*-(cambers?cambers[i]:(i<2?P.camF:P.camR))*D2R, esag=v=>Math.max(-0.44,Math.min(0.44,v*ex));
-    w.hold.rotation.set(esag(cam),(i<2?delta:0)+esag(conv),0,'YXZ'); w.hold.visible=showWheels;
+    w.hold.rotation.set(esag(cam),(i<2?angoloRuota(delta,-wp[i][1]):0)+esag(conv),0,'YXZ'); w.hold.visible=showWheels;
     w.spin.scale.set(ws,ws,Math.min(ws,2.5)); });   // il cilindro della ruota ha l'asse lungo Z: X e Y = raggio, Z = larghezza
   /* i parafanghi sono attaccati alla scocca. Se la scocca scende (o rolla) tanto da toccare la gomma, il parafango si ferma lì: coi movimenti esagerati la ruota lo bucherebbe */
   const B=M.body, cr=Math.cos(B.rotation.x), sr=Math.sin(B.rotation.x), cb=Math.cos(B.rotation.z), sb=Math.sin(B.rotation.z);
@@ -283,6 +285,24 @@ function aggiungiSegni(G){
     P3.addUpdateRange(12*k,12); C4.addUpdateRange(16*k,16); }
   P3.needsUpdate=C4.needsUpdate=true; G.segni.geometry.setDrawRange(0,6*Math.min(G.sgN,G.SEGN));
 }
+/* AVVERSARI. Stessa carrozzeria e stessa posa della tua auto, con il loro colore. Per ognuno si "monta" la sua auto (conAuto), così ruote, rollio e altezza vengono dai SUOI numeri.
+   Chi è fuori inquadratura non si disegna */
+function nomeSopra(A){ const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d'), scrivi=()=>{ x.clearRect(0,0,256,64); x.font='700 40px "Barlow Condensed",sans-serif'; const w=x.measureText(A.nome).width+46;
+    x.fillStyle='rgba(14,15,17,.82)'; x.beginPath(); x.roundRect(128-w/2,8,w,48,12); x.fill(); x.fillStyle=A.col; x.fillRect(128-w/2+10,18,10,28); x.fillStyle='#fff'; x.textBaseline='middle'; x.fillText(A.nome,128-w/2+30,34); }; scrivi();
+  const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace; document.fonts.load('700 40px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});
+  const s=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false,depthTest:false})); s.renderOrder=10; return s; }
+/* nel plastico le auto sono vicinissime e i nomi si coprirebbero: lì basta un bollino del loro colore */
+function bollino(col){ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); x.fillStyle=col; x.strokeStyle='#111'; x.lineWidth=9; x.beginPath(); x.arc(32,32,25,0,7); x.fill(); x.stroke(); const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace; const s=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false,depthTest:false})); s.renderOrder=9; return s; }
+function togliRivali(G){ for(const r of G.rivali){ G.S.remove(r.M.g,r.nome,r.punto); r.M.g.traverse(x=>{ if(x.geometry&&x!==r.M.sotto) x.geometry.dispose(); }); r.M.mats.forEach(m=>m.dispose()); for(const s of [r.nome,r.punto]){ s.material.map.dispose(); s.material.dispose(); } G.contatti=G.contatti.filter(m=>m!==r.M.sotto); } G.rivali=[]; }
+function rivali3D(G,dt,ex,raggio,plast){
+  const ws=+$('wheelS').value||2;
+  if(G.garaN!==gara.id||G.rivali.some(r=>r.M.ws!==ws)){ togliRivali(G); G.garaN=gara.id; if(inGara()) for(const A of gara.auto) if(A!==TUA) conAuto(A,()=>{ const M=G.buildCar({...CAR(),col:A.col,acc:A.acc},false), nome=nomeSopra(A), punto=bollino(A.col); G.S.add(M.g,nome,punto); G.contatti.push(M.sotto); G.rivali.push({A,M,nome,punto,rot:[0,0,0,0]}); }); luceUI3D(); }
+  for(const {A,M,nome,punto,rot} of G.rivali){ const c=A.car, t=A.tel, si=!!t.out&&(plast||Math.hypot(c.x-cam.x,c.y-cam.y)<raggio); M.g.visible=si; nome.visible=si&&GARA.nomi&&!plast; punto.visible=si&&plast; if(!si) continue;
+    conAuto(A,()=>poseCar(M,c.x,c.y,c.h,c.phi,c.th,c.delta,t.a,t.b,ex,true,c.air?[-.1,-.1,-.1,-.1]:c.rd,c.zb,c.air?c:null,t.out.map(o=>o.camber)));
+    const R=.32*ws; M.wheels.forEach((w,i)=>{ rot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=rot[i]; }); M.sotto.visible=LUCE.contatto>0&&!c.air; M.stop.color.set(A.input.brake>.05?0xff2a1c:0x8f120d);
+    const k=(stato.W<600?84:104)/(G.ppm3||10); nome.scale.set(k,k/4,1); nome.position.set(c.x,(c.air?c.z:Hm(c.x,c.y))+2.5+k*.24,-c.y);
+    if(plast){ const q=15/(G.ppm3||10); punto.scale.set(q,q,1); punto.position.set(c.x,Hm(c.x,c.y)+2,-c.y); } }
+}
 export function draw3D(dt){
   const G=G3, t=tel; if(!t.out) return;
   const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
@@ -292,7 +312,7 @@ export function draw3D(dt){
   if(G.carM.ws!==(+$('wheelS').value||2)) G.rebuildCars(G.carId);      // i parafanghi sono fatti sulla misura della ruota
   G.carM.stop.color.set(input.brake>0?0xff2a1c:0x8f120d);      // luci di stop
   // fantasma
-  const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active;
+  const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active && !stato.gara;
   G.ghostM.g.visible=!!gv;
   if(gv){ const gt=(stato.simT-lap.t0)/0.05, i=Math.floor(gt), gh=stato.best.ghost;
     if(i+1<gh.length){ const f=gt-i,p0=gh[i],p1=gh[i+1]; poseCar(G.ghostM,p0[0]+(p1[0]-p0[0])*f,p0[1]+(p1[1]-p0[1])*f,p0[2]+(p1[2]-p0[2])*f,0,0,0,a,b,1,true); } else G.ghostM.g.visible=false; }
@@ -327,6 +347,7 @@ export function draw3D(dt){
   const ppm3=stato.H/(2*D*vf); G.ppm3=ppm3; G.ppm3y=ppm3*Math.sin(EL);
   const lx=tx-(sx0-stato.W/2)/ppm3, ly=ty+(sy0-stato.H/2)/G.ppm3y;
   const hy=plast?0:Hm(lx,ly);
+  rivali3D(G,dt,ex,Math.hypot(D*vf*G.C.aspect,D*vf/Math.sin(EL))+Math.hypot(lx-tx,ly-ty)+8,plast);
   G.C.position.set(lx,hy+D*Math.sin(EL),-ly+D*Math.cos(EL)); G.C.lookAt(lx,hy,-ly);
   const nr=Math.max(1,D*0.25); if(Math.abs(G.C.near-nr)>0.5){ G.C.near=nr; G.C.far=D*4+600; G.C.updateProjectionMatrix(); }   // precisione di profondità adatta alla distanza
   // segnaposto sopra l'auto nel plastico

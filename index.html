@@ -12,7 +12,7 @@
 <body>
 
 <header>
-  <h1>Banco prova assetto</h1>
+  <h1>Banco prova assetto <span id="versione" title="Elenco in VERSIONI.md">Versione 1</span></h1>
   <p>Cambia una regolazione alla volta e guarda il cronometro: lui non ha opinioni.</p>
 </header>
 
@@ -35,6 +35,9 @@
     </table>
     <div class="misc" style="margin-top:6px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap"><div id="tM1"></div><div id="tM2"></div><div id="tM3"></div><div id="tM4"></div></div>
   </div>
+  <div id="garaH" aria-label="Classifica della gara" hidden></div>
+  <div id="semaforo" role="img" aria-label="Semaforo di partenza" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="garaF" role="dialog" aria-label="Risultato della gara" hidden></div>
   <div id="msg"></div>
   <div id="giri" aria-label="Velocità, marcia e giri">
     <div id="giriV2"><b id="giriK">0</b><span>km/h</span><i id="absL">ABS</i></div>
@@ -51,7 +54,7 @@
     <button id="interoB" type="button" hidden>⛶</button>
     <div id="riqM" hidden></div>
   </div>
-  <div id="pausaV" hidden><b>In pausa</b><button id="riprendi" type="button">Riprendi</button></div>
+  <div id="pausaV" hidden><b>In pausa</b><button id="riprendi" type="button">Riprendi</button><small id="versioneP"></small></div>
   <button id="panX" type="button" title="Chiudi le regolazioni" aria-label="Chiudi le regolazioni">›</button>
   <div id="hint"><button class="chiudi" data-chiudi="comandi" type="button" title="Chiudi" aria-label="Chiudi il riquadro dei comandi">×</button><span style="white-space:nowrap">Frecce o WASD</span> · <span style="white-space:nowrap">Spazio freno a mano</span> · <span style="white-space:nowrap">R riparti</span> · <span style="white-space:nowrap">M audio</span> · <span style="white-space:nowrap">T telemetria</span> · <span style="white-space:nowrap">F schermo intero</span> · <span style="white-space:nowrap">Esc pausa</span><br><span id="padInfo">Controller: premi un tasto per collegarlo</span></div>
   <div id="pad">
@@ -65,6 +68,8 @@
   <h2>Dove</h2>
   <div class="seg" id="mode"><button data-m="pista">Pista</button><button data-m="piazzale">Piazzale</button></div>
   <div class="seg" id="pistaS" aria-label="Quale pista"></div><p class="why" id="pistaN"></p>
+  <h2>Gara</h2>
+  <div id="garaP"></div>
   <h2>Audio</h2>
   <p class="why">Motore, gomme al limite, erba, ghiaia e cordoli. Con le cuffie si sente prima del cronometro.</p>
   <div class="seg"><button id="audBtn">Attiva audio</button></div>

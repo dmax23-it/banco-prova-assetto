@@ -202,6 +202,13 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Misurato: dietro aperta di 1 grado, colpo di sterzo e controsterzo a 108 km/h = 63 gradi di traverso contro 15; camber anteriore a −6 gradi = frenata da 100 km/h più lunga di quasi 6 m.
 - Sorpresa: davanti aperta NON rende più pronta l'auto, come dicono i manuali. Qui le due ruote sterzano uguale e comanda quella esterna. Testo del pannello scritto su quello che succede davvero.
 
+## Ackermann e collaudatore (16 dicembre 2026)
+- Ackermann: la ruota interna sterza più dell'esterna. Cursore da −50% a 150%, di serie 60% (scelta mia, non il dato di un'auto vera).
+- Misurato: si sente da piano e nello stretto (a 10 km/h l'esterna striscia di 2,2 gradi invece di 5,0). In velocità quasi niente: tenuta uguale, giri uguali. Non ha reso utile l'anteriore aperta, come avevo ipotizzato.
+- Collaudatore: protocollo fisso di manovre più un agente che le legge, ne inventa altre e scrive il briefing.
+- Trappola evitata: nel drift e al limite una differenza invisibile cambia tutto il seguito. Da qui le tre ripetizioni e il margine.
+- Trappola evitata: un pilota automatico tarato male esce di pista con qualunque auto. Prima di dare la colpa all'auto si prova con riflessi perfetti.
+
 ## Luce e ombre della vista 3D (16 dicembre 2026)
 - Primo di cinque passi per la grafica 3D: luce e ombre, auto, asfalto ed erba, alberi, alleggerimento. Regola: niente che appesantisca il telefono.
 - Scoperta: l'auto non aveva quasi ombra. Il margine contro le righe d'ombra era di 75 cm e se la mangiava. Ora la zona delle ombre segue l'inquadratura, quindi è più nitida, e il margine è di pochi centimetri.
@@ -226,9 +233,28 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Trappola: il grigio chiaro dei dossi veniva scambiato per erba e diventava rosa. L'erba ora si riconosce anche da quanto è satura.
 - Tre cursori nuovi in Vista. A zero il suolo è quello di prima.
 
+## Controllabile senza controllo stabilità (16 dicembre 2026)
+- Richiesta di Lorenzo: l'auto deve comportarsi come una vera anche senza stabilità; gli aiuti li sceglierà il giocatore.
+- Misura nuova: il retro parte, un pilota con riflessi umani prova a riprenderla. Prima, senza aiuti, si girava nel 62% dei casi. Ora mai (asciutto, 60–140 km/h).
+- Cambiati: trasferimento di peso 60 → 100%, sensibilità al carico 0,06 → 0,15, barra anteriore 22 → 35, freno motore 25 → 15%. Grip uguale davanti e dietro.
+- Prezzo: tenuta 1,42 → 1,25 g, giro al limite 31,9 → 32,6 s, drift senza controllo trazione 4,8 → 3,5 s.
+- Vicolo cieco: grip posteriore 1,24. Spostava il difetto da 80 a 100 km/h, non lo toglieva.
+- Vicolo cieco: barre più dure. Meglio nella prova singola, testacoda nel giro intero.
+- Vicolo cieco: controsterzo al 30%. Meglio a 140 km/h, ma in Parabolica il pilota oscillava fino a girarsi.
+- Trovato per strada: la velocità consigliata ignorava il peso che si sposta e prometteva troppo. Corretta.
+
 ## Alberi e alleggerimento (16 dicembre 2026)
 - Quarto e quinto passo della grafica. I coni erano tende: ora ci sono pini a tre piani e latifoglie, con grandezza, inclinazione e tinta diverse. Due cursori in Vista: quante latifoglie, quanta varietà.
 - Alberi e barriere divisi in quadrati di 120 m: ciò che è fuori schermo non parte nemmeno. Sulla Parabolica i triangoli scendono da 581 a 224 mila.
 - Onestà sui numeri: sul Mac i millisecondi restano uguali (1,65 → 1,66 sull'Originale), perché lì costa colorare i pixel, non i triangoli. In formato telefono sulla Parabolica da 0,72 a 0,63. Gli alberi più ricchi quindi non costano niente, ma il gioco non è diventato più veloce.
 - Nel plastico le zone peggioravano (si vede tutto, e gli ordini di disegno passavano da 137 a 700): lì si usa un pezzo unico.
 - Revisione separata: pini dentro la tribuna, alberi uno nell'altro o col ciuffo nel vuoto. C'erano già coi coni. Corretti.
+
+## Gara contro avversari (16 dicembre 2026)
+- Prima versione: fino a 7 avversari, semaforo, giri, classifica, urti, sette caratteri. Decisione di Lorenzo: stessa fisica per tutti e niente parametri nascosti, quindi il carattere di ogni pilota è fatto di sei cursori.
+- Tecnica dei piloti: utility AI (punteggi), non una rete neurale. Si può leggere perché hanno deciso qualcosa, e si mette a punto con un cursore.
+- Trappola 1: i piloti in coda giudicavano «sono più veloce?» dalla velocità del momento. Ma in coda si va alla velocità di chi sta davanti: non attaccavano mai. Ora contano quanto andrebbero a strada libera, e la pazienza finisce.
+- Trappola 2: «interno» ed «esterno» si scambiano a ogni curva. Chi attaccava cambiava lato a metà sorpasso. Ora chi comincia da una parte finisce da quella parte.
+- Trappola 3: gli errori di staccata li facevano vincere, perché il limite calcolato è prudente di circa il 3%. L'ha smascherato il test dei caratteri: Nina, la più veloce, arrivava quarta.
+- Trappola 4: una gara sola è quasi rumore. Lo stesso codice dava 35 o 64 secondi. Si misura su medie.
+- Non c'è ancora: suono dei motori avversari, danni, finte e incroci di traiettoria, messa a punto automatica dei caratteri.
