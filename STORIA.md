@@ -201,3 +201,12 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Con i valori di serie l'auto tiene il 2% in meno in curva (1,415 g contro 1,444) e fa 32,4 s invece di 32,1 sulla pista originale: prima le ruote erano come sempre appoggiate bene.
 - Misurato: dietro aperta di 1 grado, colpo di sterzo e controsterzo a 108 km/h = 63 gradi di traverso contro 15; camber anteriore a −6 gradi = frenata da 100 km/h più lunga di quasi 6 m.
 - Sorpresa: davanti aperta NON rende più pronta l'auto, come dicono i manuali. Qui le due ruote sterzano uguale e comanda quella esterna. Testo del pannello scritto su quello che succede davvero.
+
+## Luce e ombre della vista 3D (16 dicembre 2026)
+- Primo di cinque passi per la grafica 3D: luce e ombre, auto, asfalto ed erba, alberi, alleggerimento. Regola: niente che appesantisca il telefono.
+- Scoperta: l'auto non aveva quasi ombra. Il margine contro le righe d'ombra era di 75 cm e se la mangiava. Ora la zona delle ombre segue l'inquadratura, quindi è più nitida, e il margine è di pochi centimetri.
+- Macchie scure sfumate sotto auto, alberi e gomme: fingono l'occlusione ambientale (il buio dove due cose si toccano) quasi gratis. Quella vera, insieme al bagliore, portava il disegno da 1,6 a 9 ms in una prova grezza: scartata.
+- Curva dei toni scritta da noi: quelle pronte chiudevano l'asfalto quasi a nero o sbiadivano il giallo.
+- Quattro cursori nuovi in Vista. Costo: 0–10% in più sul solo disegno.
+- In volo c'erano due ombre, quella vera e una macchia finta messa quando quella vera non si vedeva. Ora la macchia sta dritta sotto l'auto e si allarga salendo.
+- Revisione visiva separata: aloni degli alberi troppo larghi e sospesi oltre il bordo della mappa, sabbia verdognola. Corretti.

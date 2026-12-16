@@ -58,7 +58,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), **`voceCampioni`** (motore a campioni), `creaSintesi`. Non importa niente |
 | `campioni.js` | `SERIE` (i suoni a campioni offerti dal gioco), `leggiSerie`: apre il WAV dell'officina, lo controlla e calcola forza e somiglianza dei pezzi |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
-| `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D` |
+| `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto) e `luceUI3D`, che la porta nella scena |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
@@ -168,6 +168,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `fumo.py` | fumo solo quando la gomma striscia davvero (non con ABS o TC), poi sparisce; foto 3D e 2D, fotogrammi al secondo | `A POSTO`; col massimo di fumo resta a 60 |
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
+| `screenshot_luce.py [prefisso]` | foto della vista 3D in sei situazioni e tempo per disegnare un fotogramma (processore + scheda video), PC e formato telefono | Mac M2 circa 2,0–2,5 ms, formato telefono 0,46–0,65 ms, su 16,7 disponibili |
 | `screenshot_gomme.py [prefisso]` | foto di parabolica a 250 km/h, freno a mano, ruote bloccate e cursori di fumo e segni | in parabolica niente fumo né segni, negli altri due sì |
 | `camber_convergenza.py` | tenuta, frenata, resistenza e equilibrio con 23 regolazioni di camber e convergenza | `A POSTO`; di serie −2% di tenuta rispetto a ruote che non sentono il camber |
 | `screenshot_camber.py` | foto delle ruote in 3D e 2D e del pannello | da guardare |

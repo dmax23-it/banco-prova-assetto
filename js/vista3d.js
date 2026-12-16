@@ -15,13 +15,32 @@ import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXP
    ===================================================================== */
 
 const tmapAt=(x,y)=>{const ix=((x-minX)*MPX)|0, iy=((maxY-y)*MPX)|0; return (ix<0||iy<0||ix>=MW||iy>=MH)?WALL:TMAP[iy*MW+ix];};
+const SOLE=new T.Vector3(-80,160,60), SX=new T.Vector3(0,1,0).cross(SOLE).normalize(), SU=SOLE.clone().cross(SX).normalize();      // da dove arriva il sole, e i due assi della mappa delle ombre
 const CODA=4;      // punti per ogni scintilla 3D
 function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }   // casuale ma ripetibile
 
+/* LUCE E OMBRE, regolabili dal pannello (sezione Vista).
+   - luminosita: quanto è aperto il "diaframma". La curva finale (tone mapping) comprime i toni chiari come una pellicola: si può dare più sole senza bruciare i bianchi
+   - contrasto: quanta luce arriva dal sole e quanta dal cielo. Il totale resta uguale: più sole = ombre più scure e volumi più leggibili
+   - calore: sole giallo e ombre azzurre. All'ombra arriva solo la luce del cielo, per questo nella realtà le ombre sono fredde
+   - contatto: macchie scure sfumate sotto auto, alberi e gomme. Dove due cose si toccano la luce non entra: senza, gli oggetti sembrano galleggiare */
+export const LUCE={luminosita:1.06, contrasto:0.72, calore:0.3, contatto:0.5};
+/* CURVA DEI TONI. Lo schermo arriva a 1, la luce al sole anche a 1,5: senza curva i chiari si tagliano e diventano macchie piatte. Fino a 0,7 non tocco nulla,
+   sopra comprimo in modo morbido, in parte un colore primario alla volta (da solo fa virare la sabbia al verde) e in parte tutti insieme (da solo fa virare il giallo all'arancio). Le curve già pronte di Three.js qui andavano male: Neutral chiudeva gli scuri
+   (asfalto quasi nero), ACES sbiadiva il giallo dell'auto */
+T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+  'vec3 CustomToneMapping( vec3 color ) { color*=toneMappingExposure; float m=max(color.r,max(color.g,color.b)); vec3 c=mix(color,1.-.09/max(color-.4,.001),step(.7,color)); return m>.7?mix(color*(1.-.09/(m-.4))/m,c,.6):c; }');
+export function luceUI3D(){
+  if(!G3.ok) return; const tot=1.87*Math.PI, k=LUCE.calore;
+  G3.R.toneMappingExposure=LUCE.luminosita;
+  G3.sun.intensity=tot*LUCE.contrasto; G3.sun.color.set(0xffffff).lerp(new T.Color(0xffd9a0),k);
+  G3.cielo.intensity=tot*(1-LUCE.contrasto); G3.cielo.color.set(0xeaf3ff).lerp(new T.Color(0xa8ccff),k);
+  for(const m of G3.contatti){ m.material.opacity=LUCE.contatto*m.userData.forza; m.visible=LUCE.contatto>0; }
+}
 export function init3D(){                  // una volta sola: accende la scheda video, poi monta la scena
   if(G3.tried) return G3.ok; G3.tried=true;
   let R; try{ R=new T.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true}); }catch(e){ return false; }
-  R.setPixelRatio(Math.min(stato.dprMax,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;   // bordi d'ombra sfumati
+  R.setPixelRatio(Math.min(stato.dprMax,window.devicePixelRatio||1)); R.toneMapping=T.CustomToneMapping; R.shadowMap.enabled=true; R.shadowMap.type=T.PCFShadowMap;   // bordi d'ombra sfumati
   montaScena(R); return true;
 }
 /* Cambio pista: butto la scena vecchia e ne monto una nuova. La memoria della scheda video non si libera da sola:
@@ -55,16 +74,15 @@ function terrenoAPiastrelle(S,R,bw,bh){
 function montaScena(R){
   /* COLORI. I codici come 0x2f6fd0 sono "sRGB": numeri pensati per l'occhio, non proporzionali alla luce. I conti della luce
      vogliono numeri "lineari" (doppio = doppia luce). Three.js converte da solo i codici esadecimali; resta da dirgli:
-     - quali texture contengono colori da convertire (SRGBColorSpace);
-     - quali numeri sono già lineari e non vanno toccati (LIN): le tinte delle due luci. */
-  const LC=h=>new T.Color(h), LIN=h=>new T.Color().setHex(h,T.LinearSRGBColorSpace);
+     - quali texture contengono colori da convertire (SRGBColorSpace). */
+  const LC=h=>new T.Color(h);
   const S=new T.Scene(); S.background=LC(0x58abe2);
   const C=new T.PerspectiveCamera(32,1,1,4000);
   /* LUCI, in unità fisiche: una superficie opaca sparge la luce in tutte le direzioni e verso l'occhio ne torna 1/π.
-     Per avere luminosità 0,75 serve quindi intensità 0,75·π. */
-  S.add(new T.HemisphereLight(LIN(0xeaf6ff),LIN(0x55703f),0.8*Math.PI));          // cielo e riflesso dell'erba
-  const sun=new T.DirectionalLight(0xffffff,0.75*Math.PI); sun.castShadow=true; sun.shadow.mapSize.set(stato.ombre,stato.ombre);
-  sun.shadow.bias=-0.0005; S.add(sun); S.add(sun.target);
+     Per avere luminosità 0,75 serve quindi intensità 0,75·π. Intensità e tinte le mette luceUI3D() dai cursori */
+  const cielo=new T.HemisphereLight(0xffffff,LC(0x6b7a45),1); S.add(cielo);          // cielo e riflesso dell'erba
+  const sun=new T.DirectionalLight(0xffffff,1); sun.castShadow=true; sun.shadow.mapSize.set(stato.ombre,stato.ombre);
+  S.add(sun); S.add(sun.target);
 
   // ---- il plastico: la pista viene dipinta (stesso disegno della vista 2D) su una texture
   // tela quadrata, 2048×2048 o più (PISTA.tela: potenza di 2: la scheda video può farne le versioni ridotte e da lontano non "sfarfalla")
@@ -110,7 +128,7 @@ function montaScena(R){
   const NR=131, rib=new T.BufferGeometry(), rp=new Float32Array(NR*2*3), rc=new Float32Array(NR*2*3), ri=[];
   for(let k=0;k<NR-1;k++){const a=2*k; ri.push(a,a+1,a+2, a+1,a+3,a+2);}
   rib.setAttribute('position',new T.BufferAttribute(rp,3)); rib.setAttribute('color',new T.BufferAttribute(rc,3)); rib.setIndex(ri);
-  const ribbon=new T.Mesh(rib,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.5,depthWrite:false,side:T.DoubleSide}));
+  const ribbon=new T.Mesh(rib,new T.MeshBasicMaterial({toneMapped:false,vertexColors:true,transparent:true,opacity:0.5,depthWrite:false,side:T.DoubleSide}));
   ribbon.frustumCulled=false; S.add(ribbon);
 
   // ---- barriera di gomme: pile di gomme dove l'erba finisce
@@ -144,6 +162,15 @@ function montaScena(R){
 
   // ---- tutto l'arredo della pista sta in un gruppo, così sul piazzale si nasconde con un interruttore
   const decor=new T.Group(); decor.add(ty,trunk,crown); S.add(decor);
+  /* ombre di contatto: un disco sfumato per oggetto, steso sul terreno (inclinato come lui). Tutti insieme sono un solo ordine di disegno per tipo */
+  const mc=document.createElement('canvas'); mc.width=mc.height=64; { const x=mc.getContext('2d'), rg=x.createRadialGradient(32,32,3,32,32,32); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(0.5,'rgba(0,0,0,.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.fillRect(0,0,64,64); }
+  const contatti=[], piano=new T.PlaneGeometry(1,1); piano.rotateX(-Math.PI/2);
+  const macchia=()=>new T.MeshBasicMaterial({map:new T.CanvasTexture(mc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
+  const stendi=(lista,raggio,forza)=>{ const I=new T.InstancedMesh(piano,macchia(),lista.length), su=new T.Vector3(0,1,0), no=new T.Vector3(), qc=new T.Quaternion();
+    lista.forEach(([x,y,s],k)=>{ s=Math.min(s,(Math.min(x-minX,maxX-x,y-minY,maxY-y)+0.3)/raggio);      // sul bordo della mappa la macchia si stringe, se no finisce nel vuoto
+      const gx=(HmR(x+1,y)-HmR(x-1,y))/2, gy=(HmR(x,y+1)-HmR(x,y-1))/2; qc.setFromUnitVectors(su,no.set(-gx,1,gy).normalize()); I.setMatrixAt(k,m4.compose(pv.set(x,HmR(x,y)+0.06,-y),qc,sv.set(2*raggio*s,1,2*raggio*s))); });
+    I.renderOrder=1; I.userData.forza=forza; contatti.push(I); decor.add(I); };
+  stendi(tyres.map(t=>[t[0],t[1],1]),1.05,1); stendi(trees,2.4,0.7);
   // ---- tribuna accanto al traguardo, sul lato esterno: gradoni con pubblico, tettoia corta sui posti in alto
   { const i=8, side=tmapAt(CL[i][0]-TAN[i][1]*30,CL[i][1]+TAN[i][0]*30)===WALL?1:-1;
     const nx=-TAN[i][1]*side, ny=TAN[i][0]*side, o=HALF+KERBW+GRASSW+4;
@@ -168,7 +195,7 @@ function montaScena(R){
     x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,LG/2,39); }; scrivi();
     const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace;
     document.fonts.load('700 44px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});   // il carattere arriva da internet dopo l'avvio: quando c'è, si riscrive
-    const sp=new T.Sprite(new T.SpriteMaterial({map:tx})); sp.scale.set(3.4*LG/128,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
+    const sp=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false})); sp.scale.set(3.4*LG/128,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
   }
 
   // ---- piazzale: fondo d'asfalto scuro con griglia ogni 5 m, skidpad e coni (come la vista 2D)
@@ -185,10 +212,9 @@ function montaScena(R){
   // ---- segnaposto sopra l'auto, solo nel plastico intero (lì l'auto è di pochi pixel)
   const mk=document.createElement('canvas'); mk.width=mk.height=64; { const x=mk.getContext('2d'); x.fillStyle='#ffd23f'; x.strokeStyle='#111'; x.lineWidth=5; x.beginPath(); x.moveTo(32,60); x.lineTo(8,16); x.lineTo(56,16); x.closePath(); x.fill(); x.stroke(); }
   const mkt=new T.CanvasTexture(mk); mkt.colorSpace=T.SRGBColorSpace;
-  const marker=new T.Sprite(new T.SpriteMaterial({map:mkt,depthTest:false})); marker.renderOrder=9; S.add(marker);
-  // ombra "a macchia" sotto l'auto in volo: resta a terra, si allarga e sbiadisce con l'altezza (fa capire quanto è in alto)
-  const blob=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.4,depthWrite:false}));
-  blob.rotation.x=-Math.PI/2; blob.renderOrder=2; blob.visible=false; S.add(blob); G3.blob=blob;
+  const marker=new T.Sprite(new T.SpriteMaterial({toneMapped:false,map:mkt,depthTest:false})); marker.renderOrder=9; S.add(marker);
+  // in volo la macchia di contatto resta a terra, dritta sotto l'auto: si allarga e sbiadisce con l'altezza. Insieme all'ombra vera del sole, che si stacca, fa capire quanto è in alto
+  const blob=new T.Mesh(piano,macchia()); blob.renderOrder=2; blob.visible=false; S.add(blob); G3.blob=blob;
   /* fumo delle gomme: un punto per nuvoletta, con dimensione, opacità e tono propri. Serve un piccolo programma per la scheda video (shader)
      perché i punti normali di Three.js hanno tutti la stessa misura. Non scrive la profondità: le nuvolette si sovrappongono senza tagliarsi */
   { const fg=new T.BufferGeometry(); fg.setAttribute('position',new T.BufferAttribute(new Float32Array(MAXPUFF*3),3)); fg.setAttribute('dati',new T.BufferAttribute(new Float32Array(MAXPUFF*3),3)); fg.setDrawRange(0,0);
@@ -201,7 +227,7 @@ function montaScena(R){
     pg.setAttribute('color',new T.BufferAttribute(new Float32Array(160*CODA*3),3));          // colore per scintilla: si spegne con la vita
     const sc=document.createElement('canvas'); sc.width=sc.height=32; const sx=sc.getContext('2d'), rg=sx.createRadialGradient(16,16,0,16,16,16);
     rg.addColorStop(0,'#fff'); rg.addColorStop(0.35,'rgba(255,255,255,.7)'); rg.addColorStop(1,'rgba(255,255,255,0)'); sx.fillStyle=rg; sx.fillRect(0,0,32,32);   // puntino tondo sfumato
-    const pm=new T.PointsMaterial({map:new T.CanvasTexture(sc),vertexColors:true,size:1.0,sizeAttenuation:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+    const pm=new T.PointsMaterial({toneMapped:false,map:new T.CanvasTexture(sc),vertexColors:true,size:1.0,sizeAttenuation:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
     const pts=new T.Points(pg,pm); pts.frustumCulled=false; pts.renderOrder=8; S.add(pts); G3.sparks=pts; }
 
   // ---- l'auto: ruote (non sospese) e carrozzeria (sospesa) separate, così si vede l'escursione
@@ -220,7 +246,8 @@ function montaScena(R){
     if(C.style==='bonnet'){ const x0=C.cabX+C.cabL/2, x1=ox+len/2; for(const z of [-0.24,0.24]){ const st=new T.Mesh(new T.BoxGeometry(x1-x0+0.01,0.02,0.13),M(hx(C.acc))); st.position.set((x0+x1)/2,C.sh-0.3+0.005,z); body.add(st); } }
     const lf=new T.Mesh(new T.BoxGeometry(0.06,0.16,0.34),M(0xfffbe8)); lf.position.set(ox+len/2,(C.sh-0.6)/2+0.05,C.wid/2-0.3); const lf2=lf.clone(); lf2.position.z=-lf.position.z;
     body.add(lf,lf2); if(!ghost) body.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-    const tilt=new T.Group(); g.add(tilt); tilt.add(body);   // tilt: l'auto si inclina con la pendenza del terreno
+    const tilt=new T.Group(); g.add(tilt); tilt.add(body); let sotto=null;
+    if(!ghost){ sotto=new T.Mesh(piano,macchia()); sotto.scale.set(len+1.1,1,C.wid+1.5); sotto.position.set(ox,0.1,0); sotto.renderOrder=3; sotto.userData.forza=1.5; mats.push(sotto.material); tilt.add(sotto); }   // tilt: l'auto si inclina con la pendenza del terreno
     const wheels=[];
     for(let k=0;k<4;k++){
       const hold=new T.Group(), spin=new T.Group();
@@ -228,13 +255,13 @@ function montaScena(R){
       const hub=new T.Mesh(new T.CylinderGeometry(0.17,0.17,0.28,8),M(0xb9bcc2)); hub.rotation.x=Math.PI/2;
       spin.add(tyre,hub); hold.add(spin); if(!ghost) tyre.castShadow=true; tilt.add(hold); wheels.push({hold,spin,tyre});
     }
-    return {g,tilt,body,wheels,mats,roll:0};
+    return {g,tilt,body,wheels,mats,sotto,roll:0};
   }
   const carM=buildCar(CAR(),false), ghostM=buildCar(CAR(),true);
   S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
-    G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; };
-  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base});
+    G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; G3.contatti[0]=G3.carM.sotto; luceUI3D(); };
+  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,contatti:[carM.sotto,...contatti]}); luceUI3D();
 }
 
 function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null,cambers=null){
@@ -275,6 +302,7 @@ export function draw3D(dt){
   const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
   poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null,t.out.map(o=>o.camber));
   { const R=0.32*(+$('wheelS').value||1); G.carM.wheels.forEach((w,i)=>{ wheelRot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=wheelRot[i]; }); }   // ogni ruota gira alla sua velocità: ferma se bloccata, più svelta se pattina
+  G.carM.sotto.visible=LUCE.contatto>0&&!car.air;      // in volo ci pensa l'ombra a macchia staccata dall'auto
   // fantasma
   const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active;
   G.ghostM.g.visible=!!gv;
@@ -325,14 +353,18 @@ export function draw3D(dt){
         arr[h]=p[0]-p[3]*t; arr[h+1]=p[2]+0.05-p[5]*t*0.5; arr[h+2]=-(p[1]-p[4]*t);
         col[h]=1*k; col[h+1]=(0.42+0.35*k)*k; col[h+2]=0.1*k*k; } }                      // giovane: giallo chiaro; vecchia e coda: arancio che si spegne
     G.sparks.geometry.setDrawRange(0,n*CODA); G.sparks.geometry.attributes.position.needsUpdate=true; G.sparks.geometry.attributes.color.needsUpdate=true; }
-  if(G.blob){ const hA=car.air?car.z-Hm(car.x,car.y):0; G.blob.visible=hA>0.05;
-    if(G.blob.visible){ const k=1+hA*0.35; const ox=car.x+hA*2.0, oy=car.y-hA*2.5; G.blob.position.set(ox,Hm(ox,oy)+0.08,-oy); /* spostata come la luce: più sei alto, più si stacca */ G.blob.rotation.z=car.h; G.blob.scale.set(2.3/k,1.1/k,1); G.blob.material.opacity=0.5/(1+hA*0.9); } }
+  { const hA=car.air?car.z-Hm(car.x,car.y):0, B=G.blob, C1=G.carM.sotto.scale; B.visible=!!car.air&&LUCE.contatto>0;
+    if(B.visible){ const k=1+Math.max(0,hA)*0.3; B.position.set(car.x,Hm(car.x,car.y)+0.1,-car.y); B.rotation.y=car.h; B.scale.set(C1.x*k,1,C1.z*k); B.material.opacity=1.5*LUCE.contatto/(1+Math.max(0,hA)*0.7); } }
   G.marker.visible=plast; if(plast){ G.marker.position.set(car.x,Hm(car.x,car.y)+7,-car.y); const ms=D*0.03; G.marker.scale.set(ms,ms,1); }
-  // il sole segue la zona inquadrata, così le ombre restano nitide
-  const sr=plast?Math.max(G.bw,G.bh)*0.65:90, sc=G.sun.shadow.camera;
-  if(sc.right!==sr){ sc.left=-sr; sc.right=sr; sc.top=sr; sc.bottom=-sr; sc.far=600; sc.updateProjectionMatrix();
-    G.sun.shadow.normalBias=sr/120; G.sun.shadow.bias=-0.0008; }   // evita le righe d'ombra sul terreno ("shadow acne")
-  G.sun.target.position.set(lx,0,-ly); G.sun.position.set(lx-80,160,-ly+60);
+  /* il sole segue la zona inquadrata. La mappa delle ombre ha un numero fisso di punti: più stretta è la zona, più l'ombra è nitida.
+     Prima copriva sempre 180 m e si confrontava con un margine (normalBias) di 75 cm: si mangiava l'ombra dell'auto, alta poco più di un metro */
+  const hw=D*vf*G.C.aspect, hh=D*vf/Math.sin(EL), sr=plast?Math.max(G.bw,G.bh)*0.65:Math.min(260,10*Math.ceil((Math.hypot(hw,hh)+8)/10)), sc=G.sun.shadow.camera, punto=2*sr/stato.ombre;
+  if(sc.right!==sr||G.sunO!==stato.ombre){ G.sunO=stato.ombre; sc.left=-sr; sc.right=sr; sc.top=sr; sc.bottom=-sr; sc.far=plast?1200:600; sc.updateProjectionMatrix();
+    G.sun.shadow.normalBias=plast?sr/120:0.7*punto; G.sun.shadow.bias=-0.0008; }   // margine di poco più di un punto: evita le righe d'ombra sul terreno ("shadow acne")
+  /* la zona si sposta a scatti di un punto della mappa, se no i bordi delle ombre friggono mentre la telecamera scorre.
+     SX e SU sono i due assi della mappa, perpendicolari ai raggi del sole */
+  const cs=G.sunT||(G.sunT=new T.Vector3()); cs.set(lx,hy,-ly); const u=cs.dot(SX), v=cs.dot(SU); cs.addScaledVector(SX,Math.round(u/punto)*punto-u).addScaledVector(SU,Math.round(v/punto)*punto-v);
+  G.sun.target.position.copy(cs); G.sun.position.copy(cs).add(SOLE);
   G.R.render(G.S,G.C);
 }
 /* cambia la nitidezza delle ombre: la mappa vecchia va restituita, Three.js ne crea una della misura nuova */

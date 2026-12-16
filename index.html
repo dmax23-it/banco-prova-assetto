@@ -122,6 +122,11 @@
   <div class="seg" id="qualS"><button data-q="auto">Auto</button><button data-q="alta">Alta</button><button data-q="media">Media</button><button data-q="leggera">Leggera</button></div>
   <label class="chk"><input type="checkbox" id="showF" checked> Frecce delle forze per assale</label>
   <label class="chk"><input type="checkbox" id="showV" checked> Vettore velocità</label>
+  <div class="row"><label for="luce_luminosita">Luce: luminosità (3D)</label><output id="luceO_luminosita"></output><input type="range" id="luce_luminosita" data-luce="luminosita" min="0.6" max="1.6" step="0.02"></div>
+  <div class="row"><label for="luce_contrasto">Luce: sole contro cielo</label><output id="luceO_contrasto"></output><input type="range" id="luce_contrasto" data-luce="contrasto" min="0.3" max="0.9" step="0.01"></div>
+  <div class="row"><label for="luce_calore">Luce: calore del sole</label><output id="luceO_calore"></output><input type="range" id="luce_calore" data-luce="calore" min="0" max="1" step="0.05"></div>
+  <div class="row"><label for="luce_contatto">Ombre sotto gli oggetti</label><output id="luceO_contatto"></output><input type="range" id="luce_contatto" data-luce="contatto" min="0" max="0.8" step="0.05"></div>
+  <p class="why">Più sole rispetto al cielo = ombre più scure. Più calore = sole giallo e ombre azzurre, come nel tardo pomeriggio.</p>
   <div class="row"><label for="fumo_q">Fumo delle gomme</label><output id="fumoO_q"></output><input type="range" id="fumo_q" data-fumo="q" min="0" max="2" step="0.1"></div>
   <div class="row"><label for="fumo_vita">Fumo: durata</label><output id="fumoO_vita"></output><input type="range" id="fumo_vita" data-fumo="vita" min="0.4" max="4" step="0.1"></div>
   <div class="row"><label for="fumo_soglia">Fumo: comincia a</label><output id="fumoO_soglia"></output><input type="range" id="fumo_soglia" data-fumo="soglia" min="1" max="200" step="1"></div>

@@ -9,7 +9,7 @@ import { car, tel, kb, tch, pad, skids, aidT, EV } from './fisica.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
 import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
-import { init3D, ricostruisci3D } from './vista3d.js';
+import { init3D, ricostruisci3D, LUCE, luceUI3D } from './vista3d.js';
 import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
 
 function applyCar(){ stato.L=P.wb; stato.T=P.tr; const key=P.car+'|'+P.wb+'|'+P.tr; if(G3.ok && G3.carId!==key && G3.rebuildCars) G3.rebuildCars(key); }
@@ -263,6 +263,9 @@ document.querySelectorAll('[data-sc]').forEach(e=>{ e.addEventListener('input',(
 /* segni neri: la soglia è in "strisciamento" (0-1, lo stesso numero dello stridio); accanto c'è a che angolo della gomma corrisponde in curva */
 export function segniUI(){ for(const k in SEGNI){ $('segni_'+k).value=SEGNI[k]; const v=SEGNI[k]; $('segniO_'+k).textContent=k==='q'?(v?Math.round(v*100)+' %':'spenti'):Math.round(v*100)+' % · in curva a '+(P.tPeak*(0.55+v/0.85*2.95)).toFixed(0)+'°'; } }
 document.querySelectorAll('[data-segni]').forEach(e=>{ e.addEventListener('input',()=>{ SEGNI[e.dataset.segni]=+e.value; segniUI(); }); e.addEventListener('change',()=>e.blur()); });
+/* luce e ombre della vista 3D: i cursori scrivono in LUCE, luceUI3D la porta nella scena */
+export function luceUI(){ for(const k in LUCE){ $('luce_'+k).value=LUCE[k]; $('luceO_'+k).textContent=!LUCE[k]&&k==='contatto'?'spente':Math.round(LUCE[k]*100)+' %'; } luceUI3D(); }
+document.querySelectorAll('[data-luce]').forEach(e=>{ e.addEventListener('input',()=>{ LUCE[e.dataset.luce]=+e.value; luceUI(); }); e.addEventListener('change',()=>e.blur()); });
 export function fumoUI(){ document.querySelectorAll('[data-fumo]').forEach(e=>{ const k=e.dataset.fumo, v=FUMO[k]; e.value=v; $('fumoO_'+k).textContent=k==='q'?(v?Math.round(v*100)+' %':'spento'):k==='vita'?v.toFixed(1).replace('.',',')+' s':v+' kW'; }); }
 document.querySelectorAll('[data-fumo]').forEach(e=>{ e.addEventListener('input',()=>{ FUMO[e.dataset.fumo]=+e.value; fumoUI(); }); e.addEventListener('change',()=>e.blur()); });
 $('audVol').addEventListener('change',e=>e.target.blur());
