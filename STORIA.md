@@ -210,3 +210,11 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Quattro cursori nuovi in Vista. Costo: 0–10% in più sul solo disegno.
 - In volo c'erano due ombre, quella vera e una macchia finta messa quando quella vera non si vedeva. Ora la macchia sta dritta sotto l'auto e si allarga salendo.
 - Revisione visiva separata: aloni degli alberi troppo larghi e sospesi oltre il bordo della mappa, sabbia verdognola. Corretti.
+
+## Auto nuove nella vista 3D (16 dicembre 2026)
+- Secondo dei cinque passi della grafica. Le auto erano scatole: ora hanno scocca smussata, vetri, parafanghi, specchietti, cerchi a razze, fari e luci di stop che si accendono frenando. Tutto costruito con i numeri di `CARS`, nessun file da scaricare.
+- Costo nullo nelle misure: i triangoli sono di più, ma le facce dello stesso materiale formano un pezzo solo. Alla scheda video pesa il numero di pezzi, non quello dei triangoli.
+- I parafanghi seguono il cursore "Dimensione ruote" e si fermano quando toccano la gomma: coi movimenti esagerati delle sospensioni la ruota li bucherebbe.
+- Riflessi: un cielo finto fotografato una volta sola. Il primo tentativo aveva anche il sole: su facce piatte riempiva di colpo tutta la faccia e sembrava un adesivo bianco. Tolto.
+- Revisione visiva separata: muso e coda della gialla si confondevano, fari invisibili sul telefono, stop persi nel rosso, sterzo coperto. Corretti con fari e stop che risalgono sul piano, fascia nera sulla coda, parafanghi davanti più stretti.
+- Cursore nuovo in Vista: Riflessi dell'auto.

@@ -4,8 +4,9 @@ import { P, CAR, D2R } from './parametri.js';
 import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
-import { car, tel, skids } from './fisica.js';
+import { car, tel, skids, input } from './fisica.js';
 import { speedState, linea } from './assistenza.js';
+import { costruisciAuto } from './carrozzeria.js';
 import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno} from './vista2d.js';
 
 /* =====================================================================
@@ -23,8 +24,9 @@ function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2
    - luminosita: quanto è aperto il "diaframma". La curva finale (tone mapping) comprime i toni chiari come una pellicola: si può dare più sole senza bruciare i bianchi
    - contrasto: quanta luce arriva dal sole e quanta dal cielo. Il totale resta uguale: più sole = ombre più scure e volumi più leggibili
    - calore: sole giallo e ombre azzurre. All'ombra arriva solo la luce del cielo, per questo nella realtà le ombre sono fredde
-   - contatto: macchie scure sfumate sotto auto, alberi e gomme. Dove due cose si toccano la luce non entra: senza, gli oggetti sembrano galleggiare */
-export const LUCE={luminosita:1.06, contrasto:0.72, calore:0.3, contatto:0.5};
+   - contatto: macchie scure sfumate sotto auto, alberi e gomme. Dove due cose si toccano la luce non entra: senza, gli oggetti sembrano galleggiare
+   - riflessi: quanto vernice, vetri e cerchi dell'auto rispecchiano il cielo (carrozzeria.js). A 0 l'auto è opaca */
+export const LUCE={luminosita:1.06, contrasto:0.72, calore:0.3, contatto:0.5, riflessi:0.5};
 /* CURVA DEI TONI. Lo schermo arriva a 1, la luce al sole anche a 1,5: senza curva i chiari si tagliano e diventano macchie piatte. Fino a 0,7 non tocco nulla,
    sopra comprimo in modo morbido, in parte un colore primario alla volta (da solo fa virare la sabbia al verde) e in parte tutti insieme (da solo fa virare il giallo all'arancio). Le curve già pronte di Three.js qui andavano male: Neutral chiudeva gli scuri
    (asfalto quasi nero), ACES sbiadiva il giallo dell'auto */
@@ -36,6 +38,7 @@ export function luceUI3D(){
   G3.sun.intensity=tot*LUCE.contrasto; G3.sun.color.set(0xffffff).lerp(new T.Color(0xffd9a0),k);
   G3.cielo.intensity=tot*(1-LUCE.contrasto); G3.cielo.color.set(0xeaf3ff).lerp(new T.Color(0xa8ccff),k);
   for(const m of G3.contatti){ m.material.opacity=LUCE.contatto*m.userData.forza; m.visible=LUCE.contatto>0; }
+  for(const m of G3.carM.riflettono) m.envMapIntensity=2*LUCE.riflessi*m.userData.riflesso;
 }
 export function init3D(){                  // una volta sola: accende la scheda video, poi monta la scena
   if(G3.tried) return G3.ok; G3.tried=true;
@@ -165,7 +168,7 @@ function montaScena(R){
   /* ombre di contatto: un disco sfumato per oggetto, steso sul terreno (inclinato come lui). Tutti insieme sono un solo ordine di disegno per tipo */
   const mc=document.createElement('canvas'); mc.width=mc.height=64; { const x=mc.getContext('2d'), rg=x.createRadialGradient(32,32,3,32,32,32); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(0.5,'rgba(0,0,0,.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.fillRect(0,0,64,64); }
   const contatti=[], piano=new T.PlaneGeometry(1,1); piano.rotateX(-Math.PI/2);
-  const macchia=()=>new T.MeshBasicMaterial({map:new T.CanvasTexture(mc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
+  const sfumata=new T.CanvasTexture(mc), macchia=()=>new T.MeshBasicMaterial({map:sfumata,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
   const stendi=(lista,raggio,forza)=>{ const I=new T.InstancedMesh(piano,macchia(),lista.length), su=new T.Vector3(0,1,0), no=new T.Vector3(), qc=new T.Quaternion();
     lista.forEach(([x,y,s],k)=>{ s=Math.min(s,(Math.min(x-minX,maxX-x,y-minY,maxY-y)+0.3)/raggio);      // sul bordo della mappa la macchia si stringe, se no finisce nel vuoto
       const gx=(HmR(x+1,y)-HmR(x-1,y))/2, gy=(HmR(x,y+1)-HmR(x,y-1))/2; qc.setFromUnitVectors(su,no.set(-gx,1,gy).normalize()); I.setMatrixAt(k,m4.compose(pv.set(x,HmR(x,y)+0.06,-y),qc,sv.set(2*raggio*s,1,2*raggio*s))); });
@@ -230,32 +233,11 @@ function montaScena(R){
     const pm=new T.PointsMaterial({toneMapped:false,map:new T.CanvasTexture(sc),vertexColors:true,size:1.0,sizeAttenuation:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
     const pts=new T.Points(pg,pm); pts.frustumCulled=false; pts.renderOrder=8; S.add(pts); G3.sparks=pts; }
 
-  // ---- l'auto: ruote (non sospese) e carrozzeria (sospesa) separate, così si vede l'escursione
+  // ---- l'auto: la forma sta in carrozzeria.js. Qui si monta nella scena: ruote (non sospese) e scocca (sospesa) separate, così si vede l'escursione
   function buildCar(C,ghost){
-    const g=new T.Group(), body=new T.Group(), mats=[];
-    const M=c=>{const m=new T.MeshLambertMaterial({color:LC(ghost?0xffffff:c),transparent:ghost,opacity:ghost?0.5:1,depthWrite:!ghost}); mats.push(m); return m;};   // fantasma: tutto bianco e traslucido
-    const hx=s=>parseInt(s.slice(1),16), len=C.L+C.ovF+C.ovR, ox=(C.ovF-C.ovR)/2;   // la scocca è centrata tra gli assi + differenza degli sbalzi
-    const shell=new T.Mesh(new T.BoxGeometry(len,C.sh,C.wid),M(hx(C.col))); shell.position.set(ox,(C.sh-0.6)/2,0);
-    const cab=new T.Mesh(new T.BoxGeometry(C.cabL,C.cabH,C.cabW),M(C.roof==='#16171a'?0x1d2026:hx(C.roof))); cab.position.set(C.cabX,C.sh-0.3+C.cabH/2-0.03,0);
-    body.add(shell,cab);
-    if(C.roof!=='#16171a'){ const gl=new T.Mesh(new T.BoxGeometry(C.cabL+0.02,C.cabH*0.55,C.cabW+0.02),M(0x1d2026)); gl.position.copy(cab.position); gl.position.y-=C.cabH*0.12; body.add(gl); }   // vetri scuri sotto il tetto chiaro
-    if(C.style==='stripe'){ const st=new T.Mesh(new T.BoxGeometry(len+0.02,C.sh+0.02,0.26),M(hx(C.acc))); st.position.copy(shell.position); body.add(st); }
-    if(C.style==='twin') for(const z of [-0.18,0.18]){ const st=new T.Mesh(new T.BoxGeometry(len-0.02,C.sh+0.02,0.12),M(hx(C.acc))); st.position.set(ox,shell.position.y,z); body.add(st); }
-    if(C.style==='twin'){ const wing=new T.Mesh(new T.BoxGeometry(0.4,0.06,C.wid*0.95),M(0x16171a)); wing.position.set(ox-len/2+0.18,C.sh-0.3+0.34,0);
-      const p1=new T.Mesh(new T.BoxGeometry(0.1,0.3,0.06),M(0x16171a)); p1.position.set(wing.position.x,C.sh-0.3+0.17,0.5); const p2=p1.clone(); p2.position.z=-0.5; body.add(wing,p1,p2); }
-    if(C.style==='bonnet'){ const x0=C.cabX+C.cabL/2, x1=ox+len/2; for(const z of [-0.24,0.24]){ const st=new T.Mesh(new T.BoxGeometry(x1-x0+0.01,0.02,0.13),M(hx(C.acc))); st.position.set((x0+x1)/2,C.sh-0.3+0.005,z); body.add(st); } }
-    const lf=new T.Mesh(new T.BoxGeometry(0.06,0.16,0.34),M(0xfffbe8)); lf.position.set(ox+len/2,(C.sh-0.6)/2+0.05,C.wid/2-0.3); const lf2=lf.clone(); lf2.position.z=-lf.position.z;
-    body.add(lf,lf2); if(!ghost) body.traverse(o=>{if(o.isMesh)o.castShadow=true;});
-    const tilt=new T.Group(); g.add(tilt); tilt.add(body); let sotto=null;
-    if(!ghost){ sotto=new T.Mesh(piano,macchia()); sotto.scale.set(len+1.1,1,C.wid+1.5); sotto.position.set(ox,0.1,0); sotto.renderOrder=3; sotto.userData.forza=1.5; mats.push(sotto.material); tilt.add(sotto); }   // tilt: l'auto si inclina con la pendenza del terreno
-    const wheels=[];
-    for(let k=0;k<4;k++){
-      const hold=new T.Group(), spin=new T.Group();
-      const tyre=new T.Mesh(new T.CylinderGeometry(0.32,0.32,0.26,14),M(0x16171a)); tyre.rotation.x=Math.PI/2;
-      const hub=new T.Mesh(new T.CylinderGeometry(0.17,0.17,0.28,8),M(0xb9bcc2)); hub.rotation.x=Math.PI/2;
-      spin.add(tyre,hub); hold.add(spin); if(!ghost) tyre.castShadow=true; tilt.add(hold); wheels.push({hold,spin,tyre});
-    }
-    return {g,tilt,body,wheels,mats,sotto,roll:0};
+    const ws=+$('wheelS').value||2, A=costruisciAuto(C,ghost,ws,zRuota(ws),R), g=new T.Group(), tilt=new T.Group(); g.add(tilt); tilt.add(A.body,...A.wheels.map(w=>w.hold));   // tilt: l'auto si inclina con la pendenza del terreno
+    let sotto=null; if(!ghost){ sotto=new T.Mesh(piano,macchia()); sotto.scale.set(A.len+1.1,1,C.wid+1.5); sotto.position.set(A.ox,0.1,0); sotto.renderOrder=3; sotto.userData.forza=1.5; A.mats.push(sotto.material); tilt.add(sotto); }
+    return {...A,g,tilt,sotto,roll:0};
   }
   const carM=buildCar(CAR(),false), ghostM=buildCar(CAR(),true);
   S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
@@ -264,6 +246,7 @@ function montaScena(R){
   Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,contatti:[carM.sotto,...contatti]}); luceUI3D();
 }
 
+const zRuota=ws=>Math.max(stato.T/2,0.81+0.13*Math.min(ws,2.5));      // ruote ingrandite: le sposto in fuori, se no entrerebbero nella scocca
 function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null,cambers=null){
   const g=M.g; g.position.set(x,air?air.z:Hm(x,y),-y); g.rotation.y=h;
   // inclinazione col terreno: beccheggio lungo il muso, rollio lungo il fianco destro
@@ -271,7 +254,7 @@ function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=nu
   if(air) M.tilt.rotation.set(0,0,air.ap);                     // in volo: l'assetto che ha preso sul labbro
   else M.tilt.rotation.set(-Math.atan(gx*sh-gy*ch),0,Math.atan(gx*ch+gy*sh));
   // carrozzeria: rollio attorno all'asse lungo, beccheggio attorno a quello trasversale (esagerati di "ex")
-  const ws=+($('wheelS')?$('wheelS').value:2), wr=0.32*ws, wz=Math.max(stato.T/2,0.81+0.13*Math.min(ws,2.5));
+  const ws=+($('wheelS')?$('wheelS').value:2), wr=0.32*ws, wz=zRuota(ws);
   /* carrozzeria: la parte che SEGUE il suolo resta vera, si esagera solo il movimento della scocca RISPETTO alle ruote
      (così le ruote non affondano nell'asfalto e non restano sospese) */
   const rF=(rd[0]+rd[1])/2, rR=(rd[2]+rd[3])/2, rAvg=(rF+rR)/2;
@@ -285,6 +268,9 @@ function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=nu
     const sx=i%2?-1:1, conv=-sx*(i<2?P.convF:P.convR)*D2R, cam=sx*-(cambers?cambers[i]:(i<2?P.camF:P.camR))*D2R, esag=v=>Math.max(-0.44,Math.min(0.44,v*ex));
     w.hold.rotation.set(esag(cam),(i<2?delta:0)+esag(conv),0,'YXZ'); w.hold.visible=showWheels;
     w.spin.scale.set(ws,ws,Math.min(ws,2.5)); });   // il cilindro della ruota ha l'asse lungo Z: X e Y = raggio, Z = larghezza
+  /* i parafanghi sono attaccati alla scocca. Se la scocca scende (o rolla) tanto da toccare la gomma, il parafango si ferma lì: coi movimenti esagerati la ruota lo bucherebbe */
+  const B=M.body, cr=Math.cos(B.rotation.x), sr=Math.sin(B.rotation.x), cb=Math.cos(B.rotation.z), sb=Math.sin(B.rotation.z);
+  M.parafanghi.forEach((p,i)=>{ const z=Math.sign(wp[i][1])*wz, ySc=B.position.y+p.position.x*sb*cr+M.yr*cb*cr-z*sr; p.position.y=M.yr+Math.max(0,wr+rd[i]-ySc-M.gioco); });
 }
 
 const wheelRot=[0,0,0,0];
@@ -303,6 +289,8 @@ export function draw3D(dt){
   poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null,t.out.map(o=>o.camber));
   { const R=0.32*(+$('wheelS').value||1); G.carM.wheels.forEach((w,i)=>{ wheelRot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=wheelRot[i]; }); }   // ogni ruota gira alla sua velocità: ferma se bloccata, più svelta se pattina
   G.carM.sotto.visible=LUCE.contatto>0&&!car.air;      // in volo ci pensa l'ombra a macchia staccata dall'auto
+  if(G.carM.ws!==(+$('wheelS').value||2)) G.rebuildCars(G.carId);      // i parafanghi sono fatti sulla misura della ruota
+  G.carM.stop.color.set(input.brake>0?0xff2a1c:0x8f120d);      // luci di stop
   // fantasma
   const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active;
   G.ghostM.g.visible=!!gv;

@@ -17,7 +17,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 9 | Regolazioni del cambio | Auto | numero di marce, rapporti, rapporto finale, tempo di cambiata, limitatore | Media | Fatto (15 dic 2026) |
 | 10 | Marcia consigliata in curva | Aiuti | stile Gran Turismo | Media | Fatto (15 dic 2026) |
 | 11 | Traiettoria e frenata solo all'avvicinarsi della staccata | Aiuti | stile Gran Turismo, non su tutta la pista | Alta | Fatto (15 dic 2026) |
-| 12 | Grafica 3D migliore senza appesantire | Grafica | cinque passi: luce e ombre (fatto), auto, asfalto ed erba, alberi, alleggerimento (non disegnare ciò che è fuori inquadratura). Scartati bagliore e occlusione ambientale a tutto schermo: costano troppo al telefono | Alta | In corso |
+| 12 | Grafica 3D migliore senza appesantire | Grafica | cinque passi: luce e ombre (fatto), auto (fatto), asfalto ed erba, alberi, alleggerimento (non disegnare ciò che è fuori inquadratura). Scartati bagliore e occlusione ambientale a tutto schermo: costano troppo al telefono | Alta | In corso |
 | 13 | Tratto ondulato più profondo | Pista | per far grattare il pianale anche sui dossi | Bassa | Da fare |
 | 14 | Rilievo più visibile nel plastico | Grafica | esagerare le altezze solo nella vista plastico | Bassa | Da fare |
 | 15 | Più auto in pista e avversari | Gioco | fino a 8 auto; audio pieno solo per la propria | Bassa | Da fare |
