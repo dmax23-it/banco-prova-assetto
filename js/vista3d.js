@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.js';      // Three.js r187, copia locale: il 3D funziona anche senza internet
 import { stato, G3, $, ganci } from './stato.js';
-import { P, CAR } from './parametri.js';
+import { P, CAR, D2R } from './parametri.js';
 import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
@@ -237,7 +237,7 @@ function montaScena(R){
   Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base});
 }
 
-function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null){
+function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null,cambers=null){
   const g=M.g; g.position.set(x,air?air.z:Hm(x,y),-y); g.rotation.y=h;
   // inclinazione col terreno: beccheggio lungo il muso, rollio lungo il fianco destro
   const gx=(Hm(x+1,y)-Hm(x-1,y))/2, gy=(Hm(x,y+1)-Hm(x,y-1))/2, ch=Math.cos(h), sh=Math.sin(h);
@@ -254,7 +254,9 @@ function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=nu
   const wp=[[a,-stato.T/2],[a,stato.T/2],[-b,-stato.T/2],[-b,stato.T/2]];   // nel modello 3D +Z locale = destra dell'auto
   M.wheels.forEach((w,i)=>{
     w.hold.position.set(wp[i][0],wr+rd[i],Math.sign(wp[i][1])*wz);   // la ruota segue il suolo vero: sale sui dossi, scende nelle buche
-    w.hold.rotation.y=i<2?delta:0; w.hold.visible=showWheels;
+    /* convergenza (attorno alla verticale) e camber (attorno all'asse lungo), esagerati come il rollio: quelli veri sono pochi gradi. tetto a 25 gradi */
+    const sx=i%2?-1:1, conv=-sx*(i<2?P.convF:P.convR)*D2R, cam=sx*-(cambers?cambers[i]:(i<2?P.camF:P.camR))*D2R, esag=v=>Math.max(-0.44,Math.min(0.44,v*ex));
+    w.hold.rotation.set(esag(cam),(i<2?delta:0)+esag(conv),0,'YXZ'); w.hold.visible=showWheels;
     w.spin.scale.set(ws,ws,Math.min(ws,2.5)); });   // il cilindro della ruota ha l'asse lungo Z: X e Y = raggio, Z = larghezza
 }
 
@@ -271,7 +273,7 @@ function aggiungiSegni(G){
 export function draw3D(dt){
   const G=G3, t=tel; if(!t.out) return;
   const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
-  poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null);
+  poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null,t.out.map(o=>o.camber));
   { const R=0.32*(+$('wheelS').value||1); G.carM.wheels.forEach((w,i)=>{ wheelRot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=wheelRot[i]; }); }   // ogni ruota gira alla sua velocità: ferma se bloccata, più svelta se pattina
   // fantasma
   const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active;

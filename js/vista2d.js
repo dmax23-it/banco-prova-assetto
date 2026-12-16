@@ -1,5 +1,5 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, g, CAR, URTI, livello } from './parametri.js';
+import { P, g, CAR, URTI, livello, D2R } from './parametri.js';
 import { PISTA, inTerra, pathTerra, QUOTA, INCL, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, CORDOLI, pathGravel } from './pista.js';
 import { JMP, HmR, HbR, Hm, crepaS } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
@@ -317,7 +317,7 @@ export function draw(){
   // ruote: non sospese, non si muovono con la carrozzeria. Colore = carico
   const wpos=[[a,-stato.T/2],[a,stato.T/2],[-b,-stato.T/2],[-b,stato.T/2]];
   t.out.forEach((o,i)=>{
-    ctx.save(); ctx.translate(wpos[i][0]*u,wpos[i][1]*u); if(i<2) ctx.rotate(-car.delta);
+    ctx.save(); ctx.translate(wpos[i][0]*u,wpos[i][1]*u); ctx.rotate(-(i<2?car.delta:0)-(i%2?1:-1)*(i<2?P.convF:P.convR)*D2R*4);      // convergenza esagerata 4 volte, come rollio e beccheggio: quella vera non si vedrebbe
     const k=Math.min(1,o.Fz/(P.mass*g/4)/2);
     ctx.fillStyle=i===t.escW?'#ffffff':o.use>0.97?'#ff5a3c':`rgb(${90+k*140|0},${90+k*140|0},${96+k*140|0})`;
     ctx.fillRect(-0.33*u,-0.13*u,0.66*u,0.26*u);

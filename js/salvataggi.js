@@ -21,6 +21,7 @@ export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]
   if(o&&typeof o.power==='number'&&!('cMax' in r)){ for(const k of MOT_KEYS) r[k]=DEF[k]; r.cMax=Math.round(DEF.cMax*o.power/110); }
   if('cMax' in r) for(const k of ['jMot','jRuo','diffL']) if(!(k in r)) r[k]=DEF[k];       // salvati prima che le ruote avessero una velocità propria
   if('tc' in r&&!('tcCurva' in r)) r.tcCurva=DEF.tcCurva;       // salvati prima della priorità alla curva: la prendono accesa, il cursore si vede negli aiuti alla guida
+  if('springF' in r) for(const k of ['convF','convR','camF','camR','recF','recR','camS']) if(!(k in r)) r[k]=DEF[k];       // assetti salvati prima di camber e convergenza
   return r;};   // solo chiavi note, tipi giusti
 /* ---- LE MIE AUTO: come gli assetti, ma solo le chiavi dell'auto, in un elenco a parte ---- */
 const KC='banco.auto.v1';

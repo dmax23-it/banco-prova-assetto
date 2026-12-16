@@ -20,6 +20,9 @@ function applyCar(){ stato.L=P.wb; stato.T=P.tr; const key=P.car+'|'+P.wb+'|'+P.
 
 const deg=r=>(r*180/Math.PI);
 
+/* camber vero di ogni ruota in questo istante, rispetto all'asfalto: da fermo è quello del cursore, in curva il rollio lo cambia */
+function camberOra(){ const el=$('camOra'); if(!el.clientWidth) return; const v=(x,n)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(n).replace('.',','), uno=i=>{ const o=tel.out[i]; return v(Math.abs(o.camber)<0.05?0:o.camber,1)+'° ('+v(Math.round((o.presa-1)*100),0)+'%)'; };
+  el.textContent='Adesso, rispetto all\'asfalto (tra parentesi il grip):\nDavanti: sx '+uno(0)+' · dx '+uno(1)+'\nDietro: sx '+uno(2)+' · dx '+uno(3); }
 export function showTel(){
   layoutView();
   const t=tel; if(!t.out) return;
@@ -54,7 +57,7 @@ export function showTel(){
   } else $('lim').style.display='none';
   $('gear').textContent=(stato.gear<0?'R':stato.gear+'ª')+' · '+(Math.round(stato.rpm/100)*100)+' giri';
   $('escL').classList.toggle('on',stato.simT-aidT.esc<0.3); $('tcL').classList.toggle('on',stato.simT-aidT.tc<0.3);
-  drawTyre(); graficoMotore(); graficoCambio();
+  drawTyre(); graficoMotore(); graficoCambio(); camberOra();
   $('tM1').textContent=`Lat ${z(t.ay/g)} g · Long ${z(t.ax/g)} g`;
   $('tM2').textContent=`Rollio ${deg(car.phi).toFixed(1)}° · Beccheggio ${deg(car.th).toFixed(1)}°`;
   $('tM3').textContent=stato.mode==='pista'?'Sotto le ruote: '+[...new Set(o.map(w=>TERR[w.terr].name))].join(', '):'';
@@ -174,13 +177,14 @@ $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
 
 /* ---- pannello regolazioni ---- */
 const groupsEl=$('groups');
-groupsEl.innerHTML=[6,9,10,5,0,7,1,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
+groupsEl.innerHTML=[6,9,10,5,0,7,1,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
   (gi===6?`<div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
   (gi===0?`<div class="seg" id="tyres">${Object.keys(TYRES).map(n=>`<button data-t="${n}">${n}</button>`).join('')}</div><canvas id="tyreCv" aria-label="Curva della gomma"></canvas><p class="why" id="tyreCap">Curva della gomma: in ciano dove sta lavorando l'anteriore, in magenta il posteriore. La linea tratteggiata è la gomma sportiva, per confronto.</p>`:'')+
   (gi===9?`<p class="why" id="motInfo" style="margin-top:10px"></p><canvas id="motCv" class="graf" role="img" aria-label="Coppia e potenza secondo i giri"></canvas><p class="why">In giallo la coppia (scala a sinistra), in ciano la potenza (scala a destra). Il pallino è dove sta girando adesso.</p>`:'')+
   (gi===10?`<canvas id="camCv" class="graf" role="img" aria-label="Spinta di ogni marcia secondo la velocità"></canvas><p class="why avviso" id="camAvv" role="status" hidden></p><p class="why" id="camInfo"></p>`:'')+
+  (gi===11?`<p class="why" id="camOra" style="margin-top:10px;white-space:pre-line;font-variant-numeric:tabular-nums"></p>`:'')+
   (gi===3?`<p class="why" style="margin:10px 0 0">ABS. Senza, le ruote si bloccano (e con troppa frenata dietro l'auto gira); il classico frena forte ma in curva lascia poco grip per sterzare; quello con priorità alla curva fa girare l'auto ma frena meno.</p><div class="seg" id="absS"><button data-a="0">Spento</button><button data-a="1">Classico</button><button data-a="2">Priorità curva</button></div><p class="why" id="brkInfo" style="margin-top:10px"></p>`:'')+
   (gi===6?`<p class="why" style="margin:10px 0 0">Trazione.</p><div class="seg" id="drv">${[['fwd','Anteriore'],['rwd','Posteriore'],['awd','Integrale']].map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
   <p class="why" style="margin:14px 0 4px;color:var(--ink,#eee);font-weight:600">Le mie auto</p><p class="why" style="margin:0 0 6px">Salva solo l'auto (modello, passo, carreggiata, massa, pesi, baricentro, motore, cambio, trazione). L'assetto resta quello che hai.</p>

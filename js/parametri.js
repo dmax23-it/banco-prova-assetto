@@ -8,6 +8,9 @@ export const P = {
   springF:30000, springR:30000,     // rigidezza molla alla ruota, N/m
   arbF:22000, arbR:10000,           // barra antirollio, N·m/rad
   dampF:3000, dampR:3000,           // ammortizzatore alla ruota, N·s/m
+  convF:0, convR:0,                 // convergenza, gradi per ruota: + = punte verso l'interno (chiusa), − = aperte
+  camF:-1.5, camR:-1.5,             // camber da ferma, gradi: − = la ruota pende in dentro in alto
+  recF:0.7, recR:0.7, camS:1,       // quanto camber recupera la sospensione comprimendosi (1 = la ruota resta dritta quando l'auto rolla); quanto lo sente la gomma
   mass:1100, wf:0.55, cgH:0.50,     // massa, quota di peso davanti, altezza baricentro
   /* motore: coppia massima (N·m), a quanti giri, quota che resta ai bassi e al regime massimo, freno motore (quota della coppia massima) */
   cMax:181, cGiri:4500, cBassi:0.70, cAlti:0.80, rpmMax:7200, fMot:0.25,
@@ -39,6 +42,7 @@ export const inizioTampone=s=>Math.max(0,P['trav'+s]-P['bsL'+s]);          // co
 const primo=s=>{ const t=inizioTampone(s); return t<P.clr?'tampone dopo '+Math.round(t*1000)+' mm':'prima tocca la pancia'; };
 
 const virg=(v,n)=>v.toFixed(n).replace('.',','), mila=v=>String(v).replace(/(\d)(\d{3})$/,'$1.$2');
+const gradi=(v,n)=>(v>0?'+':v<0?'−':'')+virg(Math.abs(v),n)+'°', verso=v=>gradi(v,2)+(v>0.001?' · chiusa':v<-0.001?' · aperta':' · dritte');
 export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, passo, formato, gruppo]
   ['muF','Grip anteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
   ['muR','Grip posteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
@@ -57,6 +61,13 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['arbR','Barra antirollio post.',0,80000,1000,v=>(v/1000)+' kN·m/rad',1],
   ['dampF','Ammortizzatori ant.',500,9000,100,v=>v+' N·s/m',1],
   ['dampR','Ammortizzatori post.',500,9000,100,v=>v+' N·s/m',1],
+  ['convF','Convergenza ant.',-3,3,0.05,verso,11],
+  ['convR','Convergenza post.',-3,3,0.05,verso,11],
+  ['camF','Camber ant.',-6,3,0.1,v=>gradi(v,1),11],
+  ['camR','Camber post.',-6,3,0.1,v=>gradi(v,1),11],
+  ['recF','Recupero di camber ant.',0,1,0.05,v=>Math.round(v*100)+' % del rollio',11],
+  ['recR','Recupero di camber post.',0,1,0.05,v=>Math.round(v*100)+' % del rollio',11],
+  ['camS','Quanto la gomma sente il camber',0,2,0.05,v=>v?Math.round(v*100)+' %':'per niente',11],
   ['clr','Altezza da terra',0.08,0.35,0.01,v=>Math.round(v*100)+' cm',1],
   ['travF','Corsa ant.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('F'),8],
   ['travR','Corsa post.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('R'),8],
@@ -116,6 +127,7 @@ GROUPS[7]=['Terra battuta','Come cambia la gomma sul fondo smosso. Il grip massi
 GROUPS[8]=['Fine corsa e tamponi','La corsa è quanto può comprimersi la sospensione prima di metallo contro metallo; il tampone di gomma ne occupa l\'ultimo tratto e attutisce l\'arrivo. Lungo e morbido = arrivo dolce ma la ruota lo tocca prima, e in curva l\'auto diventa più rigida da quella parte. Corto e duro = corsa libera più lunga, poi una botta secca. Abbassando l\'auto la corsa e i tamponi si accorciano in proporzione, come in un kit ribassato: vedi muoversi i cursori.'];
 GROUPS[9]=['Motore','La coppia è quanto forte il motore torce l\'albero; la potenza è coppia per giri. Coppia che arriva presto = riprende bene anche ai bassi; coppia che tiene in alto e regime massimo alto = più potenza, ma devi tenerlo su di giri.'];
 GROUPS[10]=['Cambio','Numero grande = marcia corta: spinge di più e finisce prima. Accanto a ogni rapporto c\'è la velocità al regime massimo. Il rapporto finale e il raggio della ruota accorciano o allungano tutte le marce insieme.'];
+GROUPS[11]=['Camber e convergenza','CONVERGENZA, vista dall\'alto: chiusa = punte delle ruote verso l\'interno. Dietro chiusa rende stabile, aperta fa partire il retro. Davanti chiusa risponde di più ai piccoli colpi di sterzo, aperta la rende più calma. Oltre un grado le gomme si tirano contro: l\'auto rallenta e tiene meno.<br><br>CAMBER, visto da davanti: negativo = ruote inclinate in dentro in alto. In curva l\'auto rolla e raddrizza la ruota esterna, che così appoggia bene. Se esageri, sul dritto la gomma lavora su un bordo solo e frena meno.<br><br>Su strada si usano decimi di grado di convergenza e 1 o 2 gradi di camber.'];
 export const MOT_KEYS=['cMax','cGiri','cBassi','cAlti','rpmMax','fMot','nM','r1','r2','r3','r4','r5','r6','r7','r8','rFin','rRuota','rend','cambT','frizG','jMot','jRuo','diffL'];
 export const CAR_KEYS=['car','wb','tr','mass','wf','cgH',...MOT_KEYS,'drive','awdF'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
@@ -168,6 +180,12 @@ export function tyre(alpha,terra){
   const f = x<=ap ? Math.sin(Math.PI/2*x/ap) : tSlide+(1-tSlide)*Math.exp(-(x-ap)/(P.tDrop*D2R));
   return alpha<0?-f:f;
 }
+/* CAMBER: cosa cambia per la gomma quando la ruota pende. gr = gradi di inclinazione, lato = quanto sta tirando di lato (−1…1, stesso verso di gr).
+   - se pende VERSO il centro della curva l'impronta si appoggia meglio: il grip di lato sale, fino a +3% a 2,5 gradi, poi cala
+   - se pende in fuori, o se l'auto va dritta, l'impronta si restringe e il grip cala col quadrato dell'angolo (−4% a 3 gradi in frenata dritta)
+   Sono stime ragionevoli per una gomma stradale sportiva, non misure: per questo c'è il cursore "Quanto la gomma sente il camber" */
+export const gripCamber=(gr,lato)=>Math.max(0.4,1+P.camS*(0.024*gr*lato-0.0048*gr*gr));
+export const SPINTA_CAMBER=0.1;      // una ruota che pende tira da quella parte, come una moto in piega: 1 grado di camber vale 0,1 gradi di deriva
 export const TYRES={ // tipi di gomma pronti
   'Slick':       {tGrip:1.65,tPeak:4.5,tSlide:0.55,tDrop:2.5},
   'Semi-slick':  {tGrip:1.48,tPeak:6,  tSlide:0.65,tDrop:6},

@@ -1,5 +1,5 @@
 import { stato, ganci } from './stato.js';
-import { P, g, CAR, D2R, tyre, tampone, inizioTampone } from './parametri.js';
+import { P, g, CAR, D2R, tyre, gripCamber, SPINTA_CAMBER, tampone, inizioTampone } from './parametri.js';
 import { trasmissione, tras } from './motore.js';
 import { PISTA, KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
@@ -239,6 +239,13 @@ export function step(dt){
   // --- Gomme
   const Fz0=W/4, pos=[[a,stato.T/2],[a,-stato.T/2],[-b,stato.T/2],[-b,-stato.T/2]];
   let Fx=0, Fy=0, Mz=0; const out=[];
+  /* INCLINAZIONE DELLE RUOTE rispetto all'asfalto (radianti, + = la ruota pende verso la destra dell'auto).
+     Tre pezzi: il camber da ferma; il rollio, che trascina con sé tutte le ruote; il recupero: la sospensione che si comprime
+     inclina la sua ruota in dentro. Con recupero 1 il rollio si annulla e la ruota resta dritta. Ogni ruota usa la SUA compressione, quindi anche un dosso la inclina */
+  const pende=rd.map((su,i)=>{ const front=i<2, sx=i%2?-1:1;                             // sx: +1 ruota sinistra, −1 destra
+    const compr=su-(car.zb-(front?a:-b)*car.th)-sx*car.phi*stato.T/2;
+    const dentro=-(front?P.camF:P.camR)*D2R+(front?P.recF:P.recR)*Math.max(-0.15,Math.min(0.25,compr))/(stato.T/2);
+    return Math.max(-0.2,Math.min(0.2,car.phi+sx*dentro)); });
   const sp=Math.hypot(vx,vy);
   for(let i=0;i<4;i++){
     const front=i<2;
@@ -246,14 +253,18 @@ export function step(dt){
     const terr=terrainAt(car.x+pos[i][0]*c-pos[i][1]*s, car.y+pos[i][0]*s+pos[i][1]*c), TR=TERR[terr], inT=terr===TERRA;
     const mu=(front?P.muF:P.muR)*P.tGrip*P.surface*(inT?P.teMu:TR.mu);
     // grip massimo: cresce col carico ma MENO che in proporzione (sensibilità al carico)
-    const Fmax=Math.max(0, mu*Fz[i]*Math.max(0.3,1-P.loadSens*(Fz[i]/Fz0-1)));
-    const dw=front?d:0, cw=Math.cos(dw), sw=Math.sin(dw);
+    const Fdritta=Math.max(0, mu*Fz[i]*Math.max(0.3,1-P.loadSens*(Fz[i]/Fz0-1)));
+    /* convergenza: ogni ruota è girata di suo, la sinistra verso destra e la destra verso sinistra (se chiusa). Il resto viene da sé: ognuna ha la sua deriva,
+       quindi sul dritto le due si tirano contro e frenano un poco, in curva lavora di più quella esterna, che porta più peso */
+    const dw=(front?d:0)+(i%2?1:-1)*(front?P.convF:P.convR)*D2R, cw=Math.cos(dw), sw=Math.sin(dw);
     // velocità del punto ruota (telaio auto), poi nel riferimento della ruota sterzata
     const px=vx - r*pos[i][1], py=vy + r*pos[i][0];
     const wx=px*cw+py*sw, wy=-px*sw+py*cw;
     // angolo di deriva; sotto 1,5 m/s il denominatore è bloccato per evitare che "esploda"
-    const alpha=Math.atan2(wy, Math.max(Math.abs(wx),1.5));
-    const R=ruote[i]; R.terr=terr; R.TR=TR; R.inT=inT; R.Fmax=Fmax; R.cw=cw; R.sw=sw; R.px=px; R.py=py; R.wx=wx; R.wy=wy; R.alpha=alpha;
+    // più la spinta del camber: vale come qualche decimo di grado di deriva in più (a ruota ferma non c'è)
+    const alpha=Math.atan2(wy, Math.max(Math.abs(wx),1.5))+P.camS*SPINTA_CAMBER*pende[i]*Math.min(1,Math.abs(wx)/3);
+    const presa=gripCamber(pende[i]/D2R,tyre(alpha,inT)), Fmax=Fdritta*presa;
+    const R=ruote[i]; R.terr=terr; R.TR=TR; R.inT=inT; R.Fmax=Fmax; R.cw=cw; R.sw=sw; R.px=px; R.py=py; R.wx=wx; R.wy=wy; R.alpha=alpha; R.presa=presa;
   }
   const libere=pattinata(drive,split,FxReq,dt);
   if(libere.tc) tcOn=true;
@@ -305,7 +316,7 @@ export function step(dt){
        fumare la parabolica a 250 km/h con l'auto che teneva (105 kW). Con l'ABS o il controllo trazione la ruota quasi non scivola: niente fumo, come nella realtà */
     const bl=!front&&input.hand?1:bloccata[i], tutta=Math.max(bl,pat?Math.min(1,Math.abs(sc[i])/2):0), picco=Math.max(1,P.tPeak)*D2R*(inT?P.tePk:1),
       oltre=Math.max(0,Math.abs(wy)-Math.abs(wx)*Math.tan(picco)), scivola=Math.hypot(bl?wx*bl:sc[i],oltre+(Math.abs(wy)-oltre)*tutta);
-    out.push({kW:Math.hypot(fx,fy)*scivola/1000,blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,sc:sc[i],gira:(wx+sc[i])*(1-bl),slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT,sc[i])*Math.min(1,(sp+Math.abs(sc[i]))/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
+    out.push({camber:(i%2?1:-1)*pende[i]/D2R,presa:ruote[i].presa,kW:Math.hypot(fx,fy)*scivola/1000,blocco:Fmax>1?(!front&&input.hand?1:bloccata[i]):0,limite:Fmax>1?(x<=1?uso:x):0,sc:sc[i],gira:(wx+sc[i])*(1-bl),slit:slittamento(i,alpha,FxReq[i],Fmax,wx,inT,sc[i])*Math.min(1,(sp+Math.abs(sc[i]))/3),Fz:Fz[i],alpha,use:uso,cx,cy,spin,terr});
   }
   // resistenze: rotolamento e aria
   Fx += -(car.air?0:vx*14) - 0.42*vx*sp; Fy += -0.42*vy*sp;

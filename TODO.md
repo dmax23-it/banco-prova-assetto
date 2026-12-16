@@ -10,7 +10,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 2 | Tamponi di fine corsa realistici | Fisica | corsa in compressione, lunghezza del tampone (mm), rigidezza (N/mm), anteriore e posteriore separati | Alta | Fatto (15 dic 2026) |
 | 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | rimandata: oggi non conviene. Si riapre se con gli avversari (15) o su un telefono il tasto P mostra un rallentamento vero. Ragionamento sotto la tabella | Bassa | Rimandata (16 dic 2026) |
 | 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici | Media | Da fare |
-| 5 | Camber | Fisica | statico per assale e variazione col rollio; effetto su forza laterale e impronta | Media | Da fare |
+| 5 | Camber e convergenza | Fisica | statici per assale, camber che cambia con rollio e compressione; effetto su grip di lato, frenata e spinta laterale | Media | Fatto (16 dic 2026), da giudicare alla guida |
 | 6 | Suono del motore a campioni | Audio | fatti: officina del suono (`officina/`), serie di campioni fino a 12.000 giri, motore «A campioni» nel gioco (Lorenzo: meglio del motore fisico). Manca l'eco nel gioco | Alta | In corso |
 | 7 | Marcia e contagiri ben visibili | Interfaccia | indicatore grande nell'HUD | Alta | Fatto (15 dic 2026) |
 | 8 | Cambio manuale | Guida | tasti e levette del controller; automatico selezionabile. Le marce vere ci sono già | Media | Da fare |
@@ -57,4 +57,4 @@ Il terreno pesa molto sulla fisica, ma la fisica pesa pochissimo: al massimo lo 
 1. Versione leggera: togliere solo i conti doppi (sulla Parabolica la posizione sulla strada sotto ogni ruota si cerca due volte). Guadagna meno, ma può restare identica al bit: lo verifica `tests/confronto_esatto.py`.
 2. Mappa completa, solo se la prima non basta.
 
-Le voci 4 (gomma e massa della ruota) e 5 (camber) non devono aspettarla.
+La voce 4 (gomma e massa della ruota) non deve aspettarla; la 5 (camber) è già fatta.

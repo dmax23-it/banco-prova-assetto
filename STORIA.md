@@ -195,3 +195,9 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Le altre gomme sono salite in proporzione; lo stile Simulazione resta alla tenuta di prima. Freni 1,5 g e 74% davanti, se no con più grip non si bloccavano più. «Sovrasterzante» e «Da drift» partono senza priorità alla curva.
 - Fumo: contava anche la deriva normale di una gomma che tiene. Ora conta di lato solo quello che scivola oltre l'angolo di picco. A 250 km/h in parabolica: da 67 kW a zero. Cursore fino a 200 kW.
 - Segni neri: soglia e quantità con cursori propri; di serie cominciano a circa 10 gradi di deriva, lo stridio prima.
+
+## Camber e convergenza (16 dicembre 2026)
+- Sette cursori nuovi: convergenza e camber davanti e dietro, recupero di camber davanti e dietro, quanto la gomma sente il camber. Di serie: convergenza 0, camber −1,5 gradi, recupero 70%.
+- Con i valori di serie l'auto tiene il 2% in meno in curva (1,415 g contro 1,444) e fa 32,4 s invece di 32,1 sulla pista originale: prima le ruote erano come sempre appoggiate bene.
+- Misurato: dietro aperta di 1 grado, colpo di sterzo e controsterzo a 108 km/h = 63 gradi di traverso contro 15; camber anteriore a −6 gradi = frenata da 100 km/h più lunga di quasi 6 m.
+- Sorpresa: davanti aperta NON rende più pronta l'auto, come dicono i manuali. Qui le due ruote sterzano uguale e comanda quella esterna. Testo del pannello scritto su quello che succede davvero.

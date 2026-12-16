@@ -116,7 +116,9 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
    scocca, frena (attrito 0,45), toglie carico alle gomme. Carico per gomma limitato a 4× quello statico.
 4. **Gomme.** Curva personalizzata (`tyre()`): sale a quarto di seno fino al picco (`tPeak` gradi di deriva),
    poi cala esponenzialmente fino a `tSlide` con larghezza `tDrop`. Sensibilità al carico, cerchio d'attrito,
-   superfici diverse.
+   superfici diverse. **Convergenza** (`convF/R`): ogni ruota è girata di suo, quindi ha la sua deriva. **Camber**: `pende[i]` in `step` è
+   l'inclinazione della ruota sull'asfalto = camber da ferma + rollio − recupero (`recF/R`, dalla compressione di *quella* ruota); `gripCamber()` ne ricava
+   il grip, `SPINTA_CAMBER` la spinta di lato. I coefficienti sono stime; con `camS`, `convF` e `convR` a 0 la fisica è identica al bit a quella di prima.
 5. **Aiuti.** ESC (frena una ruota), TC (`tcCurva` = priorità alla curva: al motore solo il grip che avanza dopo la tenuta di lato), ABS (spento / classico / priorità curva), controsterzo assistito,
    rete anti-testacoda, sterzo che si riduce con la velocità.
 6. **Forze esterne.** Aria, rotolamento, gravità lungo la pendenza, barriere.
@@ -167,6 +169,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
 | `screenshot_gomme.py [prefisso]` | foto di parabolica a 250 km/h, freno a mano, ruote bloccate e cursori di fumo e segni | in parabolica niente fumo né segni, negli altri due sì |
+| `camber_convergenza.py` | tenuta, frenata, resistenza e equilibrio con 23 regolazioni di camber e convergenza | `A POSTO`; di serie −2% di tenuta rispetto a ruote che non sentono il camber |
+| `screenshot_camber.py` | foto delle ruote in 3D e 2D e del pannello | da guardare |
 | `tamponi.py` | forza dei tamponi, effetto di corsa, lunghezza, rigidezza, assetti vecchi | `A POSTO` |
 | `telefono.py [indirizzo]` | 4 misure di telefono, orizzontale e verticale (Chrome, non Safari) | `A POSTO` |
 | `screenshot_segni_e_linea.py` | foto di segni a terra, linea e pannello | da guardare |
@@ -234,6 +238,9 @@ di sicurezza.
   spinta arriva tutta a terra; se supera il grip si stacca e gira per conto suo. Semplificazioni: finché c'è presa l'inerzia di motore e ruote non
   rallenta l'auto, il differenziale bloccato non fa resistenza in curva se nessuna ruota pattina, il pedale del freno non blocca le ruote in volo.
 - **Frizione semplice**: da fermo il motore sta ai giri di partenza finché le ruote non lo raggiungono. La retromarcia è ancora una spinta fissa.
+- **Sospensioni indipendenti a metà**: molle, ammortizzatori e camber lavorano ruota per ruota (la barra antirollio lega le due dello stesso assale), ma
+  tampone di fine corsa e pianale sono calcolati per assale, sulla media delle due ruote.
+- **Sterzo parallelo**: le ruote davanti girano dello stesso angolo (niente Ackermann), quindi l'anteriore aperta non rende l'auto più pronta in ingresso.
 - **Gomma rigida in verticale e ruota senza massa**: i dossi veloci colpiscono più duro che nella realtà.
 - **Terreno costoso**: è il 60% del costo della fisica (il salto cerca il punto più vicino tra 130). Una mappa
   delle altezze precalcolata dimezza il costo (lista, voce 3).
