@@ -31,3 +31,22 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Esito:** pubblicata il 17 dicembre 2026 (`v6`). Fisica identica al bit, gara sul Mac 2,76 ms, voti del giudice: nitidezza da 4 a 9, pulizia da 5 a 9.
 - **Giudizio di Lorenzo:** dopo una prova breve su Safari del Mac, «direi che va tutto bene. Al limite lo correggiamo dopo».
 - **Note:** iPhone non provato; cambio pista più lento (Acqua Rossa da 1,05 a 1,28 s); uno scatto da 100 ms sui Guadi visto una volta, causa non trovata; triangolini verdi tra cordolo e sabbia, già presenti prima, da ritoccare. Dettagli in `STORIA.md`.
+
+### Versione 7: prova buche, auto nuove e ammortizzatori (in prova, non pubblicata)
+- **Aperta:** 17 dicembre 2026, sessione «Due auto con aerodinamica regolabile». Prima le due auto nel ramo `claude/two-cars-adjustable-aerodynamics-d497a0` (porta 8022, mai salvate in git lì), poi tutto nella copia `.claude/worktrees/prova-buche`, ramo `claude/prova-buche`, porta 8023. Partita dalla 4, unita con 5 e 6 il 18 dicembre. **Scheda scritta a posteriori** dalla sessione di riordino del 18 dicembre: la sessione non l'aveva aperta qui. Il numero 7 è quello che il ramo stesso prevede per la pubblicazione.
+- **Perché:** Lorenzo voleva due auto nuove (Dieta Integrale da rally, Orecchietta prototipo con ali) e la correzione completa delle buche «in una copia separata», da guidare prima di decidere. Dopo averla guidata: «decisamente sulla buona strada», poi «una versione unica» e «unisci tutte le versioni».
+- **Obiettivi:** buche che tolgono presa davvero (voce 42) insieme a ruote con peso proprio e gomma che si schiaccia (voce 4), con un cursore che a zero rimette la fisica di prima; ammortizzatori a due vie (`ammEst`, di serie 2; a 1 fisica identica al bit); registratore con altezza, beccheggio e rollio della scocca.
+- **Stato al 18 dicembre, 00:43:** tre commit su `claude/prova-buche` (`a12f6d8`, `468bfb2`, `5211af2`), solo sul Mac, niente push. Collaudo di Guido sugli ammortizzatori: `collaudi/2026-12-18_0021_estensione.md` nel ramo. Titolo nel gioco: «PROVA: Versione 6 + auto nuove, buche, ammortizzatori».
+- **Da sapere per le altre sessioni:** cambia la fisica, anche sull'Originale approvata (Porchetta e Catorcham con circa il 10% di tenuta in meno). Con `ammEst` 2 la Porchetta senza aiuti perde il retro togliendo il gas il doppio delle volte (44% contro 22%). La copia `two-cars-adjustable-aerodynamics-d497a0` ha ancora le sue modifiche non salvate, ma a un controllo a campione risultano tutte dentro questo ramo.
+- **Esito:** aperto. Si pubblica solo col sì di Lorenzo, dopo un'altra guida.
+
+### Versione 8: Garage, il menu scelta auto (in corso, senza commit)
+- **Aperta:** 18 dicembre 2026, notte, sessione «Cerchi auto specifici e intercambiabili». Copia `.claude/worktrees/auto-cerchi-specifici-3cea39`, ramo `claude/auto-cerchi-specifici-3cea39`. Parte dalla 5 (non contiene la 6 né la 7). **Scheda scritta a posteriori** dalla sessione di riordino mentre la sessione è ancora al lavoro: il numero è provvisorio, la sessione lo confermi o lo corregga qui.
+- **Perché:** Lorenzo ha scelto l'abbozzo A con le bilance del C: una schermata a parte, richiamabile dal banco, con sacchi da 100 kg da trascinare. Per ora solo il menu auto. In futuro due giochi: «cliente» coi menu veri e «test», quello di oggi.
+- **Obiettivi (dal suo PASSAGGIO):** stessa fisica del gioco, confronto al bit uguale alla 5 in tutte le 24 prove; test `tests/garage.py`; codice in `js/menuauto.js`, abbozzi in `abbozzi/menu-auto/`.
+- **Da sapere per le altre sessioni:** tocca `index.html`, `js/interfaccia.js`, `js/main.js`, `js/stato.js`, `js/vista3d.js`, `js/fisica.js`, `js/carrozzeria.js`: gli stessi file della 7, quindi unirle chiederà attenzione. Domanda aperta per Lorenzo: l'auto deve abbassarsi quando la carichi (oggi l'altezza da terra è fissa)? Chiede anche il baricentro spostato di lato (voce 43).
+- **Esito:** in corso.
+
+### Riordino dei documenti (18 dicembre 2026, non è una versione)
+- Sessione «remaining-tasks», ramo `claude/remaining-tasks-56f18c`. Su richiesta di Lorenzo: rilette versioni, rami e copie di lavoro, scritte le schede 7 e 8 che mancavano, aggiornati `PASSAGGIO.md`, `TODO.md` e `STORIA.md`. Nessun codice toccato, niente push.
+- **Controllato:** online c'è ancora la 6 (`main` uguale a `origin/main`, ultima etichetta `v6`); nessuna sessione ha pubblicato dopo.
