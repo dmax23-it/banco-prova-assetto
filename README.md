@@ -30,7 +30,7 @@ scritte. Sono i file ufficiali del pacchetto npm `three@0.187.0`, non modificati
 `three.module.js` e `three.core.js`, poi confrontare le immagini prima e dopo (luci e colori cambiano spesso).
 
 **Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria · Esc pausa (anche col pulsante ❚❚ e col tasto Menu del
-controller) · **P prestazioni** (nascosto). **F schermo intero**. Le sezioni del pannello si aprono e chiudono con la freccia. Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
+controller) · **P prestazioni** (nascosto). **F schermo intero** · **C modello di guida successivo** · **V registra** · **N segna un momento**. Dal controller: croce destra/sinistra modello di guida, Vista registra, X segna. Le sezioni del pannello si aprono e chiudono con la freccia. Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
 bordo destro apre e chiude le regolazioni. Il controller Xbox
 funziona con l'API Gamepad del browser (premi un tasto per collegarlo) e ha la vibrazione.
 
@@ -70,6 +70,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni; `cambiaAuto()` decide cosa succede all'assetto quando si cambia auto |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `garaui.js` | sezione Gara del pannello, semaforo, classifica, risultato, «Cosa sta pensando» |
+| `registratore.js` | registra video leggero e telemetria di chi guida (tasto V); i file vanno in `registrazioni/` tramite `avvia.py`, e si leggono con `strumenti/leggi_guida.py` |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video; **qualità grafica** (`LIVELLI`, automatica in `controllaQualita`) |
 | `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli; sezioni richiudibili del pannello (ogni `h2` lo diventa da solo) e schermo intero |
@@ -354,6 +355,10 @@ Non concedere meno di ~7 km/h: basta la ruota interna scarica che pattina e il g
 ai livelli bassi: la spinta passa a quella esterna e la trazione posteriore si gira.
 
 **ESP (`esc`)**: sotto il 60% lascia uscire il retro fino a `traversoESC` gradi (31° al 5%, 27° al 10%, 23° al 15%), poi interviene. Di serie è spento.
+
+**Modelli di guida** (`GUIDE` in `parametri.js`, selettore «Guida» sopra la pista): preimpostazioni di cursori visibili, per confrontare lo stesso giro con regole diverse. Di serie «Versione 3».
+«Retro progressivo» muove solo `sbVel` (15): oltre 15° al secondo una coppia smorza la velocità con cui cambia il traverso, in andata e al rientro; entra graduale tra 30 e 50 km/h. `sterzoLim` limita lo sterzo a quanto reggono le gomme davanti,
+`frenoSb` frena la rotazione oltre il picco della gomma. Spenti (100, 0, 0) la fisica è identica al bit alla Versione 3.
 
 **Spie** ABS, ESP e TC nel contagiri (`SPIE` in `contagiri.js`): lampeggiano mentre l'aiuto lavora, barrate se è spento.
 **Vibrazione**: il browser regola solo la forza dei due motorini, non il ritmo. ABS = solo quello leggero (ronzio acuto), ruote bloccate = solo quello pesante (brontolio cupo), sempre continui.

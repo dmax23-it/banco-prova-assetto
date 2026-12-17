@@ -1,10 +1,10 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, DEF, SL, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, carPreset, bloccaggio, D2R, tyre, TYRES } from './parametri.js';
+import { P, DEF, SL, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal } from './parametri.js';
 import { motore, tras, coppiaA, giriA, velA, spintaA, azzeraCambio } from './motore.js';
 import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
 import { caricaTerreno } from './terreno.js';
-import { lap, laps, fmt, ricalcolaSettori } from './cronometro.js';
+import { lap, laps, fmt, ricalcolaSettori, flash } from './cronometro.js';
 import { car, tel, kb, tch, pad, skids, aidT, EV, TUA } from './fisica.js';
 import { gara, inGara, fermaGara, rimetti } from './gara.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
@@ -120,7 +120,7 @@ export function readPad(){
 function padLabel(){
   const el=document.getElementById('padInfo'); if(!el) return;
   /* \u00a0 = spazio che non va a capo: il tasto resta attaccato a quello che fa */
-  el.textContent=padName?['Controller: levetta sterza','RT gas','LT freno','A freno a mano','Y riparti','tre lineette pausa'].map(t=>t.replace(/ /g,'\u00a0')).join(' · '):'Controller: premi un tasto per collegarlo';
+  el.textContent=padName?['Controller: levetta sterza','RT gas','LT freno','A freno a mano','Y riparti','croce modello di guida','Vista registra','X segna','tre lineette pausa'].map(t=>t.replace(/ /g,'\u00a0')).join(' · '):'Controller: premi un tasto per collegarlo';
   el.style.color=padName?'#6be38b':'';
 }
 addEventListener('gamepadconnected',padLabel); addEventListener('gamepaddisconnected',()=>{padName='';padLabel();});
@@ -137,6 +137,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyR'){resetCar();return;}
   if(e.code==='KeyM'){audioToggle();return;}
   if(e.code==='KeyT'){toggleTel();return;}
+  if(e.code==='KeyC'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){giraGuida();return;}
   const k=KEYS[e.code]; if(k){kb[k]=1; e.preventDefault();}
 });
 addEventListener('keyup',e=>{const k=KEYS[e.code]; if(k) kb[k]=0;});
@@ -207,7 +208,16 @@ const ribassa=r=>{ for(const k of ['travF','travR','bsLF','bsLR']) P[k]*=r; };
 function freniUI(){ const {ant,post}=bloccaggio(), n=x=>x.toFixed(2).replace('.',',')+' g', f=P.brkP, primo=ant<=post?'davanti':'dietro', t=Math.min(ant,post);
   $('brkInfo').textContent=(P.abs?'Con l\'ABS spento: ':'')+(t>f?`i freni arrivano a ${n(f)} e su questo fondo non bastano a bloccare le ruote (servirebbero ${n(t)}).`
     :`si bloccano prima le ruote ${primo}, a circa ${n(t)}${Math.max(ant,post)<=f?`, poi le altre a ${n(Math.max(ant,post))}`:''}. `+(primo==='davanti'?'L\'auto tira dritto ma resta stabile.':'Il retro perde tenuta: rischio testacoda.'))+' Stima in rettilineo.'; }
-export function syncUI(){ segniUI();
+/* ---- MODELLO DI GUIDA: il selettore sopra la pista (valori in parametri.js). Tasto C o croce del controller destra/sinistra: il modello dopo o prima, senza fermarsi ---- */
+function guidaUI(){ const n=guidaAttiva(); $('guidaN').textContent=n||'a mano'; for(const b of $('guidaM').children) b.classList.toggle('on',b.dataset.g===n); }
+$('guidaM').innerHTML=Object.entries(GUIDE).map(([n,g])=>`<button type="button" data-g="${n}"><b>${n}</b><span>${g.detto}</span></button>`).join('');
+function menuGuida(v){ $('guidaM').hidden=!v; $('guidaB').classList.toggle('aperto',v); $('guidaB').setAttribute('aria-expanded',v); }
+$('guidaB').addEventListener('click',e=>{ menuGuida($('guidaM').hidden); e.currentTarget.blur(); });
+addEventListener('pointerdown',e=>{ if(!e.target.closest('#barra2')) menuGuida(false); });
+export function scegliGuida(n){ Object.assign(P,guidaVal(n)); syncUI(); markPreset(null); setupChanged(); flash('Guida: '+n,'#ffd23f'); }
+export function giraGuida(passo=1){ const L=Object.keys(GUIDE), i=L.indexOf(guidaAttiva()); scegliGuida(L[i<0?0:(i+passo+L.length)%L.length]); }
+$('guidaM').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; scegliGuida(b.dataset.g); menuGuida(false); b.blur(); });
+export function syncUI(){ segniUI(); guidaUI();
   computeProfile(); freniUI(); $('s_awdF').closest('.row').hidden=P.drive!=='awd';
   $('s_absL').closest('.row').classList.toggle('spenta',P.abs!==1);   // attenuato quando non ha effetto
   document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
@@ -229,7 +239,7 @@ for(const s of SL){
   const el=$('s_'+s[0]);
   el.addEventListener('input',()=>{const era=P[s[0]]; P[s[0]]=+el.value;
     if(s[0]==='clr') ribassa(P.clr/era);
-    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } if(s[6]===9||s[6]===10||RES_KEYS.includes(s[0])) cambioUI(); $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0]==='tc'){ const q=SL.find(q=>q[0]==='tcCurva'); $('o_tcCurva').textContent=q[5](P.tcCurva); } if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
+    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } if(s[6]===9||s[6]===10||RES_KEYS.includes(s[0])) cambioUI(); $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0]==='tc'){ const q=SL.find(q=>q[0]==='tcCurva'); $('o_tcCurva').textContent=q[5](P.tcCurva); } if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); guidaUI(); document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
   el.addEventListener('change',()=>el.blur());
 }
 $('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; cambiaAuto(carPreset(b.dataset.c),true); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});
@@ -241,8 +251,8 @@ $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-p="${n}">${n}</
 export function markPreset(n){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));}
 $('presets').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  cambiaAuto({car:'classica'});      // da un'auto speciale si torna prima all'assetto e alle gomme che avevi sulle altre
-  const keep={surface:P.surface,esc:P.esc,tc:P.tc,steerRate:P.steerRate,abs:P.abs,csAssist:P.csAssist,steerFade:P.steerFade,wtScale:P.wtScale,spinGuard:P.spinGuard,spinAngle:P.spinAngle,loadSens:P.loadSens,tGrip:P.tGrip,tPeak:P.tPeak,tSlide:P.tSlide,tDrop:P.tDrop,teMu:P.teMu,tePk:P.tePk,teSl:P.teSl}; Object.assign(P,DEF,PRESETS[b.dataset.p],keep);
+  const guida=guidaAttiva(); cambiaAuto({car:'classica'});      // da un'auto speciale si torna prima all'assetto e alle gomme che avevi sulle altre
+  const keep={surface:P.surface,esc:P.esc,tc:P.tc,steerRate:P.steerRate,abs:P.abs,csAssist:P.csAssist,steerFade:P.steerFade,wtScale:P.wtScale,spinGuard:P.spinGuard,spinAngle:P.spinAngle,sterzoLim:P.sterzoLim,frenoSb:P.frenoSb,sbVel:P.sbVel,loadSens:P.loadSens,tGrip:P.tGrip,tPeak:P.tPeak,tSlide:P.tSlide,tDrop:P.tDrop,teMu:P.teMu,tePk:P.tePk,teSl:P.teSl}; Object.assign(P,DEF,PRESETS[b.dataset.p],keep); if(guida&&!('muR' in PRESETS[b.dataset.p])) Object.assign(P,guidaVal(guida));
   syncUI(); markPreset(b.dataset.p); setupChanged(); b.blur();
 });
 $('absS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.abs=+b.dataset.a; syncUI(); markPreset(null); setupChanged(); b.blur();});

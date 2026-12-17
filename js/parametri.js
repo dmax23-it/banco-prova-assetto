@@ -3,7 +3,7 @@
    Unità SI: metri, chili, newton, secondi, radianti.
    ===================================================================== */
 export let P = {
-  muF:1.21, muR:1.21, loadSens:0.15,   // uguali davanti e dietro. Sensibilità al carico 0,15: è lei che dà un effetto alle barre antirollio (a 0,06 quasi nessuno)
+  muF:1.21, muR:1.21, loadSens:0.15,   // Sensibilità al carico 0,15: è lei che dà un effetto alle barre antirollio (a 0,06 quasi nessuno)
   tGrip:1.25, tPeak:7, tSlide:0.93, tDrop:25,   // gomma: grip mescola, picco (°), aderenza in strisciamento, distacco (°)
   springF:30000, springR:30000,     // rigidezza molla alla ruota, N/m
   arbF:35000, arbR:10000,           // barra antirollio, N·m/rad. Più rigida davanti: in curva il peso si sposta soprattutto sulla gomma anteriore esterna, il muso cede un po' prima del retro e l'auto si riprende anche senza aiuti
@@ -27,6 +27,7 @@ export let P = {
   esc:0, tc:0.6, tcCurva:1, steerRate:2.2,      // aiuti alla guida: livello ESC e TC (0 = spenti), rapidità sterzo in rad/s
   csAssist:0.6,                      // controsterzo assistito
   steerFade:30, wtScale:1, spinGuard:1, spinAngle:32,   // stile di guida: sterzo in velocità, peso dei trasferimenti, rete anti-testacoda
+  sterzoLim:0, frenoSb:0, sbVel:100,   // spenti di serie, si provano dal selettore dei modelli di guida: sterzo a fondo = il massimo che le gomme davanti reggono; freno alla sbandata, graduale dal picco della gomma in su; sbVel = quanti gradi al secondo può cambiare il traverso (100 = libero)
   teMu:0.72, tePk:2, teSl:0.98         // terra battuta: grip rispetto all'asfalto, quanto si sposta il picco, aderenza in strisciamento
 };
 export const DEF = {...P};
@@ -118,6 +119,9 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['tcCurva','Controllo trazione: priorità alla curva',0,1,0.05,v=>!P.tc?'serve il controllo trazione acceso':v?Math.round(v*100)+' %'+(quotaCurva(P.tc)<1?' · ora vale '+Math.round(v*quotaCurva(P.tc)*100)+' %':''):'spenta',4],
   ['steerRate','Rapidità sterzo',0.8,4,0.1,v=>v.toFixed(1)+' rad/s',4],
   ['steerFade','Sterzo ad alta velocità',8,40,1,v=>Math.round(100/(1+27.8/v))+' % a 100 km/h',5],
+  ['sterzoLim','Sterzo entro il limite delle gomme',0,1,0.05,v=>!v?'spento':v>=0.999?'100 % della corsa':Math.round(v*100)+' %',5],
+  ['frenoSb','Freno alla sbandata',0,1,0.05,v=>!v?'spento (per il drift)':Math.round(v*100)+' % · da '+Math.round(P.tPeak)+'° di traverso',5],
+  ['sbVel','Retro progressivo: velocità della sbandata',10,100,5,v=>v>=100?'libera':'frenata oltre '+v+'° al secondo',5],
   ['wtScale','Peso dei trasferimenti di carico',0.3,1,0.05,v=>Math.round(v*100)+' %'+(v>=0.999?' (fisica vera)':''),5],
   ['spinGuard','Rete anti-testacoda: forza',0,1,0.05,v=>v?Math.round(v*100)+' %':'spenta',5],
   ['spinAngle','Rete anti-testacoda: interviene da',15,70,1,v=>v+'° di traverso',5],
@@ -154,9 +158,22 @@ GROUPS[11]=['Camber e convergenza','CONVERGENZA, vista dall\'alto: chiusa = punt
 export const MOT_KEYS=['cMax','cGiri','cBassi','cAlti','rpmMax','fMot','nM','r1','r2','r3','r4','r5','r6','r7','r8','rFin','rRuota','rend','cambT','frizG','jMot','jRuo','diffL'];
 export const RES_KEYS=['aria','rotola'];
 export const CAR_KEYS=['car','wb','tr','mass','wf','cgH',...RES_KEYS,...MOT_KEYS,'drive','awdF'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
+/* MODELLI DI GUIDA: il selettore in alto a sinistra sopra la pista. Servono a confrontare lo stesso giro con regole diverse.
+   Sono solo preimpostazioni, come gli stili: muovono questi cursori, che restano visibili e regolabili. Ognuno li scrive tutti, così passando dall'uno all'altro non resta niente di quello prima.
+   muR è quello di un'auto con gomme uguali: chi ha le gomme dietro più larghe (Catorcham, Porchetta) lo moltiplica come sempre */
+const BASE_GUIDA={muF:1.21,muR:1.21,tSlide:0.93,tDrop:25,steerFade:30,wtScale:1,sterzoLim:0,frenoSb:0,sbVel:100,esc:0,csAssist:0.6,spinGuard:1,spinAngle:32};
+export const GUIDE={
+  'Versione 3':     {...BASE_GUIDA, detto:'Di serie: com\'è online adesso'},
+  'Retro progressivo':{...BASE_GUIDA, sbVel:15, detto:'La 3 col retro che parte e torna senza scatti: sterzo, grip e pesi uguali'},
+  'Solo sterzo':    {...BASE_GUIDA, sterzoLim:1, detto:'A fondo corsa = il massimo che le gomme davanti reggono'},
+  'Sterzo e grip':  {...BASE_GUIDA, sterzoLim:1, muR:1.26, detto:'In più il 4% di grip dietro'},
+  'Pulita':         {...BASE_GUIDA, sterzoLim:1, muR:1.26, frenoSb:0.5, detto:'In più il freno alla sbandata'},
+  'Pulita e aiuti': {...BASE_GUIDA, sterzoLim:1, muR:1.26, frenoSb:0.8, csAssist:1, detto:'Controsterzo e freno alla sbandata più forti: pensata per i tasti'},
+  'Versione 3 + ESP':{...BASE_GUIDA, esc:0.3, detto:'La 3 col controllo stabilità al 30%'},
+};
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
-  'Arcade':     {muF:1.21,muR:1.21,loadSens:0.15,tSlide:0.93,tDrop:25,steerFade:30,wtScale:1,spinGuard:1,spinAngle:32},
-  'Simulazione':{muF:0.88,muR:0.88,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,spinAngle:32},
+  'Arcade':     {muF:1.21,muR:1.21,loadSens:0.15,tSlide:0.93,tDrop:25,steerFade:30,wtScale:1,spinGuard:1,spinAngle:32,sterzoLim:0,frenoSb:0,sbVel:100},
+  'Simulazione':{muF:0.88,muR:0.88,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,spinAngle:32,sterzoLim:0,frenoSb:0,sbVel:100},
 };
 /* CHI BLOCCA PRIMA. Decelerazione (in g) a cui ogni assale esaurisce il suo grip, contando il carico che passa davanti:
    davanti  quota·a = μ·(peso davanti + a·h/passo)     dietro  (1−quota)·a = μ·(peso dietro − a·h/passo)
@@ -235,6 +252,9 @@ export const carPreset=k=>{ const C=CARS[k]; return {car:k, wb:C.L, tr:C.T, ...O
 export const larghe=k=>CARS[k]&&CARS[k].larghe||1, conLarghe=(muR,k)=>larghe(k)===1?muR:Math.round(muR*larghe(k)*1e4)/1e4;
 /* lo stile di guida per l'auto che stai guidando: uguale per tutte, tranne chi ha le gomme dietro più larghe */
 export const stile=n=>({...STYLES[n],muR:conLarghe(STYLES[n].muR,P.car)});
+/* i valori di un modello di guida per l'auto che stai guidando, e quale modello corrisponde ai cursori di adesso (null = regolati a mano) */
+export const guidaVal=n=>{ const {detto,...v}=GUIDE[n]; return {...v,muR:conLarghe(v.muR,P.car)}; };
+export const guidaAttiva=()=>Object.keys(GUIDE).find(n=>{ const v=guidaVal(n); return Object.keys(v).every(k=>Math.abs(P[k]-v[k])<1e-6); })||null;
 export const FAB_KEYS=['springF','springR','arbF','arbR','dampF','dampR','clr','travF','travR','bsLF','bsLR','bsKF','bsKR','tGrip','tPeak','brkP','bias','camF','camR','recF','recR','convF','convR','ack','teMu','tePk'];
 export function fabbrica(k,muF=DEF.muF){ const C=CARS[k]; if(!C||!C.fabbrica) return null; const s=Object.values(STYLES).find(s=>Math.abs(s.muF-muF)<1e-6);
   return {...Object.fromEntries(FAB_KEYS.map(q=>[q,DEF[q]])), ...C.fabbrica, ...(s?{muF:s.muF,muR:conLarghe(s.muR,k),tSlide:s.tSlide,tDrop:s.tDrop}:{})}; }

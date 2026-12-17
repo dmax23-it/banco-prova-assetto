@@ -1,7 +1,7 @@
 import { stato } from './stato.js';
 import { P, resistenza } from './parametri.js';
 import { N, CL, TAN, CURV, RCURV, RL, HALF, scivola } from './pista.js';
-import { car, input, idxDi } from './fisica.js';
+import { car, input, idxDi, sterzoPieno } from './fisica.js';
 import { profiloPer } from './assistenza.js';
 import { marciaPer, giriA, spintaA } from './motore.js';
 
@@ -166,7 +166,7 @@ export function guida(A,auto,t,dt,gara){
     if((mira-lim)*lato<0){ mira=lim; } stringe=Math.max(stringe,(Math.abs(mira)-W-.5)); }
   mira=serra(mira,-W-.6,W+.6); T.mira=mira;
   const tx=CL[j][0]-TAN[j][1]*mira-c.x, ty=CL[j][1]+TAN[j][0]*mira-c.y, vh=sp>2?Math.atan2(c.vy,c.vx):c.h, err=giro(Math.atan2(ty,tx)-vh), beta=giro(vh-c.h);
-  const st=serra((err+beta)/(.55/(1+sp/P.steerFade)),-1,1);
+  const st=serra((err+beta)/Math.max(.02,sterzoPieno(err+beta)),-1,1);
   /* velocità giusta qui, per questa corsia. Il carattere "velocità" la porta dall'86% al 103% del limite calcolato (il calcolo è prudente: misurato in prova, il giro migliore esce a +3%); la bravura generale la sposta per tutti */
   const attacca=T.mossa==='interno'||T.mossa==='esterno';
   let vt=limite(T.prof,io.i+3,io.lat)*(.86+.17*ca.velocita)*gara.bravura*T.errore*(attacca?1+.05*ca.aggressivita:T.mossa==='incrocio'&&T.croce&&distanza(io.i,T.croce.j)>0?.96:1);

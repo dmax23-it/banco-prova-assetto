@@ -28,7 +28,9 @@ C.tieni=(kmh,st=0)=>{ const d=kmh-C.kmh(); C.comandi(st,d>0?Math.min(1,d*.15+.1)
 C.metti=(s,lat=0)=>{ const p=S.CL[s], t=S.TAN[s]; c.x=p[0]-t[1]*lat; c.y=p[1]+t[0]*lat; c.h=Math.atan2(t[1],t[0]); c.rdOK=false; };
 /* sterzo che serve per andare verso un punto, contando quanto l'auto è già di traverso. Il pilota si adatta agli aiuti: se il gioco controsterza da solo,
    lui ne mette di meno (se lo facessero in due l'auto andrebbe a zig-zag) */
-C.mira=(x,y,a=C.visto())=>{ const sp=Math.hypot(a.vx,a.vy), vh=sp>2?Math.atan2(a.vy,a.vx):a.h; return (giro(Math.atan2(y-a.y,x-a.x)-vh)*.5+giro(vh-a.h)*(1-.8*S.P.csAssist))/(0.55/(1+sp/S.P.steerFade)); };
+/* quanti radianti vale il comando a fondo da quella parte. Nelle versioni senza "Sterzo entro il limite delle gomme" è la formula di sempre */
+C.pieno=(verso,sp)=>S.sterzoPieno&&S.P.sterzoLim>0?Math.max(.02,S.sterzoPieno(verso)):.55/(1+sp/S.P.steerFade);
+C.mira=(x,y,a=C.visto())=>{ const sp=Math.hypot(a.vx,a.vy), vh=sp>2?Math.atan2(a.vy,a.vx):a.h; const w=giro(Math.atan2(y-a.y,x-a.x)-vh)*.5+giro(vh-a.h)*(1-.8*S.P.csAssist); return w/C.pieno(w,sp); };
 
 /* ---- GIRO PULITO: traiettoria ideale, a una quota della velocità limite */
 C.giro=(pista,ritmo,sec,q={})=>{ if(S.pista!==pista) S.cambiaPista(pista); C.prepara('pista',q); S.laps.length=0; const N=S.N, RL=S.RL; let bmax=0,fuori=0,corr=0,seg=0,vm=0,muro=0,esc=0,tc=0,volo=0,st0=0,ultimo=-1; const picco=[];
@@ -55,7 +57,7 @@ C.scalino=(kmh,q={})=>{ let prima=0,dove=null,salto=0,g=0; for(let s=16;s<=40;s+
 /* RIPRENDERLA: curva con sempre più volante, via il gas di colpo; quando il pilota si accorge che il retro parte (6° in più) raddrizza e controsterza, coi suoi riflessi umani.
    Su tutte le combinazioni: quante volte il retro parte, quante volte finisce in testacoda (oltre 70°), quanto va di traverso in media quando parte e in quanto tempo torna dritta */
 C.riprendi=(v=[60,80,100,120,140],q={})=>{ let parte=0,gira=0,n=0,sm=0,tm=0; for(const kmh of v) for(let s=16;s<=48;s+=4){ C.prepara('piazzale',q); C.lancia(kmh); for(let i=0;i<2.5*HZ;i++){ C.tieni(kmh,s/100); C.passo(); } const b0=-C.beta(); let mx=0,t=null,via=false; for(let i=0;i<5*HZ;i++){ const a=C.visto(), be=-giro(Math.atan2(a.vy,a.vx)-a.h)*RAD; if(!via&&Math.abs(be-Math.min(b0,6))>6) via=true;
-      const lim=.55/(1+Math.hypot(a.vx,a.vy)/S.P.steerFade); C.comandi(via?(-be/RAD*(1-.8*S.P.csAssist)-a.r*.12)/lim:s/100,0,0); C.passo(); const b=Math.abs(C.beta()); mx=Math.max(mx,b); if(mx>70||C.kmh()<15) break; if(via&&b<3&&t===null) t=i/HZ; } n++; if(mx>10){ parte++; sm+=mx; if(mx>70) gira++; else tm+=t??5; } }
+      const lim=C.pieno(-be,Math.hypot(a.vx,a.vy)); C.comandi(via?(-be/RAD*(1-.8*S.P.csAssist)-a.r*.12)/lim:s/100,0,0); C.passo(); const b=Math.abs(C.beta()); mx=Math.max(mx,b); if(mx>70||C.kmh()<15) break; if(via&&b<3&&t===null) t=i/HZ; } n++; if(mx>10){ parte++; sm+=mx; if(mx>70) gira++; else tm+=t??5; } }
   C.zero(); return {parte_su_100:arr(parte/n*100,0),testacoda_su_100:arr(gira/n*100,0),traverso_medio_se_parte:arr(parte?sm/parte:0,0),secondi_per_raddrizzarla:arr(parte>gira?tm/(parte-gira):null,1)}; };
 /* volante a fondo a passo d'uomo: raggio della curva e quanto gas serve per non fermarsi (= quanto strisciano le gomme) */
 C.stretta=(kmh=12,q={})=>{ C.prepara('piazzale',q); C.lancia(kmh); for(let n=0;n<3*HZ;n++){ C.tieni(kmh,1); C.passo(); } let r=0,w=0,o=[0,0]; for(let n=0;n<3*HZ;n++){ C.tieni(kmh,1); C.passo(); r+=C.kmh()/3.6/Math.abs(c.r)/HZ/3; w+=mani.gas/HZ/3; o[0]+=S.tel.out[0].alpha*RAD/HZ/3; o[1]+=S.tel.out[1].alpha*RAD/HZ/3; } C.zero(); return {raggio:arr(r),gas_per_non_fermarsi:arr(w*100,0),striscia_interna:arr(Math.abs(o[0]),1),striscia_esterna:arr(Math.abs(o[1]),1)}; };
@@ -66,7 +68,7 @@ C.slalom=(kmh,q={})=>{ C.prepara('piazzale',q); C.lancia(kmh); let b=0,rit=0,g=0
 /* ---- DRIFT: innesco col freno a mano, poi il pilota cerca di tenere l'auto a "ang" gradi dosando controsterzo e gas.
    perfetto=true toglie il ritardo di 0,15 s: dice se l'auto PUÒ stare di traverso; col ritardo umano dice se è FACILE tenercela */
 C.drift=(q={},{kmh=60,ang=22,s=null,sec=10,perfetto=false}={})=>{ RIT=perfetto?0:36; if(s!=null){ C.prepara('pista',q); C.metti(s); } else C.prepara('piazzale',q); C.lancia(kmh,.3); let ok=0,b=0,gir=null,fine=null,gasM=0,n0=0,v=0; for(let n=0;n<HZ*.9;n++){ C.comandi(.7,n>HZ*.3?.3:0,0,n>HZ*.25&&n<HZ*.75?1:0); C.passo(); b=Math.max(b,Math.abs(C.beta())); } const inn=Math.abs(C.beta());
-  let e0=-C.beta()-ang,d=0; for(let n=0;n<sec*HZ;n++){ const a=C.visto(), vh=Math.atan2(a.vy,a.vx), be=-giro(vh-a.h)*RAD, er=be-ang, lim=.55/(1+Math.hypot(a.vx,a.vy)/S.P.steerFade); d+=((er-e0)*HZ-d)*.08; e0=er;
+  let e0=-C.beta()-ang,d=0; for(let n=0;n<sec*HZ;n++){ const a=C.visto(), vh=Math.atan2(a.vy,a.vx), be=-giro(vh-a.h)*RAD, er=be-ang, lim=C.pieno(-be,Math.hypot(a.vx,a.vy)); d+=((er-e0)*HZ-d)*.08; e0=er;
     /* volante: ruote verso dove va l'auto (meno quello che già fa il gioco), corretto da quanto manca all'angolo voluto e da quanto in fretta sta cambiando. Gas: di più se l'auto si raddrizza */
     C.comandi((-be/RAD*(1-S.P.csAssist)-(er*.5+d*.1)/RAD)/lim,.5-er*.02,0); C.passo(); const bb=-C.beta(); b=Math.max(b,Math.abs(bb)); gasM+=mani.gas; n0++; if(bb>ang-15&&bb<ang+20) ok++; if(gir===null&&Math.abs(bb)>80){ gir=n/HZ; break; } if(C.kmh()<12){ fine=n/HZ; break; } } v=C.kmh(); C.zero(); return {traverso_innesco:arr(inn,0),secondi_tenuto:arr(ok/HZ,1),testacoda_dopo:arr(gir,1),si_ferma_dopo:arr(fine,1),traverso_max:arr(b,0),gas_medio:arr(gasM/n0*100,0),kmh_finali:arr(v,0)}; };
 /* media di 9 inneschi diversi (3 velocità × 3 angoli): un drift solo dipende troppo dal caso */

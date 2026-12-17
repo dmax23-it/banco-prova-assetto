@@ -18,7 +18,7 @@ async def main():
             const la=(idx+Math.round(6+sp*0.6))%N, tx=RL[la][0]-c.x, ty=RL[la][1]-c.y;
             const vh=sp>2?Math.atan2(c.vy,c.vx):c.h; let err=Math.atan2(ty,tx)-vh; while(err>Math.PI)err-=2*Math.PI; while(err<-Math.PI)err+=2*Math.PI;
             let beta=vh-c.h; while(beta>Math.PI)beta-=2*Math.PI; while(beta<-Math.PI)beta+=2*Math.PI;
-            const maxd=0.55/(1+sp/S.P.steerFade); const st2=Math.max(-1,Math.min(1,(err+beta)/maxd));
+            const maxd=S.sterzoPieno?Math.max(.02,S.sterzoPieno(err+beta)):0.55/(1+sp/S.P.steerFade); const st2=Math.max(-1,Math.min(1,(err+beta)/maxd));
             const vt=V[(idx+3)%N]*FR;
             S.kb.left=Math.max(0,st2); S.kb.right=Math.max(0,-st2); const dv=vt-sp; S.kb.gas=dv>0?Math.min(Math.abs(beta)>0.08?0.2:1,dv*0.5):0; S.kb.brake=dv<-0.5?Math.min(1,-dv*0.4):0;
             for(const k in S.input) S.input[k]=S.kb[k];
