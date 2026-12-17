@@ -1,6 +1,6 @@
 import { stato } from './stato.js';
 import { P, g } from './parametri.js';
-import { N, RL_DS, RCURV, inTerra, QUOTA, INCL } from './pista.js';
+import { N, RL_DS, RCURV, inTerra, QUOTA, INCL, CANALA, FONDI, gripFondo, HALF, CL, TAN, RL } from './pista.js';
 
 /* =====================================================================
    ASSISTENZA VELOCITÀ
@@ -12,8 +12,11 @@ import { N, RL_DS, RCURV, inTerra, QUOTA, INCL } from './pista.js';
    ===================================================================== */
 export let VPROF; let A_BRK=8;                            // decelerazione possibile sull'asfalto (gomme) …
 const frenata=gr=>Math.min(A_BRK*gr,0.9*P.brkP*g);       // … e quella vera: decide il più debole tra gomme e freni
-const grip=i=>inTerra(i)?P.teMu:1;                       // quanto grip c'è in quel metro, rispetto all'asfalto
-export function computeProfile(K=RCURV,DS=RL_DS){
+let FONDO=null;                                          // grip di ghiaccio, acqua e pavé lungo la linea che sto calcolando; null se la pista non ne ha
+const grip=i=>(inTerra(i)?P.teMu:1)*(FONDO?FONDO[i]:1);                       // quanto grip c'è in quel metro, rispetto all'asfalto
+const dellaLinea=i=>(RL[i][1]-CL[i][1])*TAN[i][0]-(RL[i][0]-CL[i][0])*TAN[i][1];      // a quanti metri dal centro passa la traiettoria
+export function computeProfile(K=RCURV,DS=RL_DS,corsia=null){      // corsia: metri di lato se non è la traiettoria
+  FONDO=FONDI.length?Float32Array.from({length:N},(_,i)=>gripFondo(i,corsia??dellaLinea(i))):null;
   if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface;
   /* QUANTO GRIP SI PERDE IN CURVA. Il peso passa sulle ruote esterne (t = quota spostata) e la gomma carica il doppio non tiene il doppio:
@@ -24,13 +27,13 @@ export function computeProfile(K=RCURV,DS=RL_DS){
     else { /* STRADA INCLINATA E SCOLLINI. Inclinata verso l'interno (e>0): una parte del peso tira già l'auto dentro la curva, e la curva stessa la schiaccia a terra.
               Uno scollino (quota che curva in giù, z<0) toglie peso e quindi grip, una compressione ne aggiunge:
               v²·curvatura = e·g + μ·(g + v²·(e·curvatura + z)), e da qui si ricava v */
-      const e=INCL[i]*Math.sign(K[i]), q=j=>QUOTA[(i+j+N)%N], z=(q(5)-2*q(0)+q(-5))/25;
+      const e=(INCL[i]-(CANALA?2*CANALA[i]*(corsia??dellaLinea(i))/(HALF*HALF):0))*Math.sign(K[i]), q=j=>QUOTA[(i+j+N)%N], z=(q(5)-2*q(0)+q(-5))/25;
       /* il peso in curva dipende dalla velocità e la velocità dal grip: si parte dal peso normale e si corregge, bastano pochi giri */
       let peso=1; for(let n=0;n<6;n++){ const m=0.85*mu*grip(i)*resta(peso); VPROF[i]=Math.min(110,Math.sqrt(g*Math.max(0.1,m+e)/Math.max(k-m*(e*k+z),1e-4))); peso=(peso+Math.min(4,Math.max(0,1+VPROF[i]*VPROF[i]*(e*k+z)/g)))/2; } } }
   for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*frenata(grip(i))*DS[i])); }
 }
 /* lo stesso conto per un'altra auto (quella montata adesso) o per un'altra corsia, senza toccare il tuo profilo */
-export function profiloPer(K,DS){ const era=VPROF, fr=A_BRK; VPROF=null; computeProfile(K,DS); const v=VPROF; VPROF=era; A_BRK=fr; return v; }
+export function profiloPer(K,DS,corsia){ const era=VPROF, fr=A_BRK, fo=FONDO; VPROF=null; computeProfile(K,DS,corsia); const v=VPROF; VPROF=era; A_BRK=fr; FONDO=fo; return v; }
 /* stato di un punto davanti, a k metri: ci arrivi alla velocità giusta frenando da adesso?
    margine = metri che restano dopo la frenata necessaria. 0 verde, 1 giallo (frena adesso), 2 rosso (non ci arrivi) */
 /* m = metri di rettilineo che ti restano prima di DOVER frenare.

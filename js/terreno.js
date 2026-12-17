@@ -1,5 +1,5 @@
 import { stato } from './stato.js';
-import { PISTA, CL, N, TAN, HALF, QUOTA, INCL, CORRIDOIO, sullaStrada, traMetri, minX, minY, maxX, maxY } from './pista.js';
+import { PISTA, CL, N, TAN, HALF, QUOTA, INCL, CANALA, FONDI, CORRIDOIO, sullaStrada, traMetri, minX, minY, maxX, maxY } from './pista.js';
 
 /* =====================================================================
    TERRENO: altezza del suolo in metri
@@ -30,6 +30,8 @@ function forma(r,s,lat){
   if(m<=0||u<=0||s>=r.s1) return 0;
   if(r.tipo==='dosso') return m*r.h*(u<r.su?(1-Math.cos(Math.PI*u/r.su))/2:(1+Math.cos(Math.PI*Math.min(1,(u-r.su)/r.giu)))/2);
   if(r.tipo==='cunette') return m*r.h*(2*T(u/r.passo)-1)*smooth(0,4,u)*(1-smooth(r.s1-r.s0-4,r.s1-r.s0,u));
+  /* PAVÉ: pietre messe male. Tre onde corte che non vanno mai a tempo, circa un centimetro e mezzo in tutto: le ruote di destra e di sinistra ballano ognuna per conto suo */
+  if(r.tipo==='pave') return m*smooth(0,3,u)*(1-smooth(r.s1-r.s0-3,r.s1-r.s0,u))*(0.004*Math.sin(s*2.9+lat*1.7)+0.003*Math.sin(s*4.3-lat*2.9)+0.003*Math.sin(s*1.7+lat*4.1));
   if(r.tipo==='avvallamento') return -m*r.p*T(Math.min(1,u/r.lungo));
   /* CREPA: una lastra d'asfalto rialzata. Spigolo che sale in 25 cm e si riabbassa piano in un metro e mezzo: la ruota prende il colpo secco
      in salita e quasi niente in discesa. Se fosse solo una fessura stretta, a 200 km/h la fisica (un passo ogni 23 cm) potrebbe scavalcarla */
@@ -49,23 +51,38 @@ const ingombro=r=>r.tipo==='crepa'?[r.s-Math.abs(r.storta||0)-1,r.s+Math.abs(r.s
    Fuori dal corridoio non ci va nessuno, ma si vede: una griglia larga si appoggia alle quote della strada come un telo teso (ogni punto = media dei vicini) */
 let PAES=null, PW=0, PH=0, VICINI=[]; const PCEL=6;
 const spianato=lat=>{ const b=HALF+1.6, a=Math.abs(lat), u=Math.min(1,Math.max(0,(a-b)/8)); return Math.sign(lat)*(Math.min(a,b)+8*(u-u*u*u+u*u*u*u/2)); };
-const quotaStrada=q=>traMetri(QUOTA,q.s)-traMetri(INCL,q.s)*spianato(q.lat);
+const quotaStrada=q=>{ const l=spianato(q.lat); return traMetri(QUOTA,q.s)-traMetri(INCL,q.s)*l+(CANALA?traMetri(CANALA,q.s)*(l/HALF)**2:0); };
 /* la campagna ai lati sta alla quota della strada e segue solo un poco l'inclinazione: dietro la barriera di una parabolica scende (o sale) una scarpata di una decina di metri */
 const campagna=q=>traMetri(QUOTA,q.s)+Math.max(-1.2,Math.min(1.2,quotaStrada(q)-traMetri(QUOTA,q.s)));
+/* PRATO STRETTO (PISTA.prato, metri dal centro della strada). Di norma il prato segue la quota della strada fino in fondo al corridoio. Se però due pezzi di pista
+   corrono vicini a quote diverse i corridoi si accavallano, e dove finisce uno e comincia l'altro il terreno farebbe un gradino. Con "prato" la fascia che segue la strada
+   finisce prima, subito dopo la barriera, e in mezzo resta posto per il telo teso, che scende piano da una quota all'altra. Deve essere meno della metà della distanza tra le due strade */
+/* RACCORDO (PISTA.raccordo: true, insieme a "prato"). Dentro un tornante stretto il prato dei due bracci si accavalla: oltre il centro della curva il pezzo di strada più vicino
+   cambia di colpo, e con lui la quota. Qui misuro quanto posto c'è davvero: per ogni metro e ogni lato, il raggio del cerchio più grande che tocca la strada lì e non tocca nessun altro pezzo.
+   Al 72% di quel raggio il prato smette di seguire la strada e comincia il telo teso */
+let LIBERO=null; const VERSO=[1,-1];
+function postoLibero(){ LIBERO=VERSO.map(v=>{ const a=new Float64Array(N).fill(60);
+    for(let i=0;i<N;i++){ const [x,y]=CL[i], nx=-TAN[i][1]*v, ny=TAN[i][0]*v; for(let j=0;j<N;j++){ const dx=CL[j][0]-x, dy=CL[j][1]-y; if(dx>90||dx<-90||dy>90||dy<-90||Math.abs(i-j)<4||Math.abs(i-j)>N-4) continue; const d=dx*nx+dy*ny; if(d>.05) a[i]=Math.min(a[i],(dx*dx+dy*dy)/(2*d)); } }
+    const m=a.map((_,i)=>{ let q=1e9; for(let k=-5;k<=5;k++) q=Math.min(q,a[(i+k+N)%N]); return q; }); return m.map((_,i)=>{ let s=0; for(let k=-5;k<=5;k++) s+=m[(i+k+N)%N]; return s/11; }); }); }
+const fin=q=>{ const b=CORRIDOIO-10.5; return LIBERO?Math.min(b,Math.max(HALF+1.7,.72*traMetri(LIBERO[q.lat>0?0:1],q.s))):b; };
+const telo=(q,b)=>LIBERO?Math.min(PISTA.prato,Math.max(b+.8,.97*traMetri(LIBERO[q.lat>0?0:1],q.s))):PISTA.prato;
 function paesaggio(){
+  LIBERO=null; if(PISTA.raccordo) postoLibero();
   VICINI=Array.from({length:Math.ceil(N/10)+1},()=>[]);                        // per ogni 10 m di pista, i rilievi che la toccano
-  for(const r of PISTA.rilievi||[]){ const [a,b]=ingombro(r), o={...r,s0:a,s1:b}; if(r.tipo!=='crepa'&&!r.lista) o.s0=r.s; for(let k=Math.max(0,Math.floor(a/10));k<=Math.min(VICINI.length-1,Math.floor(b/10));k++) VICINI[k].push(o); }
+  for(const r of [...(PISTA.rilievi||[]),...FONDI.filter(f=>f.tipo==='pave').map(f=>({tipo:'pave',s:f.da,fine:f.a}))]){ const [a,b]=ingombro(r), o={...r,s0:a,s1:b}; if(r.tipo!=='crepa'&&!r.lista) o.s0=r.s; for(let k=Math.max(0,Math.floor(a/10));k<=Math.min(VICINI.length-1,Math.floor(b/10));k++) VICINI[k].push(o); }
   PW=Math.ceil((maxX-minX)/PCEL)+2; PH=Math.ceil((maxY-minY)/PCEL)+2; const h=new Float32Array(PW*PH), fisso=new Uint8Array(PW*PH); let m=0; for(const q of QUOTA) m+=q/N;
-  for(let j=0;j<PH;j++) for(let i=0;i<PW;i++){ const q=sullaStrada(minX+i*PCEL,minY+j*PCEL), o=j*PW+i; if(q.ok){ h[o]=campagna(q); fisso[o]=1; } else h[o]=m; }
+  for(let j=0;j<PH;j++) for(let i=0;i<PW;i++){ const q=sullaStrada(minX+i*PCEL,minY+j*PCEL), o=j*PW+i; if(q.ok&&(!PISTA.prato||Math.abs(q.lat)<=(LIBERO?fin(q):CORRIDOIO-9.5))){ h[o]=campagna(q); fisso[o]=1; } else h[o]=m; }
   for(let giro=0;giro<260;giro++) for(let j=0;j<PH;j++) for(let i=0;i<PW;i++){ const o=j*PW+i; if(fisso[o]) continue;
     const v=(h[i?o-1:o+1]+h[i<PW-1?o+1:o-1]+h[j?o-PW:o+PW]+h[j<PH-1?o+PW:o-PW])/4; h[o]+=1.85*(v-h[o]); }
   PAES=h;
 }
 function quotaTratti(x,y){
-  const q=sullaStrada(x,y), bordo=CORRIDOIO-10.5; if(q.ok&&Math.abs(q.lat)<bordo) return quotaStrada(q);
+  const q=sullaStrada(x,y), bordo=q.ok?fin(q):0; if(q.ok&&Math.abs(q.lat)<bordo) return quotaStrada(q);
   const a=Math.max(0,Math.min(PW-1.001,(x-minX)/PCEL)), b=Math.max(0,Math.min(PH-1.001,(y-minY)/PCEL)), i=Math.floor(a), j=Math.floor(b), u=a-i, v=b-j, o=j*PW+i;
   const p=(PAES[o]*(1-u)+PAES[o+1]*u)*(1-v)+(PAES[o+PW]*(1-u)+PAES[o+PW+1]*u)*v;
-  if(!q.ok) return p; const a1=Math.abs(q.lat), w=smooth(bordo,CORRIDOIO-1,a1), lontano=smooth(CORRIDOIO-1,CORRIDOIO,a1); return quotaStrada(q)*(1-w)+w*(campagna(q)*(1-lontano)+p*lontano);
+  if(!q.ok) return p;
+  if(PISTA.prato){ const w=smooth(bordo,telo(q,bordo),Math.abs(q.lat)); return quotaStrada(q)*(1-w)+p*w; }
+  const a1=Math.abs(q.lat), w=smooth(bordo,CORRIDOIO-1,a1), lontano=smooth(CORRIDOIO-1,CORRIDOIO,a1); return quotaStrada(q)*(1-w)+w*(campagna(q)*(1-lontano)+p*lontano);
 }
 function bucheTratti(x,y){ const q=sullaStrada(x,y); if(!q.ok) return 0; let h=0; for(const r of VICINI[Math.floor(q.s/10)]) if(q.s>r.s0&&q.s<r.s1) h+=forma(r,q.s,q.lat); return h; }
 caricaTerreno();

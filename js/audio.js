@@ -1,6 +1,6 @@
 import { stato, $, ganci } from './stato.js';
 import { P, g, D2R, URTI, livello } from './parametri.js';
-import { KERB, GRASS, GRAVEL, TERRA } from './pista.js';
+import { KERB, GRASS, GRAVEL, TERRA, ACQUA, PAVE } from './pista.js';
 import { tel, input, EV, aidT, car, TUA } from './fisica.js';
 import { gara, inGara } from './gara.js';
 import { tras, giriA } from './motore.js';
@@ -160,13 +160,14 @@ export function audioUpdate(dt){
      Metà del volume viene dalla gomma che striscia di più, metà dalla media pesata sul carico: una ruota scarica fa poco rumore.
      L'esponente 0,75 rende udibile l'inizio senza appiattire il resto: a 0,13 il volume è ~22%, a 0,5 è ~60%, a 1 è pieno. */
   let peggio=0, wsum=0, num=0;
-  for(const o of t.out){ if(o.terr>KERB) continue;
+  for(const o of t.out){ if(o.terr>KERB&&o.terr!==PAVE) continue;
     const peso=Math.min(1,o.Fz/(P.mass*g*0.12));   // sotto metà del carico da ferma conta meno
     peggio=Math.max(peggio,o.slit*peso); num+=o.slit*o.Fz; wsum+=o.Fz; }
   const corre=Math.max(sp,...t.out.map(o=>o.Fz>1?Math.abs(o.sc):0));     // da ferma può stridere lo stesso: conta quanto corre il battistrada
   const sl=(wsum>0?(0.5*peggio+0.5*num/wsum)**0.75:0)*Math.min(1,corre/8);
   const loose=t.out.filter(o=>o.terr===GRASS||o.terr===GRAVEL).length/4;
   const terra=t.out.filter(o=>o.terr===TERRA).length/4, raspa=Math.min(1,Math.hypot(t.vy,0)/6);   // sulla terra la gomma non stride: gratta, e di più se vai di traverso
+  const acqua=t.out.filter(o=>o.terr===ACQUA).length/4, pave=t.out.filter(o=>o.terr===PAVE).length/4;
   const gravel=t.out.some(o=>o.terr===GRAVEL);
   const kerb=t.out.some(o=>o.terr===KERB);
   const urtoAuto=botta; botta=0; const wallHit=t.hitWall && stato.simT-lastWall>0.25; if(wallHit) lastWall=stato.simT;
@@ -174,7 +175,7 @@ export function audioUpdate(dt){
   AE.rpm=stato.rpm; AE.gas=input.gas; AE.shift=Math.max(0,AE.shift-dt);
   AE.sl=sl; AE.slCupo=Math.max(0,Math.min(1,(peggio-0.1)/0.75));   // più striscia, più il suono scende e si sporca
   AE.wind=Math.min(1,(sp/45)**2)*0.35*AU.vento;   // cursore "Vento": di serie a zero
-  AE.roll=Math.min(1,sp/30)*(0.05+loose*0.35+terra*(0.14+0.2*raspa)); AE.rollTone=gravel?0.25:loose?0.05:terra?0.1:0.02;
+  AE.roll=Math.min(1,sp/30)*(0.05+loose*0.35+terra*(0.14+0.2*raspa)+acqua*0.45+pave*0.16); AE.rollTone=gravel?0.25:loose?0.05:terra?0.1:acqua?0.03:pave?0.12:0.02;
   AE.kerbRate=kerb&&sp>2?sp/2:0;                   // una striscia ogni 2 m
   if(EV.bump>0){ const n=livello(EV.bump,URTI.fondocorsa); if(stato.simT-bumpT>0.12||n>bumpL){ AE.bump=n; bumpT=stato.simT; bumpL=n; } EV.bump=0; }
   /* il pianale può rimbalzare più volte in un decimo di secondo: è una botta sola, si ripete solo se la seconda è più forte */

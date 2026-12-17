@@ -14,7 +14,7 @@ JS = """([pista,sec])=>{ const S=__sim; S.cambiaPista(pista); const c=S.car,RL=S
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(); errs = []; ko = []; pg.on('pageerror', lambda e: errs.append(str(e))); await pg.add_init_script('window.__freeze=true'); await pg.goto(PAGE); await pg.wait_for_function('()=>!!window.__sim')
-        for pista in ['originale', 'dossi', 'parabolica']:
+        for pista in ['originale', 'dossi', 'parabolica', 'bacino', 'onda', 'toscana', 'alzate', 'torture', 'scala', 'vetro', 'guadi', 'serpente', 'dune', 'acquarossa']:
             r = await pg.evaluate(JS, [pista, 95]); print(f"{pista}: linea visibile {r['quota']*100:.0f}% del tempo, giri {r['giri']}")
             for e in r['ev']: print(f"   metro {e['m']:4} a {e['kmh']:3} km/h, freno dopo {e['freno']} s, accesa {e.get('dura')} s")
             if not .1 < r['quota'] < .85: ko.append(pista)

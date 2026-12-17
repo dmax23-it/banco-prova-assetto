@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.js';
-import { N, RL, RCURV, minX, minY, maxX, maxY, inTerra } from './pista.js';
+import { N, RL, RCURV, minX, minY, maxX, maxY, inTerra, gripFondo } from './pista.js';
 
 /* =====================================================================
    IL SUOLO DELLA VISTA 3D: grana, macchie e striscia gommata
@@ -25,7 +25,7 @@ function immagineRumore(){
 const LARGA=2.7;      // m dalla traiettoria a cui la gomma finisce
 function gommaInPista(){
   const W=Math.ceil(maxX-minX)+2, H=Math.ceil(maxY-minY)+2, vicino=new Int32Array(W*H).fill(-1), dist=new Float32Array(W*H).fill(1e9), piega=RCURV.map(k=>Math.min(1,Math.abs(k)*45)), R=LARGA+2, forza=new Float32Array(N); let m=0;
-  for(let i=2*N-1;i>=0;i--){ m=Math.max(piega[i%N],m-1/50); forza[i%N]=inTerra(i%N)?0:0.45+0.55*m; }          // all'indietro: la curva "si vede" 50 m prima
+  for(let i=2*N-1;i>=0;i--){ m=Math.max(piega[i%N],m-1/50); forza[i%N]=inTerra(i%N)||gripFondo(i%N,0)<1?0:0.45+0.55*m; }          // all'indietro: la curva "si vede" 50 m prima
   for(let i=0;i<N;i++){ const [x,y]=RL[i];      // per ogni metro quadro, il punto di traiettoria più vicino
     for(let b=Math.floor(y-minY-R);b<=y-minY+R;b++) for(let a=Math.floor(x-minX-R);a<=x-minX+R;a++){ if(a<0||b<0||a>=W||b>=H) continue; const d=Math.hypot(a+minX-x,b+minY-y); if(d<dist[b*W+a]){ dist[b*W+a]=d; vicino[b*W+a]=i; } } }
   return (x,y,g,k)=>{ const a=Math.round(x-minX), b=Math.round(y-minY), c=a<0||b<0||a>=W||b>=H?-1:vicino[b*W+a]; if(c<0) return;

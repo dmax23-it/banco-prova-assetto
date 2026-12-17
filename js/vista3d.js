@@ -1,7 +1,7 @@
 import * as T from '../vendor/three.module.js';      // Three.js r187, copia locale: il 3D funziona anche senza internet
 import { stato, G3, $, ganci } from './stato.js';
 import { P, CAR, D2R } from './parametri.js';
-import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP } from './pista.js';
+import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP, FONDI, CASE } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
 import { car, tel, skids, input, angoloRuota, TUA, conAuto } from './fisica.js';
@@ -9,8 +9,8 @@ import { gara, GARA, inGara } from './gara.js';
 import { speedState, linea } from './assistenza.js';
 import { costruisciAuto } from './carrozzeria.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
-import { aZone, piantaBosco } from './alberi.js';
-import { cones, cam, tile, speck, makePAT, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
+import { aZone, piantaBosco, casa } from './alberi.js';
+import { cones, cam, tile, speck, makePAT, AMB, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
 
 /* =====================================================================
    VISTA 3D (Three.js)
@@ -70,7 +70,7 @@ function terrenoAPiastrelle(S,R,bw,bh){
     const i1=Math.min(px,i0+passo), j1=Math.min(py,j0+passo), n=i1-i0+1, m=j1-j0+1, x0=minX+i0*dx, y0=minY+j0*dy, lx=(i1-i0)*dx, ly=(j1-j0)*dy;
     const c=document.createElement('canvas'); c.width=Math.ceil(lx*ppm)+2*BORDO; c.height=Math.ceil(ly*ppm)+2*BORDO; const t=c.getContext('2d');   // 4 pixel di bordo in più: da lontano le giunture non si vedono
     const metri=k=>k.setTransform(ppm,0,0,-ppm,BORDO-x0*ppm,BORDO+(y0+ly)*ppm);
-    if(!P3){ P3=makePAT(t); P3.gravel=tile(128,6,(x,n)=>{x.fillStyle='#d2bd92';x.fillRect(0,0,n,n); speck(x,1400,n,['#c4ae83','#ddc9a1','#bfa77c'],1);},t); P3.out=tile(256,16,(x,n)=>{x.fillStyle='#6f9a4c';x.fillRect(0,0,n,n); speck(x,6000,n,['#678f46','#79a555','#6a9449'],1);},t); }
+    if(!P3){ P3=makePAT(t); P3.gravel=tile(128,6,(x,n)=>{x.fillStyle=AMB().ghiaia3[0];x.fillRect(0,0,n,n); speck(x,1400,n,AMB().ghiaia3.slice(1),1);},t); P3.out=tile(256,16,(x,n)=>{x.fillStyle=AMB().fuori3[0];x.fillRect(0,0,n,n); speck(x,6000,n,AMB().fuori3.slice(1),1);},t); }
     metri(t); t.fillStyle=P3.out; t.fillRect(x0-2,y0-2,lx+4,ly+4); drawTrack(t,P3,metri,false,[x0+lx/2,y0+ly/2,Math.max(lx,ly)/2+40]);
     const tex=new T.CanvasTexture(c); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy()); tex.onUpdate=()=>{ c.width=c.height=1; tex.onUpdate=null; };   // copiata nella scheda video: la tela non serve più
     const pos=new Float32Array(n*m*3), nor=new Float32Array(n*m*3), uv=new Float32Array(n*m*2), ix=new Uint32Array((n-1)*(m-1)*6); let q=0;
@@ -90,7 +90,7 @@ function montaScena(R){
   const C=new T.PerspectiveCamera(32,1,1,4000);
   /* LUCI, in unità fisiche: una superficie opaca sparge la luce in tutte le direzioni e verso l'occhio ne torna 1/π.
      Per avere luminosità 0,75 serve quindi intensità 0,75·π. Intensità e tinte le mette luceUI3D() dai cursori */
-  const cielo=new T.HemisphereLight(0xffffff,LC(0x6b7a45),1); S.add(cielo);          // cielo e riflesso dell'erba
+  const cielo=new T.HemisphereLight(0xffffff,LC(AMB().riflesso),1); S.add(cielo);          // cielo e riflesso dell'erba
   const sun=new T.DirectionalLight(0xffffff,1); sun.castShadow=true; sun.shadow.mapSize.set(stato.ombre,stato.ombre);
   S.add(sun); S.add(sun.target);
 
@@ -101,8 +101,8 @@ function montaScena(R){
   if(PISTA.ppm){ [ground,minH]=terrenoAPiastrelle(S,R,bw,bh); } else {
   const tc=document.createElement('canvas'); tc.width=TS; tc.height=TS;
   const t2=tc.getContext('2d'), P3=makePAT(t2);
-  P3.gravel=tile(128,6,(x,n)=>{x.fillStyle='#d2bd92';x.fillRect(0,0,n,n); speck(x,1400,n,['#c4ae83','#ddc9a1','#bfa77c'],1);},t2);
-  P3.out=tile(256,16,(x,n)=>{x.fillStyle='#6f9a4c';x.fillRect(0,0,n,n); speck(x,6000,n,['#678f46','#79a555','#6a9449'],1);},t2);
+  P3.gravel=tile(128,6,(x,n)=>{x.fillStyle=AMB().ghiaia3[0];x.fillRect(0,0,n,n); speck(x,1400,n,AMB().ghiaia3.slice(1),1);},t2);
+  P3.out=tile(256,16,(x,n)=>{x.fillStyle=AMB().fuori3[0];x.fillRect(0,0,n,n); speck(x,6000,n,AMB().fuori3.slice(1),1);},t2);
   t2.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX); t2.fillStyle=P3.out; t2.fillRect(minX,minY,bw,bh);
   drawTrack(t2,P3,c=>c.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX),false);
   const tex=new T.CanvasTexture(tc); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
@@ -159,12 +159,14 @@ function montaScena(R){
     if(!ok) continue; const s=1.0+r2()*1.1, c=r2(), q=8, dx=x-CL[q][0], dy=y-CL[q][1], lungo=dx*TAN[q][0]+dy*TAN[q][1], lato=Math.abs(dy*TAN[q][0]-dx*TAN[q][1])-HALF-KERBW-GRASSW;
     /* niente alberi dentro la tribuna (accanto al traguardo), con la chioma nel vuoto oltre il bordo, o uno dentro l'altro */
     if(Math.abs(lungo)<17&&lato>0&&lato<19||Math.min(x-minX,maxX-x,y-minY,maxY-y)<2.3*s||trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<1.5*(t[2]+s))) continue;
+    if(FONDI.some(f=>f.asse&&f.asse.some(p=>Math.hypot(p[0]-x,p[1]-y)<p[2]/2+2.3*s))||CASE.some(p=>Math.hypot(p[0]-x,p[1]-y)<p[3]/2+2.6*s)) continue;      // niente alberi nel fiume o dentro le case
     trees.push([x,y,s,c]);
   }
-  const bosco=piantaBosco(trees), q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
+  const bosco=piantaBosco(trees,PISTA.ambiente), q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
 
   // ---- tutto l'arredo della pista sta in un gruppo, così sul piazzale si nasconde con un interruttore
   const decor=new T.Group(); decor.add(ty,bosco); S.add(decor);
+  if(CASE.length){ const giro=new T.Euler(), borgo=aZone(casa(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),CASE,([x,y,g,w,d,h,t],m,c)=>{ m.compose(pv.set(x,HmR(x,y),-y),q.setFromEuler(giro.set(0,g,0)),sv.set(w,h,d)); c.setRGB(.88+.16*t,.86+.12*((t*7)%1),.80+.16*((t*13)%1)); }); decor.add(borgo); }      // sempre a zone, anche nel plastico: sono poche
   /* ombre di contatto: un disco sfumato per oggetto, steso sul terreno (inclinato come lui). Tutti insieme sono un solo ordine di disegno per tipo */
   const mc=document.createElement('canvas'); mc.width=mc.height=64; { const x=mc.getContext('2d'), rg=x.createRadialGradient(32,32,3,32,32,32); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(0.5,'rgba(0,0,0,.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.fillRect(0,0,64,64); }
   const contatti=[], piano=new T.PlaneGeometry(1,1); piano.rotateX(-Math.PI/2);

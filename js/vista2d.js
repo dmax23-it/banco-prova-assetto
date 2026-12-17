@@ -1,6 +1,6 @@
 import { stato, G3, $, ganci } from './stato.js';
 import { P, g, CAR, URTI, livello, D2R } from './parametri.js';
-import { PISTA, inTerra, pathTerra, QUOTA, INCL, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, CORDOLI, pathGravel } from './pista.js';
+import { PISTA, inTerra, pathTerra, QUOTA, INCL, HALF, KERBW, GRASSW, CL, N, TAN, CURV, RL, minX, minY, maxX, maxY, pathAll, pathKerb, CORDOLI, pathGravel, FONDI, CASE, CANALA, ACQUA } from './pista.js';
 import { JMP, HmR, HbR, Hm, crepaS } from './terreno.js';
 import { lap, SECT } from './cronometro.js';
 import { car, tel, skids, EV, angoloRuota, TUA, conAuto } from './fisica.js';
@@ -73,20 +73,28 @@ export function tile(px,meters,paint,dst=ctx){
   const p=dst.createPattern(c,'repeat'); const s=meters/px; p.setTransform(new DOMMatrix([s,0,0,s,0,0])); return p;
 }
 export const speck=(x,n,px,cols,sz)=>{for(let i=0;i<n;i++){x.fillStyle=cols[i%cols.length]; x.fillRect(Math.random()*px|0,Math.random()*px|0,sz,sz);}};
-export function makePAT(d){ return {
+/* COLORI DELL'AMBIENTE (PISTA.ambiente). Il primo è il fondo, gli altri i granelli. erba ha due fondi: le strisce del taglio. Le voci col 3 sono della vista 3D, più chiare perché lì ci sono le ombre vere */
+const AMBIENTI={
+  '':{erba:['#3d7b38','#478540'],erbaG:['#36712f','#4f8c47','#3a7634'],ghiaia:['#cbb58a','#b59f74','#dcc79c','#a8916a','#e6d6b2'],fuori:['#1f2a22','#243026','#1a241c','#2a352b'],fuori3:['#6f9a4c','#678f46','#79a555','#6a9449'],ghiaia3:['#d2bd92','#c4ae83','#ddc9a1','#bfa77c'],riflesso:0x6b7a45,scarpa:'#9b8552'},
+  neve:{erba:['#bccbd6','#c5d3dc'],erbaG:['#b0c1ce','#cfdae2','#b8c8d3'],ghiaia:['#eef3f6','#dfe8ee','#f8fbfc','#d4e0e8','#ffffff'],fuori:['#8fa1ad','#97a9b5','#8698a4','#a0b1bc'],fuori3:['#b4c5d1','#a9bbc8','#c1cfd9','#adbfcc'],ghiaia3:['#dde6ec','#cfdae2','#e8eef2','#c5d2dc'],riflesso:0xa9b8c4,scarpa:'#8e969c'},
+  deserto:{erba:['#b98752','#c18f59'],erbaG:['#ad7b48','#cb9a64','#b5834e'],ghiaia:['#e3c48c','#d4b47b','#eed29e','#caa96f','#f3dcae'],fuori:['#6b4a30','#735135','#63442b','#7b583a'],fuori3:['#d19b61','#c68f56','#dba86f','#cb955b'],ghiaia3:['#ecd19c','#dfc28b','#f4dcac','#d6b87f'],riflesso:0x9a6f45,scarpa:'#a0623a'},
+  dune:{erba:['#5f8046','#69894d'],erbaG:['#56763f','#7b9455','#8d9a5f'],ghiaia:['#dccb9c','#cdbb8a','#e9dab0','#c2ae7c','#f0e4c0'],fuori:['#3a3c2b','#424431','#333526','#4a4a36'],fuori3:['#a9ad74','#9ca36a','#c4bb86','#8f9b60'],ghiaia3:['#e6d7a9','#d9c896','#efe2ba','#cfbd8a'],riflesso:0x8c8a5c,scarpa:'#b3a06c'},
+  autunno:{erba:['#6b7a35','#75843d'],erbaG:['#5f6d2d','#8a8a40','#9a7434'],ghiaia:['#b79f78','#a38b64','#c9b28b','#95805b','#d3bf9a'],fuori:['#2c2a1c','#343020','#262417','#3d3624'],fuori3:['#8f8a45','#857f3d','#a1893f','#97703a'],ghiaia3:['#c2a981','#b39a72','#d0b992','#a98f69'],riflesso:0x7d6f3c,scarpa:'#86693f'} };
+export const AMB=()=>AMBIENTI[PISTA.ambiente||''];
+export function makePAT(d){ const A=AMB(); return {
   asph: tile(64,6,(x,n)=>{x.fillStyle='#46484d';x.fillRect(0,0,n,n); speck(x,900,n,['#3d3f44','#505258','#4a4c51','#414348'],1);
 },d),
-  grass: tile(256,16,(x,n)=>{x.fillStyle='#3d7b38';x.fillRect(0,0,n,n/2); x.fillStyle='#478540';x.fillRect(0,n/2,n,n/2); speck(x,9000,n,['#36712f','#4f8c47','#3a7634'],1);},d),
-  gravel: tile(64,4,(x,n)=>{x.fillStyle='#cbb58a';x.fillRect(0,0,n,n); speck(x,1100,n,['#b59f74','#dcc79c','#a8916a','#e6d6b2'],2);},d),
+  grass: tile(256,16,(x,n)=>{x.fillStyle=A.erba[0];x.fillRect(0,0,n,n/2); x.fillStyle=A.erba[1];x.fillRect(0,n/2,n,n/2); speck(x,9000,n,A.erbaG,1);},d),
+  gravel: tile(64,4,(x,n)=>{x.fillStyle=A.ghiaia[0];x.fillRect(0,0,n,n); speck(x,1100,n,A.ghiaia.slice(1),2);},d),
   terra: tile(256,12,(x,n)=>{x.fillStyle='#a2673c';x.fillRect(0,0,n,n); speck(x,5000,n,['#93592f','#b0744a','#9a6036','#8a5430'],2);},d),
-  out: tile(128,10,(x,n)=>{x.fillStyle='#1f2a22';x.fillRect(0,0,n,n); speck(x,2400,n,['#243026','#1a241c','#2a352b'],2);},d),
+  out: tile(128,10,(x,n)=>{x.fillStyle=A.fuori[0];x.fillRect(0,0,n,n); speck(x,2400,n,A.fuori.slice(1),2);},d),
 }; }
-const PAT=makePAT(ctx);
+let PAT=makePAT(ctx), patDi=PISTA.ambiente;
 
 /* Cartelli di frenata: 100, 50 e 25 m prima di ogni curva stretta, sul lato esterno */
 export const BOARDS=[];
 export function nuovaPista2D(){                               // quando si cambia pista: cartelli nuovi, ombreggiatura da rifare
-  BOARDS.length=0; SHADE=null;
+  BOARDS.length=0; SHADE=null; if(patDi!==PISTA.ambiente){ patDi=PISTA.ambiente; PAT=makePAT(ctx); }
   const hot=CURV.map(k=>Math.abs(k)>1/(5*HALF));
   for(let e=0;e<N;e++){
     if(!hot[e]||hot[(e-1+N)%N]) continue;                    // inizio di una curva
@@ -157,11 +165,12 @@ const vicino=(p,z)=>Math.abs(p[0]-z[0])<=z[2]&&Math.abs(p[1]-z[1])<=z[2];
 function scarpate(c,zona){ const FR=HALF+KERBW+GRASSW, largo=i=>Math.min(10,Math.max(0,(Math.abs(INCL[i%N])-0.06)*45));
   for(let i=0;i<N;i+=3){ if(!vicino(CL[i],zona)) continue; const e=Math.min(N,i+3), w0=largo(i), w1=largo(e); if(w0+w1<=0) continue;
     const q=(s,l)=>[CL[s%N][0]-TAN[s%N][1]*l,CL[s%N][1]+TAN[s%N][0]*l], f=Math.min(1,w0/8);
-    for(const l of [1,-1]){ c.fillStyle='#9b8552'; c.beginPath(); c.moveTo(...q(i,l*FR)); c.lineTo(...q(e,l*FR)); c.lineTo(...q(e,l*(FR+1+w1))); c.lineTo(...q(i,l*(FR+1+w0))); c.fill();
+    for(const l of [1,-1]){ c.fillStyle=AMB().scarpa; c.beginPath(); c.moveTo(...q(i,l*FR)); c.lineTo(...q(e,l*FR)); c.lineTo(...q(e,l*(FR+1+w1))); c.lineTo(...q(i,l*(FR+1+w0))); c.fill();
       c.fillStyle=`rgba(70,54,34,${(0.45*f).toFixed(3)})`; striscia(c,i,i+0.5,l*(FR+1),l*(FR+1+w0)); } }
 }
 /* cordoli delle piste a tratti: blocchi da 2 m disegnati uno per uno. Il tratteggio di una linea larga 30 m in curva si spezza */
-function cordoli(c,zona){ for(let i=0;i<N;i+=2){ if(!CORDOLI[i]||!vicino(CL[i],zona)) continue; c.fillStyle=i%4?'#f2efe8':'#d8322b'; for(const l of [1,-1]) fascia(c,i,Math.min(N,i+2),l*(HALF-0.4),l*(HALF+KERBW)); } }
+/* niente cordoli accanto alla terra battuta: stessa regola di pathKerb in pista.js, se no si vedono dove per la fisica c'è erba */
+function cordoli(c,zona){ for(let i=0;i<N;i+=2){ if(!CORDOLI[i]||inTerra(i-3)||inTerra(i+3)||!vicino(CL[i],zona)) continue; c.fillStyle=i%4?'#f2efe8':'#d8322b'; for(const l of [1,-1]) fascia(c,i,Math.min(N,i+2),l*(HALF-0.4),l*(HALF+KERBW)); } }
 function lastre(c,zona){
   const [zx,zy,zr]=zona, B=HALF-0.3, sf=(r,a)=>`rgba(${r},${a.toFixed(3)})`;   // solo i metri inquadrati: su 4 km il resto sarebbe lavoro buttato a ogni fotogramma
   for(let i=0;i<N;i+=3){ const p=CL[i]; if(Math.abs(p[0]-zx)>zr||Math.abs(p[1]-zy)>zr) continue; const e=Math.min(N,i+3), j=Math.min(N-1,i+1);
@@ -178,6 +187,39 @@ function disegnaTerra(c,P){
   /* giunzione con l'asfalto: lingue di terra trascinate fuori dalle ruote, non un taglio netto */
   c.fillStyle=P.terra; const [a,b]=PISTA.terra; for(let k=0;k<24;k++){ const l0=-HALF+k*HALF/12, f=q=>{const v=Math.sin(k*q)*43758.5; return 0.5+3*(v-Math.floor(v));}; striscia(c,a-f(12.9),a+0.5,l0,l0+HALF/12+0.05); striscia(c,b-0.5,b+f(78.2),l0,l0+HALF/12+0.05); }
   c.lineCap='round';
+}
+/* FONDI SPECIALI: la sagoma è la stessa che sente la fisica (pista.js). Le righe hanno posti "a caso" ma sempre uguali */
+/* tetti del borgo, per la vista dall'alto: una falda al sole, una in ombra, il colmo in mezzo */
+function tetti(c,zona){ for(const [x,y,g,w,d,h,t] of CASE){ if(!vicino([x,y],zona)) continue; c.save(); c.translate(x,y); c.fillStyle='rgba(0,0,0,.30)'; c.save(); c.translate(h*.4,-h*.4); c.rotate(g); c.fillRect(-w/2,-d/2,w,d); c.restore(); c.rotate(g);
+    const sole=Math.cos(g)*.7-Math.sin(-g)*.7>0?1:-1, T=[['#a5502f','#7f3a22'],['#b06a42','#874c2e'],['#8d4a38','#6a3427']][Math.floor(t*3)]; c.fillStyle=T[sole>0?0:1]; c.fillRect(-w/2,0,w,d/2); c.fillStyle=T[sole>0?1:0]; c.fillRect(-w/2,-d/2,w,d/2); c.fillStyle='rgba(255,235,210,.35)'; c.fillRect(-w/2,-.12,w,.24); c.restore(); } }
+/* la striscia di gomma sull'asfalto, per le piste col ghiaccio: dall'alto è l'indizio che dice da che parte si gira attorno alla lastra (nel 3D la disegna già suolo.js) */
+function gommata(c){ c.strokeStyle='rgba(10,10,12,.11)'; c.lineCap='round'; for(const w of [3.2,1.9]){ c.lineWidth=w; c.beginPath(); RL.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.stroke(); } }
+const dado=q=>{ const v=Math.sin(q)*43758.5; return v-Math.floor(v); };
+function disegnaFondi(c,zona){
+  for(const f of FONDI){ const m=(f.da+f.a)>>1; if(!(f.asse||CL.slice(f.da,f.a+1)).some(p=>vicino(p,zona))) continue; c.save();
+    if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(232,243,250,.55)'; c.lineWidth=1.1; c.stroke(f.path); c.fillStyle='#a9cfe4'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
+      for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(236,247,252,.34)':'rgba(96,150,182,.22)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi e zone più scure dove è sottile
+      c.strokeStyle='rgba(246,252,255,.85)'; c.lineWidth=0.13; c.lineCap='butt'; for(let k=0;k<(f.a-f.da)/5;k++){ let s=f.da+dado(k*4.7+m)*(f.a-f.da), l=f.l0+dado(k*8.3+m)*(f.l1-f.l0); c.beginPath(); for(let n=0;n<5;n++){ const i=Math.max(0,Math.min(N-1,Math.floor(s))); c.lineTo(CL[i][0]-TAN[i][1]*l,CL[i][1]+TAN[i][0]*l); s+=(dado(k*11+n)-.35)*4; l+=(dado(k*13+n)-.5)*3.4; } c.stroke(); } }      // incrinature
+    if(f.tipo==='acqua'&&f.asse.length){ const vic=f.asse.filter(p=>vicino(p,zona)); c.lineJoin='round'; c.lineCap='round'; c.strokeStyle='rgba(84,62,40,.30)'; c.lineWidth=5; c.stroke(f.path); c.strokeStyle='rgba(84,62,40,.55)'; c.lineWidth=2.2; c.stroke(f.path); c.fillStyle='#4f8ba0'; c.fill(f.path); c.clip(f.path);      // fango sulle rive, poi l'acqua
+      c.fillStyle='rgba(22,62,84,.030)'; for(const u of [.36,.27,.18]) for(const [x,y,w] of vic){ c.beginPath(); c.arc(x,y,w*u,0,7); c.fill(); }      // più scura in mezzo, dove è fonda
+      for(const g of FONDI) if(g.tipo==='acqua'){ c.fillStyle='rgba(52,54,62,.30)'; fascia(c,g.da-4,g.a+4,-HALF,HALF); c.fillStyle='rgba(233,230,223,.34)'; for(const v of [1,-1]) fascia(c,g.da-4,g.a+4,v*HALF,v*(HALF-.4)); }      // la strada si intravede sotto: è un guado, non un fosso
+      f.asse.forEach(([x,y,w,nx,ny],k)=>{ if(!vicino([x,y],zona)) return; for(let q=0;q<3;q++){ const u=k*3.3+q*17.1, l=(dado(u)-.5)*w*.94, d=1+2.6*dado(u+2.9); c.strokeStyle=`rgba(214,238,244,${(.18+.4*dado(u+8.8)).toFixed(2)})`; c.lineWidth=.16; c.beginPath(); c.moveTo(x+nx*l+ny*d,y+ny*l-nx*d); c.lineTo(x+nx*l-ny*d,y+ny*l+nx*d); c.stroke(); } });      // la corrente segue il fiume
+      for(const g of FONDI) if(g.tipo==='acqua') for(const v of [1,-1]) for(let s=g.da-4;s<g.a+4;s+=1.1){ c.fillStyle=Math.round(s/1.1)%2?'#0e0e10':'#d9d6cf'; const l=v*(HALF+KERBW+GRASSW); striscia(c,s,s+1.1,l,l+v*.7); } }      // la barriera ci passa sopra: di là non si va
+    if(f.tipo==='pave'){ c.fillStyle='#5d5852'; c.fill(f.path); c.clip(f.path); const T=['#8b8378','#7c756c','#978e82','#857a6c','#6f6a64'];      // pietre a file sfalsate, con la fuga scura in mezzo
+      for(let s=f.da;s<f.a;s+=0.8){ if(!vicino(CL[Math.floor(s)%N],zona)) continue; const r=Math.round(s/0.8); for(let l=-HALF-(r%2)*0.55;l<HALF;l+=1.1){ c.fillStyle=T[Math.floor(dado(r*3.7+l*9.1)*5)]; striscia(c,s+0.07,s+0.73,l+0.07,l+1.03); } } }
+    c.restore(); }
+}
+/* CANALE: lastre di cemento, con i giunti di traverso e le righe in lungo che mostrano quanto sale il bordo */
+function disegnaCanali(c,zona){
+  for(let i=0;i<N;i+=6){ const f=Math.min(1,CANALA[i]/1.2); if(f<.05||!vicino(CL[i],zona)) continue; const e=Math.min(N,i+6);
+    c.fillStyle=`rgba(206,198,182,${(.40*f).toFixed(3)})`; fascia(c,i,e,-HALF+.4,HALF-.4); for(let k=0;k<5;k++) for(const v of [1,-1]){ const l=HALF*(.5+.1*k); c.fillStyle=v*(TAN[i][0]*.55+TAN[i][1]*.45)>0?`rgba(0,0,0,${(.05*f).toFixed(3)})`:`rgba(255,250,235,${(.06*f).toFixed(3)})`; fascia(c,i,e,v*l,v*(HALF-.4)); }
+    c.fillStyle=`rgba(30,28,26,${(.5*f).toFixed(3)})`; striscia(c,i,i+.2,-HALF+.4,HALF-.4); for(const k of [.35,.62,.85]) for(const v of [1,-1]) fascia(c,i,e,v*k*HALF-.07,v*k*HALF+.07); }
+}
+/* GOBBE: dall'alto un'onda alta 90 cm su 40 m non si vede. Salita in luce, discesa in ombra, e sulla cresta la riga a scacchi gialla e nera dei dossi */
+function disegnaGobbe(c,zona){
+  for(const o of PISTA.gobbe) for(let k=0;k<o.n;k++){ const a=o.da+k*o.passo, L=HALF-.4; if(!vicino(CL[(a+(o.passo>>1))%N],zona)) continue;
+    for(let u=0;u<o.passo;u++){ const p=Math.sin(2*Math.PI*(u+.5)/o.passo); c.fillStyle=p>0?`rgba(255,255,255,${(.24*p).toFixed(3)})`:`rgba(0,0,0,${(-.27*p).toFixed(3)})`; fascia(c,a+u,a+u+1,-L,L); }
+    const m=a+o.passo/2; for(let j=0;j<12;j++){ c.fillStyle=j%2?'#1a1a1a':'#ffd23f'; striscia(c,m-.5,m+.5,-L+j*L/6,-L+(j+1)*L/6); } }
 }
 /* vernice e asfalto rovinato sopra i rilievi: si devono VEDERE da lontano, l'ombra da sola non basta con la luce dall'alto */
 function segnaRilievi(c){
@@ -230,7 +272,12 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null){   // zona
   c.strokeStyle='#e9e6df'; c.lineWidth=2*HALF; c.stroke(pathAll);
   c.strokeStyle=P.asph; c.lineWidth=2*HALF-0.5; c.stroke(pathAll);
   if(INCL) lastre(c,zn);
+  if(CANALA) disegnaCanali(c,zn);
+  if(PISTA.gobbe) disegnaGobbe(c,zn);
   if(PISTA.terra) disegnaTerra(c,P);
+  if(dyn&&FONDI.some(f=>f.tipo==='ghiaccio')) gommata(c);
+  if(FONDI.length) disegnaFondi(c,zn);
+  if(dyn&&CASE.length) tetti(c,zn);
   if(PISTA.rilievi) segnaRilievi(c);
   // labbro del salto: fascia gialla e nera di traverso, come sulle rampe vere (ultimi 2 m prima dello stacco)
   if(JMP){ const L=JMP.L0+JMP.Lr, i0=L-2, i1=L, w=1.5;
@@ -392,6 +439,7 @@ function drawMinimap(){
   const ox=x0+(bw-(maxX-minX)*sc)/2, oy=y0+(bh-(maxY-minY)*sc)/2;
   ctx.setTransform(DPR*sc,0,0,-DPR*sc,DPR*(ox-minX*sc),DPR*(oy+maxY*sc));
   ctx.strokeStyle='#6b6e75'; ctx.lineWidth=2*HALF+2; ctx.lineJoin='round'; ctx.stroke(pathAll); if(PISTA.terra){ ctx.strokeStyle='#b0744a'; ctx.lineCap='butt'; ctx.stroke(pathTerra); }
+  for(const f of FONDI){ ctx.fillStyle=f.tipo==='ghiaccio'?'#a9dcf5':f.tipo==='acqua'?'#3f9fc4':'#a89c8a'; ctx.fill(f.path); }
   ctx.setTransform(DPR,0,0,DPR,0,0);
   const mp=(x,y)=>[ox+(x-minX)*sc, oy+(maxY-y)*sc];
   const [fx,fy]=mp(CL[0][0],CL[0][1]); ctx.fillStyle='#fff'; ctx.fillRect(fx-1,fy-5,2,10);
@@ -470,6 +518,9 @@ function nasceFumo(dt,F){
   /* nasce mezzo metro DIETRO il punto di contatto, rispetto a dove va l'auto: dentro la ruota verrebbe tagliato in due, e davanti al muso sembrerebbe spinto */
   const sp=Math.hypot(car.vx,car.vy), dx=sp>1?car.vx/sp:c, dy=sp>1?car.vy/sp:s;
   t.out.forEach((o,i)=>{
+    /* SCHIZZI: nel guado ogni ruota alza acqua, tanta di più quanto più va forte. Stesse nuvolette del fumo, ma bianche, alte e brevi */
+    if(o.terr===ACQUA&&sp>4&&!car.air){ const n=Math.hypot(ora[i][0]-primaF[i][0],ora[i][1]-primaF[i][1])*2.2*Math.min(1,FUMO.q), r=()=>Math.random()-0.5, k=Math.min(1,sp/25), lato=i%2?-1:1;
+      for(let q=Math.floor(n+Math.random());q>0;q--) PUFF.push([ora[i][0]+r()*.5,ora[i][1]+r()*.5,Hm(ora[i][0],ora[i][1])+.2, car.vx*.35-lato*s*3*k+r()*3,car.vy*.35+lato*c*3*k+r()*3,1.5+3*k*Math.random(), 0,.35+.35*Math.random(),.5+.5*k,.8+1.1*k,.97]); }
     /* la gomma si scalda in un decimo di secondo e fuma ancora per quasi mezzo: sui dossi, dove il carico va e viene, la scia resta continua */
     const vero=Math.max(0,Math.min(1,(o.kW-FUMO.soglia)/45)); calda[i]+=(vero-calda[i])*(1-Math.exp(-dt/(vero>calda[i]?0.10:0.45)));
     const f=o.terr<=1&&!car.air&&calda[i]>0.04?calda[i]:0; if(!f||!FUMO.q){ daFare[i]=0; return; }   // solo su asfalto e cordoli: la gomma non brucia sull'erba

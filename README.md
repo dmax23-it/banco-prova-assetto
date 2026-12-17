@@ -48,7 +48,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 |---|---|
 | `stato.js` | **`stato`**: tutto ciò che cambia ed è condiviso tra moduli (modalità, tempo, passo e carreggiata, vista, giro migliore…). **`ganci`**: i campanelli con cui un modulo di base avvisa chi sta sopra. `G3` (scena 3D), `$` |
 | `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `tyre()` (curva della gomma), `DT`, `URTI` (soglie in m/s dei livelli di fondocorsa e sottoscocca) |
-| `piste.js` | **`PISTE`**: i dati di ogni pista (punti, colline, rilievi, tratto in terra, cartelli). Per aggiungerne una basta un altro blocco. La terza, «Parabolica», è **a tratti**: vedi sotto |
+| `piste.js` | **`PISTE`**: i dati di ogni pista (punti, colline, rilievi, tratto in terra, cartelli). Per aggiungerne una basta un altro blocco. La terza, «Parabolica», «Bacino Arido», «Onda Costruita», «Il Muggito», «Tre Alzate», «Sala Torture», «Scala di Pietra», «Vetro Nero», «I Tre Guadi», «Serpente a Sonagli», «Le Dune» e «Acqua Rossa» sono **a tratti**: vedi sotto |
 | `pista.js` | `caricaPista(id)` ricalcola tutto da `PISTE`: superfici rasterizzate in `TMAP`, linea centrale `CL`/`TAN`/`CURV`/`N`, **traiettoria ideale** K1999 (`RL`, `RL_DS`, `RCURV`, `RL_W`), `terrainAt`, `nearestIdx` |
 | `terreno.js` | altezze: colline, salto e dossi (`HmR`, `JMP`), tratto ondulato, cunette, buche e avvallamenti (`HbR`, `rilievo`), `Hm`/`Hb`/`Hall` |
 | `cronometro.js` | giri, settori, fantasma |
@@ -195,6 +195,24 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `pista_dossi_e_terra.py` | dosso, conche, buche, terra battuta e giri sulla seconda pista | 80 km/h: volo 0,61 s a 24 cm; giri 42,8–44,3 s validi; terra 0,79 g contro 1,08 |
 | `pista_parabolica.py` | forma della terza pista, scollino, parabolica a velocità costante, crepe e giri con tre potenze | `A POSTO`; giri 94,5 / 86,6 / 75,9 s con 120 / 260 / 800 cv circa |
 | `screenshot_parabolica.py` | foto della terza pista in 3D, 2D e plastico | da guardare |
+| `pista_bacino.py [--guida]` | forma della quarta pista: lunghezza, larghezza, dislivello, discesa dell'Apribottiglie, pezzi vicini, scalini dove un'auto può arrivare. Con `--guida` anche colle, Apribottiglie e giri con tre potenze | `A POSTO` sulla forma: 3.585 m, 55,0 m di dislivello, discesa massima 17,8%. Guida: giri 110,4 / 101,1 / 92,4 s con circa 150 / 260 / 800 cv, nessun decollo. `gara_simulata.py 3 bacino 3 avversari=7`: finiscono tutti e 8 |
+| `screenshot_bacino.py` | foto della quarta pista in 3D, 2D e plastico | da guardare |
+| `pista_onda.py [--guida]` | forma della quinta pista e barriera sempre presente tra i pezzi vicini. Con `--guida` curvone finale e giri con tre potenze | `A POSTO`: 2.099 m; giri 71,2 / 66,0 / 63,1 s con circa 150 / 260 / 800 cv. `gara_simulata.py 3 onda 5 avversari=7`: finiscono tutti e 8 |
+| `screenshot_onda.py` | foto della quinta pista in 3D, 2D e plastico | da guardare |
+| `pista_toscana.py [--guida]` | forma della sesta pista («Il Muggito»). Con `--guida` scollinamento, le due curve cieche in salita e giri con tre potenze | `A POSTO`: 5.241 m, 42,6 m di dislivello; giri 158,6 / 144,9 / 135,4 s con circa 150 / 260 / 800 cv; allo scollino a 250 km/h resta il 45% del peso |
+| `screenshot_toscana.py` | foto della sesta pista in 3D, 2D e plastico | da guardare |
+| `pista_alzate.py [--guida]` | forma della settima pista («Tre Alzate») e frenate. Con `--guida` buca, scollino e giri lanciati con tre potenze, ognuna in un browser pulito | `A POSTO`: 2.932 m, 32,9 m di dislivello; giri lanciati 85,8 / 79,4 / 76,0 s con circa 150 / 260 / 800 cv. `gara_simulata.py 3 alzate 3 avversari=7`: finiscono tutti e 8 |
+| `screenshot_alzate.py` | foto della settima pista in 3D, 2D e plastico | da guardare |
+| `pista_torture.py [--guida]` | forma dell'ottava pista («Sala Torture», collaudo). Con `--guida` ogni ostacolo a velocità costante e i giri lanciati | `A POSTO`: 3.254 m; salto: a 120 km/h resta a terra, a 160 vola 2,1 s a 2,1 m; giri lanciati 93,4 / 87,0 / 82,4 s con circa 150 / 260 / 800 cv. `gara_simulata.py 3 torture 3 avversari=7`: finiscono tutti e 8 |
+| `screenshot_torture.py` | foto dell'ottava pista in 3D, 2D e plastico | da guardare |
+| `pista_scala.py [--guida]` | forma della nona pista («Scala di Pietra»). Con `--guida` vetta, discesa e giri lanciati | `A POSTO`: 2.014 m, 65 m di dislivello; giri lanciati 61,6 / 57,5 / 54,7 s con circa 150 / 260 / 800 cv. `gara_simulata.py 3 scala 5 avversari=7`: finiscono tutti e 8 |
+| `screenshot_scala.py` | foto della nona pista in 3D, 2D e plastico | da guardare |
+| `pista_vetro.py [--guida]` | «Vetro Nero»: forma, velocità sul ghiaccio, giri lanciati | `A POSTO`: 2.286 m; 66,8 / 63,9 / 61,9 s con circa 150 / 260 / 800 cv |
+| `pista_guadi.py [--guida]` | «I Tre Guadi»: forma, guadi, pavé, giri lanciati | `A POSTO`: 2.522 m; 80,0 / 76,4 / 73,7 s |
+| `pista_serpente.py [--guida]` | «Serpente a Sonagli»: forma, gobbe, gola, giri lanciati | `A POSTO`: 1.877 m; 57,0 / 54,8 / 53,7 s |
+| `pista_dune.py [--guida]` | «Le Dune» (Zandvoort): forma, curve inclinate, giri lanciati | `A POSTO`: 4.254 m; 129,3 / 119,5 / 111,0 s |
+| `pista_acquarossa.py [--guida]` | «Acqua Rossa» (Spa): forma, rampa, curve veloci, giri lanciati | `A POSTO`: 6.998 m; 190,1 / 173,1 / 158,7 s |
+| `screenshot_{vetro,guadi,serpente,dune,acquarossa}.py` | foto delle cinque piste in 3D, 2D e plastico | da guardare |
 | `cambio_pista.py` | tempi separati, scelta ricordata, memoria video stabile, fluidità | `A POSTO`, 60 fps |
 | `screenshot_piste.py` | foto della seconda pista nei punti che contano | da guardare |
 | `pausa_e_riquadri.py` | col mouse e coi tasti: in pausa è tutto fermo e muto, ogni riquadro si chiude, si riapre e resta come l'hai lasciato; nessuna sovrapposizione da 375 a 1440 px | `A POSTO` |
@@ -244,6 +262,62 @@ La pista «Parabolica» non è disegnata a punti ma a pezzi, come si racconta a 
 (`QUOTA`) e inclinazione (`INCL`). Per cambiarla si modifica l'elenco in `strumenti/disegna_pista.py`, che trova da solo le misure mancanti
 per richiudere il giro, stampa i nuovi `tratti` e ne fa il disegno. Campi in più: `larga` (metri), `pesoMax` (quanto può pesare al massimo
 l'auto in compressione), `frenate` (cartelli), `ppm` e `maglia` (dettaglio del terreno 3D). Rilievi nuovi: `crepa` (scalino secco) e `conche`.
+
+«Bacino Arido» usa lo stesso formato ma ricalca un circuito vero, Laguna Seca: percorso da OpenStreetMap, quote e inclinazioni dal rilievo
+del terreno USGS, lunghezze e raggi cercati con i minimi quadrati (scarto dalla mezzeria vera 0,7 m in media, 4,8 m al massimo nella curva 11).
+Per questo non si tocca con `strumenti/disegna_pista.py`. La strada vera è larga da 9 a 15 m ([tavola tecnica, pagina 4](https://speedsecrets.com/wp-content/uploads/2024/04/Laguna-Seca-Track-Notes-4-2-24.pdf)):
+18 m e la posizione del traguardo sono scelte nostre.
+**Trappola:** il corridoio di una strada arriva a 32,6 m dal centro (pista da 18 m). Tra le curve 1 e 3 due pezzi sono a 59 m, con 8 m di dislivello: i corridoi
+si sovrapponevano e il prato faceva uno spigolo. Il campo `prato` (metri dal centro) fa finire prima la fascia che segue la strada; va tenuto sotto metà della
+distanza tra i due pezzi. Le piste che non ce l'hanno non cambiano.
+
+«Onda Costruita» ricalca Tsukuba allo stesso modo. Quote dal rilievo GSI giapponese, centro strada dalla foto aerea GSI; traguardo, raggi e inclinazioni dalla
+[planimetria ufficiale](http://web.archive.org/web/20260722072539/https://www.tsukuba-circuit.jp/guide/course-spec.html), che ha 29 sezioni misurate. Larga 12 m, la media di quella vera.
+Due tratti sono spostati verso l'esterno, di 20 e 7 m al massimo:
+nella realtà corrono a 23 e 38 m da un altro pezzo di pista. **Regola per le prossime:** tra due pezzi, da centro a centro, servono almeno larghezza + 29 m
+(cordoli, erba e barriere, più 6 m per raccordare il prato con `prato`). Sotto, i prati si toccano e si può tagliare.
+
+«Il Muggito» (nei dati `toscana`) ricalca il Mugello. Centro strada, larghezza e traguardo dall'ortofoto della Regione Toscana, quote e inclinazioni dal suo modello
+delle superfici a 1 m (2021). Larga 12 m: quella vera è circa 10 nelle curve e 13-14 sul rettilineo. Nessun tratto è spostato.
+
+«Tre Alzate» (nei dati `alzate`) è inventata, non ricalca nessun circuito. Tre settori con tre caratteri: squat (buca e risalita), panca (650 m piani e tornante), stacco (dal punto più basso al traguardo).
+
+«Sala Torture» (nei dati `torture`) è la pista di collaudo: mega salto, conche, terra con cunette, strada rotta, curva che pende fuori, compressione, slalom, curva cieca, curva che stringe, crepe, parabolica a 30°.
+Sulle piste a tratti il campo `rampa` non vale e un `dosso` muove solo le ruote: per far volare l'auto si usa un cambio di pendenza nei tratti (qui da +17% a −25%).
+Accanto alla terra battuta non ci sono cordoli, né disegnati (`cordoli()` in `js/vista2d.js`) né per la fisica (`pathKerb` in `js/pista.js`): le due regole devono restare uguali.
+
+«Scala di Pietra» (nei dati `scala`): tre tornanti in salita, ognuno più stretto del precedente, vetta cieca, discesa al 10,7%. Usa `prato` perché le rampe corrono vicine a quote diverse.
+
+«Le Dune» (nei dati `dune`) ricalca Zandvoort dopo i lavori del 2020. Percorso da [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), centro strada dall'ortofoto olandese
+(Beeldmateriaal.nl/PDOK, CC BY 4.0), quote e inclinazioni dal rilievo laser [AHN4](https://service.pdok.nl/rws/ahn/wcs/v1_0) (CC0). Scarto dalla strada vera 0,17 m in media, 0,92 al massimo.
+Due pezzi passano a 37 m: il campo `erba` (metri di prato per lato, di serie 10) qui vale 8.
+
+«Acqua Rossa» (nei dati `acquarossa`) ricalca Spa-Francorchamps. Percorso da OpenStreetMap, centro strada dall'ortofoto della Vallonia (SPW, licenza del 2026 non trovata: usata solo per misurare), quote dal
+[rilievo laser 2021-22 a 0,5 m](https://metawal.wallonie.be/geonetwork/srv/api/records/a004e570-99d6-4fe5-b83d-49b774409278) (SPW, CC BY 4.0). Scarto 0,14 m in media, 1,22 al massimo nella chicane.
+Il primo tornante è scritto con raggio 7 perché l'ammorbidimento lo porta a 12: non correggerlo. Il campo `raccordo` restringe il prato dentro i tornanti stretti, dove i due bracci si accavallano.
+La licenza dei dati di queste due piste chiede di citare la fonte: sta nella `nota`, che il giocatore vede. Non toglierla.
+
+#### Fondi, forme e ambienti
+
+Campi facoltativi: una pista che non li ha resta identica al bit.
+
+| Campo | Cosa fa |
+|---|---|
+| `fondi:[{tipo, da, a, l0, l1}]` | `ghiaccio` (aderenza 35%), `acqua` (70%, e frena), `pave` (90%, con asperità vere di 1,5 cm). `da`/`a` metri di pista, `l0`/`l1` metri di lato (+ = sinistra); senza, tutta la strada. I valori stanno in `TERR` (`js/pista.js`), fissi come quelli di erba e ghiaia |
+| `fiumi:[[[x,y,largo],…],…]` | dà ai guadi un fiume vero, in metri sulla mappa. Dentro le barriere è acqua anche per la fisica; deve toccare la strada solo dove c'è un fondo `acqua` |
+| `borgo:[da,a]` | case ai lati, di là dalla barriera. Solo disegno |
+| `gobbe:[{da,n,passo,h}]` | onde regolari nella quota. Si decolla quando velocità = passo / π · √(g / 2h) |
+| `canali:[{da,a,h}]` | strada a U, bordi alti `h` metri più del centro. La traiettoria ideale resta sulla parete esterna |
+| `ambiente` | `neve`, `deserto`, `autunno`, `dune`: colori, alberi e nome di erba e ghiaia. Il grip non cambia |
+
+**Trappola del ghiaccio:** con due ruote sul ghiaccio e due sull'asfalto, frenare a fondo fa girare l'auto anche con l'ABS (collaudo del 17 dicembre 2026). Una lastra su mezza strada deve finire prima della staccata.
+Per sentire l'audio dei fondi: `BANCO_PISTA=guadi BANCO_SECONDI=80 tests/audio_clic.py`.
+
+Piloti e linea della velocità conoscono i fondi (`gripFondo`, `scivola` in `js/pista.js`): girano attorno a una lastra e rallentano prima di un guado.
+
+**Tempi sul giro:** quelli dei test di Bacino, Onda e Muggito sono al 90% del ritmo. Per confrontarli con tempi veri serve il giro lanciato a ritmo pieno. Miglior giro valido con circa 150 / 260 / 800 cv: Bacino 105,1 / 96,9 / 90,7 s;
+Onda 69,0 / 64,2 / 61,1; Muggito 145,7 / 136,8 / 127,5; Alzate 85,8 / 79,4 / 76,0. Attenzione: la pagina ricorda i cursori tra una prova e l'altra, quindi ogni potenza va misurata in un browser pulito.
+
 La strada inclinata è dipinta con ombre, lastre e scarpate perché dall'alto i gradi non si vedono: è solo disegno, il grip è quello dell'asfalto.
 
 ### Slittamento: un numero solo per suono e segni a terra
@@ -296,6 +370,7 @@ di sicurezza.
 - Serie di campioni `snd/serie_*.wav`: create da noi con l'officina del suono.
 - Suoni motore registrati `snd/engine_0…5.wav`: loop di domasx2 su OpenGameArt, licenza **CC0**.
 - Traiettoria ideale: algoritmo **K1999** di Rémi Coulom.
+- Tracciati di «Bacino Arido», «Onda Costruita» e «Il Muggito»: © **OpenStreetMap contributors**, licenza ODbL. Quote: USGS 3DEP (pubblico dominio) e GSI, ente cartografico giapponese (va citato); Regione Toscana, Geoscopio (va citata: controllare la licenza esatta prima di pubblicare).
 - Three.js r187: licenza MIT (`vendor/three.LICENSE.txt`).
 
 ## Gara: come funziona
