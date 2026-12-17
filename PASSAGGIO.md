@@ -112,7 +112,7 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Drift:** con un modello a parte o dentro quello di serie?
 - **Bagnato senza aiuti:** deve perdonare o va bene che sia per esperti?
 - **Assetto pronto «Asperità»:** ammortizzatori più frenati e molle più morbide aiutano sulle buche. Idea, da misurare.
-- **Lista online** (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9): è indietro rispetto a `TODO.md`, che fa fede. Aggiornarla solo col suo sì.
+- **Lista online** (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9): allineata a `TODO.md` il 18 dicembre 2026, voci 0-44, col suo sì. `TODO.md` resta quella che fa fede; la lista online si aggiorna solo col suo sì.
 
 **Limiti noti:** frenare a cavallo del ghiaccio gira l'auto; Catorcham 0-100 in 2,9 s (la vera 4,5); manca il ritardo del turbo; col «Retro progressivo» sopra i 120 km/h il muso è un po' più lento, contro-colpo di sterzo e freno a mano rendono meno.
 
