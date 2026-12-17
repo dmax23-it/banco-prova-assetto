@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Abbozzi menu auto</title>
+<style>
+:root{--fondo:#121316;--pannello:#1c1e23;--riga:#2c2f36;--testo:#ecebe6;--smorto:#8c8f97;--giallo:#ffd23f;--blu:#5aa9ff;--rosa:#ff6fa6;--verde:#4fd18b}
+*{box-sizing:border-box}body{margin:0;background:#08090a;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:var(--testo)}
+.tavola{width:1440px;height:900px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,#2a2d33 0,#15161a 55%,#0d0e10 100%);margin:0 0 40px}
+.etichetta{position:absolute;right:24px;text-align:left;left:24px;bottom:18px;font-size:13px;color:var(--smorto);letter-spacing:.04em}
+h1{font-family:Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.02em;margin:0;color:var(--giallo)}
+.barra{position:absolute;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#0c0d0f;border-bottom:1px solid var(--riga)}
+.barra h1{font-size:30px}.barra .tag{background:var(--giallo);color:#111;font-weight:700;font-size:13px;padding:3px 8px;border-radius:5px}
+.barra .dx{margin-left:auto;display:flex;gap:10px}
+.btn{border:1px solid var(--riga);background:var(--pannello);color:var(--testo);border-radius:8px;padding:10px 16px;font-size:15px;font-weight:600}
+.btn.gi{background:var(--giallo);color:#111;border-color:var(--giallo)}
+.pan{position:absolute;background:rgba(28,30,35,.92);border:1px solid var(--riga);border-radius:12px;padding:16px}
+.pan h2{margin:0 0 10px;font-size:13px;color:var(--smorto);text-transform:uppercase;letter-spacing:.08em}
+.riga{display:flex;justify-content:space-between;font-size:15px;padding:5px 0;border-bottom:1px solid #26282e}.riga b{font-weight:600}
+.nota{position:absolute;font-size:13px;color:#111;background:#fff6c9;border-radius:6px;padding:6px 9px;max-width:240px;line-height:1.35;box-shadow:0 2px 8px #0008}
+.nota:before{content:"✎ ";font-weight:700}
+.sacco{width:58px;height:62px;border-radius:14px 14px 18px 18px;background:#b08a57;border:2px solid #6e5232;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#2b1f10;position:relative}
+.sacco:after{content:"";position:absolute;top:-7px;left:20px;width:16px;height:10px;border-radius:4px;background:#8a6a40}
+.mini{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--smorto)}
+.mini.att{color:var(--testo)}
+.mini .riq{width:128px;height:72px;border:1px solid var(--riga);border-radius:8px;background:#1a1c20;display:flex;align-items:center;justify-content:center}
+.mini.att .riq{border:2px solid var(--giallo)}
+.ruotakg{position:absolute;font-size:14px;font-weight:700;background:#0c0d0fdd;border:1px solid var(--riga);border-radius:6px;padding:3px 7px}
+.freccia{position:absolute;top:50%;width:56px;height:56px;margin-top:-28px;border-radius:50%;background:#0c0d0fcc;border:1px solid var(--riga);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--giallo)}
+</style></head><body>
+
+<!-- un'auto vista di tre quarti, abbozzata: scocca, abitacolo, ruote. Riusata in tutte le tavole -->
+<svg width="0" height="0" style="position:absolute"><defs>
+ <g id="auto">
+  <ellipse cx="0" cy="58" rx="250" ry="34" fill="#000" opacity=".45"/>
+  <path d="M-235 20 L-225 -18 Q-200 -40 -120 -44 L-70 -92 Q-40 -108 40 -106 L110 -92 L160 -50 Q225 -42 240 -20 L246 20 Q246 34 228 36 L-220 36 Q-238 34 -235 20Z" fill="var(--c,#ffd23f)" stroke="#000" stroke-width="3"/>
+  <path d="M-55 -86 Q-35 -100 35 -98 L95 -88 L130 -52 L-90 -50Z" fill="#20242b" stroke="#000" stroke-width="2"/>
+  <line x1="25" y1="-98" x2="22" y2="-51" stroke="var(--c,#ffd23f)" stroke-width="7"/>
+  <rect x="-232" y="-6" width="478" height="10" fill="#000" opacity=".18"/>
+  <g transform="translate(-150 34)"><circle r="44" fill="#16171a" stroke="#000" stroke-width="3"/><circle r="27" fill="#c9ccd2"/><g stroke="#7d828b" stroke-width="7"><line x1="0" y1="-25" x2="0" y2="25"/><line x1="-24" y1="-8" x2="24" y2="8"/><line x1="-15" y1="20" x2="15" y2="-20"/></g><circle r="6" fill="#555"/></g>
+  <g transform="translate(160 34)"><circle r="44" fill="#16171a" stroke="#000" stroke-width="3"/><circle r="27" fill="#c9ccd2"/><g stroke="#7d828b" stroke-width="7"><line x1="0" y1="-25" x2="0" y2="25"/><line x1="-24" y1="-8" x2="24" y2="8"/><line x1="-15" y1="20" x2="15" y2="-20"/></g><circle r="6" fill="#555"/></g>
+ </g>
+ <g id="autopiccola"><use href="#auto" transform="scale(.22)"/></g>
+ <!-- pianta dall'alto: per la tavola C -->
+ <g id="pianta">
+  <rect x="-120" y="-56" width="240" height="112" rx="26" fill="var(--c,#ffd23f)" stroke="#000" stroke-width="3"/>
+  <rect x="-48" y="-44" width="96" height="88" rx="14" fill="#20242b"/>
+  <g fill="#16171a"><rect x="58" y="-70" width="44" height="18" rx="5"/><rect x="58" y="52" width="44" height="18" rx="5"/><rect x="-102" y="-70" width="44" height="18" rx="5"/><rect x="-102" y="52" width="44" height="18" rx="5"/></g>
+ </g>
+</defs></svg>
+
+<!-- ======================= A: GARAGE ======================= -->
+<div class="tavola" id="A">
+ <div class="barra"><h1>Scegli l'auto</h1><span class="tag">abbozzo A · Garage</span>
+  <div class="dx"><span class="btn">← Torna al banco</span><span class="btn gi">Guida questa</span></div></div>
+ <!-- pedana girevole -->
+ <svg style="position:absolute;left:290px;top:150px" width="860" height="560">
+  <ellipse cx="430" cy="410" rx="380" ry="88" fill="#1d2025" stroke="#3a3e46" stroke-width="2"/>
+  <ellipse cx="430" cy="404" rx="380" ry="88" fill="none" stroke="#ffd23f33" stroke-width="2" stroke-dasharray="6 10"/>
+  <use href="#auto" transform="translate(430 330)"/>
+  <!-- freccia d'altezza: auto alzata e lasciata -->
+  <g stroke="var(--blu)" stroke-width="2" fill="var(--blu)"><line x1="745" y1="160" x2="745" y2="275"/><path d="M738 168 L745 152 L752 168Z"/></g>
+  <text x="757" y="215" fill="var(--blu)" font-size="15" font-weight="700">alzata 40 cm</text>
+  <!-- sacco appoggiato sul cofano posteriore -->
+  <g transform="translate(205 228)"><rect x="-28" y="-30" width="56" height="58" rx="14" fill="#b08a57" stroke="#6e5232" stroke-width="2"/><text x="0" y="6" text-anchor="middle" font-size="13" font-weight="800" fill="#2b1f10">100</text></g>
+ </svg>
+ <span class="ruotakg" style="left:430px;top:600px;color:var(--blu)">ant. sx 302 kg</span>
+ <span class="ruotakg" style="left:742px;top:600px;color:var(--blu)">ant. dx 302 kg</span>
+ <span class="ruotakg" style="left:330px;top:528px;color:var(--rosa)">post. sx 298 kg</span>
+ <span class="ruotakg" style="left:842px;top:528px;color:var(--rosa)">post. dx 298 kg</span>
+ <div class="freccia" style="left:250px">‹</div><div class="freccia" style="left:1136px">›</div>
+ <!-- scheda -->
+ <div class="pan" style="right:24px;top:88px;width:270px">
+  <h1 style="font-size:34px">Classica</h1>
+  <p style="margin:4px 0 12px;color:var(--smorto);font-size:14px">due posti, motore davanti e trazione dietro</p>
+  <div class="riga"><span>Massa</span><b>1100 kg <span style="color:var(--giallo)">+100</span></b></div>
+  <div class="riga"><span>Peso davanti</span><b>55 % → 50 %</b></div>
+  <div class="riga"><span>Trazione</span><b>posteriore</b></div>
+  <div class="riga"><span>Altezza da terra</span><b>12 cm</b></div>
+  <div class="riga"><span>Cerchio</span><b>Cinque razze ▾</b></div>
+ </div>
+ <!-- prove -->
+ <div class="pan" style="left:24px;top:88px;width:250px">
+  <h2>Prove sull'auto</h2>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <span class="btn">⇡ Alza e lascia</span><span class="btn">⤒ Alza una ruota</span><span class="btn">↺ Togli i sacchi</span></div>
+  <h2 style="margin-top:18px">Sacchi da 100 kg</h2>
+  <div style="display:flex;gap:10px"><div class="sacco">100</div><div class="sacco">100</div><div class="sacco">100</div></div>
+  <p style="font-size:13px;color:var(--smorto);margin:10px 0 0">trascinali sull'auto: cofano, tetto, bagagliaio</p>
+ </div>
+ <!-- carosello -->
+ <div style="position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:16px">
+  <div class="mini"><div class="riq"><svg width="120" height="64" style="--c:#e2412f"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Corta</div>
+  <div class="mini att"><div class="riq"><svg width="120" height="64"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Classica</div>
+  <div class="mini"><div class="riq"><svg width="120" height="64" style="--c:#2f6fe0"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Lunga</div>
+  <div class="mini"><div class="riq"><svg width="120" height="64" style="--c:#86b9c4"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Due Cavilli</div>
+  <div class="mini"><div class="riq"><svg width="120" height="64" style="--c:#8f2f40"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Merenders</div>
+  <div class="mini"><div class="riq"><svg width="120" height="64" style="--c:#1f7a3a"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Catorcham</div>
+  <div class="mini"><div class="riq"><svg width="120" height="64" style="--c:#f08ba0"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Porchetta</div>
+  <div class="mini"><div class="riq"><svg width="120" height="64" style="--c:#f26a1b"><use href="#autopiccola" transform="translate(60 38)"/></svg></div>Generale Lì</div>
+ </div>
+ <div class="nota" style="left:500px;top:96px">trascini col mouse = giri intorno all'auto; rotella o due dita = avvicini</div>
+ <div class="nota" style="left:1150px;top:500px;max-width:230px">afferri l'auto e la tiri su: quando molli cade e rimbalza sulle sue molle</div>
+ <div class="etichetta">A · GARAGE — tutto in una schermata: prove a sinistra, scheda a destra, auto in fila sotto</div>
+</div>
+
+<!-- ======================= B: VETRINA ======================= -->
+<div class="tavola" id="B" style="background:radial-gradient(ellipse at 50% 60%,#3a3320 0,#17150f 50%,#0b0a08 100%)">
+ <svg style="position:absolute;left:0;top:0" width="1440" height="900">
+  <ellipse cx="720" cy="640" rx="620" ry="120" fill="#ffd23f10"/>
+  <use href="#auto" transform="translate(720 560) scale(1.55)" style="--c:#1f7a3a"/>
+  <!-- tre sacchi sul tetto -->
+  <g transform="translate(700 365)"><rect x="-30" y="-30" width="60" height="58" rx="14" fill="#b08a57" stroke="#6e5232" stroke-width="2"/><text x="0" y="6" text-anchor="middle" font-size="13" font-weight="800" fill="#2b1f10">100</text></g>
+ </svg>
+ <div style="position:absolute;left:0;right:0;top:46px;text-align:center">
+  <div style="font-size:15px;color:var(--smorto);letter-spacing:.3em">6 / 8</div>
+  <h1 style="font-size:84px;line-height:1">Catorcham</h1>
+  <div style="color:var(--smorto);font-size:17px">Seicento chili con trecentodieci cavalli: più che guidarla, la si convince.</div>
+ </div>
+ <div class="freccia" style="left:40px;width:72px;height:72px;font-size:38px">‹</div><div class="freccia" style="right:40px;width:72px;height:72px;font-size:38px">›</div>
+ <span class="ruotakg" style="left:430px;top:700px">190 kg</span><span class="ruotakg" style="left:930px;top:700px">200 kg</span>
+ <!-- cassetto in basso -->
+ <div class="pan" style="left:50%;transform:translateX(-50%);bottom:46px;width:900px;display:flex;gap:14px;align-items:center;padding:12px 16px">
+  <span class="btn">Scheda ▴</span><span class="btn">Prove ▴</span><span class="btn">Cerchi ▴</span>
+  <div style="display:flex;gap:8px;margin-left:12px"><div class="sacco" style="width:44px;height:46px;font-size:11px">100</div><div class="sacco" style="width:44px;height:46px;font-size:11px">100</div></div>
+  <span class="btn" style="margin-left:auto">Banco</span><span class="btn gi">Guida questa</span>
+ </div>
+ <div class="nota" style="left:1040px;top:320px">l'auto riempie lo schermo; i dati si aprono solo se li chiedi (cassetti in basso)</div>
+ <div class="nota" style="left:180px;top:420px;max-width:200px">scorri col dito, le frecce o i dorsali del controller</div>
+ <div class="etichetta">B · VETRINA — da gioco vero: l'auto protagonista, pochi numeri, il resto nei cassetti</div>
+</div>
+
+<!-- ======================= C: BANCO PESA ======================= -->
+<div class="tavola" id="C">
+ <div class="barra"><h1>Scegli l'auto</h1><span class="tag">abbozzo C · Banco pesa</span>
+  <div style="display:flex;gap:8px;margin-left:30px"><span class="btn">‹</span><span class="btn" style="min-width:200px;text-align:center">Porchetta Turbo</span><span class="btn">›</span></div>
+  <div class="dx"><span class="btn">← Torna al banco</span><span class="btn gi">Guida questa</span></div></div>
+ <!-- sinistra: vista 3D -->
+ <div style="position:absolute;left:24px;top:88px;width:820px;height:520px;border:1px solid var(--riga);border-radius:12px;background:radial-gradient(ellipse at 50% 65%,#2a2d33,#141518)">
+  <svg width="820" height="520"><use href="#auto" transform="translate(410 300) scale(1.2)" style="--c:#f08ba0"/>
+   <g transform="translate(560 188)"><rect x="-26" y="-26" width="52" height="52" rx="12" fill="#b08a57" stroke="#6e5232" stroke-width="2"/><text x="0" y="5" text-anchor="middle" font-size="12" font-weight="800" fill="#2b1f10">100</text></g></svg>
+  <span style="position:absolute;left:14px;top:12px;font-size:13px;color:var(--smorto)">vista libera · trascina per girare · rotella per avvicinare</span>
+ </div>
+ <!-- destra: pianta con le bilance -->
+ <div class="pan" style="left:864px;top:88px;width:552px;height:520px">
+  <h2>Dall'alto, con una bilancia sotto ogni ruota</h2>
+  <svg width="520" height="300"><g transform="translate(260 150) scale(1.5)" style="--c:#f08ba0"><use href="#pianta"/>
+   <circle cx="-62" cy="-8" r="9" fill="none" stroke="var(--giallo)" stroke-width="2.5"/><line x1="-71" y1="-8" x2="-53" y2="-8" stroke="var(--giallo)" stroke-width="2"/><line x1="-62" y1="-17" x2="-62" y2="1" stroke="var(--giallo)" stroke-width="2"/>
+   <rect x="-102" y="-34" width="28" height="28" rx="6" fill="#b08a57" stroke="#6e5232"/></g>
+   <g font-size="15" font-weight="700"><text x="370" y="38" fill="var(--blu)">ant. sx 302</text><text x="370" y="276" fill="var(--blu)">ant. dx 302</text><text x="22" y="38" fill="var(--rosa)">post. sx 557</text><text x="22" y="276" fill="var(--rosa)">post. dx 489</text></g></svg>
+  <div class="riga"><span>Totale</span><b>1650 kg (auto 1550 + 1 sacco)</b></div>
+  <div class="riga"><span>Peso davanti</span><b>39 % → 37 %</b></div>
+  <div class="riga"><span>Baricentro</span><b>✛ giallo: 5 cm dietro, 3 cm a sinistra</b></div>
+  <div class="riga"><span>Rollio · beccheggio</span><b>0,4° · 0,2° coda giù (a occhio)</b></div>
+ </div>
+ <!-- sotto: grafico del rimbalzo -->
+ <div class="pan" style="left:24px;top:628px;width:1392px;height:180px">
+  <h2>Alza e lascia: quanto si muove la scocca (cm) nei secondi dopo l'atterraggio</h2>
+  <svg width="1360" height="120"><line x1="0" y1="60" x2="1360" y2="60" stroke="#3a3e46"/>
+   <path d="M0 60 C40 60 50 116 80 116 S130 30 160 30 S210 84 240 84 S290 46 320 46 S370 68 400 68 S460 56 520 58 L1360 60" fill="none" stroke="var(--giallo)" stroke-width="3"/>
+   <path d="M0 60 C40 60 50 112 80 112 S140 22 170 22 S230 96 260 96 S320 28 350 28 S410 88 440 88 S500 40 530 40 S600 76 640 72 S720 52 760 60 L1360 60" fill="none" stroke="var(--smorto)" stroke-width="2" stroke-dasharray="6 6"/>
+   <text x="1050" y="30" fill="var(--giallo)" font-size="14">questa auto (curva disegnata a mano)</text><text x="1050" y="52" fill="var(--smorto)" font-size="14">- - - ammortizzatori al 50 %: rimbalza 4 volte</text></svg>
+ </div>
+ <div class="nota" style="left:660px;top:420px;max-width:190px">ogni sacco sposta il ✛ del baricentro: lo vedi muoversi mentre lo trascini</div>
+ <div class="etichetta">C · BANCO PESA — da gioco "test": i numeri e il grafico contano quanto l'auto</div>
+</div>
+
+<!-- ======================= A sul telefono ======================= -->
+<div class="tavola" id="T" style="width:844px;height:390px;border-radius:28px;border:6px solid #333">
+ <svg style="position:absolute;left:150px;top:30px" width="540" height="300"><ellipse cx="270" cy="230" rx="230" ry="50" fill="#1d2025" stroke="#3a3e46"/><use href="#auto" transform="translate(270 190) scale(.62)"/></svg>
+ <div style="position:absolute;left:16px;top:12px;font-family:Impact,sans-serif;font-size:26px;color:var(--giallo)">Classica</div>
+ <div style="position:absolute;left:16px;top:46px;font-size:12px;color:var(--smorto)">1100 kg · 55 % davanti · posteriore</div>
+ <div style="position:absolute;left:16px;bottom:16px;display:flex;gap:8px"><span class="btn" style="padding:8px 10px;font-size:13px">⇡ Alza</span><span class="btn" style="padding:8px 10px;font-size:13px">⤒ Ruota</span><div class="sacco" style="width:40px;height:40px;font-size:10px">100</div></div>
+ <div style="position:absolute;right:16px;bottom:16px;display:flex;gap:8px"><span class="btn" style="padding:8px 10px;font-size:13px">Banco</span><span class="btn gi" style="padding:8px 12px;font-size:13px">Guida</span></div>
+ <div class="freccia" style="left:110px;width:44px;height:44px;margin-top:-22px">‹</div><div class="freccia" style="right:110px;width:44px;height:44px;margin-top:-22px">›</div>
+ <div style="position:absolute;right:16px;top:14px;font-size:12px;color:var(--smorto)">2 / 8</div>
+ <div class="etichetta" style="left:250px;bottom:6px;font-size:11px">A sul telefono in orizzontale: un dito gira, due avvicinano</div>
+</div>
+</body></html>

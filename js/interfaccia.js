@@ -10,6 +10,7 @@ import { gara, inGara, fermaGara, rimetti } from './gara.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
 import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
+import { apriMenuAuto } from './menuauto.js';
 import { CERCHI, cerchioDi, cerchioSerie, cerchioValido, sceltaLetta } from './cerchi.js';
 import { iconaCerchio } from './carrozzeria.js';
 import { init3D, ricostruisci3D, LUCE, luceUI3D } from './vista3d.js';
@@ -186,7 +187,7 @@ $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
 /* ---- pannello regolazioni ---- */
 const groupsEl=$('groups');
 groupsEl.innerHTML=[6,9,10,5,0,7,1,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
-  (gi===6?`<div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
+  (gi===6?`<button type="button" class="garageB" id="garageA">Apri il garage: guarda le auto e provale da ferme</button><div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
   (gi===0?`<div class="seg" id="tyres">${Object.keys(TYRES).map(n=>`<button data-t="${n}">${n}</button>`).join('')}</div><canvas id="tyreCv" aria-label="Curva della gomma"></canvas><p class="why" id="tyreCap">Curva della gomma: in ciano dove sta lavorando l'anteriore, in magenta il posteriore. La linea tratteggiata è la gomma sportiva, per confronto.</p>`:'')+
@@ -245,6 +246,9 @@ for(const s of SL){
   el.addEventListener('change',()=>el.blur());
 }
 $('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; cambiaAuto(carPreset(b.dataset.c),true); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});
+/* il garage (menuauto.js): «Guida questa» fa quello che fa il pulsante dell'auto qui sopra. Sull'auto che stai già guidando non cambia niente: tieni il tuo assetto */
+export const apriGarage=()=>apriMenuAuto(k=>{ if(k!==P.car){ cambiaAuto(carPreset(k),true); syncUI(); markPreset(null); markCar(null); setupChanged(); } });
+$('garageA').addEventListener('click',apriGarage); $('garageB').addEventListener('click',apriGarage);
 $('drv').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.drive=b.dataset.d; markCar(null); syncUI(); markPreset(null); setupChanged();});
 $('surf').innerHTML=SURF.map(s=>`<button data-v="${s[1]}">${s[0]}</button>`).join('');
 $('surf').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.surface=+b.dataset.v; syncUI(); setupChanged();});

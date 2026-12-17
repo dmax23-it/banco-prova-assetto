@@ -251,8 +251,9 @@ function montaScena(R){
   Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,bosco,barriere:ty,contatti:[carM.sotto,...contatti]}); luceUI3D();
 }
 
-const zRuota=ws=>Math.max(stato.T/2,0.81+0.13*Math.min(ws,2.5));      // ruote ingrandite: le sposto in fuori, se no entrerebbero nella scocca
-function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null,cambers=null){
+export const zRuota=ws=>Math.max(stato.T/2,0.81+0.13*Math.min(ws,2.5));      // ruote ingrandite: le sposto in fuori, se no entrerebbero nella scocca
+/* la posa serve anche al garage (menuauto.js): stessa auto, stessa fisica, stessa esagerazione delle sospensioni */
+export function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0,air=null,cambers=null){
   const g=M.g; g.position.set(x,air?air.z:Hm(x,y),-y); g.rotation.y=h;
   // inclinazione col terreno: beccheggio lungo il muso, rollio lungo il fianco destro
   const gx=(Hm(x+1,y)-Hm(x-1,y))/2, gy=(Hm(x,y+1)-Hm(x,y-1))/2, ch=Math.cos(h), sh=Math.sin(h);

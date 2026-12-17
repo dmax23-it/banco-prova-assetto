@@ -14,6 +14,7 @@ import { size, cam, updateCam, toS, BOARDS, SPARKS, PUFF, FUMO, SEGNI, updateFum
 import { init3D, draw3D, LUCE } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
 import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, scoppiUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, fumoUI, luceUI, ventoUI, lineaUI } from './interfaccia.js';
+import { garageTest } from './menuauto.js';
 import { garaUI, garaHUD } from './garaui.js';
 import { leggiStart, schermoUI, sezUI, giraTelefono } from './schermo.js';
 import { aggiornaContagiri } from './contagiri.js';
@@ -28,6 +29,7 @@ let telT=0;
 let last=performance.now(), acc=0, recT=0;
 const ramp={gas:0,brake:0}; let last0=performance.now();
 function frame(now){
+  if(stato.menu){ last=last0=frame.prev=now; requestAnimationFrame(frame); return; }      // garage aperto: il banco resta fermo dov'era, senza recuperare il tempo passato
   const t0=performance.now();                            // i tempi t0…t4 servono al contatore prestazioni (tasto P)
   acc+=Math.min(0.1,(now-last)/1000); last=now; if(window.__freeze) acc=0;   // __freeze: solo per i test (fotografa un istante)
   if(stato.pausa) acc=0;
@@ -76,3 +78,5 @@ lineaUI(); stato.WARN_T=+$('warnS').value; $('warnO').textContent=stato.WARN_T.t
 if(!restored) markPreset('Di serie'); else if(stato.mineOn) $('setupN').textContent=stato.mineOn;
 renderMine(); renderCars(); renderLaps(); requestAnimationFrame(frame);
 window.__sim={registra,avviaRec,fermaRec,segna,inviaAudio,sterzoPieno,get HALF(){return HALF},gara,GARA,PILOTI,URTO,inGara,passoGara,avviaGara,fermaGara,rimetti,distacco,luciAccese,motore,tras,coppiaA,giriA,velA,spintaA,marciaPer,mettiPotenza,misure,qual,scegliQualita,controllaQualita,DEF,PUFF,FUMO,SEGNI,LUCE,updateFumo:dt=>updateFumo(dt),aggiornaContagiri,linea,aggiornaLinea,G3,stato,skids,addSkids,setView:v=>{stato.view=v;viewUI();},get VPROF(){return VPROF},get RL(){return RL},RL_W,get JMP(){return JMP},Hm,Hall,cambiaPista,get pista(){return stato.pista},SPARKS,EV,vibStato,VIB,updateSparks:dt=>updateSparks(dt),audioFrame:dt=>{updateGear(dt);audioUpdate(dt);},updateCam:dt=>updateCam(dt),speedStateTest:(a,b,c)=>speedState(a,b,c),get trackIdx(){return stato.trackIdx},AE,TYRES,AU,BOARDS,cam,toS:(x,y)=>toS(x,y),get HUD(){return stato.HUD},audioToggle,get gear(){return stato.gear},get rpm(){return stato.rpm},aidT,car,P,input,kb,tel,step,lap,laps,get best(){return stato.best},get CL(){return CL},get TAN(){return TAN},get N(){return N},terrainAt,setMode:m=>{stato.mode=m;resetCar();syncUI();},get simT(){return stato.simT}}; // per i test
+
+window.__sim.garage=garageTest;      // il garage (menuauto.js): per i test

@@ -15,6 +15,7 @@ export const stato={
   aria:1,                // quanta resistenza dell'aria prende l'auto: 1 = tutta, meno se è nella scia di un'altra (gara.js)
   simT:0,                // tempo della simulazione, in secondi
   pausa:false,           // in pausa il tempo della simulazione non avanza
+  menu:false,            // true mentre è aperto il garage (menuauto.js): il banco si ferma e non disegna, la scheda video lavora per il menu
   // auto
   L:2.5, T:1.5,          // passo e carreggiata: cambiano con l'auto scelta (li imposta applyCar)
   prevW:null,            // posizione delle ruote al fotogramma prima, per i segni a terra

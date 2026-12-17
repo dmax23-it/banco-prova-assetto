@@ -203,6 +203,9 @@ export function step(dt){
       rd[i]=Hb(wx,wy)+(Hm(wx,wy)-h0-gx*(wx-car.x)-gy*(wy-car.y)); }
   }
   if(car.air){ lf=0; rd.fill(-0.10); }                                // in volo le ruote pendono: sospensioni tutte estese
+  /* RIALZO: una ruota appoggiata su un blocco alto car.rialzo[i] metri (lo usa il garage, menuauto.js). Per la sospensione è come un dosso fermo sotto quella ruota:
+     la molla si comprime, l'auto rolla e beccheggia, e il peso passa sulla ruota opposta in diagonale. In pista nessuna auto ha un rialzo: i conti restano quelli di prima */
+  if(car.rialzo&&!car.air) for(let i=0;i<4;i++) rd[i]+=car.rialzo[i];
   if(!car.rdOK){ car.rd=rd.slice(); car.rdOK=true; }      // dopo un riposizionamento non c'è un "salto" del suolo da far sentire
   const drd=rd.map((v,i)=>Math.max(-4,Math.min(4,(v-car.rd[i])/dt))); car.rd=rd;
   /* SPIGOLO: una ruota che da un passo all'altro cambia di colpo velocità verticale ha preso uno scalino (crepa, bordo di una buca). Serve solo al suono e alla vibrazione */
@@ -421,7 +424,8 @@ export function step(dt){
   if(car.air){
     car.vz-=g*dt; car.z+=car.vz*dt; car.airT+=dt;
     // assetto in volo: segue in parte la traiettoria (muso su in salita, muso giù in caduta), senza scatti
-    { const sv=Math.hypot(car.vx,car.vy)||1, aim=0.6*Math.atan(car.vz/sv); car.ap+=(aim-car.ap)*Math.min(1,dt*4); }
+    /* sotto 1 m/s (un'auto lasciata cadere da ferma, nel garage) non c'è una traiettoria da seguire: l'auto resta piatta. In pista si decolla solo sopra i 6 m/s */
+    { const sv=Math.hypot(car.vx,car.vy), aim=sv>1?0.6*Math.atan(car.vz/sv):0; car.ap+=(aim-car.ap)*Math.min(1,dt*4); }
     const hN=Hm(car.x,car.y); car.airH=Math.max(car.airH,car.z-hN);
     if(car.z<=hN){
       const ngx=(Hm(car.x+1,car.y)-Hm(car.x-1,car.y))/2, ngy=(Hm(car.x,car.y+1)-Hm(car.x,car.y-1))/2;

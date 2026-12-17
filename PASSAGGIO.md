@@ -87,9 +87,15 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Cerchi** (17 dicembre, **online con la Versione 5**): 19 disegni in `js/cerchi.js`, uno di serie per ogni auto, tutti intercambiabili dal pannello Auto. Solo estetica. Nomi approvati da Lorenzo. Da guardare in movimento: finora solo foto.
   L'abbinamento comprende già Dieta Integrale e Orecchietta, che stanno nel ramo `claude/two-cars-adjustable-aerodynamics-d497a0`: la Delta col suo cerchio si vede nel gioco solo dopo aver unito i due rami. Il codice si applicava senza conflitti la sera del 17 dicembre; README e ramo 3D non provati.
   Dopo l'unione: la ruota di scorta della Merenders (in `js/forme.js`) ha ancora il disegno vecchio.
+- **Garage, il menu scelta auto** (abbozzo A con le bilance di C, scelto da Lorenzo il 18 dicembre; ramo `claude/auto-cerchi-specifici-3cea39`, **senza commit, non pubblicato**). Codice in `js/menuauto.js`, regole nel README, «Garage». Abbozzi in `abbozzi/menu-auto/`.
+  Decisioni di Lorenzo: schermata a parte richiamabile dal banco; sacchi da 100 kg da trascinare; per ora solo il menu auto. In futuro due giochi: «cliente» coi menu veri e «test», quello di oggi.
+  Usa la stessa fisica del gioco: confronto al bit con la Versione 5 uguale in tutte le 24 prove (cambia solo la pagina d'avvio, per il pulsante). Test: `tests/garage.py`.
+  **Difetto della fisica che il garage mette in vista:** con una ruota su un rialzo di 10 cm il peso davanti passa dal 55 al 61%, mentre dovrebbe restare quasi uguale (cambia la diagonale, non il davanti/dietro). Probabilmente il dislivello tra gli assi è contato due volte. È lo stesso difetto già corretto, senza commit, nella copia `prova-buche`: da verificare lì, non toccato qui.
+  Cosa non mostra perché la fisica non lo fa: peso di lato (voce 43), auto che si abbassa quando la carichi (altezza da terra fissa), ruote con massa propria (solo nella copia `prova-buche`).
 - **Rifiniture alle piste nuove** (voce 28). Sulle undici piste di Edi manca ancora il suo giudizio.
 
 ### In attesa di una sua decisione
+- **Garage:** da provare. Domanda aperta: l'auto deve abbassarsi quando la carichi? Oggi la fisica tiene l'altezza da terra fissa qualunque sia la massa: con quattro sacchi cambiano i chili sulle ruote, non l'assetto. Sarebbe un pezzo di fisica nuovo, con effetti anche in pista (pianale e tamponi).
 - **Controsterzo assistito** (voce 20): si somma a quello del pilota e peggiora la sbandata. Lorenzo ha detto «prima provo»: **non applicare il rimedio senza il suo sì**.
 - **Freno alla sbandata e retro progressivo** vanno tra gli aiuti che il giocatore può spegnere? Guido dice di sì.
 - **Drift:** con un modello a parte o dentro quello di serie?

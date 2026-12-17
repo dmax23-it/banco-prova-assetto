@@ -69,6 +69,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `alberi.js` | gli alberi della vista 3D (pino a tre piani, due latifoglie, varietà col seme fisso) e `aZone()`, che divide alberi e barriere in quadrati di 120 m: quelli fuori schermo non si disegnano |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto, riflessi dell'auto, suolo) e `luceUI3D`, che la porta nella scena |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni; `cambiaAuto()` decide cosa succede all'assetto quando si cambia auto |
+| `menuauto.js` | il **garage**: schermata a parte per scegliere l'auto e provarla da ferma (vedi «Garage» più sotto). `apriMenuAuto()`, `garageTest` per i test |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `garaui.js` | sezione Gara del pannello, semaforo, classifica, risultato, «Cosa sta pensando» |
 | `registratore.js` | registra video leggero e telemetria di chi guida (tasto V); i file vanno in `registrazioni/` tramite `avvia.py`, e si leggono con `strumenti/leggi_guida.py` |
@@ -155,6 +156,15 @@ Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md`.
 - **Cambiare un nome:** la parola dopo `nome:` in `CERCHI`. La chiave a sinistra non si tocca, è scritta nei salvataggi.
 - **Aggiungere un cerchio:** una voce in `CERCHI`, disegnata con gli attrezzi in cima al file (canale, razza, costola, lastra, mozzo, dadi). La vernice va nel pezzo `opaco`, il metallo in `lucido`: i pezzi per ruota restano tre. Le lastre devono essere convesse. Poi `tests/cerchi.py`, che cerca buchi e facce troppo vicine.
 - **Auto nuova:** una voce in `DI_SERIE`; se manca prende le cinque razze.
+
+**Garage** (`js/menuauto.js`, dal 18 dicembre 2026). Si apre col pulsante «Garage» sopra la pista o «Apri il garage» nel pannello Auto. Il banco intanto si ferma (`stato.menu`, che fa saltare il ciclo in `main.js`).
+- **Stessa fisica:** l'auto del garage è un'auto in più (`nuovaAuto`), mossa da `step()` dentro `conAuto`, ferma sul piazzale. I suoi parametri sono quelli che avresti scegliendola dal pannello: `anteprima()` chiama davvero `cambiaAuto` e poi rimette tutto com'era. Sull'auto che guidi tiene il tuo assetto.
+- **«Guida questa»** fa quello che fa il pulsante dell'auto nel pannello; sull'auto che guidi non cambia niente. «Torna al banco» non tocca nulla.
+- **Alza e lascia:** una gru porta l'auto all'altezza scelta con le ruote libere (`car.air`), poi la lascia cadere. Sotto 1 m/s di velocità l'auto in volo resta piatta.
+- **Ruota su un rialzo:** `car.rialzo[i]` in metri si somma al suolo sotto quella ruota. Le auto in pista non ce l'hanno: conti identici.
+- **Sacchi da 100 kg:** cambiano massa, peso davanti e altezza del baricentro dell'auto del garage, secondo dove li posi. Stanno sulla linea di mezzo, perché il baricentro di lato non esiste ancora (voce 43). L'auto non si abbassa col peso, perché la fisica tiene fissa l'altezza da terra: cambiano i chili sulle bilance, non l'altezza.
+- **Bilance:** i chili sono `Fz/g` di ogni ruota, letti dalla fisica. A riposo sommano la massa (lo controlla `tests/garage.py`).
+- Ha un suo disegnatore 3D (WebGLRenderer). Per questo `carrozzeria.js` prepara il cielo finto una volta per ogni disegnatore.
 - Si disegna solo la faccia esterna; verso l'auto c'è un fondo semplice. La ruota sinistra è la destra allo specchio, così la girante ha le pale giuste su tutti e due i lati.
 
 ## 4. Test (`tests/`)
@@ -201,6 +211,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `auto_nuove.py [auto] [regole\|misure]` | le cinque auto speciali: prestazioni, testacoda, giri sulle tre piste, assetto di fabbrica, salvataggi, gare, pulsanti sul telefono | `RISULTATO: A POSTO` |
 | `screenshot_unione.py` | auto nuove sulle piste nuove, in 3D e 2D, elenco delle piste su Mac e telefono | per il controllo visivo |
 | `cerchi.py [cartella vecchia]` | i cerchi: scelta, salvataggi vecchi e rovinati, «Le mie auto», fantasma, avversari, nessun effetto sulla fisica, pezzi e triangoli, buchi e facce che sfarfallano | `A POSTO`; 3 pezzi a ruota, da 304 a 728 triangoli a cerchio (728 per tutti fino alla Versione 4) |
+| `garage.py` | il garage: banco fermo e intatto, anteprima uguale al pannello, bilance di tutte le auto a riposo, sacchi, caduta da 40 cm (2,8 m/s), rialzo | `A POSTO` |
+| `screenshot_garage.py` | il garage su Mac, telefono verticale e orizzontale, con sacchi, rialzo e caduta | per il controllo visivo |
 | `screenshot_cerchi.py [catalogo\|auto\|gioco\|misure\|pannello]` | un primo piano per cerchio, ogni auto col suo, distanza di gioco, ruota piccola e grande, pannello | per il controllo visivo |
 | `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara | per il controllo visivo |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |

@@ -1,6 +1,6 @@
 # Cose da fare
 
-**Fa fede questa lista.** Nata come copia di quella online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27, 28, 32-34).
+**Fa fede questa lista.** Nata come copia di quella online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27, 28, 32-34, 43; la 35, buche, sta nella copia `prova-buche`).
 Le voci 29-31 riguardano la grafica 3D e stanno per ora nel ramo `claude/game-3d-engine-4c7da2`, con l'agente Tre Dino.
 Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare alla successiva.
 
@@ -10,7 +10,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 1 | Contatore prestazioni nascosto | Strumenti | fps, ms di fisica, audio e disegno, tasto P; legge anche la scheda video | Alta | Fatto (15 dic 2026) |
 | 2 | Tamponi di fine corsa realistici | Fisica | corsa in compressione, lunghezza del tampone (mm), rigidezza (N/mm), anteriore e posteriore separati | Alta | Fatto (15 dic 2026) |
 | 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | rimandata: oggi non conviene. Si riapre se con gli avversari (15) o su un telefono il tasto P mostra un rallentamento vero. Ragionamento sotto la tabella | Bassa | Rimandata (16 dic 2026) |
-| 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici | Media | Da fare |
+| 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici. Già costruita, senza commit, nella copia `prova-buche` (cursore «Ruote con peso proprio», con massa della ruota e rigidezza della gomma per ogni auto): Lorenzo l'ha guidata il 17 dicembre, «decisamente sulla buona strada» | Media | In prova (copia `prova-buche`) |
 | 5 | Camber e convergenza | Fisica | statici per assale, camber che cambia con rollio e compressione; effetto su grip di lato, frenata e spinta laterale | Media | Fatto (16 dic 2026), da giudicare alla guida |
 | 6 | Suono del motore a campioni | Audio | fatti: officina del suono (`officina/`), serie di campioni fino a 12.000 giri, motore «A campioni» nel gioco (Lorenzo: meglio del motore fisico). Manca l'eco nel gioco | Alta | In corso |
 | 7 | Marcia e contagiri ben visibili | Interfaccia | indicatore grande nell'HUD | Alta | Fatto (15 dic 2026) |
@@ -38,6 +38,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 32 | Scegliere il modello di guida | Guida | Lorenzo prova per diverse ore i sette modelli con auto e assetti diversi, registrando. Finché non decide restano tutti selezionabili. Come fare le prove: `PASSAGGIO.md`, sezione 3 | Alta | In prova (dal 17 dic 2026) |
 | 33 | Cambiare modello di guida senza perdere pezzi di assetto | Guida | scegliere un modello riscrive 13 cursori (elenco nel README, «Modelli di guida»), tra cui grip, ESP, controsterzo e rete anti-testacoda: chi li ha ritoccati a mano li perde. Inoltre gli assetti pronti riportano sempre sulla Classica, quindi non si possono provare su un'altra auto. Da proporre a Lorenzo: un avviso, o far muovere al modello solo i cursori che lo distinguono | Media | Da fare |
 | 34 | Catorcham col «Retro progressivo» e gli aiuti di serie | Guida | al 100% del ritmo allarga ed esce al metro 290 dell'Originale, 3 volte su 3; con `sbVel` 20 passa (misura di Guido) | Bassa | Da fare, se il modello resta |
+| 43 | Baricentro spostato a destra o a sinistra | Fisica | oggi il baricentro sta sempre al centro: la fisica conosce solo massa, peso davanti (`wf`) e altezza (`cgH`). Serve un cursore visibile per lo spostamento laterale, con carichi diversi tra ruote sinistre e destre da ferma, auto inclinata e comportamento diverso tra curve a destra e a sinistra. Serve anche ai sacchi da 100 kg del menu auto messi di lato. Lorenzo: «assolutamente». Va aggiunto senza cambiare la guida a cursore a zero (`confronto_esatto.py`), poi collaudo di Guido | Alta | Da fare |
 
 ## Voce 3: perché la mappa delle altezze è rimandata (16 dicembre 2026)
 

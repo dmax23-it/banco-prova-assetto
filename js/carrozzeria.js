@@ -16,15 +16,16 @@ const LC=h=>new T.Color(h), NERO=0x16171a;
 /* IL CIELO FINTO. Vernice e vetri sembrano lucidi solo se hanno qualcosa da riflettere. Riflettere la pista vera vorrebbe dire ridisegnarla a ogni fotogramma:
    qui fotografo UNA volta una cupola azzurra, la sfoco in più livelli (PMREM) e tutte le auto riflettono quella. Niente sole nella cupola: le facce sono piatte,
    quindi un punto molto chiaro riempie di colpo tutta la faccia e sembra un adesivo bianco. Il lampo del sole lo fa già la luce della scena, più morbido */
-let cielo=null;
+/* una cupola per ogni disegnatore (WebGLRenderer): un'immagine preparata da uno non si può usare nell'altro. Il garage (menuauto.js) ha il suo */
+const cieli=new WeakMap();
 function cieloFinto(R){
-  if(cielo) return cielo;
+  if(cieli.has(R)) return cieli.get(R); let cielo;
   const s=new T.Scene(), g=new T.SphereGeometry(50,24,16), p=g.attributes.position, c=[], alto=LC(0x3f8fe0), orizzonte=LC(0xa9bdd2), erba=LC(0x4d5a30), k=new T.Color();
   for(let i=0;i<p.count;i++){ const y=p.getY(i)/50; if(y>0) k.copy(orizzonte).lerp(alto,Math.sqrt(y)); else k.copy(erba).multiplyScalar(1+0.5*y); c.push(k.r,k.g,k.b); }
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));
   const cup=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,toneMapped:false})); s.add(cup);
   const pm=new T.PMREMGenerator(R); cielo=pm.fromScene(s,0.02).texture; pm.dispose(); g.dispose(); cup.material.dispose();
-  return cielo;
+  cieli.set(R,cielo); return cielo;
 }
 
 /* raccoglie triangoli e colori; ogni faccia ha la sua luce (facce piatte: lo stile low poly del gioco) */
