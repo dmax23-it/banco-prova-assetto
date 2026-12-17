@@ -181,11 +181,13 @@ function lastre(c,zona){
   for(let i=0;i<N;i+=9){ const p=CL[i], j=Math.min(N-1,i+4), f=Math.min(1,(Math.abs(INCL[j])-0.16)/0.18); if(f<=0||Math.abs(p[0]-zx)>zr||Math.abs(p[1]-zy)>zr) continue; const e=Math.min(N,i+9);
     c.fillStyle=sf('205,199,184',0.42*f); fascia(c,i,e,-HALF+0.4,HALF-0.4); c.fillStyle=sf('30,30,32',0.55*f); striscia(c,i,i+0.22,-HALF+0.4,HALF-0.4); for(const l of [-HALF/2,0,HALF/2]) fascia(c,i,e,l-0.08,l+0.08); }
 }
+/* quanto sporge sull'asfalto la lingua di terra numero k (0 = bordo destro, 23 = sinistro). q cambia tra entrata e uscita. Serve anche a bordi.js, che lì interrompe la riga bianca */
+export const linguaTerra=(k,q)=>{ const v=Math.sin(k*q)*43758.5; return 0.5+3*(v-Math.floor(v)); };
 function disegnaTerra(c,P){
   c.lineCap='butt'; c.strokeStyle=P.terra; c.lineWidth=2*HALF+1.2; c.stroke(pathTerra);      // copre asfalto e righe bianche
   c.strokeStyle='rgba(84,48,24,.30)'; for(const w of [11,4.5]){ c.lineWidth=w; c.stroke(pathTerra); }   // solchi scuri dove passano tutti
   /* giunzione con l'asfalto: lingue di terra trascinate fuori dalle ruote, non un taglio netto */
-  c.fillStyle=P.terra; const [a,b]=PISTA.terra; for(let k=0;k<24;k++){ const l0=-HALF+k*HALF/12, f=q=>{const v=Math.sin(k*q)*43758.5; return 0.5+3*(v-Math.floor(v));}; striscia(c,a-f(12.9),a+0.5,l0,l0+HALF/12+0.05); striscia(c,b-0.5,b+f(78.2),l0,l0+HALF/12+0.05); }
+  c.fillStyle=P.terra; const [a,b]=PISTA.terra; for(let k=0;k<24;k++){ const l0=-HALF+k*HALF/12, f=q=>linguaTerra(k,q); striscia(c,a-f(12.9),a+0.5,l0,l0+HALF/12+0.05); striscia(c,b-0.5,b+f(78.2),l0,l0+HALF/12+0.05); }
   c.lineCap='round';
 }
 /* FONDI SPECIALI: la sagoma è la stessa che sente la fisica (pista.js). Le righe hanno posti "a caso" ma sempre uguali */
@@ -195,16 +197,16 @@ function tetti(c,zona){ for(const [x,y,g,w,d,h,t] of CASE){ if(!vicino([x,y],zon
 /* la striscia di gomma sull'asfalto, per le piste col ghiaccio: dall'alto è l'indizio che dice da che parte si gira attorno alla lastra (nel 3D la disegna già suolo.js) */
 function gommata(c){ c.strokeStyle='rgba(10,10,12,.11)'; c.lineCap='round'; for(const w of [3.2,1.9]){ c.lineWidth=w; c.beginPath(); RL.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.stroke(); } }
 const dado=q=>{ const v=Math.sin(q)*43758.5; return v-Math.floor(v); };
-function disegnaFondi(c,zona){
+function disegnaFondi(c,zona,dyn){
   for(const f of FONDI){ const m=(f.da+f.a)>>1; if(!(f.asse||CL.slice(f.da,f.a+1)).some(p=>vicino(p,zona))) continue; c.save();
     if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(232,243,250,.55)'; c.lineWidth=1.1; c.stroke(f.path); c.fillStyle='#a9cfe4'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
       for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(236,247,252,.34)':'rgba(96,150,182,.22)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi e zone più scure dove è sottile
       c.strokeStyle='rgba(246,252,255,.85)'; c.lineWidth=0.13; c.lineCap='butt'; for(let k=0;k<(f.a-f.da)/5;k++){ let s=f.da+dado(k*4.7+m)*(f.a-f.da), l=f.l0+dado(k*8.3+m)*(f.l1-f.l0); c.beginPath(); for(let n=0;n<5;n++){ const i=Math.max(0,Math.min(N-1,Math.floor(s))); c.lineTo(CL[i][0]-TAN[i][1]*l,CL[i][1]+TAN[i][0]*l); s+=(dado(k*11+n)-.35)*4; l+=(dado(k*13+n)-.5)*3.4; } c.stroke(); } }      // incrinature
     if(f.tipo==='acqua'&&f.asse.length){ const vic=f.asse.filter(p=>vicino(p,zona)); c.lineJoin='round'; c.lineCap='round'; c.strokeStyle='rgba(84,62,40,.30)'; c.lineWidth=5; c.stroke(f.path); c.strokeStyle='rgba(84,62,40,.55)'; c.lineWidth=2.2; c.stroke(f.path); c.fillStyle='#4f8ba0'; c.fill(f.path); c.clip(f.path);      // fango sulle rive, poi l'acqua
       c.fillStyle='rgba(22,62,84,.030)'; for(const u of [.36,.27,.18]) for(const [x,y,w] of vic){ c.beginPath(); c.arc(x,y,w*u,0,7); c.fill(); }      // più scura in mezzo, dove è fonda
-      for(const g of FONDI) if(g.tipo==='acqua'){ c.fillStyle='rgba(52,54,62,.30)'; fascia(c,g.da-4,g.a+4,-HALF,HALF); c.fillStyle='rgba(233,230,223,.34)'; for(const v of [1,-1]) fascia(c,g.da-4,g.a+4,v*HALF,v*(HALF-.4)); }      // la strada si intravede sotto: è un guado, non un fosso
+      for(const g of FONDI) if(g.tipo==='acqua'){ c.fillStyle='rgba(52,54,62,.30)'; fascia(c,g.da-4,g.a+4,-HALF,HALF); c.fillStyle='rgba(233,230,223,.34)'; for(const v of [1,-1]) fascia(c,g.da-4,g.a+4,v*HALF,v*(HALF-(dyn?.4:.25))); }      // la strada si intravede sotto: è un guado, non un fosso
       f.asse.forEach(([x,y,w,nx,ny],k)=>{ if(!vicino([x,y],zona)) return; for(let q=0;q<3;q++){ const u=k*3.3+q*17.1, l=(dado(u)-.5)*w*.94, d=1+2.6*dado(u+2.9); c.strokeStyle=`rgba(214,238,244,${(.18+.4*dado(u+8.8)).toFixed(2)})`; c.lineWidth=.16; c.beginPath(); c.moveTo(x+nx*l+ny*d,y+ny*l-nx*d); c.lineTo(x+nx*l-ny*d,y+ny*l+nx*d); c.stroke(); } });      // la corrente segue il fiume
-      for(const g of FONDI) if(g.tipo==='acqua') for(const v of [1,-1]) for(let s=g.da-4;s<g.a+4;s+=1.1){ c.fillStyle=Math.round(s/1.1)%2?'#0e0e10':'#d9d6cf'; const l=v*(HALF+KERBW+GRASSW); striscia(c,s,s+1.1,l,l+v*.7); } }      // la barriera ci passa sopra: di là non si va
+      if(dyn) for(const g of FONDI) if(g.tipo==='acqua') for(const v of [1,-1]) for(let s=g.da-4;s<g.a+4;s+=1.1){ c.fillStyle=Math.round(s/1.1)%2?'#0e0e10':'#d9d6cf'; const l=v*(HALF+KERBW+GRASSW); striscia(c,s,s+1.1,l,l+v*.7); } }      // la barriera ci passa sopra: di là non si va (nel 3D ci sono le gomme)
     if(f.tipo==='pave'){ c.fillStyle='#5d5852'; c.fill(f.path); c.clip(f.path); const T=['#8b8378','#7c756c','#978e82','#857a6c','#6f6a64'];      // pietre a file sfalsate, con la fuga scura in mezzo
       for(let s=f.da;s<f.a;s+=0.8){ if(!vicino(CL[Math.floor(s)%N],zona)) continue; const r=Math.round(s/0.8); for(let l=-HALF-(r%2)*0.55;l<HALF;l+=1.1){ c.fillStyle=T[Math.floor(dado(r*3.7+l*9.1)*5)]; striscia(c,s+0.07,s+0.73,l+0.07,l+1.03); } } }
     c.restore(); }
@@ -257,26 +259,28 @@ export function dipingiPiazzola(c,n,h){
   c.fillStyle='#f4f1ea'; c.fillRect(-.2,-1.95,.2,3.9); for(const y of [-1.95,1.75]) c.fillRect(-2.4,y,2.4,.2);
   c.save(); c.translate(1.5,0); c.rotate(-Math.round(h/(Math.PI/2))*Math.PI/2); c.scale(.02,-.02); c.font='700 112px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(n,0,6); c.restore(); }
 const piazzole2D=(c,zona)=>gara.piazzole.forEach((q,k)=>{ if(!vicino([q.x,q.y],zona)) return; const d=q.av+PIAZZ.stacco; c.save(); c.translate(q.x+Math.cos(q.h)*d,q.y+Math.sin(q.h)*d); c.rotate(q.h); dipingiPiazzola(c,k+1,q.h); c.restore(); });
-export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null){   // zona = [x, y, raggio] da dipingere, se non è quello che vede la telecamera
+/* dyn = false: è l'immagine del suolo per la vista 3D. Lì barriera, cordoli, righe bianche, traguardo e tacche dei settori NON si dipingono: sono forme vere (bordi.js), nitide a ogni zoom.
+   bordi = true con dyn = false: le copie rimpicciolite di quell'immagine, usate solo da lontano. Lì una forma larga 25 cm è più stretta di un pixel e si spezzerebbe: meglio dipinta, così sfuma */
+export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null,bordi=dyn){   // zona = [x, y, raggio] da dipingere, se non è quello che vede la telecamera
   setT(c); c.lineJoin='round'; c.lineCap='round';
   const zn=zona||[cam.x,cam.y,Math.hypot(stato.W,stato.H)/stato.ppm+HALF+30]; if(INCL) scarpate(c,zn);
   // barriera di gomme al bordo dell'erba
-  c.strokeStyle='#0e0e10'; c.lineWidth=2*(HALF+KERBW+GRASSW)+1.4; c.stroke(pathAll);
-  c.setLineDash([1.1,1.1]); c.strokeStyle='#d9d6cf'; c.lineCap='butt'; c.stroke(pathAll); c.setLineDash([]); c.lineCap='round';
+  if(dyn){ c.strokeStyle='#0e0e10'; c.lineWidth=2*(HALF+KERBW+GRASSW)+1.4; c.stroke(pathAll);
+  c.setLineDash([1.1,1.1]); c.strokeStyle='#d9d6cf'; c.lineCap='butt'; c.stroke(pathAll); c.setLineDash([]); c.lineCap='round'; }
   c.strokeStyle=P.grass; c.lineWidth=2*(HALF+KERBW+GRASSW); c.stroke(pathAll);
   c.fillStyle=P.gravel; c.fill(pathGravel);
-  if(QUOTA) cordoli(c,zn); else {
+  if(bordi){ if(QUOTA) cordoli(c,zn); else {
   c.strokeStyle='#d8322b'; c.lineWidth=2*(HALF+KERBW); c.stroke(pathKerb);
-  c.setLineDash([2,2]); c.strokeStyle='#f2efe8'; c.lineCap='butt'; c.stroke(pathKerb); c.setLineDash([]); c.lineCap='round'; }
+  c.setLineDash([2,2]); c.strokeStyle='#f2efe8'; c.lineCap='butt'; c.stroke(pathKerb); c.setLineDash([]); c.lineCap='round'; } }
   // asfalto con linea bianca di bordo pista
-  c.strokeStyle='#e9e6df'; c.lineWidth=2*HALF; c.stroke(pathAll);
-  c.strokeStyle=P.asph; c.lineWidth=2*HALF-0.5; c.stroke(pathAll);
+  if(bordi){ c.strokeStyle='#e9e6df'; c.lineWidth=2*HALF; c.stroke(pathAll); }
+  c.strokeStyle=P.asph; c.lineWidth=2*HALF-(dyn?0.5:bordi?0.7:0.25); c.stroke(pathAll);      // nel 3D l'asfalto finisce a metà della riga: il suo bordo sfocato ci resta nascosto sotto. Nelle copie da lontano la riga è 35 cm invece di 25, se no rimpicciolendo sbiadisce
   if(INCL) lastre(c,zn);
   if(CANALA) disegnaCanali(c,zn);
   if(PISTA.gobbe) disegnaGobbe(c,zn);
   if(PISTA.terra) disegnaTerra(c,P);
   if(dyn&&FONDI.some(f=>f.tipo==='ghiaccio')) gommata(c);
-  if(FONDI.length) disegnaFondi(c,zn);
+  if(FONDI.length) disegnaFondi(c,zn,dyn);
   if(dyn&&CASE.length) tetti(c,zn);
   if(PISTA.rilievi) segnaRilievi(c);
   // labbro del salto: fascia gialla e nera di traverso, come sulle rampe vere (ultimi 2 m prima dello stacco)
@@ -287,7 +291,7 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null){   // zona
       c.fillStyle=k%2?'#1a1a1a':'#ffd23f'; c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.lineTo(...C); c.lineTo(...D); c.fill(); } }
   if(dyn) piazzole2D(c,zn);
   if(dyn) drawShade(c);
-  if(dyn) drawSpeedLine();
+  if(dyn) drawSpeedLine(); if(!bordi) return;      // traguardo e tacche: nel 3D, da vicino, sono forme
   // traguardo a scacchi
   const [sx,sy]=CL[0], [tx,ty]=TAN[0], nx=-ty, ny=tx;
   for(let k=-Math.round(HALF*2/3);k<Math.round(HALF*2/3);k++) for(let j=0;j<2;j++){

@@ -79,9 +79,12 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 **Le registrazioni** sono solo sul Mac, in `registrazioni/` della cartella principale. Non vanno su GitHub, che è pubblico.
 
 ### Altri lavori aperti
-- **Motore 3D (Tre Dino).** Agente, regola 15 di `CLAUDE.md`, voci 29-31 e test dei costi sono uniti alla Versione 4 nel ramo `claude/motore-3d-migliorie-6cb1f8`. Non ancora in `main`: unirlo solo col sì di Lorenzo. Il gioco è quello della 4, nessuna modifica grafica.
-  Il 17 dicembre Tre Dino ha proposto, in quest'ordine: cordoli e righe bianche come forme vere (voce 31); via la striscia bianca e nera dipinta sotto le gomme 3D; meno memoria sulle piste grandi; prova sull'iPhone e poi qualità graduale (voce 29);
-  terreno oltre il bordo della mappa; meno ordini di disegno per auto (voce 30, solo se l'iPhone ne ha bisogno). Numeri in fondo a `STORIA.md`. **Lorenzo non ha ancora scelto da dove partire.**
+- **Motore 3D (Tre Dino).** Fatte le prime due proposte, nel ramo `claude/motore-3d-migliorie-6cb1f8` (Versione 4 + questo lavoro, non ancora in `main`): cordoli, righe bianche e traguardo come forme vere (`js/bordi.js`, voce 31),
+  e barriera di sole gomme, più fitte, senza la striscia dipinta sotto. Fisica identica al bit, gara sul Mac 2,76 ms. Il giudice delle foto l'ha promosso al secondo giro. Numeri in fondo a `STORIA.md`.
+  **Giudizio di Lorenzo (17 dicembre 2026, prova breve su Safari del Mac):** «direi che va tutto bene. Al limite lo correggiamo dopo». Unito a `main` col suo sì, non pubblicato.
+  **Manca:** una prova più lunga e una sull'iPhone vero, da fare prima di pubblicare: le copie del suolo da lontano usano comandi diretti alla scheda video, provati su Chromium e solo brevemente su Safari. Pubblicare solo col suo sì.
+  Proposte rimaste, non ancora decise: meno memoria sulle piste grandi; prova sull'iPhone e poi qualità graduale (voce 29); terreno oltre il bordo della mappa; meno ordini di disegno per auto (voce 30, solo se l'iPhone ne ha bisogno).
+  Ritocchi piccoli segnalati dal giudice: triangolini verdi tra cordolo e sabbia, tacca nella larghezza di un cordolo dell'Originale. C'erano già prima.
 - **Avversari che escono nelle curve lunghe** con Generale Lì, Porchetta e Merenders (voce 27). Proposto, non confermato.
 - **Posizione e peso del motore** (voce 25): vuole usarla per limare Porchetta e Catorcham.
 - **Rifiniture alle piste nuove** (voce 28). Sulle undici piste di Edi manca ancora il suo giudizio.

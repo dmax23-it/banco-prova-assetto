@@ -362,3 +362,15 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Memoria** (calcolata dalle misure delle immagini): Acqua Rossa ne prepara circa 450 MB, l'Originale 40; 82 piastrelle su 140 non toccano la strada. Che l'iPhone ne soffra è un'ipotesi.
 - **Ordini di disegno delle auto:** togliere i 7 avversari ne leva 231, ma sul Mac il processore risparmia solo 0,3-0,5 ms. Per questo la voce 30 scende in fondo.
 - **Da non fare:** ingrandire l'immagine della pista. Il doppio dei punti per metro vuol dire quattro volte la memoria.
+
+### Cordoli, righe e barriera come forme vere (17 dicembre 2026)
+- **Cosa:** nel 3D cordoli, righe bianche, traguardo e tacche dei settori non sono più dipinti nell'immagine del suolo ma sono forme stese sui triangoli del terreno (`js/bordi.js`). Tolta la striscia dipinta sotto la barriera; gomme ogni 1,25 m invece di 2. La vista 2D non cambia.
+- **Primo giro bocciato dal giudice:** cordoli con punte e scalini contro la terra; nel plastico delle piste grandi righe spezzate e traguardo a puntini; un filo verde tra cordolo e pavé.
+  Il plastico insegna qualcosa: una forma più stretta di un pixel si spezza, un'immagine rimpicciolita invece sfuma. Perciò da lontano si torna al dipinto, nelle sole copie rimpicciolite del suolo (lì la riga è larga 35 cm, se no sbiadisce).
+- **Secondo giro promosso.** Voti prima → dopo: nitidezza 4 → 9, stile 6 → 8,5, limite pista 7 → 9, plastico 7 → 7, pulizia 5 → 9.
+- **Misure:** fisica identica al bit; gara con 7 avversari 2,76 ms sul Mac (limite 6) e 321 ordini (erano 320). Plastico di Acqua Rossa da 12,1 a 12,3 ms.
+  In movimento (telecamera a 150 km/h, righe in rettilineo) la luminosità delle righe è stabile come prima o di più; solo sul telefono simulato, Acqua Rossa, zoom al minimo, balla di più (da 1,0 a 3,5 su 255).
+- **Costo:** il cambio pista è più lento: Originale da 57 a 94 ms, Parabolica da 470 a 620, Acqua Rossa da 1050 a 1280.
+- **Non spiegato:** uno scatto da 100 ms sui Guadi in una prova di `cambio_pista.py`, mai più visto nelle due successive.
+- **Giudizio di Lorenzo:** prova breve su Safari del Mac, «direi che va tutto bene. Al limite lo correggiamo dopo». Unito a `main` col suo sì, non ancora pubblicato.
+- **Non provato:** iPhone vero.
