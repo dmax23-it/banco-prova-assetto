@@ -354,6 +354,40 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Decisione di Lorenzo (17 dicembre 2026): per ora nessun modello di serie.** Restano tutti selezionabili. «Voglio fare ancora un bel po' di ore di guida, in modo da capire quello che rende tutto più divertente», provando assetti diversi per vedere come cambiano le auto con un modello e con l'altro.
 - **Trappola per queste prove:** scegliere un modello riscrive anche grip, ESP, controsterzo e rete anti-testacoda (elenco nel README, «Modelli di guida»). Provato coi quattro assetti pronti: si perde solo il grip dietro, `muR`. Voce 33 della lista.
 
+## Motore 3D: Tre Dino e le sue proposte (17 dicembre 2026)
+- **Nuovo agente, Tre Dino**, per luci, ombre, suolo, effetti e fluidità. Unito alla Versione 4 senza cambiare il gioco.
+- **Primo esame, sul codice della 3** (la 4 non tocca i file del 3D). Mac, qualità Alta, gara con 7 avversari: 2,72 ms a fotogramma e 320 ordini di disegno, limite 6 ms. La velocità sul Mac c'è; l'iPhone vero non è mai stato misurato.
+- **Cordoli:** la pista è un'immagine da 5-8 punti per metro, il Mac ne mostra circa 39, e in curva stretta il tratteggio si spezza in schegge. Prototipo con forme vere su 3 piste: difetto sparito, +1 ordine, entro ±0,1 ms. Era una prova, non è nel gioco.
+- **Barriera doppia:** sotto le gomme 3D si vede la striscia dipinta per il 2D. Toglierla non costa nulla, ma le gomme, una ogni 2 m, vanno infittite.
+- **Memoria** (calcolata dalle misure delle immagini): Acqua Rossa ne prepara circa 450 MB, l'Originale 40; 82 piastrelle su 140 non toccano la strada. Che l'iPhone ne soffra è un'ipotesi.
+- **Ordini di disegno delle auto:** togliere i 7 avversari ne leva 231, ma sul Mac il processore risparmia solo 0,3-0,5 ms. Per questo la voce 30 scende in fondo.
+- **Da non fare:** ingrandire l'immagine della pista. Il doppio dei punti per metro vuol dire quattro volte la memoria.
+
+### Cordoli, righe e barriera come forme vere (17 dicembre 2026)
+- **Cosa:** nel 3D cordoli, righe bianche, traguardo e tacche dei settori non sono più dipinti nell'immagine del suolo ma sono forme stese sui triangoli del terreno (`js/bordi.js`). Tolta la striscia dipinta sotto la barriera; gomme ogni 1,25 m invece di 2. La vista 2D non cambia.
+- **Primo giro bocciato dal giudice:** cordoli con punte e scalini contro la terra; nel plastico delle piste grandi righe spezzate e traguardo a puntini; un filo verde tra cordolo e pavé.
+  Il plastico insegna qualcosa: una forma più stretta di un pixel si spezza, un'immagine rimpicciolita invece sfuma. Perciò da lontano si torna al dipinto, nelle sole copie rimpicciolite del suolo (lì la riga è larga 35 cm, se no sbiadisce).
+- **Secondo giro promosso.** Voti prima → dopo: nitidezza 4 → 9, stile 6 → 8,5, limite pista 7 → 9, plastico 7 → 7, pulizia 5 → 9.
+- **Misure:** fisica identica al bit; gara con 7 avversari 2,76 ms sul Mac (limite 6) e 321 ordini (erano 320). Plastico di Acqua Rossa da 12,1 a 12,3 ms.
+  In movimento (telecamera a 150 km/h, righe in rettilineo) la luminosità delle righe è stabile come prima o di più; solo sul telefono simulato, Acqua Rossa, zoom al minimo, balla di più (da 1,0 a 3,5 su 255).
+- **Costo:** il cambio pista è più lento: Originale da 57 a 94 ms, Parabolica da 470 a 620, Acqua Rossa da 1050 a 1280.
+- **Non spiegato:** uno scatto da 100 ms sui Guadi in una prova di `cambio_pista.py`, mai più visto nelle due successive.
+- **Giudizio di Lorenzo:** prova breve su Safari del Mac, «direi che va tutto bene. Al limite lo correggiamo dopo». **Pubblicato come Versione 6** col suo sì.
+- **Non provato:** iPhone vero.
+
+## Cerchi specifici e intercambiabili (17 dicembre 2026)
+- **Richiesta di Lorenzo:** un cerchio specifico per ogni auto (per la Delta quello da rally di quegli anni) e almeno una decina di classici riconoscibili, intercambiabili. I nomi si decidono dopo.
+- **Nomi: decisi da Lorenzo** (17 dicembre 2026). Ha tenuto tutti quelli proposti.
+- **Fatto da Pininfecoladipatate:** 19 cerchi in `js/cerchi.js`: le cinque razze di prima, 7 nati per un'auto e 11 classici. Scelta con le figurine nel pannello Auto; regole nel README, «Cerchi».
+- **Perché solo estetica:** un cerchio più leggero cambierebbe la guida, e falserebbe le prove in corso sui modelli. La scelta sta fuori da `P`.
+- **Costo:** 3 pezzi a ruota come prima, da 304 a 728 triangoli a cerchio (prima 728 per tutti). Il lato verso l'auto è un fondo semplice: era disegnato due volte e non si vedeva. Fotogrammi al secondo con 8 auto non misurati.
+- **Delta:** il riferimento è la macchina ufficiale 1992 fotografata sulla terra (https://rmsothebys.com/private-sales/inventory/r5634-1992-lancia-delta-hf-integrale-group-a/). Finestre interne lunghe, esterne corte, anello sottile. Lo stradale ha la fascia in mezzo più larga: sono due cerchi diversi.
+  La prima versione aveva le finestre al contrario, l'ha visto il revisore. Su una foto del 2018, su asfalto, una Delta con la stessa livrea porta un cinque razze bianco: non si sa se fosse così nel 1992.
+- **Controllo visivo separato, due giri:** al primo 13 riconoscibili su 19, 5 in parte, 1 no (il tre razze). Dopo le correzioni, sì tutti i 10 rivisti. Il revisore conosceva già i modelli cercati: regge il confronto, non è un riconoscimento alla cieca.
+- **Meno garantiti:** il cerchio del prototipo da pista (nessun primo piano trovato per il controllo) e quello della Classe G. In movimento non li ha ancora guardati nessuno.
+- **Test:** fisica identica alla 4 (24 prove); `confronto_esatto.py` segnala 1 differenza, la sezione nuova del pannello. Giri 32,6 / 32,6 / 33,2 s.
+- **Pubblicati come Versione 5** (sì di Lorenzo, 17 dicembre 2026), senza Dieta Integrale e Orecchietta, ancora nel loro ramo.
+
 ## Due auto nuove, aerodinamica e buche (17 dicembre 2026, non pubblicate)
 - **Richiesta di Lorenzo:** una rally integrale «con le prestazioni di una gruppo A degli anni 90, con le forme della Delta HF integrale e i colori classici martini» e un'auto da pista «già bassa di per sé, con una downforce importante e regolabile». Nate Dieta Integrale e Orecchietta. Solo colori e strisce, niente scritte né loghi: il gioco è pubblico.
 - **Carico aerodinamico** (`alaF`, `alaR`, `aeroE`): coefficiente per velocità al quadrato, applicato alla scocca e non alle gomme, così le molle si schiacciano. Con le ali a zero Classica, Corta e Lunga sono identiche al bit (24 prove su 24); Guido l'ha verificato anche sulle cinque speciali.
@@ -387,3 +421,4 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Registratore:** quattro colonne nuove in fondo (`alza`, `alza_v`, `beccheggio`, `rollio`), e il lettore della copia stampa per ogni prova quanto si muove la scocca. `tests/registratore.py` e `dipendenze.py` A POSTO. La colonna `fondo_*` è il terreno ed è usata bene: l'errore era nella mia lettura.
 - **Ammortizzatori a due vie (18 dicembre):** Lorenzo: «aggiungere regolazione estensione». Cursore «Ammortizzatori in estensione» (`ammEst`), di serie 2: l'ammortizzatore frena il doppio quando la sospensione si riapre, come quelli veri. A 1 fisica identica al bit (24 prove su 24). Scelto 2 tra 1,5, 2, 2,5 e 3: su e giù nessuna auto rimbalza più, il primo colpo della buca resta uguale. Presa sulle buche ±2 punti. Test: giri_e_salti 33,0/33,0/33,6, nessun NaN, 4,0 g; aerodinamica, pista_torture, gara_simulata, salvataggi, registratore A POSTO; auto_nuove: Porchetta Parabolica 0/3 (era 2/3), ma col pilota simulato è rumoroso: giro singolo fuori anche con 1.
 - **Collaudo di Guido sull'estensione:** auto più ferme, sterzo uguale. Classica nel curvone a buche dei Dossi da 32 a 9° di traverso, frenata sulle buche da 46 a 17°; Porchetta mai fuori sulle buche (prima 3 su 3); caduta da 50 cm: Classica risale 0 cm invece di 6. Peggiora: Porchetta togliendo il gas in curva il retro parte nel 44% delle prove invece del 22% (senza aiuti si gira nel 18-20% invece del 13%); dopo il salto dell'Originale le gomme restano scariche fino a 0,21 s (prima 0,02: la ruota frenata scende più piano del suolo); Porchetta sulle conche a 90 km/h fuori 3 su 3; Parabolica col pilota simulato Porchetta 0/6 e Orecchietta 0/9, coi riflessi perfetti tutti validi. Guido: Lorenzo può guidarla.
+- **Unione con la Versione 6 (18 dicembre):** Lorenzo: «unisci tutte le versioni». Conflitti solo nei documenti e nel titolo; la voce 35 della lista (buche) è diventata la 42. Fisica identica al bit alla versione prima dell'unione (prova «avvio» diversa per la sezione cerchi del pannello, come alla Versione 5). Giri 33,0/33,0/33,6; dipendenze, cerchi, aerodinamica, gara, piste difficili, salvataggi, registratore A POSTO; auto_nuove con le stesse due voci di prima (Porchetta). Revisore visivo separato: «a posto», Dieta col Colapasta e Orecchietta con l'Ombrello ben montati.

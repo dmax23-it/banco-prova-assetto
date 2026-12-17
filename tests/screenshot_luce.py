@@ -24,4 +24,4 @@ async def main():
                 await g.screenshot(path=os.path.join(OUT, f'{PRE}_{n}.png')); print(f'{n:34} {await g.evaluate(COSTO)} ms a fotogramma')
             await c.close()
         print('ERR', errs); await b.close()
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())      # costo_3d.py ne prende in prestito la messa in scena

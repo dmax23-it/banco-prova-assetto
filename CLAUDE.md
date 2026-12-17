@@ -51,7 +51,8 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
     **Prima di lanciare** qualunque prova di guida, scrivere a Lorenzo tutte le impostazioni con cui si farà, soprattutto gli aiuti (`tests/collaudo.py --impostazioni`), e quali prove ne cambiano qualcuna. Numeri e briefing restano in `collaudi/`.
 
 12. **Una versione alla volta, numerata.** A ogni pubblicazione: alzare il numero accanto al titolo in `index.html`, aggiungere la riga in `VERSIONI.md` e mettere l'etichetta git `vN`.
-    Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata. Eccezione in corso: si lavora sulla 4, pubblicata col suo sì, finché non sceglie il modello di guida.
+    Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata. Eccezione in corso: si lavora sulla 5 (stessa guida della 4), pubblicata col suo sì, finché non sceglie il modello di guida.
+    **Diario delle versioni** (regola di Lorenzo, 18 dicembre 2026): chiunque apra una nuova versione, sessione o agente, la scrive **prima di cominciare** nel diario in fondo a `VERSIONI.md` della cartella principale (`/Users/lorenzo/Documents/Giochino Auto/banco-prova-assetto/VERSIONI.md`, mai la copia di un worktree): perché e obiettivi. Alla fine aggiunge esito, giudizio di Lorenzo, note e commenti. Le regole sono lì, in testa al diario. Prima di aprire una versione, leggere il diario per sapere cosa è già in corso.
 
 13. **Piste.** Le piste nuove e le modifiche a quelle esistenti le fa Edi Lizio, l'agente `costruttore-piste` (`.claude/agents/costruttore-piste.md`; se non compare tra gli agenti,
     un agente generico che legge quel file), in una copia separata della cartella. Prima propone tracciati disegnati, Lorenzo sceglie, poi costruisce.
@@ -59,7 +60,9 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 14. **Auto.** Le auto nuove e le modifiche a quelle esistenti, forma e meccanica, le fa Pininfecoladipatate, l'agente `progettista-auto` (`.claude/agents/progettista-auto.md`; se non compare tra gli agenti,
     un agente generico che legge quel file), in una copia separata della cartella. Poi le prova Guido Stig.
 
-15. *(Motore 3D, Tre Dino: la regola sta nel ramo `claude/game-3d-engine-4c7da2`, non ancora unito.)*
+15. **Motore 3D.** I lavori chiusi sulla grafica 3D (luci, ombre, suolo, alberi, effetti, qualità grafica, fluidità) li fa Tre Dino, l'agente `motore-3d` (`.claude/agents/motore-3d.md`; se non compare tra gli agenti,
+    un agente generico che legge quel file e `.claude/skills/threejs-performance/SKILL.md`), in una copia separata della cartella. Le sue foto le giudica un altro agente (regola 3).
+    I piccoli ritocchi a gusto si fanno direttamente in chat con Lorenzo. Prima viene la fluidità, poi l'aspetto; lo stile resta low poly. Ogni modifica al 3D passa da `tests/costo_3d.py`.
 
 16. **Modelli di guida: nessuno è ancora scelto.** Lorenzo vuole molte ore di prova prima di decidere quale rende il gioco più divertente. Restano tutti selezionabili (`GUIDE` in `js/parametri.js`);
     il gioco nuovo si apre sulla «Versione 3» solo perché da qualcosa deve partire. Non cambiare i valori di un modello che ha già provato: se serve una variante, si aggiunge un modello. Non toglierne e non sceglierne uno al posto suo.

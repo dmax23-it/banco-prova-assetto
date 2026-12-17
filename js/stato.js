@@ -23,6 +23,7 @@ export const stato={
   // cronometro
   best:null,             // giro migliore: {time, splits, ghost}
   assetti:{},            // l'assetto lasciato su ogni auto speciale, più 'tuo' per Classica, Corta e Lunga (cambiaAuto in salvataggi.js)
+  cerchio:null,          // cerchio scelto a mano: {auto, cerchio}; null = di serie. Sta fuori da P perché è solo estetica (cerchi.js)
   setupN:1,              // numero dell'assetto in uso
   // schermo e telecamera
   view:'ibrida',         // 'ibrida' | 'plastico' | '2d'

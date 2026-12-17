@@ -1,5 +1,6 @@
 import * as T from '../vendor/three.module.js';
 import { FORME, attrezzi } from './forme.js';
+import { disegnaCerchio } from './cerchi.js';
 
 /* =====================================================================
    LA CARROZZERIA (modello 3D delle auto)
@@ -27,7 +28,7 @@ function cieloFinto(R){
 }
 
 /* raccoglie triangoli e colori; ogni faccia ha la sua luce (facce piatte: lo stile low poly del gioco) */
-class Pezzo{
+export class Pezzo{
   constructor(){ this.p=[]; this.c=[]; }
   /* "dentro" è un punto interno al solido: serve a girare la faccia verso l'esterno, perché il retro non viene disegnato */
   tri(a,b,d,dentro,col){
@@ -108,13 +109,18 @@ export function costruisciAuto(C,ghost,ws,zr,R){
     const par=q=>{ const l=[]; for(let i=0;i<=NA;i++){ const t=a0+(Math.PI-2*a0)*i/NA; l.push([Math.cos(t)*(RI+.02),Math.sin(t)*(RI+.02),lato*q]); } return l; }; if(!ar.stretto) pz.prisma([par(zi),par(zi+.04)],TINTA);
     const g=new T.Group(); posa(g,pz,VERNICE,true); g.position.set((k<2?1:-1)*C.L/2-.05,yr,0); body.add(g); parafanghi.push(g); }
 
-  // ---- ruote: gomma con la spalla smussata, cerchio a cinque razze. Misure a ruota 1×: le ingrandisce poi il cursore
+  // ---- ruote: gomma con la spalla smussata, cerchio da catalogo (C.cerchio). Misure a ruota 1×: le ingrandisce poi il cursore
   const gom=new T.LatheGeometry([[.20,-.10],[.28,-.13],[.32,-.095],[.32,.095],[.28,.13],[.20,.10]].map(p=>new T.Vector2(...p)),20); gom.rotateX(Math.PI/2); { const n=gom.attributes.position.count, c=new Float32Array(3*n), k=LC(NERO); for(let i=0;i<n;i++) c.set([k.r,k.g,k.b],3*i); gom.setAttribute('color',new T.BufferAttribute(c,3)); }
-  const fon=new Pezzo(), raz=new Pezzo(), cer=(r,z,n)=>Array.from({length:n},(_,i)=>[Math.cos(i/n*2*Math.PI)*r,Math.sin(i/n*2*Math.PI)*r,z]); fon.prisma([cer(.205,-.08,14),cer(.205,.08,14)],0x0b0c0e);
-  for(const z of [-1,1]){ for(let k=0;k<5;k++){ const t=k*2*Math.PI/5, c=Math.cos(t), s=Math.sin(t), P=(r,l,q)=>[c*r-s*l,s*r+c*l,z*q]; raz.prisma([[P(.03,-.035,.07),P(.03,.035,.07),P(.03,.035,.112),P(.03,-.035,.112)],[P(.195,-.028,.07),P(.195,.028,.07),P(.195,.028,.105),P(.195,-.028,.105)]],0xc9ccd2); }
-    raz.prisma([cer(.055,z*.07,8),cer(.045,z*.122,8)],0xc9ccd2);
-    for(let i=0;i<14;i++){ const P=(r,j,q)=>{ const t=j/14*2*Math.PI; return [Math.cos(t)*r,Math.sin(t)*r,z*q]; }; raz.prisma([[P(.185,i,.07),P(.212,i,.07),P(.212,i,.108),P(.185,i,.108)],[P(.185,i+1,.07),P(.212,i+1,.07),P(.212,i+1,.108),P(.185,i+1,.108)]],0xc9ccd2); } }
-  const gf=fon.forma(), gr=raz.forma(), wheels=[];
-  for(let k=0;k<4;k++){ const hold=new T.Group(), spin=new T.Group(), tyre=posa(spin,gom,OPACO,true); posa(spin,gf,OPACO,false); posa(spin,gr,METALLO,false); hold.add(spin); wheels.push({hold,spin,tyre}); }
-  return {body,wheels,parafanghi,yr,gioco:RI-rr-.02,mats,riflettono,stop:ghost?null:STOP,len,ox,ws};
+  /* il cerchio: due pezzi (lucido e opaco) per lato, il sinistro è il destro allo specchio. Il disegno sta in cerchi.js */
+  const cer=[-1,1].map(lato=>{ const opaco=new Pezzo(), lucido=new Pezzo(); disegnaCerchio(C.cerchio,lato,{opaco,lucido,tinta:LC}); return {opaco:opaco.forma(),lucido:lucido.forma()}; }), wheels=[];
+  for(let k=0;k<4;k++){ const hold=new T.Group(), spin=new T.Group(), tyre=posa(spin,gom,OPACO,true), q=cer[k%2]; posa(spin,q.opaco,OPACO,false); posa(spin,q.lucido,METALLO,false); hold.add(spin); wheels.push({hold,spin,tyre}); }
+  return {body,wheels,parafanghi,yr,gioco:RI-rr-.02,mats,riflettono,stop:ghost?null:STOP,len,ox,ws,cerchio:C.cerchio};
 }
+
+/* FIGURINA del cerchio per il pannello: gli stessi triangoli della ruota vera, disegnati in 2D su un riquadro. Così figurina e auto non possono essere diverse.
+   Si disegnano dal più lontano al più vicino (metodo del pittore); la luce è un conto a spanne: una faccia è chiara se guarda in alto a sinistra */
+export function iconaCerchio(cv,chiave){ const x=cv.getContext('2d'), W=cv.width, S=W/2/.232, opaco=new Pezzo(), lucido=new Pezzo(), L=[]; disegnaCerchio(chiave,1,{opaco,lucido,tinta:LC});
+  x.clearRect(0,0,W,W); x.fillStyle='#101114'; x.beginPath(); x.arc(W/2,W/2,W/2-1,0,7); x.fill(); const c=new T.Color();
+  for(const {p,c:k} of [opaco,lucido]) for(let i=0;i<p.length;i+=9){ const u=[p[i+3]-p[i],p[i+4]-p[i+1],p[i+5]-p[i+2]], v=[p[i+6]-p[i],p[i+7]-p[i+1],p[i+8]-p[i+2]], n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]], m=Math.hypot(...n); if(n[2]/m<.05) continue;
+    c.setRGB(k[i],k[i+1],k[i+2]).multiplyScalar(Math.max(.15,(.62*n[2]-.45*n[0]+.6*n[1])/m*1.5)); L.push([p[i+2]+p[i+5]+p[i+8],'#'+c.getHexString(),p,i]); }
+  L.sort((a,b)=>a[0]-b[0]); x.lineWidth=.7; for(const [,col,p,i] of L){ x.fillStyle=x.strokeStyle=col; x.beginPath(); for(let j=0;j<9;j+=3) x[j?'lineTo':'moveTo'](W/2+p[i+j]*S,W/2-p[i+j+1]*S); x.closePath(); x.fill(); x.stroke(); } }

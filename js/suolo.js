@@ -49,6 +49,8 @@ function colora(h){
       vec2 A=vec2(1./7.,1./150.), B=vec2(1./2.3,1./60.); float righe=textureGrad(uRumore,vGomma.yz*A,dx*A,dy*A).b+.6*textureGrad(uRumore,vGomma.yz*B,dx*B,dy*B).b;      // rumore stirato: pochi centimetri di lato, metri in lungo
       c*=1.-min(.7,uGommata*vGomma.x*(1.-q*q)*(.35+.45*ruote)*(.35+1.05*righe))*grigio; } diffuseColor.rgb=max(c,0.); }`.replaceAll('LARGA',LARGA.toFixed(1)));
 }
+/* solo grana e macchie, per cordoli e righe: senza l'attributo "gomma" la scheda video legge zero, cioè niente striscia gommata */
+export const soloGrana=materiale=>{ materiale.onBeforeCompile=colora; };
 /* da chiamare una volta per pista, sul terreno già montato */
 export function vestiSuolo(pezzi){
   SUOLO.rumore.value||=immagineRumore(); const gomma=gommaInPista(), p=new T.Vector3();

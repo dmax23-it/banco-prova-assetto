@@ -10,6 +10,8 @@ import { gara, inGara, fermaGara, rimetti } from './gara.js';
 import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
 import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
+import { CERCHI, cerchioDi, cerchioSerie, cerchioValido, sceltaLetta } from './cerchi.js';
+import { iconaCerchio } from './carrozzeria.js';
 import { init3D, ricostruisci3D, LUCE, luceUI3D } from './vista3d.js';
 import { setupNames, esc, pickP, cambiaAuto, diFabbrica, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
 
@@ -194,7 +196,7 @@ groupsEl.innerHTML=[6,9,10,12,5,0,7,1,13,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(
   (gi===11?`<p class="why" id="camOra" style="margin-top:10px;white-space:pre-line;font-variant-numeric:tabular-nums"></p>`:'')+
   (gi===3?`<p class="why" style="margin:10px 0 0">ABS. Senza, le ruote si bloccano (e con troppa frenata dietro l'auto gira); il classico frena forte ma in curva lascia poco grip per sterzare; quello con priorità alla curva fa girare l'auto ma frena meno.</p><div class="seg" id="absS"><button data-a="0">Spento</button><button data-a="1">Classico</button><button data-a="2">Priorità curva</button></div><p class="why" id="brkInfo" style="margin-top:10px"></p>`:'')+
   (gi===6?`<p class="why" style="margin:10px 0 0">Trazione.</p><div class="seg" id="drv">${[['fwd','Anteriore'],['rwd','Posteriore'],['awd','Integrale']].map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
-  <p class="why" style="margin:14px 0 4px;color:var(--ink,#eee);font-weight:600">Le mie auto</p><p class="why" style="margin:0 0 6px">Salva solo l'auto (modello, passo, carreggiata, massa, pesi, baricentro, motore, cambio, trazione). L'assetto resta quello che hai.</p>
+  <p class="why" style="margin:14px 0 4px;color:var(--ink,#eee);font-weight:600">Le mie auto</p><p class="why" style="margin:0 0 6px">Salva solo l'auto (modello, cerchi, passo, carreggiata, massa, pesi, baricentro, motore, cambio, trazione). L'assetto resta quello che hai.</p>
   <form id="carF" class="mysave"><input id="carName" type="text" maxlength="40" placeholder="Nome dell'auto, es. Corta leggera" autocomplete="off"><button type="submit">Salva</button></form>
   <ul id="carList"></ul>`:'')
 ).join('');
@@ -387,11 +389,25 @@ $('zoomS').addEventListener('change',e=>e.target.blur());
 
 if('ontouchstart' in window||navigator.maxTouchPoints>0) document.documentElement.classList.add('touch');
 
+/* ---- CERCHI (catalogo e disegni in cerchi.js): la scelta sta in stato.cerchio, fuori da P, quindi non tocca né la fisica né l'assetto ---- */
+function pannelloCerchi(){ const b=(k,n)=>`<button type="button" data-k="${k}" aria-pressed="false"><canvas width="96" height="96" aria-hidden="true"></canvas><span>${n}</span></button>`;
+  return `<p class="why titoletto">Cerchi</p><p class="why" id="cerInfo" role="status"></p><div class="seg cerchi" id="cerS">${b('serie','Di serie')+Object.entries(CERCHI).map(([k,c])=>b(k,c.nome)).join('')}</div>
+  <p class="why">Solo estetica: non cambiano peso, tenuta né raggio della ruota. Quanto sono grandi le ruote lo decide il cursore «Dimensione ruote (3D)», nella sezione Vista. Cambiando modello di auto torna il cerchio di serie.</p>`; }
+let icone=false;
+function cerchiUI(){ const c=cerchioDi(P.car,stato.cerchio), s=cerchioSerie(P.car), scelto=c!==s||!!(stato.cerchio&&stato.cerchio.auto===P.car);
+  for(const b of $('cerS').children){ const on=b.dataset.k===(scelto?c:'serie'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }
+  $('cerInfo').textContent=`${CERCHI[c].nome}: ${CERCHI[c].detto}.`+(scelto?` Di serie questa auto ha «${CERCHI[s].nome}».`:'');
+  if(icone) iconaCerchio($('cerS').firstElementChild.firstElementChild,s); }
+/* le figurine si disegnano la prima volta che l'elenco si vede davvero: all'avvio non costano niente */
+$('carInfo').insertAdjacentHTML('afterend',pannelloCerchi());
+{ const el=$('cerS'); el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; b.blur(); stato.cerchio=b.dataset.k==='serie'?null:sceltaLetta(P.car,b.dataset.k); markCar(null); cerchiUI(); saveLast(); });
+  new IntersectionObserver((v,o)=>{ if(!v.some(x=>x.isIntersecting)) return; o.disconnect(); icone=true; for(const b of el.children) if(b.dataset.k!=='serie') iconaCerchio(b.firstElementChild,b.dataset.k); cerchiUI(); }).observe(el); }
+
 function markCar(n){ stato.carOn=n; renderCars(); }
 export function renderCars(){ const list=readCars(), ul=$('carList'); if(!ul) return;
   if(!list.length){ ul.innerHTML='<li class="empty">Nessuna auto salvata.</li>'; return; }
   ul.innerHTML=list.map((x,i)=>`<li><button class="ld${x.name===stato.carOn?' on':''}" data-i="${i}" type="button">${esc(x.name)}</button><button class="del" data-d="${i}" type="button" aria-label="Elimina ${esc(x.name)}">×</button></li>`).join(''); }
-function syncCarInfo(){ const C=CAR(), el=$('carInfo'); if(el) el.textContent=(C.detto?`${C.nome||C.name}. ${C.detto} Assetto ${diFabbrica()?'di fabbrica':'cambiato da te: premi di nuovo il modello per rimettere quello di fabbrica'}. `:`Carrozzeria ${C.name.toLowerCase()} · `)+`${C.detto?'Lunga':'lunga'} ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
+function syncCarInfo(){ cerchiUI(); const C=CAR(), el=$('carInfo'); if(el) el.textContent=(C.detto?`${C.nome||C.name}. ${C.detto} Assetto ${diFabbrica()?'di fabbrica':'cambiato da te: premi di nuovo il modello per rimettere quello di fabbrica'}. `:`Carrozzeria ${C.name.toLowerCase()} · `)+`${C.detto?'Lunga':'lunga'} ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
   document.querySelectorAll('#carS button').forEach(b=>{const t=carPreset(b.dataset.c); b.classList.toggle('on',Object.keys(t).every(k=>typeof t[k]==='string'?P[k]===t[k]:Math.abs(P[k]-t[k])<1e-6));}); }
 
 function markMine(n){ stato.mineOn=n; renderMine(); }
@@ -414,13 +430,13 @@ $('myF').addEventListener('submit',e=>{ e.preventDefault();
   setupNames[stato.setupN]=name; $('setupN').textContent=name; $('myName').value=''; $('myName').blur(); markMine(name); });
 $('carF').addEventListener('submit',e=>{ e.preventDefault();
   const name=$('carName').value.trim(); if(!name){ $('carName').focus(); return; }
-  const C={}; for(const k of CAR_KEYS) C[k]=P[k];
+  const C={}; for(const k of CAR_KEYS) C[k]=P[k]; if(stato.cerchio&&stato.cerchio.auto===P.car) C.cerchio=stato.cerchio.cerchio;      // solo se scelto a mano: senza, vale quello di serie
   const list=readCars().filter(x=>x.name!==name); list.unshift({name,C,t:Date.now()});
   if(!writeCars(list)){ $('myMsg').textContent='Questo browser non permette di salvare.'; return; }
   $('carName').value=''; $('carName').blur(); markCar(name); saveLast(); });
 $('carList').addEventListener('click',e=>{
   const ld=e.target.closest('.ld'), del=e.target.closest('.del'), list=readCars();
-  if(ld){ const x=list[+ld.dataset.i]; if(x){ const p=pickP(x.C); for(const k in p) if(!CAR_KEYS.includes(k)) delete p[k]; cambiaAuto(p); syncUI(); markPreset(null); setupChanged(); markCar(x.name); } ld.blur(); }
+  if(ld){ const x=list[+ld.dataset.i]; if(x){ const p=pickP(x.C); for(const k in p) if(!CAR_KEYS.includes(k)) delete p[k]; cambiaAuto(p); stato.cerchio=sceltaLetta(P.car,x.C.cerchio); syncUI(); markPreset(null); setupChanged(); markCar(x.name); } ld.blur(); }
   if(del){ list.splice(+del.dataset.d,1); writeCars(list); renderCars(); }
 });
 $('myList').addEventListener('click',e=>{
@@ -433,7 +449,7 @@ $('myCopy').addEventListener('click',async()=>{ const t=JSON.stringify({assetti:
 $('myImp').addEventListener('click',()=>{ let v; try{ v=JSON.parse($('myTxt').value); }catch(_){ $('myMsg').textContent='Il testo non è valido.'; return; }
   let cars=[]; if(v && !Array.isArray(v) && typeof v==='object'){ cars=Array.isArray(v.auto)?v.auto:[]; v=Array.isArray(v.assetti)?v.assetti:null; }
   if(!Array.isArray(v)){ $('myMsg').textContent='Il testo non è valido.'; return; }
-  const addC=cars.filter(x=>x&&typeof x.name==='string'&&x.C).map(x=>({name:x.name.slice(0,40),C:pickP(x.C),t:x.t||Date.now()}));
+  const addC=cars.filter(x=>x&&typeof x.name==='string'&&x.C).map(x=>({name:x.name.slice(0,40),C:{...pickP(x.C),...(cerchioValido(x.C.cerchio)?{cerchio:x.C.cerchio}:{})},t:x.t||Date.now()}));
   { const nm=new Set(addC.map(x=>x.name)); writeCars(addC.concat(readCars().filter(x=>!nm.has(x.name)))); renderCars(); }
   const add=v.filter(x=>x&&typeof x.name==='string'&&x.P).map(x=>({name:x.name.slice(0,40),P:pickP(x.P),t:x.t||Date.now()}));
   const names=new Set(add.map(x=>x.name)), list=add.concat(readMine().filter(x=>!names.has(x.name)));

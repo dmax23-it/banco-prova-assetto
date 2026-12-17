@@ -1,6 +1,6 @@
 # Passaggio di consegne
 
-Aggiornato il 17 dicembre 2026, con la Versione 4 online e le prove di guida in corso. Serve a una sessione nuova per ripartire senza rileggere le vecchie.
+Aggiornato il 17 dicembre 2026, con la Versione 6 online e le prove di guida in corso. Serve a una sessione nuova per ripartire senza rileggere le vecchie.
 Qui c'è **a che punto siamo**. Il resto sta già altrove e non è ripetuto:
 
 | Cosa cerchi | Dove |
@@ -22,7 +22,7 @@ Gioco di corse dall'alto nel browser, ispirato a GeneRally. Moduli JavaScript se
 
 C'è già: 14 piste, 8 auto, fisica completa con aiuti regolabili, motore e cambio veri, gara fino a 7 avversari,
 vista 3D, 2D e plastico, controller con vibrazione, telefono, officina del suono, selettore dei modelli di guida, registratore di guida.
-Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto). Un quarto, Tre Dino (motore 3D), è in un ramo a parte: vedi sezione 3.
+Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto), Tre Dino (motore 3D: a che punto è, sezione 3).
 
 ## 2. Versioni
 
@@ -31,7 +31,9 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 1 | `v1` | assetto controllabile senza stabilità, Ackermann 60%, gara, collaudatore | mai dato formalmente |
 | 2 | `v2` | la 1 più motori degli avversari, sorpassi più capaci, rifiniture della gara | **approvata** il 16 dicembre |
 | 3 | `v3` | aiuti graduali con le spie, cinque auto speciali, undici piste nuove | **non approvata**: auto instabili, difficile fare una curva pulita |
-| 4 | `v4` | la 3 più il selettore dei sette modelli di guida e il registratore | **online**, in prova: nessun giudizio definitivo |
+| 4 | `v4` | la 3 più il selettore dei sette modelli di guida e il registratore | in prova: nessun giudizio definitivo |
+| 5 | `v5` | la 4 più 19 cerchi intercambiabili, solo estetica. Stessa guida | da provare |
+| 6 | `v6` | la 5 più cordoli, righe, traguardo e barriera nitidi nel 3D. Stessa guida | **online**, da provare |
 
 **L'assetto di serie è la base da non toccare.** Guidandolo il 16 dicembre l'ha definito divertente, prevedibile e coerente con la realtà: grip 1,21 davanti
 e dietro, trasferimento di peso 100%, sensibilità al carico 0,15, barre 35 davanti e 10 dietro, freno motore 15%. Riferimento misurato:
@@ -79,19 +81,26 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 **Le registrazioni** sono solo sul Mac, in `registrazioni/` della cartella principale. Non vanno su GitHub, che è pubblico.
 
 ### Altri lavori aperti
-- **Motore 3D (Tre Dino).** In un ramo a parte, `claude/game-3d-engine-4c7da2`, solo su questo Mac: agente, regola 15 di `CLAUDE.md`, voci 29-31 della lista, test dei costi. Una sessione «Migliorie motore 3D» lavorava il 17 dicembre nella cartella `motore-3d-migliorie-6cb1f8`, ancora senza modifiche salvate: chiedere a Lorenzo a che punto è.
-  Tutte e due partono dalla Versione 3: prima di unirle vanno portate sulla 4. Unirle solo col sì di Lorenzo.
+- **Motore 3D (Tre Dino).** Fatte le prime due proposte, **online con la Versione 6** (17 dicembre 2026): cordoli, righe bianche e traguardo come forme vere (`js/bordi.js`, voce 31),
+  e barriera di sole gomme, più fitte, senza la striscia dipinta sotto. Fisica identica al bit, gara sul Mac 2,76 ms. Il giudice delle foto l'ha promosso al secondo giro. Numeri in fondo a `STORIA.md`.
+  **Giudizio di Lorenzo (17 dicembre 2026, prova breve su Safari del Mac):** «direi che va tutto bene. Al limite lo correggiamo dopo». Pubblicato come Versione 6 col suo sì.
+  **Manca:** una prova più lunga e una sull'iPhone vero: le copie del suolo da lontano usano comandi diretti alla scheda video, provati su Chromium e solo brevemente su Safari del Mac. Se sull'iPhone il suolo da lontano si vede sbagliato, la causa è probabilmente `immagineSuolo()` in `js/vista3d.js`.
+  Proposte rimaste, non ancora decise: meno memoria sulle piste grandi; prova sull'iPhone e poi qualità graduale (voce 29); terreno oltre il bordo della mappa; meno ordini di disegno per auto (voce 30, solo se l'iPhone ne ha bisogno).
+  Ritocchi piccoli segnalati dal giudice: triangolini verdi tra cordolo e sabbia, tacca nella larghezza di un cordolo dell'Originale. C'erano già prima.
 - **Avversari che escono nelle curve lunghe** con Generale Lì, Porchetta e Merenders (voce 27). Proposto, non confermato.
 - **Posizione e peso del motore** (voce 25): vuole usarla per limare Porchetta e Catorcham.
+- **Cerchi** (17 dicembre, **online con la Versione 5**): 19 disegni in `js/cerchi.js`, uno di serie per ogni auto, tutti intercambiabili dal pannello Auto. Solo estetica. Nomi approvati da Lorenzo. Da guardare in movimento: finora solo foto.
+  L'abbinamento comprende già Dieta Integrale e Orecchietta, che stanno nel ramo `claude/two-cars-adjustable-aerodynamics-d497a0`: la Delta col suo cerchio si vede nel gioco solo dopo aver unito i due rami. Il codice si applicava senza conflitti la sera del 17 dicembre; README e ramo 3D non provati.
+  Dopo l'unione: la ruota di scorta della Merenders (in `js/forme.js`) ha ancora il disegno vecchio.
 - **Rifiniture alle piste nuove** (voce 28). Sulle undici piste di Edi manca ancora il suo giudizio.
 
 - **Due auto nuove e aerodinamica** (17 dicembre, ramo `claude/two-cars-adjustable-aerodynamics-d497a0`, **senza commit, non pubblicate**): Dieta Integrale (rally, tipo Delta gruppo A) e Orecchietta (prototipo da pista con ali regolabili), sezione «Aerodinamica» nel pannello.
   Si provano con `python3 avvia.py 8022` da quella copia. Controllo visivo, test e collaudo di Guido fatti; Lorenzo non le ha ancora giudicate. Se le registra da lì, i file finiscono in `registrazioni/` della copia.
-- **Le buche non tolgono presa** (voce 35): difetto della fisica di sempre. Lorenzo ha chiesto la correzione completa «in una copia separata», da guidare prima di decidere. Sta nella copia `.claude/worktrees/prova-buche`, ramo `claude/prova-buche`, **senza commit**:
+- **Le buche non tolgono presa** (voce 42, era la 35 prima dell'unione con la Versione 6): difetto della fisica di sempre. Lorenzo ha chiesto la correzione completa «in una copia separata», da guidare prima di decidere. Sta nella copia `.claude/worktrees/prova-buche`, ramo `claude/prova-buche`, **senza commit**:
   `python3 avvia.py 8023` da lì, titolo «PROVA BUCHE». Contiene anche le due auto nuove. Porta diversa = regolazioni e registrazioni separate dal gioco. Il cursore «Ruote con peso proprio» a zero rimette la fisica di prima. Se piace si unisce, se no si butta la copia.
   Guido, dopo il secondo collaudo: Lorenzo può guidarla, come prova. Resta: velocità consigliata troppo prudente sulle conche dei Dossi (circa 79 km/h basterebbero a Classica, Corta, Dieta e Porchetta); Porchetta e Corta in Parabolica e Catorcham al 100% sull'Originale escono col pilota simulato.
   Cosa chiedergli dopo la guida: com'è l'Originale rispetto a prima, se le conche devono far volare, se accetta Porchetta e Catorcham con circa il 10% di tenuta in meno (era grip finto).
-  **18 dicembre:** Lorenzo l'ha guidata: «decisamente sulla buona strada». Aggiunti su sua richiesta gli ammortizzatori a due vie (`ammEst` 2) e nel registratore i movimenti della scocca. Ha chiesto «una versione unica»: questa copia contiene tutto quello della 8022 ed è salvata in git nel ramo `claude/prova-buche` (solo sul Mac, niente push). Parte dalla Versione 4: su `main` nel frattempo sono uscite la 5 (cerchi) e la 6 (cordoli 3D), non ancora unite qui.
+  **18 dicembre:** Lorenzo l'ha guidata: «decisamente sulla buona strada». Aggiunti su sua richiesta gli ammortizzatori a due vie (`ammEst` 2) e nel registratore i movimenti della scocca. Ha chiesto «una versione unica»: questa copia contiene tutto quello della 8022 ed è salvata in git nel ramo `claude/prova-buche` (solo sul Mac, niente push). Il 18 dicembre, su sua richiesta («unisci tutte le versioni»), unita con `main`: contiene le Versioni 5 (cerchi, con il Colapasta della Dieta e l'Ombrello dell'Orecchietta) e 6 (cordoli 3D). Titolo «PROVA: Versione 6 + auto nuove, buche, ammortizzatori». Non pubblicata: per pubblicarla serve il suo sì, poi numero 7, riga in `VERSIONI.md` ed etichetta `v7`.
   Porchetta: altalena nelle curve lunghe (ruota anteriore interna che si stacca e riatterra), sparisce con barra ant 0 e post 10000: **proposto, non deciso**. Con l'estensione a 2 il retro parte più facilmente togliendo il gas (44% contro 22%).
 
 ### In attesa di una sua decisione
@@ -130,10 +139,11 @@ Non fanno parte del gioco. Registrazioni e risultati sono già esclusi da git.
 I due rapporti in `imita/risultati/` sono nati prima delle ultime correzioni ai testi: nel V8 ignorare «95 %» e la frase sugli scoppi sfalsati «al minimo».
 
 ## 5. Come lavorare senza fare danni
-- **Copie di lavoro** in `.claude/worktrees/`: aperte `game-3d-engine-4c7da2` e `motore-3d-migliorie-6cb1f8` (3D) e `racing-game-goals-77f08e` (nuova, ferma alla 4). Non servono più `versione-3`, `prova-guida`, `auto-nuove`, `racing-game-review-b35ccb` e `racing-game-track-design-bfd1c7`: le ultime tre hanno modifiche non salvate, confluite nella 3. Cancellarle solo col sì di Lorenzo, dopo aver ricontrollato.
+- **Copie di lavoro** in `.claude/worktrees/`: aperte `motore-3d-migliorie-6cb1f8` (3D, contiene già tutto il ramo di `game-3d-engine-4c7da2`) e `racing-game-goals-77f08e` (nuova, ferma alla 4). Non servono più `versione-3`, `prova-guida`, `auto-nuove`, `racing-game-review-b35ccb` e `racing-game-track-design-bfd1c7`: le ultime tre hanno modifiche non salvate, confluite nella 3. Cancellarle solo col sì di Lorenzo, dopo aver ricontrollato.
 - **Una sola sessione alla volta modifica questa cartella.** Il 16 dicembre ce n'erano tre e ne sono nati file mescolati, un commit con dentro roba altrui e confusione sulle versioni.
 - Mai `git add -A`: aggiungere i file per nome.
 - Niente push né nuova versione senza il sì di Lorenzo. A ogni pubblicazione: numero in `index.html`, riga in `VERSIONI.md`, etichetta `vN`.
+- **Chi apre una nuova versione la scrive prima nel diario in fondo a `VERSIONI.md`** della cartella principale (perché, obiettivi; poi esito, giudizio di Lorenzo, note). Prima di cominciare, leggere lì cosa è già in corso.
 - Il Mac ha 8 GB di memoria: con troppe simulazioni insieme va a scatti e i test scadono per finta. Poche alla volta, soprattutto mentre Lorenzo guida.
 - `tests/auto_risposta_sterzo.py` si blocca su un clic da prima della Versione 1: è il test a essere rotto, non l'auto.
 - `tests/sezioni_e_schermo.py` è fallito una volta su cinque senza una causa trovata: prima di preoccuparsi, rilanciarlo.

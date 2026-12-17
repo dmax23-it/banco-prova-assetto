@@ -62,9 +62,11 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), **`voceCampioni`** (motore a campioni), `creaSintesi`. Non importa niente |
 | `campioni.js` | `SERIE` (i suoni a campioni offerti dal gioco), `leggiSerie`: apre il WAV dell'officina, lo controlla e calcola forza e somiglianza dei pezzi |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
-| `forme.js` | il disegno delle sette auto speciali: sagome, vetri, fari, particolari, ali che si inclinano coi cursori. Solo numeri e colori, niente Three.js |
-| `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, cerchi, luci di stop. `costruisciAuto()`; il cielo finto che si riflette su vernice e vetri |
+| `cerchi.js` | il catalogo dei cerchi (`CERCHI`: chiave, nome, disegno) e quale porta di serie ogni auto (`DI_SERIE`). Solo numeri e colori, niente Three.js |
+| `forme.js` | il disegno delle sette auto speciali (Dieta e Orecchietta comprese): sagome, vetri, fari, particolari, ali che si inclinano coi cursori. Solo numeri e colori, niente Three.js |
+| `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, ruote col cerchio preso da `cerchi.js`, luci di stop. `costruisciAuto()`; `iconaCerchio()` (le figurine del pannello); il cielo finto che si riflette su vernice e vetri |
 | `suolo.js` | grana, macchie e striscia gommata della vista 3D: rumore moltiplicato sul colore dalla scheda video, niente immagini più grandi. `vestiSuolo()` |
+| `bordi.js` | cordoli, righe bianche, traguardo a scacchi e tacche dei settori della vista 3D, come forme vere stese sul terreno (`stendiBordi()`); i posti delle gomme della barriera (`postiGomme()`) |
 | `alberi.js` | gli alberi della vista 3D (pino a tre piani, due latifoglie, varietà col seme fisso) e `aZone()`, che divide alberi e barriere in quadrati di 120 m: quelli fuori schermo non si disegnano |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto, riflessi dell'auto, suolo) e `luceUI3D`, che la porta nella scena |
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni; `cambiaAuto()` decide cosa succede all'assetto quando si cambia auto |
@@ -153,6 +155,15 @@ Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md` (le prime c
 
 ---
 
+**Cerchi** (`js/cerchi.js`). Solo estetica: non toccano massa, grip né raggio della ruota, e il pannello lo dice. Ogni auto ha il suo di serie, e qualsiasi cerchio si monta su qualsiasi auto.
+- La scelta sta in `stato.cerchio` = `{auto, cerchio}`, oppure `null` = di serie. È fuori da `P` apposta: così non entra nella fisica, non fa risultare l'assetto «cambiato» e non sta negli assetti salvati. Sta nelle ultime regolazioni e, se scelto a mano, in «Le mie auto» (`C.cerchio`).
+- Cambiando modello, o ripremendo il modello che si ha, torna quello di serie (`cambiaAuto`). Chiave sconosciuta o salvataggio vecchio: di serie.
+- `cerchioDi(auto, scelta)` decide per tutti: il fantasma porta il tuo, un avversario con la tua stessa auto pure, gli altri il loro di serie. Vale anche per un avversario delle gare «miste» che ha per caso il tuo modello.
+- **Cambiare un nome:** la parola dopo `nome:` in `CERCHI`. La chiave a sinistra non si tocca, è scritta nei salvataggi.
+- **Aggiungere un cerchio:** una voce in `CERCHI`, disegnata con gli attrezzi in cima al file (canale, razza, costola, lastra, mozzo, dadi). La vernice va nel pezzo `opaco`, il metallo in `lucido`: i pezzi per ruota restano tre. Le lastre devono essere convesse. Poi `tests/cerchi.py`, che cerca buchi e facce troppo vicine.
+- **Auto nuova:** una voce in `DI_SERIE`; se manca prende le cinque razze.
+- Si disegna solo la faccia esterna; verso l'auto c'è un fondo semplice. La ruota sinistra è la destra allo specchio, così la girante ha le pale giuste su tutti e due i lati.
+
 ## 4. Test (`tests/`)
 
 Script Python che aprono il gioco in Chromium senza finestra, lo pilotano tramite `window.__sim` e
@@ -196,6 +207,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
 | `auto_nuove.py [auto] [regole\|misure]` | le sette auto speciali (sulla Parabolica l'Orecchietta ha un pilota simulato con la mano più calma sopra i 160 km/h): prestazioni, testacoda, giri sulle tre piste, assetto di fabbrica, salvataggi, gare, pulsanti sul telefono | `RISULTATO: A POSTO` |
 | `screenshot_unione.py` | auto nuove sulle piste nuove, in 3D e 2D, elenco delle piste su Mac e telefono | per il controllo visivo |
+| `cerchi.py [cartella vecchia]` | i cerchi: scelta, salvataggi vecchi e rovinati, «Le mie auto», fantasma, avversari, nessun effetto sulla fisica, pezzi e triangoli, buchi e facce che sfarfallano | `A POSTO`; 3 pezzi a ruota, da 304 a 728 triangoli a cerchio (728 per tutti fino alla Versione 4) |
+| `screenshot_cerchi.py [catalogo\|auto\|gioco\|misure\|pannello]` | un primo piano per cerchio, ogni auto col suo, distanza di gioco, ruota piccola e grande, pannello | per il controllo visivo |
 | `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara, ali a zero, di fabbrica e al massimo | per il controllo visivo |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |
 | `screenshot_suolo.py` | il suolo da vicino, in frenata, sui dossi, coi cursori a zero e al massimo, più il pannello | per il controllo visivo |
@@ -249,6 +262,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `telefono_fluido.py` | schermo da iPhone Pro Max, processore rallentato (es. `16`): immagini al secondo e dove va il tempo | a 16×: 60 al secondo (prima dell'audio a parte 37) |
 | `sezioni_e_schermo.py` | sezioni del pannello, schermo intero, pulsante e tasto F | A POSTO |
 | `qualita.py` | audio su filo a parte, livelli di qualità, automatismo | A POSTO |
+| `bordi_3d.py` | su tutte le piste: i cordoli che si vedono nel 3D sono quelli che sente la fisica, stanno esattamente sul terreno e non si accavallano (se no sfarfallano) | `A POSTO`: zero punti mancanti, zero di troppo, stacco sotto il decimo di millimetro |
+| `costo_3d.py` | millisecondi, ordini di disegno e triangoli della vista 3D: da solo su tre piste nelle tre qualità e in gara con 7 avversari, a schermo pieno del Mac e in formato telefono | `A POSTO`: gara sul Mac 2,7-2,9 ms con 320 ordini (limite 6 ms); il formato telefono serve solo a confrontare |
 
 I test `screenshot_*` usano WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.
 Per quelle serve la scheda video: premere P nel gioco, oppure avviare Chromium con `channel='chromium'` e
@@ -276,6 +291,11 @@ Guido Stig, cioè l'agente `collaudatore` (`.claude/agents/collaudatore.md`) pro
 - **L'agente** legge i numeri, inventa manovre mirate (`--extra`, `--par`) e giudica.
 
 Se si cambia una manovra in `collaudo.js` va alzato `VERSIONE` in `collaudo.py`: i collaudi vecchi non si confrontano più e bisogna rifare il riferimento.
+
+### Il motore 3D: Tre Dino
+
+Tre Dino, cioè l'agente `motore-3d` (`.claude/agents/motore-3d.md`), si occupa di luci, ombre, suolo, alberi, effetti e fluidità della vista 3D. Nel suo file ci sono i limiti di costo, le strade già scartate e cosa non può toccare.
+Usa la skill `threejs-performance` (`.claude/skills/`, di [CloudAI-X](https://github.com/CloudAI-X/threejs-skills), licenza MIT, versione `0e18186`, non modificata): consigli generici sulla velocità di Three.js. Se contraddice il progetto, vince il progetto.
 
 ### Piste a tratti
 
@@ -306,7 +326,7 @@ delle superfici a 1 m (2021). Larga 12 m: quella vera è circa 10 nelle curve e 
 
 «Sala Torture» (nei dati `torture`) è la pista di collaudo: mega salto, conche, terra con cunette, strada rotta, curva che pende fuori, compressione, slalom, curva cieca, curva che stringe, crepe, parabolica a 30°.
 Sulle piste a tratti il campo `rampa` non vale e un `dosso` muove solo le ruote: per far volare l'auto si usa un cambio di pendenza nei tratti (qui da +17% a −25%).
-Accanto alla terra battuta non ci sono cordoli, né disegnati (`cordoli()` in `js/vista2d.js`) né per la fisica (`pathKerb` in `js/pista.js`): le due regole devono restare uguali.
+Accanto alla terra battuta non ci sono cordoli, né disegnati (`cordoli()` in `js/vista2d.js` per il 2D, `tratti()` in `js/bordi.js` per il 3D) né per la fisica (`pathKerb` in `js/pista.js`): le tre regole devono restare uguali. Tra 3D e fisica lo controlla `tests/bordi_3d.py`.
 
 «Scala di Pietra» (nei dati `scala`): tre tornanti in salita, ognuno più stretto del precedente, vetta cieca, discesa al 10,7%. Usa `prato` perché le rampe corrono vicine a quote diverse.
 
@@ -341,6 +361,17 @@ Piloti e linea della velocità conoscono i fondi (`gripFondo`, `scivola` in `js/
 Onda 69,0 / 64,2 / 61,1; Muggito 145,7 / 136,8 / 127,5; Alzate 85,8 / 79,4 / 76,0. Attenzione: la pagina ricorda i cursori tra una prova e l'altra, quindi ogni potenza va misurata in un browser pulito.
 
 La strada inclinata è dipinta con ombre, lastre e scarpate perché dall'alto i gradi non si vedono: è solo disegno, il grip è quello dell'asfalto.
+
+### Cordoli e righe nella vista 3D
+
+`drawTrack()` in `js/vista2d.js` dipinge la pista per tutte e due le viste. Nel 2D dipinge tutto. Con `dyn=false`, cioè quando prepara l'immagine del suolo per il 3D, salta barriera, cordoli, righe bianche, traguardo
+e tacche dei settori: l'immagine ha 5-8 punti per metro e da vicino si sgranavano. Li fa `js/bordi.js` come forme vere, nitide a ogni zoom. **Chi aggiunge qualcosa che copre la riga o i cordoli (un fondo nuovo, per esempio) deve dirlo anche a `coperture()` in `bordi.js`**, se no nel 3D la riga ci passa sopra.
+- **Niente sfarfallio:** ogni pezzo è ritagliato lungo i triangoli del terreno e steso esattamente sopra, come un adesivo, con `polygonOffset` -1. I segni di gomma e le piazzole hanno -2, le ombre di contatto -3: un oggetto nuovo da appoggiare a terra deve stare da -2 in giù.
+- **Blocchi dei cordoli:** lunghi circa 2 m misurati sul bordo dove stanno, quindi uguali dentro e fuori dalla curva, e ogni cordolo comincia e finisce col rosso. Nel 2D restano contati sulla linea centrale.
+- **Da lontano tornano dipinti.** Nel plastico di una pista grande una riga da 25 cm è più stretta di un pixel: come forma si spezza in trattini. La scheda video, da lontano, legge copie rimpicciolite dell'immagine del suolo:
+  `immagineSuolo()` in `js/vista3d.js` le prepara coi bordi dipinti (`drawTrack` con `bordi=true`) e `draw3D` nasconde le forme quando lo schermo mostra meno di metà dei punti per metro dell'immagine. Misure: nel plastico il costo resta quasi uguale a prima (Acqua Rossa da 12,1 a 12,3 ms).
+- **Accanto a terra e pavé** non c'è la riga bianca: lì il cordolo si accavalla di 15 cm alla strada (`SOTTO` in `bordi.js`), se no tra il suo bordo netto e quello sfocato dell'immagine spunta un filo d'erba. Davanti alla terra finisce con un taglio dritto.
+- **Barriera:** gomme ogni 1,25 m (`PASSO_GOMME` in `js/vista3d.js`), contate sul bordo vero. È solo aspetto: il muro della fisica sta nella mappa del terreno (`WALL` in `js/pista.js`).
 
 ### Slittamento: un numero solo per suono e segni a terra
 
