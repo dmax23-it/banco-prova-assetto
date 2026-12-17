@@ -1,6 +1,6 @@
 # Passaggio di consegne
 
-Aggiornato il 17 dicembre 2026, con la Versione 5 online e le prove di guida in corso. Serve a una sessione nuova per ripartire senza rileggere le vecchie.
+Aggiornato il 17 dicembre 2026, con la Versione 6 online e le prove di guida in corso. Serve a una sessione nuova per ripartire senza rileggere le vecchie.
 Qui c'è **a che punto siamo**. Il resto sta già altrove e non è ripetuto:
 
 | Cosa cerchi | Dove |
@@ -32,7 +32,8 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 2 | `v2` | la 1 più motori degli avversari, sorpassi più capaci, rifiniture della gara | **approvata** il 16 dicembre |
 | 3 | `v3` | aiuti graduali con le spie, cinque auto speciali, undici piste nuove | **non approvata**: auto instabili, difficile fare una curva pulita |
 | 4 | `v4` | la 3 più il selettore dei sette modelli di guida e il registratore | in prova: nessun giudizio definitivo |
-| 5 | `v5` | la 4 più 19 cerchi intercambiabili, solo estetica. Stessa guida | **online**, da provare |
+| 5 | `v5` | la 4 più 19 cerchi intercambiabili, solo estetica. Stessa guida | da provare |
+| 6 | `v6` | la 5 più cordoli, righe, traguardo e barriera nitidi nel 3D. Stessa guida | **online**, da provare |
 
 **L'assetto di serie è la base da non toccare.** Guidandolo il 16 dicembre l'ha definito divertente, prevedibile e coerente con la realtà: grip 1,21 davanti
 e dietro, trasferimento di peso 100%, sensibilità al carico 0,15, barre 35 davanti e 10 dietro, freno motore 15%. Riferimento misurato:
@@ -80,10 +81,10 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 **Le registrazioni** sono solo sul Mac, in `registrazioni/` della cartella principale. Non vanno su GitHub, che è pubblico.
 
 ### Altri lavori aperti
-- **Motore 3D (Tre Dino).** Fatte le prime due proposte, unite a `main` il 17 dicembre sopra la Versione 5 (non ancora online: la 5 pubblicata non le ha): cordoli, righe bianche e traguardo come forme vere (`js/bordi.js`, voce 31),
+- **Motore 3D (Tre Dino).** Fatte le prime due proposte, **online con la Versione 6** (17 dicembre 2026): cordoli, righe bianche e traguardo come forme vere (`js/bordi.js`, voce 31),
   e barriera di sole gomme, più fitte, senza la striscia dipinta sotto. Fisica identica al bit, gara sul Mac 2,76 ms. Il giudice delle foto l'ha promosso al secondo giro. Numeri in fondo a `STORIA.md`.
-  **Giudizio di Lorenzo (17 dicembre 2026, prova breve su Safari del Mac):** «direi che va tutto bene. Al limite lo correggiamo dopo». Unito a `main` col suo sì, non pubblicato.
-  **Manca:** una prova più lunga e una sull'iPhone vero, da fare prima di pubblicare: le copie del suolo da lontano usano comandi diretti alla scheda video, provati su Chromium e solo brevemente su Safari. Pubblicare solo col suo sì.
+  **Giudizio di Lorenzo (17 dicembre 2026, prova breve su Safari del Mac):** «direi che va tutto bene. Al limite lo correggiamo dopo». Pubblicato come Versione 6 col suo sì.
+  **Manca:** una prova più lunga e una sull'iPhone vero: le copie del suolo da lontano usano comandi diretti alla scheda video, provati su Chromium e solo brevemente su Safari del Mac. Se sull'iPhone il suolo da lontano si vede sbagliato, la causa è probabilmente `immagineSuolo()` in `js/vista3d.js`.
   Proposte rimaste, non ancora decise: meno memoria sulle piste grandi; prova sull'iPhone e poi qualità graduale (voce 29); terreno oltre il bordo della mappa; meno ordini di disegno per auto (voce 30, solo se l'iPhone ne ha bisogno).
   Ritocchi piccoli segnalati dal giudice: triangolini verdi tra cordolo e sabbia, tacca nella larghezza di un cordolo dell'Originale. C'erano già prima.
 - **Avversari che escono nelle curve lunghe** con Generale Lì, Porchetta e Merenders (voce 27). Proposto, non confermato.

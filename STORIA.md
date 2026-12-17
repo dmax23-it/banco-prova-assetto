@@ -372,7 +372,7 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
   In movimento (telecamera a 150 km/h, righe in rettilineo) la luminosità delle righe è stabile come prima o di più; solo sul telefono simulato, Acqua Rossa, zoom al minimo, balla di più (da 1,0 a 3,5 su 255).
 - **Costo:** il cambio pista è più lento: Originale da 57 a 94 ms, Parabolica da 470 a 620, Acqua Rossa da 1050 a 1280.
 - **Non spiegato:** uno scatto da 100 ms sui Guadi in una prova di `cambio_pista.py`, mai più visto nelle due successive.
-- **Giudizio di Lorenzo:** prova breve su Safari del Mac, «direi che va tutto bene. Al limite lo correggiamo dopo». Unito a `main` col suo sì, non ancora pubblicato.
+- **Giudizio di Lorenzo:** prova breve su Safari del Mac, «direi che va tutto bene. Al limite lo correggiamo dopo». **Pubblicato come Versione 6** col suo sì.
 - **Non provato:** iPhone vero.
 
 ## Cerchi specifici e intercambiabili (17 dicembre 2026)
