@@ -45,7 +45,9 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Perché:** Lorenzo ha scelto l'abbozzo A con le bilance del C: una schermata a parte, richiamabile dal banco, con sacchi da 100 kg da trascinare. Per ora solo il menu auto. In futuro due giochi: «cliente» coi menu veri e «test», quello di oggi.
 - **Obiettivi (dal suo PASSAGGIO):** stessa fisica del gioco, confronto al bit uguale alla 5 in tutte le 24 prove; test `tests/garage.py`; codice in `js/menuauto.js`, abbozzi in `abbozzi/menu-auto/`.
 - **Da sapere per le altre sessioni:** tocca `index.html`, `js/interfaccia.js`, `js/main.js`, `js/stato.js`, `js/vista3d.js`, `js/fisica.js`, `js/carrozzeria.js`: gli stessi file della 7, quindi unirle chiederà attenzione. Domanda aperta per Lorenzo: l'auto deve abbassarsi quando la carichi (oggi l'altezza da terra è fissa)? Chiede anche il baricentro spostato di lato (voce 43).
-- **Esito:** in corso.
+- **18 dicembre, confermata dalla sessione del Garage:** numero 8 e scheda giusti. Fatto (senza commit, non pubblicato): garage con auto 3D che gira, Alza e lascia (5–80 cm) con grafico del rimbalzo, ruota su rialzo di 10 cm, sacchi da 100 kg (trascinati o toccati), bilance con nomi delle ruote, baricentro, rollio e beccheggio; funziona anche su telefono. Fisica: confronto al bit uguale alla 5, giri 32,6 / 32,6 / 33,2 s, `tests/garage.py` A POSTO, controllo visivo con agente separato e correzioni. Guido non l'ha provata: la guida in pista è identica al bit.
+- **Scoperto:** con una ruota sul rialzo il peso davanti sale dal 55 al 61% invece di restare quasi uguale. È un difetto della fisica, forse lo stesso già corretto nella 7: da verificare dopo l'unione.
+- **Esito:** in corso, da provare da Lorenzo (`python3 avvia.py 8023` dalla copia).
 
 ### Riordino dei documenti (18 dicembre 2026, non è una versione)
 - Sessione «remaining-tasks», ramo `claude/remaining-tasks-56f18c`. Su richiesta di Lorenzo: rilette versioni, rami e copie di lavoro, scritte le schede 7 e 8 che mancavano, aggiornati `PASSAGGIO.md`, `TODO.md` e `STORIA.md`. Nessun codice toccato, niente push.
