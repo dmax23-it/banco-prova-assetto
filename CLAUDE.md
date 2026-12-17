@@ -58,6 +58,10 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 14. **Auto.** Le auto nuove e le modifiche a quelle esistenti, forma e meccanica, le fa Pininfecoladipatate, l'agente `progettista-auto` (`.claude/agents/progettista-auto.md`; se non compare tra gli agenti,
     un agente generico che legge quel file), in una copia separata della cartella. Poi le prova Guido Stig.
 
+15. **Motore 3D.** I lavori chiusi sulla grafica 3D (luci, ombre, suolo, alberi, effetti, qualità grafica, fluidità) li fa Tre Dino, l'agente `motore-3d` (`.claude/agents/motore-3d.md`; se non compare tra gli agenti,
+    un agente generico che legge quel file e `.claude/skills/threejs-performance/SKILL.md`), in una copia separata della cartella. Le sue foto le giudica un altro agente (regola 3).
+    I piccoli ritocchi a gusto si fanno direttamente in chat con Lorenzo. Prima viene la fluidità, poi l'aspetto; lo stile resta low poly. Ogni modifica al 3D passa da `tests/costo_3d.py`.
+
 ## Primo lavoro proposto in Claude Code
 
 1. ~~`git init` e primo commit dello stato attuale.~~ Fatto.

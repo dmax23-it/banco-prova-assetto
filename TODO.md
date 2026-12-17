@@ -1,6 +1,6 @@
 # Cose da fare
 
-Copia della lista online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27 e 28).
+Copia della lista online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27-31).
 Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare alla successiva.
 
 | # | Cosa | Area | Dettagli | Priorità | Stato |
@@ -34,6 +34,9 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 26 | Auto controllabile senza aiuti | Fisica | asciutto: fatto, senza aiuti zero testacoda togliendo il gas in curva tra 60 e 140 km/h. Restano: bagnato da 100 km/h, stile Simulazione, ingresso sulla terra, retro che si blocca senza ABS (più freno davanti) | Alta | In parte (16 dic 2026), da giudicare alla guida |
 | 27 | Avversari che escono nelle curve lunghe | Gioco | con Generale Lì, Porchetta Turbo e Merenders, su Il Muggito e Acqua Rossa: da 43 a 69 uscite in una gara di 2 giri, contro 5 della Classica (misura di Guido, una gara per casella). La velocità consigliata è troppo vicina al limite di quelle auto. Con la bravura al 90% Generale e Porchetta scendono a 1-9 uscite | Media | Da fare |
 | 28 | Rifiniture alle piste nuove | Pista | alle Dune, nell'ultima curva, si vede il bordo della mappa col cielo dietro; Porchetta sul bagnato esce alle Dune (metri 1550 e 2130-2180); Due Cavilli azzurra si confonde col ghiaccio di Vetro Nero | Bassa | Da fare |
+| 29 | Qualità grafica automatica più graduale | Grafica | oggi ha tre gradini e, se scendere aiuta, non risale più. Regolare la risoluzione a passi piccoli, in su e in giù, senza che si noti. Prima serve una prova sull'iPhone vero. Per Tre Dino | Alta | Da fare |
+| 30 | Meno ordini di disegno per ogni auto | Prestazioni | ogni avversario ne aggiunge circa 36: in gara con 7 si passa da 68 a 320. Il Mac non se ne accorge (2,9 ms), un telefono forse sì. Stessa forma, pezzi raggruppati meglio. Per Tre Dino | Media | Da fare |
+| 31 | Cordoli e scritte a terra più nitidi | Grafica | da vicino cordoli e scacchiera del traguardo sono sgranati: l'immagine della pista ha pochi punti per metro. Per Tre Dino | Media | Da fare |
 
 ## Voce 3: perché la mappa delle altezze è rimandata (16 dicembre 2026)
 

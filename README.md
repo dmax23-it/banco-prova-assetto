@@ -241,6 +241,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `telefono_fluido.py` | schermo da iPhone Pro Max, processore rallentato (es. `16`): immagini al secondo e dove va il tempo | a 16×: 60 al secondo (prima dell'audio a parte 37) |
 | `sezioni_e_schermo.py` | sezioni del pannello, schermo intero, pulsante e tasto F | A POSTO |
 | `qualita.py` | audio su filo a parte, livelli di qualità, automatismo | A POSTO |
+| `costo_3d.py` | millisecondi, ordini di disegno e triangoli della vista 3D: da solo su tre piste nelle tre qualità e in gara con 7 avversari, a schermo pieno del Mac e in formato telefono | `A POSTO`: gara sul Mac 2,7-2,9 ms con 320 ordini (limite 6 ms); il formato telefono serve solo a confrontare |
 
 I test `screenshot_*` usano WebGL software (SwiftShader): sono lenti e non dicono nulla sulle prestazioni grafiche vere.
 Per quelle serve la scheda video: premere P nel gioco, oppure avviare Chromium con `channel='chromium'` e
@@ -268,6 +269,11 @@ Guido Stig, cioè l'agente `collaudatore` (`.claude/agents/collaudatore.md`) pro
 - **L'agente** legge i numeri, inventa manovre mirate (`--extra`, `--par`) e giudica.
 
 Se si cambia una manovra in `collaudo.js` va alzato `VERSIONE` in `collaudo.py`: i collaudi vecchi non si confrontano più e bisogna rifare il riferimento.
+
+### Il motore 3D: Tre Dino
+
+Tre Dino, cioè l'agente `motore-3d` (`.claude/agents/motore-3d.md`), si occupa di luci, ombre, suolo, alberi, effetti e fluidità della vista 3D. Nel suo file ci sono i limiti di costo, le strade già scartate e cosa non può toccare.
+Usa la skill `threejs-performance` (`.claude/skills/`, di [CloudAI-X](https://github.com/CloudAI-X/threejs-skills), licenza MIT, versione `0e18186`, non modificata): consigli generici sulla velocità di Three.js. Se contraddice il progetto, vince il progetto.
 
 ### Piste a tratti
 
