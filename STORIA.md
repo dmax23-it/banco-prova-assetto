@@ -387,3 +387,9 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Meno garantiti:** il cerchio del prototipo da pista (nessun primo piano trovato per il controllo) e quello della Classe G. In movimento non li ha ancora guardati nessuno.
 - **Test:** fisica identica alla 4 (24 prove); `confronto_esatto.py` segnala 1 differenza, la sezione nuova del pannello. Giri 32,6 / 32,6 / 33,2 s.
 - **Pubblicati come Versione 5** (sì di Lorenzo, 17 dicembre 2026), senza Dieta Integrale e Orecchietta, ancora nel loro ramo.
+
+## Riordino dopo la notte del 17-18 dicembre 2026
+- **Cosa:** Lorenzo ha chiesto di ricontrollare versioni e sessioni. Trovate due versioni aperte che nessuno aveva scritto nel diario di `VERSIONI.md`: la **7** (prova buche, ramo `claude/prova-buche`, 3 commit, unita con 5 e 6, non pubblicata) e la **8** (Garage, ramo `claude/auto-cerchi-specifici-3cea39`, senza commit, sessione ancora al lavoro). Schede scritte a posteriori, numeri dati in ordine di apertura.
+- **Controllato:** `main` uguale a `origin/main`, ultima etichetta `v6`: online non è cambiato niente dopo la 6.
+- **Numeri delle voci:** le copie avevano liste proprie con numeri in conflitto (la 35 di una era le buche, la 36 dell'altra il baricentro di lato). In `TODO.md` di `main` diventano 42 (buche) e 43 (baricentro); il Garage è la 44.
+- **Lezione:** la regola del diario era nata a sessioni già aperte, che non l'hanno vista. Una sessione nuova legge `CLAUDE.md` all'avvio; una già aperta no. Quando nasce una regola, avvisare anche le sessioni in corso.

@@ -1,6 +1,6 @@
 # Passaggio di consegne
 
-Aggiornato il 17 dicembre 2026, con la Versione 6 online e le prove di guida in corso. Serve a una sessione nuova per ripartire senza rileggere le vecchie.
+Aggiornato il 18 dicembre 2026, notte: online c'è la Versione 6; la 7 (prova buche) aspetta la guida di Lorenzo, la 8 (Garage) è in corso. Le prove di guida continuano. Serve a una sessione nuova per ripartire senza rileggere le vecchie.
 Qui c'è **a che punto siamo**. Il resto sta già altrove e non è ripetuto:
 
 | Cosa cerchi | Dove |
@@ -34,6 +34,10 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 4 | `v4` | la 3 più il selettore dei sette modelli di guida e il registratore | in prova: nessun giudizio definitivo |
 | 5 | `v5` | la 4 più 19 cerchi intercambiabili, solo estetica. Stessa guida | da provare |
 | 6 | `v6` | la 5 più cordoli, righe, traguardo e barriera nitidi nel 3D. Stessa guida | **online**, da provare |
+| 7 | nessuna | la 6 più Dieta Integrale e Orecchietta, buche che tolgono presa, ruote con peso proprio, ammortizzatori a due vie. **Cambia la fisica.** Ramo `claude/prova-buche`, porta 8023 | non pubblicata: «decisamente sulla buona strada», da riguidare |
+| 8 | nessuna | Garage, il menu scelta auto con i sacchi da 100 kg. Ramo `claude/auto-cerchi-specifici-3cea39`, parte dalla 5, senza commit | in costruzione |
+
+Le schede complete di 7 e 8 sono nel diario in fondo a `VERSIONI.md` della cartella principale.
 
 **L'assetto di serie è la base da non toccare.** Guidandolo il 16 dicembre l'ha definito divertente, prevedibile e coerente con la realtà: grip 1,21 davanti
 e dietro, trasferimento di peso 100%, sensibilità al carico 0,15, barre 35 davanti e 10 dietro, freno motore 15%. Riferimento misurato:
@@ -81,6 +85,10 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 **Le registrazioni** sono solo sul Mac, in `registrazioni/` della cartella principale. Non vanno su GitHub, che è pubblico.
 
 ### Altri lavori aperti
+- **Versione 7, prova buche** (ramo `claude/prova-buche`, 3 commit solo sul Mac). `python3 avvia.py 8023` da `.claude/worktrees/prova-buche`. Contiene la 6, le due auto nuove (Dieta Integrale, Orecchietta con sezione «Aerodinamica»), buche che tolgono presa (voce 42), ruote con peso proprio e gomma che si schiaccia (voce 4; cursore «Ruote con peso proprio» a 0 = fisica di prima), ammortizzatori in estensione (`ammEst` 2; a 1 identico al bit), scocca nel registratore.
+  Lorenzo l'ha guidata: «decisamente sulla buona strada». Guido: auto più ferme dopo buche e salti; la Porchetta senza aiuti perde il retro togliendo il gas il doppio delle volte (44% contro 22%). Restano: velocità consigliata troppo prudente sulle conche dei Dossi; Porchetta e Corta in Parabolica e Catorcham al 100% sull'Originale escono col pilota simulato. Dettagli nel `PASSAGGIO.md` del ramo.
+  La copia `two-cars-adjustable-aerodynamics-d497a0` ha ancora modifiche non salvate: a un controllo a campione sono tutte dentro questo ramo. Da cancellare solo col sì di Lorenzo.
+- **Versione 8, Garage** (ramo `claude/auto-cerchi-specifici-3cea39`, **senza commit**, la sessione ci sta lavorando il 18 dicembre notte). Schermata a parte richiamabile dal banco, sacchi da 100 kg da trascinare (abbozzo A con le bilance del C, scelto da Lorenzo). Codice `js/menuauto.js`, test `tests/garage.py`. Parte dalla 5: va unita a 6 e 7, che toccano gli stessi file.
 - **Motore 3D (Tre Dino).** Fatte le prime due proposte, **online con la Versione 6** (17 dicembre 2026): cordoli, righe bianche e traguardo come forme vere (`js/bordi.js`, voce 31),
   e barriera di sole gomme, più fitte, senza la striscia dipinta sotto. Fisica identica al bit, gara sul Mac 2,76 ms. Il giudice delle foto l'ha promosso al secondo giro. Numeri in fondo a `STORIA.md`.
   **Giudizio di Lorenzo (17 dicembre 2026, prova breve su Safari del Mac):** «direi che va tutto bene. Al limite lo correggiamo dopo». Pubblicato come Versione 6 col suo sì.
@@ -90,11 +98,15 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Avversari che escono nelle curve lunghe** con Generale Lì, Porchetta e Merenders (voce 27). Proposto, non confermato.
 - **Posizione e peso del motore** (voce 25): vuole usarla per limare Porchetta e Catorcham.
 - **Cerchi** (17 dicembre, **online con la Versione 5**): 19 disegni in `js/cerchi.js`, uno di serie per ogni auto, tutti intercambiabili dal pannello Auto. Solo estetica. Nomi approvati da Lorenzo. Da guardare in movimento: finora solo foto.
-  L'abbinamento comprende già Dieta Integrale e Orecchietta, che stanno nel ramo `claude/two-cars-adjustable-aerodynamics-d497a0`: la Delta col suo cerchio si vede nel gioco solo dopo aver unito i due rami. Il codice si applicava senza conflitti la sera del 17 dicembre; README e ramo 3D non provati.
-  Dopo l'unione: la ruota di scorta della Merenders (in `js/forme.js`) ha ancora il disegno vecchio.
+  Dieta Integrale (Colapasta) e Orecchietta (Ombrello) coi loro cerchi ora stanno nella Versione 7, non ancora online.
+  Resta: la ruota di scorta della Merenders (in `js/forme.js`) ha ancora il disegno vecchio.
 - **Rifiniture alle piste nuove** (voce 28). Sulle undici piste di Edi manca ancora il suo giudizio.
 
 ### In attesa di una sua decisione
+- **Versione 7:** dopo un'altra guida sulla 8023, buche, ruote pesanti e ammortizzatori entrano nel gioco? Cambiano un po' anche l'Originale approvata. Accetta Porchetta e Catorcham con circa il 10% di tenuta in meno (prima era grip finto)? Le conche devono far volare?
+- **Dieta:** resta a 208 km/h o si allunga verso i 236 (`rFin` da 4,10 a 3,6)? **Orecchietta:** il viola va bene? Può restare un'auto per esperti senza aiuti con la «Versione 3»?
+- **Porchetta, altalena nelle curve lunghe:** sparisce con barra anteriore 0 e posteriore 10000. Proposto, non deciso.
+- **Garage:** l'auto deve abbassarsi quando la carichi? Oggi l'altezza da terra è fissa: sarebbe fisica nuova, con effetti anche in pista.
 - **Controsterzo assistito** (voce 20): si somma a quello del pilota e peggiora la sbandata. Lorenzo ha detto «prima provo»: **non applicare il rimedio senza il suo sì**.
 - **Freno alla sbandata e retro progressivo** vanno tra gli aiuti che il giocatore può spegnere? Guido dice di sì.
 - **Drift:** con un modello a parte o dentro quello di serie?
@@ -127,7 +139,7 @@ Non fanno parte del gioco. Registrazioni e risultati sono già esclusi da git.
 I due rapporti in `imita/risultati/` sono nati prima delle ultime correzioni ai testi: nel V8 ignorare «95 %» e la frase sugli scoppi sfalsati «al minimo».
 
 ## 5. Come lavorare senza fare danni
-- **Copie di lavoro** in `.claude/worktrees/`: aperte `motore-3d-migliorie-6cb1f8` (3D, contiene già tutto il ramo di `game-3d-engine-4c7da2`) e `racing-game-goals-77f08e` (nuova, ferma alla 4). Non servono più `versione-3`, `prova-guida`, `auto-nuove`, `racing-game-review-b35ccb` e `racing-game-track-design-bfd1c7`: le ultime tre hanno modifiche non salvate, confluite nella 3. Cancellarle solo col sì di Lorenzo, dopo aver ricontrollato.
+- **Copie di lavoro** in `.claude/worktrees/` (18 dicembre): vive `prova-buche` (Versione 7), `auto-cerchi-specifici-3cea39` (Versione 8, Garage, senza commit) e `motore-3d-migliorie-6cb1f8` (3D, uguale a `main`). Ferme: `racing-game-goals-77f08e` (alla 4), `game-3d-engine-4c7da2` (già dentro la 6), `tire-properties-engine-2908b2`, `two-cars-adjustable-aerodynamics-d497a0` (modifiche non salvate, già nella 7). Non servono più `versione-3`, `prova-guida`, `auto-nuove`, `racing-game-review-b35ccb` e `racing-game-track-design-bfd1c7`: le ultime tre hanno modifiche non salvate, confluite nella 3. Cancellarle solo col sì di Lorenzo, dopo aver ricontrollato.
 - **Una sola sessione alla volta modifica questa cartella.** Il 16 dicembre ce n'erano tre e ne sono nati file mescolati, un commit con dentro roba altrui e confusione sulle versioni.
 - Mai `git add -A`: aggiungere i file per nome.
 - Niente push né nuova versione senza il sì di Lorenzo. A ogni pubblicazione: numero in `index.html`, riga in `VERSIONI.md`, etichetta `vN`.
