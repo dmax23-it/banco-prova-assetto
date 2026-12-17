@@ -22,6 +22,7 @@ export const stato={
   lastLand:null,         // ultimo atterraggio: {v, t, h, at}
   // cronometro
   best:null,             // giro migliore: {time, splits, ghost}
+  assetti:{},            // l'assetto lasciato su ogni auto speciale, più 'tuo' per Classica, Corta e Lunga (cambiaAuto in salvataggi.js)
   setupN:1,              // numero dell'assetto in uso
   // schermo e telecamera
   view:'ibrida',         // 'ibrida' | 'plastico' | '2d'

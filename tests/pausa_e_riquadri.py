@@ -28,7 +28,7 @@ async def main():
         await pg.keyboard.press('Escape'); x = await t(); await pg.keyboard.press('Escape'); ok('tasto Esc', x and not await t())
         await pg.click('#pausaB'); await pg.click('#pausaB'); await pg.keyboard.press('Space'); ok('la barra spaziatrice non ripreme la pausa', not await t())
         premi = "v=>{window.__gp=[{id:'p',connected:true,axes:[0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===9&&v,value:0}))}]}"
-        await pg.evaluate(premi, True); await pg.wait_for_timeout(200); x = await t(); await pg.evaluate(premi, False); await pg.wait_for_timeout(80); await pg.evaluate(premi, True); await pg.wait_for_timeout(120); ok('tasto Menu del controller', x and not await t()); await pg.evaluate('()=>{window.__gp=[]}')
+        await pg.evaluate(premi, True); await pg.wait_for_timeout(200); x = await t(); ok('la scritta dei comandi nomina il tasto della pausa', 'pausa' in await pg.evaluate("()=>document.getElementById('padInfo').textContent")); await pg.evaluate(premi, False); await pg.wait_for_timeout(80); await pg.evaluate(premi, True); await pg.wait_for_timeout(120); ok('tasto Menu del controller', x and not await t()); await pg.evaluate('()=>{window.__gp=[]}')
         # ---- vibrazione: un controller finto annota gli ordini ricevuti. In pausa solo "forza zero"; pagina nascosta: audio muto
         await pg.evaluate("""()=>{window.__v=[]; window.__gp=[{id:'f',connected:true,axes:[1,0],buttons:Array.from({length:17},(_,i)=>({pressed:false,value:i===7?1:0})),
           vibrationActuator:{playEffect:(t,o)=>{__v.push(o.weakMagnitude+o.strongMagnitude); return Promise.resolve();}}}]; __sim.setMode('piazzale');}""")

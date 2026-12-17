@@ -1,7 +1,9 @@
 import * as T from '../vendor/three.module.js';
+import { FORME, attrezzi } from './forme.js';
 
 /* =====================================================================
    LA CARROZZERIA (modello 3D delle auto)
+   Classica, Corta e Lunga si costruiscono qui, dai numeri di CARS. Le auto speciali hanno il loro disegno in forme.js e usano gli stessi pezzi, vernici, ruote e parafanghi.
    Nessun file da scaricare: l'auto si costruisce con i numeri di CARS e con passo e carreggiata dei cursori.
    Tutto è fatto di "prismi": una fila di sagome uguali per numero di punti, unite una all'altra come le ordinate di una nave.
    Le facce dello stesso materiale finiscono in un pezzo solo: alla scheda video costa il NUMERO di pezzi, molto più del numero di triangoli.
@@ -56,6 +58,9 @@ export function costruisciAuto(C,ghost,ws,zr,R){
   const len=C.L+C.ovF+C.ovR, ox=(C.ovF-C.ovR)/2, x0=ox-len/2, x1=ox+len/2, y0=-0.3, H=C.sh, yt=y0+H, W=C.wid/2, COL=hx(C.col), ACC=hx(C.acc), TETTO=hx(C.roof);
   const ver=new Pezzo(), opa=new Pezzo(), vet=new Pezzo(), far=new Pezzo(), sto=new Pezzo();
 
+  const forma=FORME[C.style];
+  if(forma) forma({C,x0,x1,ox,y0,yt,W,H,COL,ACC,TETTO,ver,opa,vet,far,sto,tinta:LC,attr:attrezzi({vet,tinta:LC})});
+  else {
   // ---- scocca: otto ordinate dal muso alla coda. [x, larghezza, fondo, sommità], le ultime tre in frazione
   const cod=C.style==='bonnet', vF=C.cabX+C.cabL/2+(C.style==='twin'?0.15:0.05), vR=cod?x0+0.16:C.cabX-C.cabL/2-(C.style==='twin'?0.5:0.12);        // dove il parabrezza e il lunotto toccano la scocca
   const ORD=[[x1,.80,.24,.66],[x1-.10,.91,.10,.80],[x1-.5,1,0,.92],[vF,1,0,1],[(vF+vR)/2,1,0,1],[x0+.42,1,0,1],[x0+.10,.93,.10,.97],[x0,.84,.26,.84]];
@@ -86,17 +91,21 @@ export function costruisciAuto(C,ghost,ws,zr,R){
   striscia(x0+.2,x0-.003,0,W*.84-.04,opa,NERO,.016);      // fascia nera sulla coda: muso e coda si distinguono anche da lontano, e gli stop si staccano dal rosso
   opa.scatola(x1-.02,y0+H*.30,0,.1,H*.16,W*.95,NERO); opa.scatola(x0+.02,y0+H*.32,0,.1,H*.16,W*1.1,NERO);      // presa d'aria e fascia dietro
   if(C.style==='twin'){ const xa=x0+.2; ver.scatola(xa,yt+.36,0,.42,.05,W*1.9,COL,.85,1); for(const z of [-.5,.5]) opa.scatola(xa,yt+.16,z,.16,.38,.05,NERO,.7,1); for(const z of [-1,1]) opa.scatola(xa,yt+.36,z*W*.95,.46,.18,.04,NERO); }
+  }
   posa(body,ver,VERNICE,true); posa(body,opa,OPACO,true); posa(body,vet,VETRO,false); posa(body,far,FARI,false); posa(body,sto,STOP,false);
 
   /* ---- parafanghi: un arco attorno a ogni ruota. Le ruote del gioco sono più grandi del vero (cursore "Dimensione ruote"), quindi l'arco segue la LORO misura.
      Coprono la parte interna della ruota: quella esterna resta visibile, perché da lì si leggono sterzo, sospensioni e bloccaggi */
-  const rr=.32*ws, lr=.13*Math.min(ws,2.5), RI=rr+.045+.03*ws, RE=RI+.06, yr=-.36, mezzo=C.L/2-.07;
+  const rr=.32*ws, lr=.13*Math.min(ws,2.5), RI=rr+.045+.03*ws, yr=-.36, mezzo=C.L/2-.07;
+  /* C.archi = [davanti, dietro], per le auto speciali: fuori = quanto sporge in più, alto = spessore, stretto = copre solo la gomma (da bicicletta),
+     quadro = spigoloso, gonna = quanta ruota copre di fianco (parte del raggio), col = colore suo, basso = quanto l'arco scende (radianti dall'orizzontale) */
   const parafanghi=[];
-  for(let k=0;k<4;k++){ const lato=k%2?1:-1, ze=zr+lr*(k<2?-.1:.3), /* davanti più stretti, per leggere lo sterzo */ zi=Math.min(zr-lr-(k<2?.10+.28*Math.min(rr,.7):.14),W-.12), /* davanti l'arco è più profondo: sterzando la gomma entra verso la scocca */ pz=new Pezzo(), lim=Math.acos(Math.min(.97,mezzo/RE)), a0=Math.max(lim,.22), NA=9;
-    const sez=[]; for(let i=0;i<=NA;i++){ const t=a0+(Math.PI-2*a0)*i/NA, c=Math.cos(t), s=Math.sin(t), P=(r,z)=>[c*r,s*r,lato*z]; sez.push([P(RI,zi),P(RE,zi),P(RE,ze-.09),P(RE-.045,ze),P(RI,ze)]); }
-    pz.prisma(sez,COL);
+  for(let k=0;k<4;k++){ const ar=C.archi&&C.archi[k<2?0:1]||{}, lato=k%2?1:-1, RE=RI+(ar.alto||.06), ze=zr+lr*(k<2?-.1:.3)+(ar.fuori||0), /* davanti più stretti, per leggere lo sterzo */ zi=ar.stretto?zr-lr*.95:Math.min(zr-lr-(k<2?.10+.28*Math.min(rr,.7):.14),W-.12), /* davanti l'arco è più profondo: sterzando la gomma entra verso la scocca */ pz=new Pezzo(), lim=Math.acos(Math.min(.97,mezzo/RE)), a0=Math.max(lim,ar.basso||.22), NA=9, TINTA=ar.col?hx(ar.col):COL, qu=ar.quadro?(c,s)=>Math.min(ar.quadro,1/Math.max(Math.abs(c),Math.abs(s))):()=>1;
+    const sez=[]; for(let i=0;i<=NA;i++){ const t=a0+(Math.PI-2*a0)*i/NA, c=Math.cos(t), s=Math.sin(t), e=qu(c,s), P=(r,z)=>[c*r*e,s*r*e,lato*z]; sez.push([P(RI,zi),P(RE,zi),P(RE,ze-.09),P(RE-.045,ze),P(RI,ze)]); }
+    pz.prisma(sez,TINTA);
+    if(ar.gonna){ const g=[]; for(let i=0;i<=NA;i++){ const t=a0+(Math.PI-2*a0)*i/NA, c=Math.cos(t), s=Math.sin(t), gi=RI*(1-ar.gonna*s*s); g.push([[c*gi,s*gi,lato*(ze-.05)],[c*RI,s*RI,lato*(ze-.05)],[c*RI,s*RI,lato*ze],[c*gi,s*gi,lato*ze]]); } pz.prisma(g,TINTA); }
     /* parete interna: chiude l'arco verso la scocca, se no da sopra si vede attraverso */
-    const par=q=>{ const l=[]; for(let i=0;i<=NA;i++){ const t=a0+(Math.PI-2*a0)*i/NA; l.push([Math.cos(t)*(RI+.02),Math.sin(t)*(RI+.02),lato*q]); } return l; }; pz.prisma([par(zi),par(zi+.04)],COL);
+    const par=q=>{ const l=[]; for(let i=0;i<=NA;i++){ const t=a0+(Math.PI-2*a0)*i/NA; l.push([Math.cos(t)*(RI+.02),Math.sin(t)*(RI+.02),lato*q]); } return l; }; if(!ar.stretto) pz.prisma([par(zi),par(zi+.04)],TINTA);
     const g=new T.Group(); posa(g,pz,VERNICE,true); g.position.set((k<2?1:-1)*C.L/2-.05,yr,0); body.add(g); parafanghi.push(g); }
 
   // ---- ruote: gomma con la spalla smussata, cerchio a cinque razze. Misure a ruota 1×: le ingrandisce poi il cursore

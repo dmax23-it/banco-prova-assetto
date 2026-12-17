@@ -47,7 +47,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | Modulo | Cosa c'è |
 |---|---|
 | `stato.js` | **`stato`**: tutto ciò che cambia ed è condiviso tra moduli (modalità, tempo, passo e carreggiata, vista, giro migliore…). **`ganci`**: i campanelli con cui un modulo di base avvisa chi sta sopra. `G3` (scena 3D), `$` |
-| `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `tyre()` (curva della gomma), `DT`, `URTI` (soglie in m/s dei livelli di fondocorsa e sottoscocca) |
+| `parametri.js` | `P` (tutti i parametri), `SL` (definizione dei cursori), `GROUPS`, `STYLES`, `TYRES`, `PRESETS`, `CARS`, `CAR_KEYS`, `fabbrica()` (assetto di fabbrica delle auto speciali), `stile()`, `tyre()` (curva della gomma), `DT`, `URTI` (soglie in m/s dei livelli di fondocorsa e sottoscocca) |
 | `piste.js` | **`PISTE`**: i dati di ogni pista (punti, colline, rilievi, tratto in terra, cartelli). Per aggiungerne una basta un altro blocco. La terza, «Parabolica», «Bacino Arido», «Onda Costruita», «Il Muggito», «Tre Alzate», «Sala Torture», «Scala di Pietra», «Vetro Nero», «I Tre Guadi», «Serpente a Sonagli», «Le Dune» e «Acqua Rossa» sono **a tratti**: vedi sotto |
 | `pista.js` | `caricaPista(id)` ricalcola tutto da `PISTE`: superfici rasterizzate in `TMAP`, linea centrale `CL`/`TAN`/`CURV`/`N`, **traiettoria ideale** K1999 (`RL`, `RL_DS`, `RCURV`, `RL_W`), `terrainAt`, `nearestIdx` |
 | `terreno.js` | altezze: colline, salto e dossi (`HmR`, `JMP`), tratto ondulato, cunette, buche e avvallamenti (`HbR`, `rilievo`), `Hm`/`Hb`/`Hall` |
@@ -62,11 +62,12 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), **`voceCampioni`** (motore a campioni), `creaSintesi`. Non importa niente |
 | `campioni.js` | `SERIE` (i suoni a campioni offerti dal gioco), `leggiSerie`: apre il WAV dell'officina, lo controlla e calcola forza e somiglianza dei pezzi |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
+| `forme.js` | il disegno delle cinque auto speciali: sagome, vetri, fari, particolari. Solo numeri e colori, niente Three.js |
 | `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, cerchi, luci di stop. `costruisciAuto()`; il cielo finto che si riflette su vernice e vetri |
 | `suolo.js` | grana, macchie e striscia gommata della vista 3D: rumore moltiplicato sul colore dalla scheda video, niente immagini più grandi. `vestiSuolo()` |
 | `alberi.js` | gli alberi della vista 3D (pino a tre piani, due latifoglie, varietà col seme fisso) e `aZone()`, che divide alberi e barriere in quadrati di 120 m: quelli fuori schermo non si disegnano |
 | `vista3d.js` | Three.js: `init3D`, `poseCar`, `draw3D`; **`LUCE`** (luminosità, sole contro cielo, calore, ombre di contatto, riflessi dell'auto, suolo) e `luceUI3D`, che la porta nella scena |
-| `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni |
+| `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni; `cambiaAuto()` decide cosa succede all'assetto quando si cambia auto |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `garaui.js` | sezione Gara del pannello, semaforo, classifica, risultato, «Cosa sta pensando» |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
@@ -130,11 +131,18 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
    **Ackermann** (`ack`, di serie 0,6): `angoloRuota()` dà a ogni ruota davanti il suo angolo; 0 = parallele (identico al bit a prima), 1 = ognuna segue il suo cerchio.
 5. **Aiuti.** ESC (frena una ruota), TC (`tcCurva` = priorità alla curva: al motore solo il grip che avanza dopo la tenuta di lato), ABS (spento / classico / priorità curva), controsterzo assistito,
    rete anti-testacoda, sterzo che si riduce con la velocità.
-6. **Forze esterne.** Aria, rotolamento, gravità lungo la pendenza, barriere.
+6. **Forze esterne.** Aria e rotolamento (`resistenza()` in `parametri.js`, cursori `aria` e `rotola`: di serie 0,42 e 14), gravità lungo la pendenza, barriere.
 7. **Integrazione** di velocità, imbardata, rollio, beccheggio, scuotimento.
 
 Le auto (`CARS`) cambiano passo, carreggiata, massa, ripartizione, baricentro, motore, cambio, trazione e
 carrozzeria. **Niente cambia di nascosto**: ogni preset muove cursori visibili (regola voluta dall'utente).
+
+**Auto speciali** (Due Cavilli, Merenders, Catorcham, Porchetta Turbo, Generale Lì): oltre ai valori dell'auto (`set`) hanno un assetto di fabbrica
+(`fabbrica`: molle, barre, ammortizzatori, gomme, freni, camber) e, due di loro, gomme dietro più larghe (`larghe`: moltiplica il cursore Grip posteriore
+dello stile di guida). Gli aiuti alla guida non li tocca nessuna. Classica, Corta e Lunga non hanno un assetto loro: passando dall'una all'altra resta il tuo.
+Passando a una speciale il tuo assetto va in un cassetto (`stato.assetti`) e ricompare al ritorno; ripremere il modello rimette quello di fabbrica.
+`miste:true` = può capitare agli avversari nelle gare miste (solo le tre di sempre). `sopra` = particolari nella vista 2D, `pianta` = contorno 2D se non è un rettangolo (allora anche i fari vanno scritti in `sopra`), `archi` = forma dei parafanghi in 3D.
+Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md`.
 
 ---
 
@@ -173,10 +181,14 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `scoppi.py` | scoppi al limitatore e in rilascio per ogni motore: corpo (non ticchettii), volume, irregolarità. Salva `scoppi_*.wav` da ascoltare | `A POSTO`; centro 190–350 Hz |
 | `pattinata.py` | ruote motrici con velocità propria: giri, limitatore, ritorno della presa, volano, differenziale, freno a mano | `A POSTO`; senza controllo trazione: ruote a +32 km/h sull'asfalto, presa a 43 km/h |
 | `screenshot_cambio.py` | foto di Motore e Cambio, PC e telefono | per il controllo visivo |
+| `aiuti_graduali.py [tc\|esc\|vicini]` | trazione ed ESP livello per livello: pattinata, drift, testacoda; livelli vicini guidano in modo vicino (manovre in `aiuti_livelli.js`) | `A POSTO`; pattinata in curva 14 / 13 / 11 km/h al 5 / 10 / 15%, zero dal 40% |
+| `screenshot_spie.py` | le spie si accendono solo quando l'aiuto lavora, 8 lampi al secondo, riquadro fermo; foto su quattro schermi | `A POSTO` |
 | `freni_e_trazione.py` | potenza e ripartizione decidono quali ruote si bloccano, l'ABS lo evita, l'integrale divide la coppia come dice il cursore | `A POSTO`; da 100 km/h: ABS 33 m, ruote bloccate 35 m (frena anche il motore) |
 | `fumo.py` | fumo solo quando la gomma striscia davvero (non con ABS o TC), poi sparisce; foto 3D e 2D, fotogrammi al secondo | `A POSTO`; col massimo di fumo resta a 60 |
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
+| `auto_nuove.py [auto] [regole\|misure]` | le cinque auto speciali: prestazioni, testacoda, giri sulle tre piste, assetto di fabbrica, salvataggi, gare, pulsanti sul telefono | `RISULTATO: A POSTO` |
+| `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara | per il controllo visivo |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |
 | `screenshot_suolo.py` | il suolo da vicino, in frenata, sui dossi, coi cursori a zero e al massimo, più il pannello | per il controllo visivo |
 | `screenshot_luce.py [prefisso]` | foto della vista 3D in sei situazioni e tempo per disegnare un fotogramma (processore + scheda video), PC e formato telefono | Mac M2 circa 2,0–2,5 ms, formato telefono 0,46–0,65 ms, su 16,7 disponibili |
@@ -245,10 +257,11 @@ Obiettivo di Lorenzo: auto simile a una vera, controllabile senza controllo stab
 `wtScale` 1 (tutto il peso si sposta davvero), `loadSens` 0,15 (la gomma caricata il doppio non tiene il doppio), `arbF` 35000 contro `arbR` 10000 (in curva il peso va sulla gomma anteriore esterna: il muso cede
 prima del retro) e `fMot` 0,15 (togliendo il gas le ruote dietro frenano meno). Le barre contano solo se c'è la sensibilità al carico. La prova che lo controlla è `__c.riprendi`.
 La velocità consigliata (`computeProfile`) tiene conto del grip perso per il peso che si sposta: chi cambia il modello delle gomme deve aggiornarla.
+Nelle curve sopra un dosso conta anche che l'auto si alleggerisce (`calo()`, media su 50 m di strada; salti dritti e conche esclusi). Resta un po' ottimista per Due Cavilli, Merenders, Porchetta e Generale tra i metri 345 e 455 dell'Originale (dal 4 al 10% sull'asciutto).
 
-### Il collaudatore
+### Il collaudatore: Guido Stig
 
-L'agente `collaudatore` (`.claude/agents/collaudatore.md`) prova l'auto dopo ogni cambiamento e scrive un briefing in `collaudi/`. Due parti separate:
+Guido Stig, cioè l'agente `collaudatore` (`.claude/agents/collaudatore.md`) prova l'auto dopo ogni cambiamento e scrive un briefing in `collaudi/`. Due parti separate:
 - **Il protocollo** (`tests/collaudo.py`) guida sempre allo stesso modo e misura. Il pilota automatico vede l'auto con 0,15 s di ritardo, come una persona: uno perfetto
   correggerebbe qualunque difetto. Ogni manovra si ripete tre volte con differenze impercettibili di peso e grip: il `±` è quanto balla la misura da sola.
 - **L'agente** legge i numeri, inventa manovre mirate (`--extra`, `--par`) e giudica.
@@ -325,6 +338,24 @@ La strada inclinata è dipinta con ombre, lastre e scarpate perché dall'alto i 
 `slittamento()` in `fisica.js` dà a ogni ruota un valore da 0 (aderisce) a 1 (bloccata), in `tel.out[i].slit`. Non entra nella
 guida: lo leggono lo stridio (`audio.js`: più sale, più il suono è forte, grave e ruvido) e i segni (`neroSegno()` in `vista2d.js`).
 Nella vista 3D i segni sono nastrini appoggiati al terreno, non più una texture. L'audio gira sempre a 48.000 campioni al secondo.
+
+### Aiuti graduali, spie e vibrazione
+
+**Trazione (`tc`)**, tre zone, scritte anche accanto al cursore. `scivoloTC` e `quotaTC` in `parametri.js`:
+
+| Livello | Cosa fa | Come |
+|---|---|---|
+| 5–35% | lascia pattinare, da 16 a 7 km/h | chiude il gas a tutte le ruote in proporzione (`pattinata`) |
+| 40–55% | non pattina, previene in parte | limite ruota per ruota: sul dritto 85–100% dell'intervento pieno, in curva pieno (`quotaCurva`), se no il retro parte |
+| 60% (di serie) e oltre | previene del tutto | identico al bit alla Versione 2 |
+
+Non concedere meno di ~7 km/h: basta la ruota interna scarica che pattina e il gas si chiude a tutte, quindi in curva si esce più piano. E non frenare la singola ruota
+ai livelli bassi: la spinta passa a quella esterna e la trazione posteriore si gira.
+
+**ESP (`esc`)**: sotto il 60% lascia uscire il retro fino a `traversoESC` gradi (31° al 5%, 27° al 10%, 23° al 15%), poi interviene. Di serie è spento.
+
+**Spie** ABS, ESP e TC nel contagiri (`SPIE` in `contagiri.js`): lampeggiano mentre l'aiuto lavora, barrate se è spento.
+**Vibrazione**: il browser regola solo la forza dei due motorini, non il ritmo. ABS = solo quello leggero (ronzio acuto), ruote bloccate = solo quello pesante (brontolio cupo), sempre continui.
 
 ### Colpi sotto l'auto: dalla fisica al suono e alle scintille
 

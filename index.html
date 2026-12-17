@@ -12,7 +12,7 @@
 <body>
 
 <header>
-  <h1>Banco prova assetto <span id="versione" title="Elenco in VERSIONI.md">Versione 2</span></h1>
+  <h1>Banco prova assetto <span id="versione" title="Elenco in VERSIONI.md">Versione 3 in prova</span></h1>
   <p>Cambia una regolazione alla volta e guarda il cronometro: lui non ha opinioni.</p>
 </header>
 
@@ -25,7 +25,7 @@
     <button class="chiudi" data-chiudi="tel" type="button" title="Chiudi" aria-label="Chiudi la telemetria">×</button>
     <div id="lap"><span id="lapT">—</span><span id="lapD"></span><span id="lapB">Migliore —</span><span id="lapS"></span></div>
     <div class="big"><span class="spd" id="spd">0 km/h</span><span id="bal">Ferma</span></div>
-    <div id="aids"><span id="gear">N</span><i id="escL">ESC</i><i id="tcL">TC</i></div>
+    <div id="aids"><span id="gear">N</span><i id="escL">ESP</i><i id="tcL">TC</i></div>
     <div id="lim"><b id="limS">—</b><span id="limC"></span></div>
     <table>
       <tr><th></th><th style="color:var(--front)">Anteriore</th><th style="color:var(--rear)">Posteriore</th></tr>
@@ -40,7 +40,7 @@
   <div id="garaF" role="dialog" aria-label="Risultato della gara" hidden></div>
   <div id="msg"></div>
   <div id="giri" aria-label="Velocità, marcia e giri">
-    <div id="giriV2"><b id="giriK">0</b><span>km/h</span><i id="absL">ABS</i></div>
+    <div id="giriV2"><b id="giriK">0</b><span>km/h</span><div id="spie"><i id="absL">ABS</i><i id="espL">ESP</i><i id="traL">TC</i></div></div>
     <div class="arco"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="pista" pathLength="100" d="M24.6 95.4A50 50 0 1 1 95.4 95.4"/><path class="fondo" pathLength="100" d="M24.6 95.4A50 50 0 1 1 95.4 95.4"/><path id="giriV" pathLength="100" d="M24.6 95.4A50 50 0 1 1 95.4 95.4"/></svg>
     <div class="quadro"><b id="giriM">1</b><span id="giriN">900</span></div></div>
     <div id="giriC"><span>In curva</span><b id="giriCm">–</b></div>
@@ -102,7 +102,7 @@
   <div class="row"><label for="vib_abs">Vibra: ABS</label><output id="vibO_abs"></output><input type="range" id="vib_abs" data-vib="abs" min="0" max="1" step="0.05"></div>
   <div class="row"><label for="vib_blocco">Vibra: ruote bloccate</label><output id="vibO_blocco"></output><input type="range" id="vib_blocco" data-vib="blocco" min="0" max="1" step="0.05"></div>
   <div class="row"><label for="vib_fondo">Vibra: cordoli, sterrato e botte</label><output id="vibO_fondo"></output><input type="range" id="vib_fondo" data-vib="fondo" min="0" max="1" step="0.05"></div>
-  <p class="why">Ronzio leggero: sei vicino al massimo grip, e nel punto in cui ronza di più sei al limite esatto. Colpetti staccati: sta lavorando l'ABS. Vibrazione piena e continua: ruote bloccate. Scossa: cordoli, erba, ghiaia, urti.</p>
+  <p class="why">Ronzio leggero: sei vicino al massimo grip, e nel punto in cui ronza di più sei al limite esatto. Ronzio acuto, forte e continuo: sta lavorando l'ABS. Brontolio cupo e continuo: ruote bloccate. Scossa: cordoli, erba, ghiaia, urti.</p>
   <h2>Tempi</h2>
   <p class="why">Ogni modifica crea un nuovo assetto numerato: ora sei sull'<span id="setupN">assetto 1</span>. Un giro con tutte e quattro le ruote fuori dall'asfalto e dai cordoli non vale.</p>
   <ul id="laps"></ul>

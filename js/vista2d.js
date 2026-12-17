@@ -385,7 +385,8 @@ export function draw(){
   const offX=car.th*P.cgH*4*u, offY=car.phi*P.cgH*4*u;
   ctx.save(); ctx.translate(offX,offY);
   const bx=(a-b)/2;                                    // centro tra gli assi: la cabina sta lì intorno
-  ctx.fillStyle=CC.col; roundRect(-lenR*u,-half*u,(lenF+lenR)*u,2*half*u,0.3*u); ctx.fill();
+  const sagoma2=(pt,col)=>{ ctx.fillStyle=col; ctx.beginPath(); for(const [x,y] of pt) ctx.lineTo((bx+x)*u,y*u); ctx.closePath(); ctx.fill(); };      // contorno a punti, in metri dal centro tra gli assi
+  if(CC.pianta) sagoma2(CC.pianta,CC.col); else { ctx.fillStyle=CC.col; roundRect(-lenR*u,-half*u,(lenF+lenR)*u,2*half*u,0.3*u); ctx.fill(); }
   const cw=CC.cabW*0.38, cl=CC.cabL*0.9, cx0=bx+CC.cabX-cl/2;
   if(CC.style==='stripe'){ ctx.fillStyle=CC.acc; ctx.fillRect(-lenR*u,-0.12*u,(lenF+lenR)*u,0.24*u); }
   if(CC.style==='twin'){ ctx.fillStyle=CC.acc; ctx.fillRect(-lenR*u,-0.24*u,(lenF+lenR)*u,0.12*u); ctx.fillRect(-lenR*u,0.12*u,(lenF+lenR)*u,0.12*u);
@@ -393,7 +394,8 @@ export function draw(){
   if(CC.style==='bonnet'){ ctx.fillStyle=CC.acc; const s0=cx0+cl; ctx.fillRect(s0*u,-0.3*u,(lenF-s0)*u,0.13*u); ctx.fillRect(s0*u,0.17*u,(lenF-s0)*u,0.13*u); }
   ctx.fillStyle=CC.roof; roundRect(cx0*u,-cw*u,cl*u,2*cw*u,0.22*u); ctx.fill();
   if(CC.roof!=='#16171a'){ ctx.strokeStyle='#16171a'; ctx.lineWidth=Math.max(1,0.12*u); ctx.strokeRect(cx0*u,-cw*u,cl*u,2*cw*u); }   // tetto chiaro: bordo dei vetri
-  ctx.fillStyle='#fff'; ctx.fillRect((lenF-0.12)*u,-(half-0.08)*u,0.1*u,0.26*u); ctx.fillRect((lenF-0.12)*u,(half-0.34)*u,0.1*u,0.26*u);
+  if(CC.sopra) for(const q of CC.sopra){ if(q[0].length){ sagoma2(q.slice(0,-1),q[q.length-1]); continue; } const [da,a,s,d,c]=q; ctx.fillStyle=c; ctx.fillRect((bx+a)*u,s*u,(da-a)*u,(d-s)*u); }      // i particolari delle auto speciali (parametri.js)
+  if(!CC.pianta){ ctx.fillStyle='#fff'; ctx.fillRect((lenF-0.12)*u,-(half-0.08)*u,0.1*u,0.26*u); ctx.fillRect((lenF-0.12)*u,(half-0.34)*u,0.1*u,0.26*u); }      // chi ha un contorno suo ha anche i fari suoi, in sopra
   ctx.restore();
   // frecce delle forze per assale (scala: 1 m ogni 2500 N)
   if(showF.checked){
