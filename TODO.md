@@ -1,6 +1,6 @@
 # Cose da fare
 
-**Fa fede questa lista.** Nata come copia di quella online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27-41).
+**Fa fede questa lista.** Nata come copia di quella online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27-44). Le copie `prova-buche` e `auto-cerchi-specifici-3cea39` hanno liste proprie con numeri diversi: fa fede questa.
 Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare alla successiva.
 
 | # | Cosa | Area | Dettagli | Priorità | Stato |
@@ -9,7 +9,7 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 1 | Contatore prestazioni nascosto | Strumenti | fps, ms di fisica, audio e disegno, tasto P; legge anche la scheda video | Alta | Fatto (15 dic 2026) |
 | 2 | Tamponi di fine corsa realistici | Fisica | corsa in compressione, lunghezza del tampone (mm), rigidezza (N/mm), anteriore e posteriore separati | Alta | Fatto (15 dic 2026) |
 | 3 | Mappa delle altezze del terreno precalcolata | Prestazioni | rimandata: oggi non conviene. Si riapre se con gli avversari (15) o su un telefono il tasto P mostra un rallentamento vero. Ragionamento sotto la tabella | Bassa | Rimandata (16 dic 2026) |
-| 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici | Media | Da fare |
+| 4 | Gomma che si schiaccia in verticale e massa della ruota | Fisica | dossi più realistici. Costruita nella Versione 7 (ramo `claude/prova-buche`, porta 8023): cursore «Ruote con peso proprio», massa della ruota e rigidezza della gomma per ogni auto. Lorenzo l'ha guidata: «decisamente sulla buona strada» | Media | In prova (Versione 7) |
 | 5 | Camber e convergenza | Fisica | statici per assale, camber che cambia con rollio e compressione; effetto su grip di lato, frenata e spinta laterale | Media | Fatto (16 dic 2026), da giudicare alla guida |
 | 6 | Suono del motore a campioni | Audio | fatti: officina del suono (`officina/`), serie di campioni fino a 12.000 giri, motore «A campioni» nel gioco (Lorenzo: meglio del motore fisico). Manca l'eco nel gioco | Alta | In corso |
 | 7 | Marcia e contagiri ben visibili | Interfaccia | indicatore grande nell'HUD | Alta | Fatto (15 dic 2026) |
@@ -47,7 +47,9 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 39 | Scatto da 100 ms sui Guadi | Prestazioni | visto una volta in `tests/cambio_pista.py` (58 immagini al secondo), mai più nelle due prove successive. Causa non trovata | Bassa | Da capire, se ricompare |
 | 40 | Meno memoria sulle piste grandi | Prestazioni | Acqua Rossa prepara circa 450 MB di immagini del suolo, l'Originale 40; 82 piastrelle su 140 non toccano la strada (stima dalle misure delle immagini). Che l'iPhone ne soffra è un'ipotesi: prima la voce 35. Proposta di Tre Dino | Media | Da decidere |
 | 41 | Terreno oltre il bordo della mappa | Grafica | in alcune viste si vede dove finisce la mappa (vedi anche voce 28, Dune). Proposta di Tre Dino | Bassa | Da decidere |
-| 42 | Buche che tolgono presa davvero | Fisica | quando una ruota si stacca la gomma va a zero, ma la scocca viene lo stesso tirata giù: sulle buche le gomme portano in media dal 5 al 33% di peso in più del vero a 60-80 km/h, e la presa non cala. Da fare insieme alla voce 4 (massa della ruota e gomma che si schiaccia): tagliare solo la forza rende l'auto ingestibile. Cambia anche la guida sull'Originale | Alta | Corretta nella copia `prova-buche` (porta 8023): guidata, «sulla buona strada»; aggiunti ammortizzatori a due vie (18 dic 2026) |
+| 42 | Buche che tolgono presa davvero | Fisica | quando una ruota si stacca la gomma va a zero, ma la scocca veniva tirata giù lo stesso: sulle buche le gomme portavano dal 5 al 33% di peso in più del vero a 60-80 km/h. Fatta insieme alla 4 e agli ammortizzatori a due vie (`ammEst`) nella Versione 7. Cambia anche l'Originale. Restano: velocità consigliata prudente sulle conche dei Dossi, Porchetta e Corta in Parabolica e Catorcham al 100% che escono col pilota simulato | Alta | In prova (Versione 7) |
+| 43 | Baricentro spostato a destra o a sinistra | Fisica | oggi sta sempre al centro (la fisica conosce massa, `wf` e `cgH`). Serve un cursore visibile: carichi diversi tra ruote sinistre e destre da ferma, auto inclinata, curve a destra diverse da quelle a sinistra. Serve ai sacchi da 100 kg del Garage. Nella copia del Garage è numerata 36 | Media | Da fare |
+| 44 | Garage, il menu scelta auto | Interfaccia | schermata a parte richiamabile dal banco, sacchi da 100 kg da trascinare (abbozzo A con le bilance del C, scelto da Lorenzo). Versione 8, ramo `claude/auto-cerchi-specifici-3cea39`, senza commit. Parte dalla 5: va unita a 6 e 7 | Media | In corso (18 dic 2026) |
 
 ## Voce 3: perché la mappa delle altezze è rimandata (16 dicembre 2026)
 
