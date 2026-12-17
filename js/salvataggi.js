@@ -27,7 +27,7 @@ export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]
   if('cMax' in r) for(const k of ['jMot','jRuo','diffL']) if(!(k in r)) r[k]=DEF[k];       // salvati prima che le ruote avessero una velocità propria
   if('mass' in r) for(const k of RES_KEYS) if(!(k in r)) r[k]=DEF[k];       // salvati quando aria e rotolamento erano uguali per tutte le auto
   if('tc' in r&&!('tcCurva' in r)) r.tcCurva=DEF.tcCurva;       // salvati prima della priorità alla curva: la prendono accesa, il cursore si vede negli aiuti alla guida
-  if('springF' in r) for(const k of ['convF','convR','ack','camF','camR','recF','recR','camS']) if(!(k in r)) r[k]=DEF[k];       // assetti salvati prima di camber, convergenza e Ackermann
+  if('springF' in r) for(const k of ['convF','convR','ack','camF','camR','recF','recR','camS','alaF','alaR']) if(!(k in r)) r[k]=DEF[k];       // assetti salvati prima di camber, convergenza, Ackermann e ali
   return r;};   // solo chiavi note, tipi giusti
 /* ---- LE MIE AUTO: come gli assetti, ma solo le chiavi dell'auto, in un elenco a parte ---- */
 const KC='banco.auto.v1';
@@ -60,7 +60,8 @@ export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ 
 export function loadLast(){
   let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
   Object.assign(P,pickP(v.P)); const u=v.ui||{};
-  for(const [k,s] of Object.entries(v.assettiAuto||{})) if(s&&(k==='tuo'||CARS[k]&&CARS[k].fabbrica)&&TUTTE.every(q=>typeof s[q]==='number')) stato.assetti[k]=Object.fromEntries(TUTTE.map(q=>[q,s[q]]));
+  for(const [k,s0] of Object.entries(v.assettiAuto||{})){ const s=s0&&{alaF:0,alaR:0,...s0};      // lasciati prima delle ali: senza questi due zeri verrebbero buttati
+    if(s&&(k==='tuo'||CARS[k]&&CARS[k].fabbrica)&&TUTTE.every(q=>typeof s[q]==='number')) stato.assetti[k]=Object.fromEntries(TUTTE.map(q=>[q,s[q]])); }
   if(PISTE[u.pista]) stato.pista=u.pista;                      // la monta main.js all'avvio
   if(['ibrida','plastico','2d'].includes(u.view)) stato.view=u.view;
   for(const [id,k] of [['warnS','warn'],['lineaS','lineaT'],['zoomS','zoom'],['suspX','susp'],['wheelS','wheels']]) if(u[k]!=null) $(id).value=u[k];

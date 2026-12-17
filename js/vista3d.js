@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.js';      // Three.js r187, copia locale: il 3D funziona anche senza internet
 import { stato, G3, $, ganci } from './stato.js';
-import { P, CAR, D2R } from './parametri.js';
+import { P, CAR, chiaveForma, D2R } from './parametri.js';
 import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP, FONDI, CASE } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
@@ -255,7 +255,7 @@ function montaScena(R){
   }
   G3.buildCar=buildCar; G3.rivali=[]; G3.griglia=null; G3.garaN=-1;      // avversari: li monta rivali3D() quando serve
   const carM=buildCar(CAR(),false), ghostM=buildCar(CAR(),true);
-  S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
+  S.add(carM.g,ghostM.g); G3.carId=chiaveForma();
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
     G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; G3.contatti[0]=G3.carM.sotto; luceUI3D(); };
   Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,bosco,bordi,ppmSuolo:PISTA.ppm||PX,barriere:ty,contatti:[carM.sotto,...contatti]}); luceUI3D();

@@ -63,7 +63,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `campioni.js` | `SERIE` (i suoni a campioni offerti dal gioco), `leggiSerie`: apre il WAV dell'officina, lo controlla e calcola forza e somiglianza dei pezzi |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
 | `cerchi.js` | il catalogo dei cerchi (`CERCHI`: chiave, nome, disegno) e quale porta di serie ogni auto (`DI_SERIE`). Solo numeri e colori, niente Three.js |
-| `forme.js` | il disegno delle cinque auto speciali: sagome, vetri, fari, particolari. Solo numeri e colori, niente Three.js |
+| `forme.js` | il disegno delle sette auto speciali (Dieta e Orecchietta comprese): sagome, vetri, fari, particolari, ali che si inclinano coi cursori. Solo numeri e colori, niente Three.js |
 | `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, ruote col cerchio preso da `cerchi.js`, luci di stop. `costruisciAuto()`; `iconaCerchio()` (le figurine del pannello); il cielo finto che si riflette su vernice e vetri |
 | `suolo.js` | grana, macchie e striscia gommata della vista 3D: rumore moltiplicato sul colore dalla scheda video, niente immagini più grandi. `vestiSuolo()` |
 | `bordi.js` | cordoli, righe bianche, traguardo a scacchi e tacche dei settori della vista 3D, come forme vere stese sul terreno (`stendiBordi()`); i posti delle gomme della barriera (`postiGomme()`) |
@@ -135,17 +135,23 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
 5. **Aiuti.** ESC (frena una ruota), TC (`tcCurva` = priorità alla curva: al motore solo il grip che avanza dopo la tenuta di lato), ABS (spento / classico / priorità curva), controsterzo assistito,
    rete anti-testacoda, sterzo che si riduce con la velocità.
 6. **Forze esterne.** Aria e rotolamento (`resistenza()` in `parametri.js`, cursori `aria` e `rotola`: di serie 0,42 e 14), gravità lungo la pendenza, barriere.
+   **Ruote vere** (cursori `ruoteV`, `mRuota`, `kPneu`, `bsIst`, sezione «Ruote e buche»; solo in questa copia): tra strada e sospensione c'è una ruota che pesa, appoggiata su una gomma che fa da molla. La strada può solo spingere: se il suolo scende troppo in fretta la ruota si stacca e quella gomma non tiene. Quattro sotto-passi per ogni passo di fisica. Con `ruoteV` a 0 la fisica è identica al bit a prima. La velocità consigliata ne tiene conto: `sconnesso` (presa persa sulle buche), `alzata` (ruota interna per aria), `voli` (non oltre 0,32 s in aria).
+   **Ammortizzatori a due vie** (cursore `ammEst`, «Ammortizzatori in estensione», gruppo delle sospensioni; di serie 2): l'ammortizzatore frena `ammEst` volte di più quando la sospensione si riapre. Funzione `smorza(c,v)` in `parametri.js`, usata in `fisica.js` (salto e ruote vere: verso del movimento; rollio: media (1+ammEst)/2; beccheggio: verso di `dth`) e in `assistenza.js` (consiglio sulle buche). A 1 la fisica è identica al bit a prima. Misura: colpo alla scocca a 60 km/h sul piazzale, ritorno dopo il primo movimento. Con 1 su e giù 0,14-0,26, con 2 zero per tutte le auto; rollio 0-0,21 (l'Orecchietta resta 0,21 per la gomma dura).
+   **Carico aerodinamico** (cursori `alaF`, `alaR`, sezione «Aerodinamica»; di serie 0, quindi le auto senza ali sono identiche al bit a prima): forza verso il basso = coefficiente × velocità², cioè a velocità doppia il carico è quadruplo.
+   Preme sulla scocca, non direttamente sulle gomme: schiaccia le molle, abbassa l'auto e da lì arriva alle ruote. Costa aria: resistenza in più = carico / `aeroE` (efficienza dell'auto). Pilota simulato, avversari e linea consigliata ne tengono conto (`conAli`, `frenata` in `assistenza.js`).
 7. **Integrazione** di velocità, imbardata, rollio, beccheggio, scuotimento.
 
 Le auto (`CARS`) cambiano passo, carreggiata, massa, ripartizione, baricentro, motore, cambio, trazione e
 carrozzeria. **Niente cambia di nascosto**: ogni preset muove cursori visibili (regola voluta dall'utente).
 
-**Auto speciali** (Due Cavilli, Merenders, Catorcham, Porchetta Turbo, Generale Lì): oltre ai valori dell'auto (`set`) hanno un assetto di fabbrica
-(`fabbrica`: molle, barre, ammortizzatori, gomme, freni, camber) e, due di loro, gomme dietro più larghe (`larghe`: moltiplica il cursore Grip posteriore
+**Auto speciali** (Due Cavilli, Merenders, Catorcham, Porchetta Turbo, Generale Lì, Dieta Integrale, Orecchietta): oltre ai valori dell'auto (`set`) hanno un assetto di fabbrica
+(`fabbrica`: molle, barre, ammortizzatori, gomme, freni, camber, ali) e, alcune, gomme dietro più larghe (`larghe`: moltiplica il cursore Grip posteriore
 dello stile di guida). Gli aiuti alla guida non li tocca nessuna. Classica, Corta e Lunga non hanno un assetto loro: passando dall'una all'altra resta il tuo.
 Passando a una speciale il tuo assetto va in un cassetto (`stato.assetti`) e ricompare al ritorno; ripremere il modello rimette quello di fabbrica.
 `miste:true` = può capitare agli avversari nelle gare miste (solo le tre di sempre). `sopra` = particolari nella vista 2D, `pianta` = contorno 2D se non è un rettangolo (allora anche i fari vanno scritti in `sopra`), `archi` = forma dei parafanghi in 3D.
-Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md`.
+`ali:true` = la carrozzeria si ridisegna quando si muovono i cursori del carico aerodinamico (`alaF`, `alaR`): le ali si inclinano.
+Dieta Integrale: rally a quattro ruote motrici. Orecchietta: prototipo da pista con carico forte, ali di fabbrica 0,84 davanti e 1,12 dietro; regolazione sensata da 0/0 a circa 1,38/1,82, oltre le gomme arrivano al loro tetto di carico.
+Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md` (le prime cinque) e `collaudi/2026-12-17_due-auto-rally-e-pista.md` (Dieta e Orecchietta).
 
 ---
 
@@ -199,15 +205,16 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `fumo.py` | fumo solo quando la gomma striscia davvero (non con ABS o TC), poi sparisce; foto 3D e 2D, fotogrammi al secondo | `A POSTO`; col massimo di fumo resta a 60 |
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
-| `auto_nuove.py [auto] [regole\|misure]` | le cinque auto speciali: prestazioni, testacoda, giri sulle tre piste, assetto di fabbrica, salvataggi, gare, pulsanti sul telefono | `RISULTATO: A POSTO` |
+| `auto_nuove.py [auto] [regole\|misure]` | le sette auto speciali (sulla Parabolica l'Orecchietta ha un pilota simulato con la mano più calma sopra i 160 km/h): prestazioni, testacoda, giri sulle tre piste, assetto di fabbrica, salvataggi, gare, pulsanti sul telefono | `RISULTATO: A POSTO` |
 | `screenshot_unione.py` | auto nuove sulle piste nuove, in 3D e 2D, elenco delle piste su Mac e telefono | per il controllo visivo |
 | `cerchi.py [cartella vecchia]` | i cerchi: scelta, salvataggi vecchi e rovinati, «Le mie auto», fantasma, avversari, nessun effetto sulla fisica, pezzi e triangoli, buchi e facce che sfarfallano | `A POSTO`; 3 pezzi a ruota, da 304 a 728 triangoli a cerchio (728 per tutti fino alla Versione 4) |
 | `screenshot_cerchi.py [catalogo\|auto\|gioco\|misure\|pannello]` | un primo piano per cerchio, ogni auto col suo, distanza di gioco, ruota piccola e grande, pannello | per il controllo visivo |
-| `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara | per il controllo visivo |
+| `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara, ali a zero, di fabbrica e al massimo | per il controllo visivo |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |
 | `screenshot_suolo.py` | il suolo da vicino, in frenata, sui dossi, coi cursori a zero e al massimo, più il pannello | per il controllo visivo |
 | `screenshot_luce.py [prefisso]` | foto della vista 3D in sei situazioni e tempo per disegnare un fotogramma (processore + scheda video), PC e formato telefono | Mac M2 circa 2,0–2,5 ms, formato telefono 0,46–0,65 ms, su 16,7 disponibili |
 | `screenshot_gomme.py [prefisso]` | foto di parabolica a 250 km/h, freno a mano, ruote bloccate e cursori di fumo e segni | in parabolica niente fumo né segni, negli altri due sì |
+| `aerodinamica.py` | carico sugli assali e abbassamento dell'auto confrontati coi conti a mano; poi la Lunga senza e con ali: tenuta, frenata, velocità dopo 30 s, giri sulla Parabolica | `RISULTATO: A POSTO` |
 | `camber_convergenza.py` | tenuta, frenata, resistenza e equilibrio con 23 regolazioni di camber e convergenza | `A POSTO`; di serie −2% di tenuta rispetto a ruote che non sentono il camber |
 | `ackermann.py` | angoli delle ruote davanti, risposta allo sterzo e tenuta con sei valori di Ackermann | `A POSTO`; tenuta 1,414 g con tutti i valori |
 | `collaudo.py` (manovre in `collaudo.js`) | il collaudo completo: una cinquantina di manovre fisse, ognuna tre volte, confronto con l'ultimo salvato in `collaudi/` (vedi sotto) | si legge il briefing |
