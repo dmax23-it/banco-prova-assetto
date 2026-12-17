@@ -314,3 +314,14 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Prezzo: sorpassi -22% sull'Originale (Guido, 440 gare prima e 440 dopo). Nelle gare miste nessun calo nelle mie 40.
 - Resta aperto: al 100% Merenders e Generale escono ancora al metro 410. Con un 7% in meno tra 345 e 455 passano (provato da Guido solo come ritocco, non come formula). Decide Lorenzo.
 - Barra della Porchetta: confermata a 40.000, Guido ritira il suo 30.000.
+
+## Versione 3: tutto insieme (17 dicembre 2026)
+- **Unione** di tre lavori nati separati: aiuti graduali, cinque auto di Pininfecoladipatate, undici piste di Edi Lizio. Verificata a pezzi: fisica uguale a quella delle auto (24 prove), velocità consigliata uguale a quella di Edi
+  sulla Parabolica e sulle undici piste nuove.
+- **7% di margine sul dosso dell'Originale** (sì di Lorenzo). La prima versione rallentava anche dove non serviva, tra 120 e 310 m e poi sul salto: ora conta quanto peso perde l'auto e quanto è stretta la curva.
+  Costa alla Classica 0,17 s al giro (32,78 → 32,95). Al 100% del ritmo tutte le auto restano in pista tranne la Porchetta, che regge fino al 95%.
+- **Catorcham più docile.** Lorenzo: «veramente molto molto nervosa». Gomme dietro da +12% a +18% e ruote posteriori chiuse di 0,20°. Provati uno per uno e scartati: molle più morbide (peggio), ammortizzatori (nessun effetto),
+  gomma che cede più dolcemente (giri più lenti e uscite di pista), freno più avanti (al 100% del ritmo esce di pista).
+  Sterzate tra 80 e 140 km/h (36 prove): il retro parte nel 22% dei casi invece del 50%. Senza aiuti: parte nell'8% invece del 67%, e i testacoda passano dal 19% a zero. Scarto improvviso a 120 km/h: traverso da 9,3 a 7,3 gradi. Sul giro non perde nulla.
+- **Collaudo di Guido:** nessun motivo per non pubblicare. Al 90% del ritmo, asciutto e con gli aiuti, tutte le 70 combinazioni di auto e piste provate si guidano. Resta da sistemare: gli avversari con le auto speciali
+  escono spesso nelle curve lunghe (TODO 27). Numeri in `collaudi/2026-12-17_1007_versione-3-completa.md`.

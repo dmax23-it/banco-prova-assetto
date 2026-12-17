@@ -7,3 +7,4 @@ Lorenzo prova la versione online e dice se è approvata. Si riparte sempre dall'
 |---|---|---|---|
 | 1 | 16 dicembre 2026 | Assetto controllabile senza controllo stabilità (pesi al 100%, sensibilità al carico 0,15, barra anteriore 35, freno motore 15%), Ackermann 60%, gara contro avversari, agente collaudatore | da provare |
 | 2 | 16 dicembre 2026 | La Versione 1 più: motori degli avversari (tre più vicini, stereo, Doppler, due cursori), sorpassi più capaci (previsione a 4 secondi, incrocio), rifiniture della gara (piazzole dipinte, nomi in 2D, distacchi sul telefono, spiegazione dei tratti). Guida e assetto uguali alla 1 | **approvata** il 16 dicembre 2026, senza note |
+| 3 | 17 dicembre 2026 | «Auto e piste»: la Versione 2 più undici piste (ora 14), cinque auto speciali (ora 8), controllo trazione ed ESP graduali con le spie, vibrazione dell'ABS nuova, linea ideale più prudente sui dossi. L'assetto di serie della Classica non cambia | da provare |

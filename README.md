@@ -188,6 +188,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `vibrazione.py` | limite, ABS, blocco e cordoli danno segnali diversi; quanta parte del giro vibra | `A POSTO`; ~60% del giro in silenzio |
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
 | `auto_nuove.py [auto] [regole\|misure]` | le cinque auto speciali: prestazioni, testacoda, giri sulle tre piste, assetto di fabbrica, salvataggi, gare, pulsanti sul telefono | `RISULTATO: A POSTO` |
+| `screenshot_unione.py` | auto nuove sulle piste nuove, in 3D e 2D, elenco delle piste su Mac e telefono | per il controllo visivo |
 | `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara | per il controllo visivo |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |
 | `screenshot_suolo.py` | il suolo da vicino, in frenata, sui dossi, coi cursori a zero e al massimo, più il pannello | per il controllo visivo |
@@ -257,7 +258,7 @@ Obiettivo di Lorenzo: auto simile a una vera, controllabile senza controllo stab
 `wtScale` 1 (tutto il peso si sposta davvero), `loadSens` 0,15 (la gomma caricata il doppio non tiene il doppio), `arbF` 35000 contro `arbR` 10000 (in curva il peso va sulla gomma anteriore esterna: il muso cede
 prima del retro) e `fMot` 0,15 (togliendo il gas le ruote dietro frenano meno). Le barre contano solo se c'è la sensibilità al carico. La prova che lo controlla è `__c.riprendi`.
 La velocità consigliata (`computeProfile`) tiene conto del grip perso per il peso che si sposta: chi cambia il modello delle gomme deve aggiornarla.
-Nelle curve sopra un dosso conta anche che l'auto si alleggerisce (`calo()`, media su 50 m di strada; salti dritti e conche esclusi). Resta un po' ottimista per Due Cavilli, Merenders, Porchetta e Generale tra i metri 345 e 455 dell'Originale (dal 4 al 10% sull'asciutto).
+Nelle curve sopra un dosso conta anche che l'auto si alleggerisce (`calo()`, media su 50 m di strada; salti dritti e conche esclusi). In più c'è un margine fino al 7% (`margineDosso`, costante `MARG`): parte dove, alla velocità consigliata, l'auto perde almeno il 7% del peso, è pieno dall'11%, vale solo in curve sotto i 130 m di raggio, da 15 m prima a 50 m dopo. Parabolica e piste a tratti non ne hanno bisogno e restano come prima.
 
 ### Il collaudatore: Guido Stig
 

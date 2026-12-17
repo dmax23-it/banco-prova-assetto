@@ -1,6 +1,6 @@
 # Cose da fare
 
-Copia della lista online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026.
+Copia della lista online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27 e 28).
 Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare alla successiva.
 
 | # | Cosa | Area | Dettagli | Priorità | Stato |
@@ -30,8 +30,10 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 22 | Fruscio nel sei cilindri | Audio | rumore di fondo ai regimi intermedi | Alta | Fatto (16 dic 2026), da giudicare a orecchio |
 | 23 | Terza pista: Parabolica | Pista | 24 m di larghezza, 4 km tutti asfalto, dritta di 1 km, scollino, due S, compressione, parabolica a 30 gradi, crepe e buche | Alta | Fatto (16 dic 2026), da giudicare alla guida |
 | 24 | Auto guidabili di serie, fumo e segni neri credibili | Guida | più grip dietro e di mescola, controllo trazione con priorità alla curva; niente fumo né segni finché la gomma tiene, cursori per entrambi | Alta | Fatto (16 dic 2026), da giudicare col controller |
-| 25 | Posizione del motore: anteriore, centrale, posteriore | Auto | a parità di peso e trazione l'auto si comporta in modo diverso. Oggi c'è solo metà dell'effetto: il cursore «Peso sull'anteriore». Manca quanto l'auto resiste a ruotare (massa raccolta al centro = gira e si ferma prima), oggi ricavato in automatico e quasi uguale in tutti i casi: serve un cursore suo. La scelta del motore muoverà cursori visibili (peso davanti, resistenza a ruotare, altezza del baricentro). Servono poi auto vere simili per il collaudatore, una per disposizione | Media | Da fare |
+| 25 | Posizione del motore: anteriore, centrale, posteriore | Auto | a parità di peso e trazione l'auto si comporta in modo diverso. Oggi c'è solo metà dell'effetto: il cursore «Peso sull'anteriore». Manca quanto l'auto resiste a ruotare (massa raccolta al centro = gira e si ferma prima), oggi ricavato in automatico e quasi uguale in tutti i casi: serve un cursore suo. La scelta del motore muoverà cursori visibili (peso davanti, resistenza a ruotare, altezza del baricentro). Servono poi auto vere simili per il collaudatore, una per disposizione. Dopo aver guidato la Versione 3 Lorenzo vuole usarla anche per limare Porchetta Turbo (per ora «ci sta» com'è) e Catorcham | Media | Da fare |
 | 26 | Auto controllabile senza aiuti | Fisica | asciutto: fatto, senza aiuti zero testacoda togliendo il gas in curva tra 60 e 140 km/h. Restano: bagnato da 100 km/h, stile Simulazione, ingresso sulla terra, retro che si blocca senza ABS (più freno davanti) | Alta | In parte (16 dic 2026), da giudicare alla guida |
+| 27 | Avversari che escono nelle curve lunghe | Gioco | con Generale Lì, Porchetta Turbo e Merenders, su Il Muggito e Acqua Rossa: da 43 a 69 uscite in una gara di 2 giri, contro 5 della Classica (misura di Guido, una gara per casella). La velocità consigliata è troppo vicina al limite di quelle auto. Con la bravura al 90% Generale e Porchetta scendono a 1-9 uscite | Media | Da fare |
+| 28 | Rifiniture alle piste nuove | Pista | alle Dune, nell'ultima curva, si vede il bordo della mappa col cielo dietro; Porchetta sul bagnato esce alle Dune (metri 1550 e 2130-2180); Due Cavilli azzurra si confonde col ghiaccio di Vetro Nero | Bassa | Da fare |
 
 ## Voce 3: perché la mappa delle altezze è rimandata (16 dicembre 2026)
 
