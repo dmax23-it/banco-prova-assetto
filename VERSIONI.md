@@ -6,4 +6,4 @@ Lorenzo prova la versione online e dice se è approvata. Si riparte sempre dall'
 | Versione | Data | Cosa contiene | Giudizio di Lorenzo |
 |---|---|---|---|
 | 1 | 16 dicembre 2026 | Assetto controllabile senza controllo stabilità (pesi al 100%, sensibilità al carico 0,15, barra anteriore 35, freno motore 15%), Ackermann 60%, gara contro avversari, agente collaudatore | da provare |
-| 2 | 16 dicembre 2026 | La Versione 1 più: motori degli avversari (tre più vicini, stereo, Doppler, due cursori), sorpassi più capaci (previsione a 4 secondi, incrocio), rifiniture della gara (piazzole dipinte, nomi in 2D, distacchi sul telefono, spiegazione dei tratti). Guida e assetto uguali alla 1 | da provare |
+| 2 | 16 dicembre 2026 | La Versione 1 più: motori degli avversari (tre più vicini, stereo, Doppler, due cursori), sorpassi più capaci (previsione a 4 secondi, incrocio), rifiniture della gara (piazzole dipinte, nomi in 2D, distacchi sul telefono, spiegazione dei tratti). Guida e assetto uguali alla 1 | **approvata** il 16 dicembre 2026, senza note |

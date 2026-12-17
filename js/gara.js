@@ -1,5 +1,5 @@
 import { stato, ganci } from './stato.js';
-import { P, DEF, CARS, CAR_KEYS, carPreset } from './parametri.js';
+import { P, DEF, CARS, CAR_KEYS, carPreset, fabbrica } from './parametri.js';
 import { N, CL, TAN, HALF, KERBW } from './pista.js';
 import { Hm } from './terreno.js';
 import { lap } from './cronometro.js';
@@ -34,10 +34,10 @@ function posa(A,metro,lat){ const {i,x,y,h}=luogo(metro,lat);
 export function avviaGara(opz={}){
   const G={...GARA,...opz}, n=Math.min(G.avversari,PILOTI.length); semina(opz.seme||Date.now()%100000);
   Object.assign(gara,{t:0,luci:0,urti:0,tocchi:[],finiti:0,n:0,giri:G.giri,bravura:G.bravura,auto:[TUA]});
-  const modelli=Object.keys(CARS);
+  const modelli=Object.keys(CARS).filter(k=>CARS[k].miste);      // le auto speciali no: una Due Cavilli contro una Catorcham non è una gara
   for(let k=0;k<n;k++){ const ca=PILOTI[k];
-    /* auto uguali: il tuo modello con massa, motore e cambio tuoi, ma assetto e aiuti di serie (il tuo potrebbe essere da drift). Miste: i tre modelli a turno */
-    const p={...DEF,surface:P.surface}; if(G.auto==='uguali') for(const q of CAR_KEYS) p[q]=P[q]; else Object.assign(p,carPreset(modelli[k%modelli.length]));
+    /* auto uguali: il tuo modello con massa, motore e cambio tuoi, ma assetto e aiuti di serie, o di fabbrica se è un'auto speciale (il tuo potrebbe essere da drift). Miste: Classica, Corta e Lunga a turno */
+    const p={...DEF,surface:P.surface}; if(G.auto==='uguali'){ for(const q of CAR_KEYS) p[q]=P[q]; Object.assign(p,fabbrica(P.car)); } else Object.assign(p,carPreset(modelli[k%modelli.length]));
     const A=nuovaAuto(p); A.nome=ca.nome; A.col=ca.col; A.acc=ca.acc; A.testa=nuovaTesta(ca); gara.auto.push(A); }
   if(opz.anchIo){ TUA.testa=nuovaTesta(opz.anchIo); } else TUA.testa=null;      // solo per le prove: guida un pilota anche al posto tuo
   /* griglia: tu parti dove dice il cursore, gli altri si mescolano */

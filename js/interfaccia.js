@@ -1,5 +1,5 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, DEF, SL, GROUPS, CAR_KEYS, STYLES, PRESETS, SURF, g, CARS, CAR, carPreset, bloccaggio, D2R, tyre, TYRES } from './parametri.js';
+import { P, DEF, SL, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, carPreset, bloccaggio, D2R, tyre, TYRES } from './parametri.js';
 import { motore, tras, coppiaA, giriA, velA, spintaA, azzeraCambio } from './motore.js';
 import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
@@ -11,7 +11,7 @@ import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
 import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
 import { init3D, ricostruisci3D, LUCE, luceUI3D } from './vista3d.js';
-import { setupNames, esc, pickP, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
+import { setupNames, esc, pickP, cambiaAuto, diFabbrica, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
 
 function applyCar(){ stato.L=P.wb; stato.T=P.tr; const key=P.car+'|'+P.wb+'|'+P.tr; if(G3.ok && G3.carId!==key && G3.rebuildCars) G3.rebuildCars(key); }
 
@@ -119,7 +119,8 @@ export function readPad(){
 }
 function padLabel(){
   const el=document.getElementById('padInfo'); if(!el) return;
-  el.textContent=padName?'Controller collegato: levetta sterza, RT gas, LT freno, A mano, Y riparti':'Controller: premi un tasto per collegarlo';
+  /* \u00a0 = spazio che non va a capo: il tasto resta attaccato a quello che fa */
+  el.textContent=padName?['Controller: levetta sterza','RT gas','LT freno','A freno a mano','Y riparti','tre lineette pausa'].map(t=>t.replace(/ /g,'\u00a0')).join(' · '):'Controller: premi un tasto per collegarlo';
   el.style.color=padName?'#6be38b':'';
 }
 addEventListener('gamepadconnected',padLabel); addEventListener('gamepaddisconnected',()=>{padName='';padLabel();});
@@ -199,7 +200,7 @@ groupsEl.innerHTML=[6,9,10,5,0,7,1,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,g
 $('s_nM').closest('.row').before($('camCv'),$('camAvv'),$('camInfo')); $('s_cMax').closest('.row').before($('motCv'),$('motCv').nextElementSibling,$('motInfo'));
 $('drv').after($('s_awdF').closest('.row'));                     // il cursore dell'integrale sta sotto il pulsante che lo accende
 /* ordine dei freni: prima i freni e cosa ne viene fuori, poi la scelta dell'ABS con i suoi cursori, in fondo il freno a mano */
-{ const riga=k=>$('s_'+k).closest('.row'), testo=$('absS').previousElementSibling; riga('lockT').after($('brkInfo'),testo,$('absS'),riga('absL'),riga('absHz'),riga('handG')); }
+{ const riga=k=>$('s_'+k).closest('.row'), testo=$('absS').previousElementSibling; riga('lockT').after($('brkInfo'),testo,$('absS'),riga('absL'),riga('handG')); }
 /* abbassando (o alzando) l'auto, corsa e tamponi seguono in proporzione: si vedono muovere, e poi si possono correggere a mano */
 const ribassa=r=>{ for(const k of ['travF','travR','bsLF','bsLR']) P[k]*=r; };
 /* spiega a parole cosa fanno potenza e ripartizione dei freni con l'auto di adesso */
@@ -208,8 +209,8 @@ function freniUI(){ const {ant,post}=bloccaggio(), n=x=>x.toFixed(2).replace('.'
     :`si bloccano prima le ruote ${primo}, a circa ${n(t)}${Math.max(ant,post)<=f?`, poi le altre a ${n(Math.max(ant,post))}`:''}. `+(primo==='davanti'?'L\'auto tira dritto ma resta stabile.':'Il retro perde tenuta: rischio testacoda.'))+' Stima in rettilineo.'; }
 export function syncUI(){ segniUI();
   computeProfile(); freniUI(); $('s_awdF').closest('.row').hidden=P.drive!=='awd';
-  $('s_absL').closest('.row').classList.toggle('spenta',P.abs!==1); $('s_absHz').closest('.row').classList.toggle('spenta',!P.abs);   // attenuati quando non hanno effetto
-  document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
+  $('s_absL').closest('.row').classList.toggle('spenta',P.abs!==1);   // attenuato quando non ha effetto
+  document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
   document.querySelectorAll('#tyres button').forEach(b=>{const t=TYRES[b.dataset.t]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
   drawTyre();
   for(const s of SL){ $('s_'+s[0]).value=P[s[0]]; $('o_'+s[0]).textContent=s[5](P[s[0]]); }
@@ -223,15 +224,15 @@ export function syncUI(){ segniUI();
 }
 // ogni modifica all'assetto crea un nuovo numero di assetto (una volta per gesto)
 let dirty=false;
-function setupChanged(){ computeProfile(); freniUI(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
+function setupChanged(){ computeProfile(); freniUI(); syncCarInfo(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
 for(const s of SL){
   const el=$('s_'+s[0]);
   el.addEventListener('input',()=>{const era=P[s[0]]; P[s[0]]=+el.value;
     if(s[0]==='clr') ribassa(P.clr/era);
-    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } if(s[6]===9||s[6]===10) cambioUI(); $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=STYLES[b.dataset.st]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
+    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } if(s[6]===9||s[6]===10||RES_KEYS.includes(s[0])) cambioUI(); $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0]==='tc'){ const q=SL.find(q=>q[0]==='tcCurva'); $('o_tcCurva').textContent=q[5](P.tcCurva); } if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
   el.addEventListener('change',()=>el.blur());
 }
-$('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,carPreset(b.dataset.c)); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});
+$('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; cambiaAuto(carPreset(b.dataset.c),true); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});
 $('drv').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.drive=b.dataset.d; markCar(null); syncUI(); markPreset(null); setupChanged();});
 $('surf').innerHTML=SURF.map(s=>`<button data-v="${s[1]}">${s[0]}</button>`).join('');
 $('surf').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; P.surface=+b.dataset.v; syncUI(); setupChanged();});
@@ -240,6 +241,7 @@ $('presets').innerHTML=Object.keys(PRESETS).map(n=>`<button data-p="${n}">${n}</
 export function markPreset(n){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===n));}
 $('presets').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
+  cambiaAuto({car:'classica'});      // da un'auto speciale si torna prima all'assetto e alle gomme che avevi sulle altre
   const keep={surface:P.surface,esc:P.esc,tc:P.tc,steerRate:P.steerRate,abs:P.abs,csAssist:P.csAssist,steerFade:P.steerFade,wtScale:P.wtScale,spinGuard:P.spinGuard,spinAngle:P.spinAngle,loadSens:P.loadSens,tGrip:P.tGrip,tPeak:P.tPeak,tSlide:P.tSlide,tDrop:P.tDrop,teMu:P.teMu,tePk:P.tePk,teSl:P.teSl}; Object.assign(P,DEF,PRESETS[b.dataset.p],keep);
   syncUI(); markPreset(b.dataset.p); setupChanged(); b.blur();
 });
@@ -281,7 +283,7 @@ document.querySelectorAll('[data-vib]').forEach(e=>{ e.addEventListener('input',
 $('vibF').addEventListener('input',e=>{ VIB.forza=+e.target.value; vibUI(); });
 $('vib').addEventListener('change',()=>{ if(!$('vib').checked&&stato.padRef) fermaVibrazione(stato.padRef.vibrationActuator||undefined); });
 $('vibF').addEventListener('change',e=>e.target.blur());
-$('styleS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,STYLES[b.dataset.st]); syncUI(); setupChanged(); b.blur();});
+$('styleS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,stile(b.dataset.st)); syncUI(); setupChanged(); b.blur();});
 $('tyres').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; Object.assign(P,TYRES[b.dataset.t]); syncUI(); setupChanged(); b.blur();});
 
 /* grafico della curva gomma: forza (in "g", cioè forza/carico) contro deriva, con i punti dove lavorano i due assali */
@@ -315,7 +317,6 @@ new ResizeObserver(()=>drawTyre()).observe($('tyreCv'));
 
 /* ---- MOTORE E CAMBIO: testi e grafici ---- */
 const it=(v,n=0)=>v.toLocaleString('it-IT',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:'always'});
-const resistenza=v=>14*v+0.42*v*v;                             // rotolamento e aria in newton: gli stessi numeri di step() in fisica.js
 /* velocità massima: l'ultima a cui almeno una marcia spinge ancora più di quanto aria e rotolamento frenano */
 function massima(){ const t=motore(); let v=1; for(;v<140;v+=0.25){ let f=0; for(let m=1;m<=t.tot.length;m++) if(giriA(v,m)<=P.rpmMax) f=Math.max(f,spintaA(Math.max(giriA(v,m),P.frizG),m)); if(f<resistenza(v)) break; } return v; }
 function cambioUI(){ const t=motore();
@@ -376,7 +377,7 @@ function markCar(n){ stato.carOn=n; renderCars(); }
 export function renderCars(){ const list=readCars(), ul=$('carList'); if(!ul) return;
   if(!list.length){ ul.innerHTML='<li class="empty">Nessuna auto salvata.</li>'; return; }
   ul.innerHTML=list.map((x,i)=>`<li><button class="ld${x.name===stato.carOn?' on':''}" data-i="${i}" type="button">${esc(x.name)}</button><button class="del" data-d="${i}" type="button" aria-label="Elimina ${esc(x.name)}">×</button></li>`).join(''); }
-function syncCarInfo(){ const C=CAR(), el=$('carInfo'); if(el) el.textContent=`Carrozzeria ${C.name.toLowerCase()} · lunga ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
+function syncCarInfo(){ const C=CAR(), el=$('carInfo'); if(el) el.textContent=(C.detto?`${C.nome||C.name}. ${C.detto} Assetto ${diFabbrica()?'di fabbrica':'cambiato da te: premi di nuovo il modello per rimettere quello di fabbrica'}. `:`Carrozzeria ${C.name.toLowerCase()} · `)+`${C.detto?'Lunga':'lunga'} ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
   document.querySelectorAll('#carS button').forEach(b=>{const t=carPreset(b.dataset.c); b.classList.toggle('on',Object.keys(t).every(k=>typeof t[k]==='string'?P[k]===t[k]:Math.abs(P[k]-t[k])<1e-6));}); }
 
 function markMine(n){ stato.mineOn=n; renderMine(); }
@@ -388,7 +389,7 @@ export function renderMine(){
 function applyP(obj,name){
   // assetti nuovi (v2): solo l'assetto, l'auto resta la tua. Quelli salvati prima contengono tutto: li applico interi.
   const p=pickP(obj); if(obj && obj.__v===2) for(const k of CAR_KEYS) delete p[k];
-  Object.assign(P,p); syncUI(); markPreset(null); setupChanged();
+  if(p.car) cambiaAuto({car:p.car}); Object.assign(P,p); syncUI(); markPreset(null); setupChanged();
   if(name){ setupNames[stato.setupN]=name; markMine(name); $('setupN').textContent=name; }
 }
 $('myF').addEventListener('submit',e=>{ e.preventDefault();
@@ -405,7 +406,7 @@ $('carF').addEventListener('submit',e=>{ e.preventDefault();
   $('carName').value=''; $('carName').blur(); markCar(name); saveLast(); });
 $('carList').addEventListener('click',e=>{
   const ld=e.target.closest('.ld'), del=e.target.closest('.del'), list=readCars();
-  if(ld){ const x=list[+ld.dataset.i]; if(x){ const p=pickP(x.C); for(const k in p) if(!CAR_KEYS.includes(k)) delete p[k]; Object.assign(P,p); syncUI(); markPreset(null); setupChanged(); markCar(x.name); } ld.blur(); }
+  if(ld){ const x=list[+ld.dataset.i]; if(x){ const p=pickP(x.C); for(const k in p) if(!CAR_KEYS.includes(k)) delete p[k]; cambiaAuto(p); syncUI(); markPreset(null); setupChanged(); markCar(x.name); } ld.blur(); }
   if(del){ list.splice(+del.dataset.d,1); writeCars(list); renderCars(); }
 });
 $('myList').addEventListener('click',e=>{

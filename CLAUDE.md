@@ -45,12 +45,18 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 10. **Riscritture che non devono cambiare nulla:** `tests/confronto_esatto.py <versione vecchia>` deve dire
     `IDENTICHE AL BIT`. Casualità ripetibile solo nella fisica.
 
-11. **Collaudo.** Dopo ogni cambiamento alla fisica o ai valori di serie dell'auto, e prima di consegnare, far provare l'auto all'agente `collaudatore`
+11. **Collaudo.** Dopo ogni cambiamento alla fisica o ai valori di serie dell'auto, e prima di consegnare, far provare l'auto a Guido Stig, l'agente `collaudatore`
     (`.claude/agents/collaudatore.md`; se non compare tra gli agenti, un agente generico che legge quel file) e riportare a Lorenzo il suo briefing.
     **Prima di lanciare** qualunque prova di guida, scrivere a Lorenzo tutte le impostazioni con cui si farà, soprattutto gli aiuti (`tests/collaudo.py --impostazioni`), e quali prove ne cambiano qualcuna. Numeri e briefing restano in `collaudi/`.
 
 12. **Una versione alla volta, numerata.** A ogni pubblicazione: alzare il numero accanto al titolo in `index.html`, aggiungere la riga in `VERSIONI.md` e mettere l'etichetta git `vN`.
     Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata.
+
+13. **Piste.** Le piste nuove e le modifiche a quelle esistenti le fa Edi Lizio, l'agente `costruttore-piste` (`.claude/agents/costruttore-piste.md`; se non compare tra gli agenti,
+    un agente generico che legge quel file), in una copia separata della cartella. Prima propone tracciati disegnati, Lorenzo sceglie, poi costruisce.
+
+14. **Auto.** Le auto nuove e le modifiche a quelle esistenti, forma e meccanica, le fa Pininfecoladipatate, l'agente `progettista-auto` (`.claude/agents/progettista-auto.md`; se non compare tra gli agenti,
+    un agente generico che legge quel file), in una copia separata della cartella. Poi le prova Guido Stig.
 
 ## Primo lavoro proposto in Claude Code
 

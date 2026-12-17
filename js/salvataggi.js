@@ -1,5 +1,5 @@
 import { stato, $ } from './stato.js';
-import { P, DEF, MOT_KEYS } from './parametri.js';
+import { P, DEF, MOT_KEYS, RES_KEYS, CARS, FAB_KEYS, fabbrica, larghe } from './parametri.js';
 import { PISTE } from './piste.js';
 import { GARA } from './gara.js';
 import { URTO } from './urti.js';
@@ -24,6 +24,7 @@ export const pickP=o=>{const r={}; for(const k in DEF) if(o&&k in o&&typeof o[k]
   /* salvati quando c'era solo la potenza: metto il motore di serie con la coppia che dà quei kW (110 kW = 181 N·m) e il cambio di serie */
   if(o&&typeof o.power==='number'&&!('cMax' in r)){ for(const k of MOT_KEYS) r[k]=DEF[k]; r.cMax=Math.round(DEF.cMax*o.power/110); }
   if('cMax' in r) for(const k of ['jMot','jRuo','diffL']) if(!(k in r)) r[k]=DEF[k];       // salvati prima che le ruote avessero una velocità propria
+  if('mass' in r) for(const k of RES_KEYS) if(!(k in r)) r[k]=DEF[k];       // salvati quando aria e rotolamento erano uguali per tutte le auto
   if('tc' in r&&!('tcCurva' in r)) r.tcCurva=DEF.tcCurva;       // salvati prima della priorità alla curva: la prendono accesa, il cursore si vede negli aiuti alla guida
   if('springF' in r) for(const k of ['convF','convR','ack','camF','camR','recF','recR','camS']) if(!(k in r)) r[k]=DEF[k];       // assetti salvati prima di camber, convergenza e Ackermann
   return r;};   // solo chiavi note, tipi giusti
@@ -34,14 +35,30 @@ export function writeCars(list){ try{ localStorage.setItem(KC,JSON.stringify(lis
 export function readMine(){ try{ const v=JSON.parse(localStorage.getItem(KS)||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.name==='string'&&x.P):[]; }catch(_){ return []; } }
 export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(list)); return true; }catch(_){ return false; } }
 
+/* CAMBIARE AUTO. q = valori nuovi dell'auto (carPreset, o un'auto salvata). Classica, Corta e Lunga non hanno un assetto loro: passando dall'una all'altra
+   l'assetto resta quello che hai, come sempre. Le auto speciali invece hanno il loro. Quindi quando si passa da una parte all'altra l'assetto che lasci va in un
+   cassetto (stato.assetti) e si tira fuori quello di chi arriva: o come l'avevi lasciato, o di fabbrica. Così le molle della Due Cavilli non finiscono sulla Lunga,
+   e un assetto fatto a mano non si perde. rimetti = hai premuto il modello che stai già guidando: torna l'assetto di fabbrica */
+const GOMMA=['muR','tSlide','tDrop'], TUTTE=['muF',...FAB_KEYS,...GOMMA];
+const cassetto=k=>CARS[k]&&CARS[k].fabbrica?k:'tuo';
+export function cambiaAuto(q,rimetti=false){ const da=cassetto(P.car), a=cassetto(q.car||P.car);
+  if(da!==a){ const A=stato.assetti, s=A[a]||fabbrica(a,P.muF)||DEF, nudo=P.muR/larghe(P.car); A[da]=Object.fromEntries(TUTTE.map(k=>[k,P[k]]));
+    for(const k of FAB_KEYS) P[k]=s[k];
+    /* come molla la gomma e il grip dietro dipendono anche dallo stile di guida, che vale per tutte le auto: se intanto l'hai cambiato (muF diverso) comanda quello nuovo */
+    if('muF' in s&&Math.abs(s.muF-P.muF)<1e-6) for(const k of GOMMA) P[k]=s[k]; else P.muR=Math.round(nudo*larghe(a)*1e4)/1e4; }
+  else if(rimetti) Object.assign(P,fabbrica(a,P.muF)||{});
+  Object.assign(P,q); }
+export const diFabbrica=()=>{ const f=fabbrica(P.car,P.muF); return f&&FAB_KEYS.every(k=>Math.abs(P[k]-f[k])<1e-6); };
+
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
 let lastT=0, lastTimer=0;
-function snapshot(){ return {P:{...P},ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
+function snapshot(){ return {P:{...P},assettiAuto:stato.assetti,ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
   showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,rivali:AU.rivali,doppler:AU.doppler,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},gara:{...GARA},urto:{...URTO},piloti:Object.fromEntries(PILOTI.map(p=>[p.nome,Object.fromEntries(Object.keys(TRATTI).map(k=>[k,p[k]]))])),fumo:{...FUMO},segni:{...SEGNI},luce:{...LUCE},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
 export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
 export function loadLast(){
   let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
   Object.assign(P,pickP(v.P)); const u=v.ui||{};
+  for(const [k,s] of Object.entries(v.assettiAuto||{})) if(s&&(k==='tuo'||CARS[k]&&CARS[k].fabbrica)&&TUTTE.every(q=>typeof s[q]==='number')) stato.assetti[k]=Object.fromEntries(TUTTE.map(q=>[q,s[q]]));
   if(PISTE[u.pista]) stato.pista=u.pista;                      // la monta main.js all'avvio
   if(['ibrida','plastico','2d'].includes(u.view)) stato.view=u.view;
   for(const [id,k] of [['warnS','warn'],['lineaS','lineaT'],['zoomS','zoom'],['suspX','susp'],['wheelS','wheels']]) if(u[k]!=null) $(id).value=u[k];

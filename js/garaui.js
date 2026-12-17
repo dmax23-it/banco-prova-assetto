@@ -32,7 +32,7 @@ let scelto=0;
 $('garaP').innerHTML=`<p class="why">Gli avversari hanno la tua stessa fisica: gomme, sospensioni, pattinamenti, urti. Nessun aiuto nascosto e nessuno ti aspetta.</p>
   <div class="seg"><button id="garaVia" type="button"></button><button id="garaStop" type="button">Termina</button></div>
   <div class="seg" id="garaAuto"><button type="button" data-g="uguali">Auto come la tua</button><button type="button" data-g="miste">Auto miste</button></div>
-  <p class="why">Come la tua: stesso modello, massa, motore e cambio; assetto e aiuti di serie. Miste: Classica, Corta e Lunga a turno. Queste scelte valgono dalla prossima partenza.</p>`
+  <p class="why">Come la tua: stesso modello, massa, motore e cambio; aiuti di serie e assetto di serie (di fabbrica, se guidi un\'auto speciale). Miste: solo Classica, Corta e Lunga a turno, perché le auto speciali vanno troppo diverse tra loro. Queste scelte valgono dalla prossima partenza.</p>`
   +CURSORI.map(([,k,n,a,b,s])=>`<div class="row"><label for="g_${k}">${n}</label><output id="gO_${k}"></output><input type="range" id="g_${k}" min="${a}" max="${b}" step="${s}"></div>`).join('')
   +`<label class="chk"><input type="checkbox" id="g_nomi"> Nomi sopra le auto</label><label class="chk"><input type="checkbox" id="g_classifica"> Classifica sullo schermo</label>
   <h3>I piloti</h3><p class="why">Il carattere cambia subito, anche in gara.</p><div class="seg" id="pilS">${PILOTI.map((p,i)=>`<button type="button" data-i="${i}"><i style="background:${p.col}"></i>${p.nome}</button>`).join('')}</div><p class="why" id="pilD"></p>`

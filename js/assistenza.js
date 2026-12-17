@@ -1,6 +1,7 @@
 import { stato } from './stato.js';
 import { P, g } from './parametri.js';
-import { N, RL_DS, RCURV, inTerra, QUOTA, INCL } from './pista.js';
+import { N, RL, RL_DS, RCURV, inTerra, QUOTA, INCL } from './pista.js';
+import { HmR } from './terreno.js';
 
 /* =====================================================================
    ASSISTENZA VELOCITÀ
@@ -13,14 +14,27 @@ import { N, RL_DS, RCURV, inTerra, QUOTA, INCL } from './pista.js';
 export let VPROF; let A_BRK=8;                            // decelerazione possibile sull'asfalto (gomme) …
 const frenata=gr=>Math.min(A_BRK*gr,0.9*P.brkP*g);       // … e quella vera: decide il più debole tra gomme e freni
 const grip=i=>inTerra(i)?P.teMu:1;                       // quanto grip c'è in quel metro, rispetto all'asfalto
+/* CURVE SOPRA UN DOSSO, sulle piste a punti (Originale, Dossi e terra). Dove la strada curva verso il basso l'auto si alleggerisce, e una gomma che porta meno peso tiene meno:
+   al metro 390 dell'Originale, a 110 km/h, il peso scende al 70%. CALO = quanto la strada curva in giù attorno a quel metro (1/raggio del dosso, sempre ≤ 0), misurato lungo la traiettoria ideale.
+   Tre scelte volute:
+   - è una media su 50 m: conta un alleggerimento che dura. Un colpetto di dieci metri (dopo il salto, al metro 120) le sospensioni e le gomme lo passano senza scomporsi: misurato, deriva sotto i 6°
+   - le conche non danno velocità in più: lì l'auto si schiaccia, ma subito dopo rimbalza. Restano un margine
+   - in rettilineo (raggio oltre 300 m) non conta: su una rampa dritta si salta, non si frena. Entra piano piano e sotto i 150 m conta per intero
+   Dipende solo dalla pista, non dall'auto: si calcola una volta e si tiene da parte */
+let CALO=null, caloDi=null;
+function calo(){ if(caloDi===RL) return CALO; caloDi=RL;
+  const h=RL.map(p=>HmR(p[0],p[1])), z=h.map((q,i)=>(h[(i+5)%N]-2*q+h[(i-5+N)%N])/25);
+  return CALO=Float32Array.from({length:N},(_,i)=>{ let m=0; for(let j=-25;j<=25;j++) m+=z[(i+j+N)%N]; return Math.min(0,m/51); }); }
+const inCurva=k=>{ const t=Math.max(0,Math.min(1,(k-1/300)/(1/150-1/300))); return t*t*(3-2*t); };
 export function computeProfile(K=RCURV,DS=RL_DS){
-  if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
+  const giu=QUOTA?null:calo(); if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface;
   /* QUANTO GRIP SI PERDE IN CURVA. Il peso passa sulle ruote esterne (t = quota spostata) e la gomma carica il doppio non tiene il doppio:
      tra interna che perde peso ed esterna che ne prende, l'assale cala di sensibilità·t². Se la strada schiaccia l'auto (peso = quante volte il suo) cala ancora */
   const t=Math.min(1,2*P.wtScale*0.85*mu*P.cgH/P.tr), resta=peso=>Math.max(0.4,1-P.loadSens*(t*t+Math.max(0,peso-1))), aLat=0.85*mu*resta(1)*g; A_BRK=0.75*mu*g*(P.abs?1:0.85);
   for(let i=0;i<N;i++){ let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(K[(i+j+N)%N]); k/=13;
-    if(!QUOTA) VPROF[i]=Math.min(75,Math.sqrt(aLat*grip(i)/Math.max(k,1e-4)));
+    /* serve v²·curvatura, la gomma dà μ·(g + v²·calo): da qui v. Con calo = 0 è la formula di sempre */
+    if(!QUOTA) VPROF[i]=Math.min(75,Math.sqrt(aLat*grip(i)/Math.max(k-aLat*grip(i)/g*giu[i]*inCurva(k),1e-4)));
     else { /* STRADA INCLINATA E SCOLLINI. Inclinata verso l'interno (e>0): una parte del peso tira già l'auto dentro la curva, e la curva stessa la schiaccia a terra.
               Uno scollino (quota che curva in giù, z<0) toglie peso e quindi grip, una compressione ne aggiunge:
               v²·curvatura = e·g + μ·(g + v²·(e·curvatura + z)), e da qui si ricava v */

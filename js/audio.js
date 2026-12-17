@@ -188,8 +188,9 @@ export function audioUpdate(dt){
 /* VIBRAZIONE del controller (Chrome ed Edge; Safari la ignora). Due motorini: uno leggero (ronzio) e uno pesante (scossa).
    Quattro segnali che devi poter riconoscere senza guardare, ognuno col suo cursore:
    - vicino al limite: ronzio leggero che cresce fino al massimo grip e cala man mano che lo superi (cursori "a partire da" e "finisce a"). Il punto in cui ronza di più è il più veloce
-   - ABS: colpetti staccati, "ABS: colpi al secondo" nel gruppo Freni. Come il pedale che pulsa in un'auto vera
-   - ruote bloccate: i due motorini insieme, pieni e continui
+   - ABS: ronzio acuto, forte e continuo. Il browser regola solo la FORZA dei motorini, non il ritmo: l'acuto si ottiene usando solo quello leggero,
+     che di suo gira in fretta
+   - ruote bloccate: brontolio cupo e continuo, solo motorino pesante. Così con le mani distingui "l'ABS sta salvando la frenata" da "stai strisciando"
    - fondo e botte: scossa del motorino pesante su cordoli, erba, ghiaia, barriere e sottoscocca
    ABS e blocco coprono il ronzio del limite: due messaggi insieme non si distinguono.
    Ogni comando dura 110 ms e va rinnovato. Quando non serve più, lo fermo esplicitamente invece di aspettare che scada. */
@@ -200,9 +201,10 @@ function vibrazioni(t,sp,scossa){
   const blocco=Math.max(...o.map(w=>w.blocco*Math.min(1,w.Fz/(W*0.12))))*Math.min(1,sp/5);
   const lim=Math.max(assale(o[0],o[1]),assale(o[2],o[3])), s=VIB.soglia;
   const vicino=sp<3||s>=1?0:lim<=1?(lim-s)/(1-s):1-(lim-1)/(VIB.oltre-1);                                                   // 1 = esattamente al massimo
-  let weak=0, strong=scossa*VIB.fondo, ogni=90, dura=110, tipo=strong>0.04?'fondo':'';
-  if(blocco>0.3&&VIB.blocco){ tipo='blocco'; weak=0.7*blocco*VIB.blocco; strong=Math.max(strong,blocco*VIB.blocco); }
-  else if(stato.simT-aidT.abs<0.05&&VIB.abs){ tipo='abs'; weak=0.4*VIB.abs; strong=Math.max(strong,VIB.abs); ogni=1000/P.absHz; dura=ogni*0.5; }   // metà colpo, metà silenzio
+  const ogni=90, dura=110;                            // ogni comando copre il successivo: nessun buco
+  let weak=0, strong=scossa*VIB.fondo, tipo=strong>0.04?'fondo':'';
+  if(blocco>0.3&&VIB.blocco){ tipo='blocco'; strong=Math.max(strong,blocco*VIB.blocco); }
+  else if(stato.simT-aidT.abs<0.05&&VIB.abs){ tipo='abs'; weak=VIB.abs; }
   else if(vicino>0&&VIB.limite){ weak=(0.25+0.75*vicino)*VIB.limite; if(!tipo) tipo='limite'; }
   Object.assign(vibStato,{tipo,weak,strong}); rumble(weak,strong,ogni,dura);
 }

@@ -12,7 +12,9 @@ import { VPROF, linea } from './assistenza.js';
    man mano che arrivi al punto in cui devi frenare. Quando sei alla velocità giusta per la curva resta verde fissa.
    ===================================================================== */
 const fermo=matchMedia('(prefers-reduced-motion:reduce)');   // chi ha chiesto al sistema meno animazioni vede solo il colore
-let fase=0, faseAbs=0, scritto='';
+let fase=0, scritto='';
+/* spie degli aiuti: [elemento, quale intervento, quale livello nel pannello]. Lampeggiano mentre l'aiuto lavora, tutte allo stesso ritmo; barrate se l'aiuto è spento */
+const SPIE=[['absL','abs','abs'],['espL','esc','esc'],['traL','tc','tc']], fasi=[0,0,0];
 export function aggiornaContagiri(dt){
   const el=$('giri'); if(el.classList.contains('off')) return;
   const FONDO=P.rpmMax/0.9, r=Math.min(FONDO,stato.rpm), rosso=r>P.rpmMax*0.945;   // la scala segue il motore: il limitatore sta sempre al 90% dell'arco
@@ -24,9 +26,8 @@ export function aggiornaContagiri(dt){
   if(m+n!==scritto){ $('giriM').textContent=m; $('giriN').textContent=n; scritto=m+n; }
 
   const k=String(Math.round(Math.hypot(car.vx,car.vy)*3.6)); if($('giriK').textContent!==k) $('giriK').textContent=k;
-  /* spia ABS: lampeggia mentre lavora, allo stesso ritmo dei colpi nel controller; barrata se l'ABS è spento nel pannello */
-  const lavora=stato.simT-aidT.abs<0.1; faseAbs=lavora?(faseAbs+dt*P.absHz)%1:0;
-  $('absL').classList.toggle('on',lavora&&(fermo.matches||faseAbs<0.5)); $('absL').classList.toggle('senza',!P.abs);
+  SPIE.forEach(([id,quando,livello],i)=>{ const lavora=stato.simT-aidT[quando]<0.1; fasi[i]=lavora?(fasi[i]+dt*P.absHz)%1:0;      // la fase riparte da zero: la spia si accende subito
+    $(id).classList.toggle('on',lavora&&(fermo.matches||fasi[i]<0.5)); $(id).classList.toggle('senza',!P[livello]); });
 
   const c=$('giriC'), attiva=linea.mira>=0&&$('showM').checked&&stato.mode==='pista';
   c.classList.toggle('attiva',attiva);

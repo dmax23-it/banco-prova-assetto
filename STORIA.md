@@ -279,3 +279,38 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Trappola 6: chi era già affiancato all'interno frenava per non tamponare, e regalava il sorpasso.
 - Trappola 7: il film immaginava che un'auto ferma ripartisse, e le rimesse erano salite da 0,4 a 4-5. Sotto i 5 m/s un'auto è un ostacolo, ma non al via, dove sono tutte ferme.
 - Finta provata e tolta: chi difende si sposta comunque, quindi ingannarlo non cambia nulla (15 sorpassi su 30 contro 16).
+
+## Aiuti graduali, spie e vibrazione (16 dicembre 2026, Versione 3)
+- Chiesti da Lorenzo dopo aver guidato: al 5-15% trazione ed ESP devono lasciar sgommare e derapare, e stringere salendo. Prima la trazione era quasi finta: dal 5 al 100% la pattinata misurata era sempre zero.
+- Trappola 1: in partenza la frizione slitta e la ruota, senza il peso del motore, schizza a 10 km/h in un solo passo, il gas si chiude, e così via. Ora la spinta è limitata prima.
+- Trappola 2, trovata da Guido Stig: tra 45 e 55% in curva si usciva più piano che al 60% (57 contro 64 km/h). Una ruota scarica pattinava a 1 km/h e il gas si chiudeva a tutte. Sotto i 7 km/h concessi conviene non concedere niente.
+- Trappola 3, sempre di Guido: ridurre anche la priorità alla curva tra 40 e 55% faceva partire il retro più che al 35 e al 60%. Lì resta piena; si alleggerisce solo il limite sul dritto.
+- Vicolo cieco: frenare solo la ruota che pattina, a tutti i livelli. Risolveva i livelli medi ma a quelli bassi la spinta passava alla ruota esterna e l'auto si girava, peggio che da spento.
+- ESP: nessun taglio finché il retro non supera un angolo concesso. Al 10% il drift dura come da spento (3,6 s contro 3,5; prima 2,4), ma sul bagnato i testacoda via il gas passano da 48 a 0 su 100.
+- Vibrazione dell'ABS: prima otto colpi al secondo, ora un ronzio acuto continuo col solo motorino leggero; le ruote bloccate solo col pesante.
+- La pausa dal controller funzionava già: Lorenzo non sapeva che ci fosse, perché la scritta dei comandi non la nominava.
+- Il collaudatore si chiama Guido Stig, il costruttore di piste Edi Lizio: nomi di Lorenzo.
+
+## Cinque auto con un carattere (17 dicembre 2026)
+- Chieste da Lorenzo: Due Cavilli (Dyane 6), Merenders Classe Gigante (G 500 lunga), Catorcham (Seven 620R), Porchetta Turbo (964 Turbo 3.3), Generale Lì (Charger R/T 440 del 1969). Disegno, numeri e messa a punto di Pininfecoladipatate, il progettista di auto.
+- Prima auto con un assetto suo: con le molle della Classica una Dyane salta e una G si siede. L'assetto che lasci va in un cassetto e torna quando torni. Le tre vecchie auto: fisica e modello 3D identici al bit a prima.
+- Trappola 1: il baricentro alto vero della G, con le barre dure, sollevava le due ruote interne e l'auto diventava imprevedibile (la fisica non ha il ribaltamento, taglia solo il carico a zero). Baricentro a 0,76 m e barra dietro quasi nulla: si corica e basta.
+- Trappola 2: col motore dietro, anche con un 15% di grip posteriore in più, senza aiuti la Porchetta finiva in testacoda una volta su quattro. Il rimedio è quello della vera: gomme dietro ancora più larghe, +20%, visibile nel cursore Grip posteriore.
+- Trappola 3: la Catorcham sopra i 200 km/h in parabolica perdeva il retro in rettilineo, a ogni colpo di sterzo. Colpa del picco della gomma a 6°: troppo stretto. A 8° tiene, e resta nervosa.
+- Trappola 4: aria e rotolamento erano fissi e uguali per tutte (14 v + 0,42 v²). Con 32 cavalli la Due Cavilli si fermava a 92 km/h, la vera ne fa 121, e la Merenders ne faceva 223 invece di 190. Invece di gonfiare il motore sono diventati due cursori dell'auto (`aria`, `rotola`): massime entro il 3% dal vero. Classica, Corta e Lunga tengono i numeri di prima, identiche al bit.
+- Trappola 5: `collaudo.py` si confronta con l'ultimo `.json` in `collaudi/`. La scheda delle cinque auto è solo `.md`, se no Guido Stig confronterebbe mele con Merenders.
+- Scartato: carrozzeria bianca per la Merenders, in gara si confondeva con Iris.
+- Trappola 6: la Merenders color sabbia col tetto bianco sembrava un'altra fuoristrada, inglese. Ora è di una tinta sola, anche quando la guida un avversario.
+- Trappola 7: un vetro steso su una fiancata che cambia pendenza tra una sagoma e l'altra esce a schegge. La fiancata dietro il vetro deve restare un piano solo.
+- Trappola 8, trovata da Guido Stig: Due Cavilli, Merenders e Generale si giravano frenando in curva, anche con l'ABS. Troppo freno dietro: dieci punti in più davanti e i testacoda passano da 6 a 1, da 5 a 0 (su 24); il Generale finisce di traverso 6 volte invece di 14.
+- Baricentro della Merenders da 0,76 a 0,70 m: a 0,76 curvava oltre il punto in cui una vera si ribalta. Barra davanti della Porchetta da 40 a 30: sul bagnato il retro torna a muoversi via il gas (0 → 22%), ma sull'originale al 90% non chiude più giri validi (prima 1 su 3). Rimessa a 40: su 15 giri provati ne chiude 12, contro nessuno a 30 e a 35, e via il gas sull'asciutto il retro parte di più (58% contro 39).
+- Toppe sul tetto: erano un pezzo per ogni tratto, e alle giunzioni si accavallavano a un millimetro. Ora un nastro solo. Sfarfallio misurato confrontando la stessa immagine con profondità normale e precisissima: al massimo 2 pixel, sulle auto vecchie 8.
+- Stella e numero del Generale bianchi sparivano sull'auto di Iris: su carrozzeria chiara prendono il colore d'accento del pilota.
+
+## La linea ideale sente il dosso (17 dicembre 2026)
+- Difetto vecchio, trovato da Guido Stig provando le cinque auto: all'Originale, metri 360-410, la curva passa sopra un dosso. A 110 km/h l'auto pesa il 70%, ma la velocità consigliata contava il peso intero. Classica al metro 390: da 111 a 101 km/h.
+- Trappola: contando il calo metro per metro si rallentava anche dopo il salto (metro 120), dove l'auto è leggera per dieci metri e le gomme non se ne accorgono. Con la Classica i sorpassi scendevano da 439 a 328 in 40 gare. Ora è una media su 50 m: conta un alleggerimento che dura.
+- Risultato: Generale valida fino al 95% del ritmo (prima 88), Merenders 96 (89), Catorcham 102 (97), Porchetta 90 (86). Classica più lenta di 0,1-0,2 s al 100%.
+- Prezzo: sorpassi -22% sull'Originale (Guido, 440 gare prima e 440 dopo). Nelle gare miste nessun calo nelle mie 40.
+- Resta aperto: al 100% Merenders e Generale escono ancora al metro 410. Con un 7% in meno tra 345 e 455 passano (provato da Guido solo come ritocco, non come formula). Decide Lorenzo.
+- Barra della Porchetta: confermata a 40.000, Guido ritira il suo 30.000.
