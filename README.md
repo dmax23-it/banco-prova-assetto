@@ -2,11 +2,11 @@
 
 Gioco di corse con visuale dall'alto, ispirato a **GeneRally**, nato per imparare come si costruisce un gioco
 e come funziona la dinamica di un'auto. È una pagina web senza passaggi di compilazione: `index.html`, uno stile
-e 27 moduli JavaScript in `js/`.
+e 29 moduli JavaScript in `js/`.
 
 - **Per giocare, anche dal telefono:** https://dmax23-it.github.io/banco-prova-assetto/ (GitHub Pages: si aggiorna a ogni push su `main`)
 - Versione vecchia (artifact, non aggiornata): https://claude.ai/artifact/9542DgxhFVqWhZfxPkiRH5
-- Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (copia in `TODO.md`)
+- Lista delle cose da fare: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9 (fa fede `TODO.md`, più aggiornata)
 - Storia delle modifiche: `STORIA.md`
 - Versioni pubblicate e giudizio di Lorenzo: `VERSIONI.md` (il numero si legge accanto al titolo e in pausa)
 
@@ -30,7 +30,7 @@ scritte. Sono i file ufficiali del pacchetto npm `three@0.187.0`, non modificati
 `three.module.js` e `three.core.js`, poi confrontare le immagini prima e dopo (luci e colori cambiano spesso).
 
 **Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria · Esc pausa (anche col pulsante ❚❚ e col tasto Menu del
-controller) · **P prestazioni** (nascosto). **F schermo intero**. Le sezioni del pannello si aprono e chiudono con la freccia. Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
+controller) · **P prestazioni** (nascosto). **F schermo intero** · **C modello di guida successivo** · **V registra** · **N segna un momento**. Dal controller: croce destra/sinistra modello di guida, Vista registra, X segna. Le sezioni del pannello si aprono e chiudono con la freccia. Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
 bordo destro apre e chiude le regolazioni. Il controller Xbox
 funziona con l'API Gamepad del browser (premi un tasto per collegarlo) e ha la vibrazione.
 
@@ -70,6 +70,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `salvataggi.js` | lettura e scrittura in `localStorage`: assetti, auto, ultime regolazioni; `cambiaAuto()` decide cosa succede all'assetto quando si cambia auto |
 | `interfaccia.js` | telemetria, controller e tastiera, `resetCar`, pannello regolazioni, `syncUI`, elenchi degli assetti e delle auto |
 | `garaui.js` | sezione Gara del pannello, semaforo, classifica, risultato, «Cosa sta pensando» |
+| `registratore.js` | registra video leggero e telemetria di chi guida (tasto V); i file vanno in `registrazioni/` tramite `avvia.py`, e si leggono con `strumenti/leggi_guida.py` |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video; **qualità grafica** (`LIVELLI`, automatica in `controllaQualita`) |
 | `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli; sezioni richiudibili del pannello (ogni `h2` lo diventa da solo) e schermo intero |
@@ -166,7 +167,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `confronto_esatto.py <cartella vecchia>` | la fisica è **identica al bit** a un'altra versione? 3 auto × 2 stili × 4 percorsi, più cursori, tasti e `__freeze`. Casualità ripetibile solo dentro `step()` | per le riscritture: `IDENTICHE AL BIT` |
 | `dipendenze.py` | import all'indietro tra i moduli, presenza di `__sim` e `__freeze` | nessuno |
 | `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 32–33 s validi (37–38 fino al 16 dicembre 2026, prima che le gomme di serie tenessero di più); salto a 82 km/h: 0,70 s, 0,46 m, atterraggio 2,7 m/s; carico max 4,0 g; nessun NaN |
-| `traiettoria_ideale.py [fattore]` | giri seguendo la traiettoria a velocità `VPROF × fattore` | 1,0 → 36,0 s, giri validi |
+| `traiettoria_ideale.py [fattore]` | giri seguendo la traiettoria a velocità `VPROF × fattore` | 1,0 → 32,6 s, giri validi (17 dicembre 2026) |
 | `salto_per_velocita.py` | salto a velocità fisse 50–170 km/h: volo, altezza, atterraggio, picco g | morbido fino a ~100 km/h, duro a 120, durissimo a 140 |
 | `salto_forme_a_confronto.py '<json>'` | prova forme alternative del salto (`JMP`) senza toccare il codice | |
 | `pianale_e_tamponi.py` | tempo sul tampone, sul pianale, dove, energia persa, a 25/15/10 cm | 25 cm: pianale mai; 10 cm: pianale al salto, 11 botte sui tamponi |
@@ -250,7 +251,7 @@ Per quelle serve la scheda video: premere P nel gioco, oppure avviare Chromium c
 Per fotografare un istante senza che il gioco vada avanti: `window.__freeze = true` ferma il ciclo; poi si
 avanza a mano con `__sim.step(1/240)`, `__sim.updateCam(dt)`, `__sim.updateSparks(dt)`.
 
-Numeri che oscillano da soli: i colpi dei cordoli sono casuali, quindi il terzo giro esce 36,9 o 37,0 s e i clic
+Numeri che oscillano da soli: i colpi dei cordoli sono casuali, quindi il terzo giro cambia di circa 0,1 s da una prova all'altra e i clic
 dell'audio vanno da 0 a 4 anche senza toccare nulla. Per sapere se la fisica è cambiata usare `confronto_esatto.py`.
 
 ### Perché l'auto si riprende anche senza aiuti
@@ -360,6 +361,15 @@ Non concedere meno di ~7 km/h: basta la ruota interna scarica che pattina e il g
 ai livelli bassi: la spinta passa a quella esterna e la trazione posteriore si gira.
 
 **ESP (`esc`)**: sotto il 60% lascia uscire il retro fino a `traversoESC` gradi (31° al 5%, 27° al 10%, 23° al 15%), poi interviene. Di serie è spento.
+
+**Modelli di guida** (`GUIDE` in `parametri.js`, selettore «Guida» sopra la pista): preimpostazioni di cursori visibili, per confrontare lo stesso giro con regole diverse. Di serie «Versione 3».
+«Retro progressivo» muove solo `sbVel` (15): oltre 15° al secondo una coppia smorza la velocità con cui cambia il traverso, in andata e al rientro; entra graduale tra 30 e 50 km/h. `sterzoLim` limita lo sterzo a quanto reggono le gomme davanti,
+`frenoSb` frena la rotazione oltre il picco della gomma. Spenti (100, 0, 0) la fisica è identica al bit alla Versione 3.
+Scegliere un modello scrive sempre gli stessi 13 cursori (`BASE_GUIDA`): `muF muR tSlide tDrop steerFade wtScale sterzoLim frenoSb sbVel esc csAssist spinGuard spinAngle`. Chi li aveva ritoccati a mano li perde; molle, barre, ammortizzatori, freni,
+massa, ripartizione dei pesi e trazione non vengono toccati. Gli assetti pronti Sottosterzante, Sovrasterzante e Da drift cambiano `muR`: dopo averli scelti il selettore dice «a mano», ed è giusto così. Tutti gli assetti pronti riportano sulla Classica. «I miei assetti» salva assetto e modello ma non l'auto: per richiamarlo, prima l'auto e poi l'assetto.
+Il browser ricorda le ultime regolazioni: il gioco riapre sull'ultimo modello usato, la «Versione 3» solo la prima volta.
+
+**Registrazioni di guida** (`registratore.js`, tasto V): vanno in `registrazioni/` se il gioco è acceso con `avvia.py`, altrimenti il browser scarica i file. `strumenti/leggi_guida.py` (con il Python di `.venv`) dà riassunto per auto, modello e assetto, un momento segnato (`--segno N`) o un tratto (`--da --a`).
 
 **Spie** ABS, ESP e TC nel contagiri (`SPIE` in `contagiri.js`): lampeggiano mentre l'aiuto lavora, barrate se è spento.
 **Vibrazione**: il browser regola solo la forza dei due motorini, non il ritmo. ABS = solo quello leggero (ronzio acuto), ruote bloccate = solo quello pesante (brontolio cupo), sempre continui.

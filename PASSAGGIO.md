@@ -1,0 +1,132 @@
+# Passaggio di consegne
+
+Aggiornato il 17 dicembre 2026, con la Versione 4 online e le prove di guida in corso. Serve a una sessione nuova per ripartire senza rileggere le vecchie.
+Qui c'è **a che punto siamo**. Il resto sta già altrove e non è ripetuto:
+
+| Cosa cerchi | Dove |
+|---|---|
+| Regole di lavoro e come parlare con Lorenzo | `CLAUDE.md` |
+| Mappa del codice, fisica, test e numeri di riferimento | `README.md` |
+| Cosa è stato fatto, perché, trappole e vicoli ciechi | `STORIA.md` |
+| Cosa resta da fare | `TODO.md` (più la sezione 3 qui sotto) |
+| Versioni pubblicate e giudizio di Lorenzo | `VERSIONI.md` |
+| Prove di guida e auto vera di confronto | `collaudi/` |
+| Imitatore di motori | `imita/LEGGIMI.md` (più la sezione 4 qui sotto) |
+
+## 1. Il progetto in breve
+Gioco di corse dall'alto nel browser, ispirato a GeneRally. Moduli JavaScript senza compilazione, Three.js in locale, test in Python.
+- **Online:** https://dmax23-it.github.io/banco-prova-assetto/ (si aggiorna a ogni push su `main`: **un push è una pubblicazione**)
+- **Cartella principale:** quella che contiene `.claude/worktrees/` (la prima riga di `git worktree list`). Si gioca, si registra e si legge **da lì**. Le copie in `.claude/worktrees/` servono solo a lavorare sul codice.
+- **Sul Mac:** `python3 avvia.py 8021` dalla cartella principale, poi http://localhost:8021. Tenere la porta 8021: il browser ricorda regolazioni e assetti salvati separatamente per ogni porta.
+- **Python dei test:** solo nella cartella principale, `.venv/bin/python`. Dalle copie va chiamato col percorso completo della cartella principale.
+
+C'è già: 14 piste, 8 auto, fisica completa con aiuti regolabili, motore e cambio veri, gara fino a 7 avversari,
+vista 3D, 2D e plastico, controller con vibrazione, telefono, officina del suono, selettore dei modelli di guida, registratore di guida.
+Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto), Tre Dino (motore 3D: a che punto è, sezione 3).
+
+## 2. Versioni
+
+| Versione | Etichetta | Contenuto | Giudizio |
+|---|---|---|---|
+| 1 | `v1` | assetto controllabile senza stabilità, Ackermann 60%, gara, collaudatore | mai dato formalmente |
+| 2 | `v2` | la 1 più motori degli avversari, sorpassi più capaci, rifiniture della gara | **approvata** il 16 dicembre |
+| 3 | `v3` | aiuti graduali con le spie, cinque auto speciali, undici piste nuove | **non approvata**: auto instabili, difficile fare una curva pulita |
+| 4 | `v4` | la 3 più il selettore dei sette modelli di guida e il registratore | **online**, in prova: nessun giudizio definitivo |
+
+**L'assetto di serie è la base da non toccare.** Guidandolo il 16 dicembre l'ha definito divertente, prevedibile e coerente con la realtà: grip 1,21 davanti
+e dietro, trasferimento di peso 100%, sensibilità al carico 0,15, barre 35 davanti e 10 dietro, freno motore 15%. Riferimento misurato:
+`collaudi/2026-12-16_1449_freno-motore-15.json`.
+
+**Il browser ricorda le ultime regolazioni**, modello di guida compreso. La «Versione 3» compare da sola solo la prima volta.
+Per ripartire davvero puliti: una finestra in incognito. «Di serie» non basta: riporta sulla Classica ma lascia apposta aiuti (TC, ABS), fondo asciutto o bagnato e mescola come sono.
+
+## 3. A che punto siamo
+### La fase di adesso: ore di guida, nessuna decisione
+Lorenzo, 17 dicembre: «per ora non lasciamo un modello di serie, facciamo che siano ancora selezionabili. Voglio fare ancora un bel po' di ore di guida, in modo da capire quello che rende tutto più divertente,
+provare un po' di assetti e capire con un modello di guida e con l'altro come variano le auto a seconda degli assetti».
+**Quindi: non scegliere un modello, non toglierne, non cambiare quelli esistenti.** Il compito di Claude è leggere le sue registrazioni e ragionarci insieme.
+
+| Modello | Cosa cambia rispetto alla 3 | Cosa ne pensa Lorenzo |
+|---|---|---|
+| Versione 3 | niente | auto instabili, passaggi bruschi da muso a retro che scivola. Catorcham senza aiuti «molto molto difficile» |
+| **Retro progressivo** | il retro parte e torna senza scatti (`sbVel` 15) | **«un buon compromesso, divertente»**: si guida ancora con freno e gas, si sentono le differenze tra le auto |
+| Solo sterzo | fondo corsa = quanto reggono le gomme davanti | gruppo dello sterzo limitato, **bocciato**: «lo sterzo non è reattivo», le ruote restano dritte |
+| Sterzo e grip | in più, 4% di grip dietro | come sopra |
+| Pulita | in più, freno alla sbandata | come sopra, «molto filtrata»: non si chiude la curva col peso |
+| Pulita e aiuti | controsterzo 100% e freno più forte | come sopra |
+| Versione 3 + ESP | ESP al 30% | nessun commento |
+
+Ha provato solo Lunga e Catorcham, sull'Originale asciutta, col controller. Mancano le altre sei auto, il bagnato, la terra, le altre piste e gli assetti.
+
+### Come si fa una prova che serve
+1. Gioco acceso sul Mac come nella sezione 1, così i file si salvano da soli. (Dal sito online finiscono tra i download.) Stessa auto, stessa pista, **una cosa cambiata alla volta**.
+2. **V** (Vista sul controller) registra, 3-5 giri per ogni configurazione nella stessa registrazione, **N** (X sul controller) quando sente qualcosa di strano. La registrazione annota da sola i cambi di regolazione.
+3. Due trappole (TODO 33):
+   - **Scegliere un modello riscrive 13 cursori**, tra cui grip, ESP, controsterzo e rete anti-testacoda (elenco nel README, «Modelli di guida»). Molle, barre, ammortizzatori, freni, massa e trazione restano. Quindi prima il modello, poi i ritocchi.
+   - **Gli assetti pronti riportano sempre sulla Classica.** Su un'altra auto si muovono i cursori a mano.
+   Il modo più comodo: scegliere auto e modello, fare l'assetto e salvarlo in «I miei assetti» con un nome che dica auto, modello e assetto. Per richiamarlo: **prima l'auto, poi l'assetto**, e torna tutto, modello compreso (provato su Lunga e Catorcham).
+   L'assetto salvato non contiene l'auto: caricato su un'altra le mette addosso molle e gomme sbagliate. Massa, ripartizione dei pesi, motore e trazione cambiati a mano si salvano a parte, in «Le mie auto».
+4. Claude legge con questo comando (senza altro legge l'ultima; `--segno N` o `--da 41 --a 46` per un momento preciso, con grafico e fotogrammi):
+   `cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" && .venv/bin/python strumenti/leggi_guida.py`
+   (il `cd` porta alla cartella principale da qualunque copia)
+   Poi confronta auto per auto, modello per modello, assetto per assetto. Pochi giri sono un indizio, non una prova: dirlo.
+   Coi modelli a sterzo limitato «muso largo» è quasi sempre 0 per costruzione: non è un merito.
+
+### Cosa sappiamo già di come guida
+Sterzo a fondo circa il 40% del tempo e dosato meno del 20%; gas dosato circa il 40%; freno usato nel 6-7% del tempo, e tardi. TC ed ESP a zero, controsterzo 60% e rete anti-testacoda accesi.
+All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5 su 5), mai fino a 118: staccata troppo tarda, lo dice lui.
+
+**Le registrazioni** sono solo sul Mac, in `registrazioni/` della cartella principale. Non vanno su GitHub, che è pubblico.
+
+### Altri lavori aperti
+- **Motore 3D (Tre Dino).** Agente, regola 15 di `CLAUDE.md`, voci 29-31 e test dei costi sono uniti alla Versione 4 nel ramo `claude/motore-3d-migliorie-6cb1f8`. Non ancora in `main`: unirlo solo col sì di Lorenzo. Il gioco è quello della 4, nessuna modifica grafica.
+  Il 17 dicembre Tre Dino ha proposto, in quest'ordine: cordoli e righe bianche come forme vere (voce 31); via la striscia bianca e nera dipinta sotto le gomme 3D; meno memoria sulle piste grandi; prova sull'iPhone e poi qualità graduale (voce 29);
+  terreno oltre il bordo della mappa; meno ordini di disegno per auto (voce 30, solo se l'iPhone ne ha bisogno). Numeri in fondo a `STORIA.md`. **Lorenzo non ha ancora scelto da dove partire.**
+- **Avversari che escono nelle curve lunghe** con Generale Lì, Porchetta e Merenders (voce 27). Proposto, non confermato.
+- **Posizione e peso del motore** (voce 25): vuole usarla per limare Porchetta e Catorcham.
+- **Rifiniture alle piste nuove** (voce 28). Sulle undici piste di Edi manca ancora il suo giudizio.
+
+### In attesa di una sua decisione
+- **Controsterzo assistito** (voce 20): si somma a quello del pilota e peggiora la sbandata. Lorenzo ha detto «prima provo»: **non applicare il rimedio senza il suo sì**.
+- **Freno alla sbandata e retro progressivo** vanno tra gli aiuti che il giocatore può spegnere? Guido dice di sì.
+- **Drift:** con un modello a parte o dentro quello di serie?
+- **Bagnato senza aiuti:** deve perdonare o va bene che sia per esperti?
+- **Assetto pronto «Asperità»:** ammortizzatori più frenati e molle più morbide aiutano sulle buche. Idea, da misurare.
+- **Lista online** (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9): è indietro rispetto a `TODO.md`, che fa fede. Aggiornarla solo col suo sì.
+
+**Limiti noti:** frenare a cavallo del ghiaccio gira l'auto; Catorcham 0-100 in 2,9 s (la vera 4,5); manca il ritardo del turbo; col «Retro progressivo» sopra i 120 km/h il muso è un po' più lento, contro-colpo di sterzo e freno a mano rendono meno.
+
+## 4. Imitatore di motori (`imita/`)
+**Cosa fa:** riceve la registrazione di un motore vero, prova migliaia di combinazioni di cursori dell'officina finché il suono somiglia, spiega le differenze, poi rifinisce i campioni con
+i filtri. Gira tutto sul Mac, senza internet e senza token. Si usa col doppio clic su `imita/Imita un motore.command`.
+
+**Stato:** finito e provato **solo su suoni generati al computer**. La distanza è un voto costruito da noi, più basso = più simile.
+
+| Prova | Suono pronto migliore | Dopo i cursori | Dopo i filtri | Minimo possibile |
+|---|---|---|---|---|
+| Sei cilindri fatto con l'officina | 4,86 | 1,60 | 1,58 | 1,41 |
+| V8 fatto con un altro metodo, con riverbero, vento e audio da telefono | 6,42 | 4,30 | 2,83 | circa 2,65 (solo parte a giri fissi) |
+
+**Non verificato:** registrazioni di motori veri, giudizio a orecchio, doppio clic reale sul file, serie rifinita suonata guidando.
+**Punto debole noto:** nelle accelerate di motori con scoppi molto irregolari il contagiri sbagliava in media del 5–10%. Aiuta indicare un regime intermedio.
+**Cerca 25 cursori su 30:** i cilindri li dice l'utente, il volume si regola alla fine, i 3 degli scoppi in rilascio restano fuori.
+
+**Prossimo passo:** Lorenzo registra un motore vero (4–5 secondi a giri fermi, 3 regimi diversi, gas noto). Poi decide se la serie entra nel gioco.
+
+**Attenzione, git:** `imita/`, `tests/imita_effetti.py` e `tests/imita_prova.py` **non sono in nessun commit**: esistono solo su questo Mac, nella cartella principale.
+Non fanno parte del gioco. Registrazioni e risultati sono già esclusi da git.
+
+I due rapporti in `imita/risultati/` sono nati prima delle ultime correzioni ai testi: nel V8 ignorare «95 %» e la frase sugli scoppi sfalsati «al minimo».
+
+## 5. Come lavorare senza fare danni
+- **Copie di lavoro** in `.claude/worktrees/`: aperte `motore-3d-migliorie-6cb1f8` (3D, contiene già tutto il ramo di `game-3d-engine-4c7da2`) e `racing-game-goals-77f08e` (nuova, ferma alla 4). Non servono più `versione-3`, `prova-guida`, `auto-nuove`, `racing-game-review-b35ccb` e `racing-game-track-design-bfd1c7`: le ultime tre hanno modifiche non salvate, confluite nella 3. Cancellarle solo col sì di Lorenzo, dopo aver ricontrollato.
+- **Una sola sessione alla volta modifica questa cartella.** Il 16 dicembre ce n'erano tre e ne sono nati file mescolati, un commit con dentro roba altrui e confusione sulle versioni.
+- Mai `git add -A`: aggiungere i file per nome.
+- Niente push né nuova versione senza il sì di Lorenzo. A ogni pubblicazione: numero in `index.html`, riga in `VERSIONI.md`, etichetta `vN`.
+- Il Mac ha 8 GB di memoria: con troppe simulazioni insieme va a scatti e i test scadono per finta. Poche alla volta, soprattutto mentre Lorenzo guida.
+- `tests/auto_risposta_sterzo.py` si blocca su un clic da prima della Versione 1: è il test a essere rotto, non l'auto.
+- `tests/sezioni_e_schermo.py` è fallito una volta su cinque senza una causa trovata: prima di preoccuparsi, rilanciarlo.
+- Nei test fatti al volo, azzerare **tutti** i parametri tra una prova e l'altra e non riusare i nomi già presi in `tests/collaudo.js` (per esempio `C.giro`): è costato due misure rifatte.
+- Diversi test vecchi calcolano lo sterzo con `0.55/(1+sp/steerFade)`: vale solo con `sterzoLim` a 0. La formula giusta per tutti i modelli è `__sim.sterzoPieno`.
+
+Dove sono le vecchie sessioni sta nella memoria di Claude su questo Mac: cercarci dentro solo se manca un dettaglio.

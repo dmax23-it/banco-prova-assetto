@@ -45,4 +45,4 @@ function showSplit(k){
 }
 export const fmt=t=>{const m=Math.floor(t/60), s=t-m*60; return m+':'+(s<10?'0':'')+s.toFixed(2);};
 let msgTimer=0;
-function flash(text,col){const el=document.getElementById('msg'); el.textContent=text; el.style.color=col; el.style.opacity=1; clearTimeout(msgTimer); msgTimer=setTimeout(()=>el.style.opacity=0,1600);}
+export function flash(text,col){const el=document.getElementById('msg'); el.textContent=text; el.style.color=col; el.style.opacity=1; clearTimeout(msgTimer); msgTimer=setTimeout(()=>el.style.opacity=0,1600);}

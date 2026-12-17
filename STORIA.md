@@ -312,7 +312,7 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Trappola: contando il calo metro per metro si rallentava anche dopo il salto (metro 120), dove l'auto è leggera per dieci metri e le gomme non se ne accorgono. Con la Classica i sorpassi scendevano da 439 a 328 in 40 gare. Ora è una media su 50 m: conta un alleggerimento che dura.
 - Risultato: Generale valida fino al 95% del ritmo (prima 88), Merenders 96 (89), Catorcham 102 (97), Porchetta 90 (86). Classica più lenta di 0,1-0,2 s al 100%.
 - Prezzo: sorpassi -22% sull'Originale (Guido, 440 gare prima e 440 dopo). Nelle gare miste nessun calo nelle mie 40.
-- Resta aperto: al 100% Merenders e Generale escono ancora al metro 410. Con un 7% in meno tra 345 e 455 passano (provato da Guido solo come ritocco, non come formula). Decide Lorenzo.
+- Resta aperto: al 100% Merenders e Generale escono ancora al metro 410. Con un 7% in meno tra 345 e 455 passano (provato da Guido solo come ritocco, non come formula). Poi accettato da Lorenzo: vedi «Versione 3» qui sotto.
 - Barra della Porchetta: confermata a 40.000, Guido ritira il suo 30.000.
 
 ## Versione 3: tutto insieme (17 dicembre 2026)
@@ -325,3 +325,40 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
   Sterzate tra 80 e 140 km/h (36 prove): il retro parte nel 22% dei casi invece del 50%. Senza aiuti: parte nell'8% invece del 67%, e i testacoda passano dal 19% a zero. Scarto improvviso a 120 km/h: traverso da 9,3 a 7,3 gradi. Sul giro non perde nulla.
 - **Collaudo di Guido:** nessun motivo per non pubblicare. Al 90% del ritmo, asciutto e con gli aiuti, tutte le 70 combinazioni di auto e piste provate si guidano. Resta da sistemare: gli avversari con le auto speciali
   escono spesso nelle curve lunghe (TODO 27). Numeri in `collaudi/2026-12-17_1007_versione-3-completa.md`.
+
+## Prova guida e Versione 4: modelli di guida, selettore e registratore (17 dicembre 2026)
+- **Il problema** (Lorenzo): auto instabili, da sottosterzo a sovrasterzo di colpo; coi tasti «o dai tutto o non dai nulla», e anche col controller sterzo e gas si dosano male.
+- **Misurato:** a 100 km/h il limite della gomma davanti arrivava al 30% del comando, a 140 al 20%. Il resto della corsa faceva solo scivolare il muso. E oltre il picco niente riportava indietro il retro, fino alla rete a 32°.
+- **Tre rimedi, tre cursori:** `sterzoLim` (il fondo corsa è il massimo che la gomma regge, riscalato e non tagliato), grip dietro 1,21 → 1,26, `frenoSb` (una coppia frena la rotazione che aumenta il traverso). A cursori spenti la fisica è identica al bit alla 3.
+  48 curve sbagliate apposta: sbandate oltre 20° dal 29–58% dei casi (Catorcham 6%) a zero, tranne la Due Cavilli (13%). Scartati: sterzo più lento in velocità, gomma che cede più dolcemente (peggio), controsterzo a zero, meno freno motore.
+  Lo sterzo limitato da solo peggiora: il muso tiene e parte il retro. Servono insieme.
+- **Selettore dei modelli di guida** sopra la pista (`GUIDE` in `parametri.js`): preimpostazioni di cursori visibili. Se i cursori non corrispondono a nessuno c'è scritto «a mano».
+- **Registratore** (`registratore.js`): 50 colonne 60 volte al secondo, video 640 punti a 15 immagini al secondo, momenti segnati. Non rallenta il gioco (60 immagini al secondo con e senza).
+- **Inciampi:** G era già il tasto della gara; nel mio banco di prova i rimedi restavano accesi da una prova all'altra e falsavano i confronti (ora si azzerano tutti ogni volta).
+- **Giudizio di Lorenzo (17 dicembre 2026, Lunga e Catorcham, controller, TC a zero): nessun modello approvato.** Di serie resta la guida della Versione 3; il selettore rimane per continuare le prove.
+  Catorcham senza aiuti «molto molto difficile». Coi modelli a sterzo limitato «lo sterzo non è reattivo, io sterzo e le ruote continuano ad andare dritte», e non si possono usare i trasferimenti di carico per chiudere la curva: «un po' molto filtrata».
+- **La sua registrazione gli dà ragione** (14 minuti, `registrazioni/2026-12-17_133429`). Comando a fondo tra 70 e 110 km/h: ruote a 15–17° con la 3, 3–8° con lo sterzo limitato; ferme entro 3° o girate dall'altra parte l'1–4% del tempo con la 3, il 17–46% coi limitati.
+  La tenuta laterale però è simile (Lunga 1,11 contro 1,09–1,25 g; Catorcham 1,25 contro 1,36–1,38 g): le gomme tiravano già il massimo, quello che è sparito è la risposta visibile e il controllo.
+  Con la levetta è quasi tutto o niente: sterzo a fondo il 41% del tempo, parziale il 17%.
+- **Da ricordare:** il pilota automatico contava le sbandate evitate, e su quel metro i modelli vincevano. Non misurava se chi guida comanda ancora l'auto.
+- **Settimo modello, «Retro progressivo»** (sì di Lorenzo a prepararlo, da provare). È la 3 con un solo cursore mosso, `sbVel` a 15: oltre 15° al secondo una coppia smorza la velocità con cui il traverso cambia, in andata e al rientro. Nessun limite di angolo; sterzo, grip e pesi non cambiano.
+  Misure con TC a zero. Riprendendola tutto o niente, il traverso massimo medio passa da 50–53° a 15–17° (Lunga, Catorcham, Classica) e il pendolo quasi sparisce. Provocata col freno, la Lunga gira 14° in più, come con la 3 (con «Pulita» 7°). Drift tenuto: Lunga 5,7 → 6,0 s, Catorcham 3,7 → 5,9 s, Classica 3,5 → 3,0 s.
+  Costo: a 120 km/h, mezzo secondo dopo la sterzata, il muso ha girato il 7–10% in meno. Provocata col gas a fondo, chiude circa un terzo in meno della 3.
+- **Scartata l'idea di partenza** (un po' di grip dietro più un freno alla sbandata leggero e ritardato): frena l'andata ma lascia libero il rientro, e l'auto pendola di più (Lunga da 2,2 a 2,6 cambi di lato a sbandata, Classica da 2,6 a 3,6).
+- **Collaudo di Guido sul «Retro progressivo»:** il migliore dei tre, 149 giri validi su 200 (3: 21 su 60; «Pulita»: 80 su 154), zero pendolo, zero testacoda senza altri aiuti (3: 19 su 72). Trovato uno scalino a 18 km/h, dove la coppia si accendeva di colpo e spingeva il muso dentro: ora entra graduale tra 30 e 50 km/h.
+  Restano: Catorcham con gli aiuti di serie esce al metro 290 al 100% del ritmo (a `sbVel` 20 passa); contro-colpo di sterzo −34/−41% e freno a mano −25% rispetto alla 3. Numeri in `collaudi/2026-12-17_1412_retro-progressivo.md`.
+- **Giudizio di Lorenzo sul «Retro progressivo» (17 dicembre 2026, Catorcham e Lunga): promosso.** «È un buon compromesso. Divertente, se la provochi ancora si può guidare anche con freno e acceleratore, e si sentono differenze tra un'auto e l'altra». Resta tra i modelli selezionabili; di serie c'è ancora la Versione 3.
+- **La sua guida registrata** (`registrazioni/2026-12-17_142920`, 12 minuti). Sulla Lunga il traverso cambia a 22°/s invece di 39°/s nel 5% dei momenti più bruschi, e le sbandate oltre 15° sono 5,1 al minuto invece di 8,3. La 3 però l'ha guidata solo per 102 secondi: indicativo, non definitivo.
+  Sulla Lunga 5 uscite su 5 nell'ultima curva (metro 660) sono arrivate entrando a 128 km/h o più, dove la linea consiglia 104; entrando fino a 118 non è mai uscito lì (11 passaggi). È ingresso troppo veloce, non il modello: lo conferma lui, «m'ostinavo a voler far la frenata all'ultimo momento».
+- **Pubblicata come Versione 4** (sì di Lorenzo, 17 dicembre 2026). Online il registratore non ha un server a cui scrivere: alla fine scarica i quattro file dal browser (provato con Chromium e un server che rifiuta l'invio).
+- **Decisione di Lorenzo (17 dicembre 2026): per ora nessun modello di serie.** Restano tutti selezionabili. «Voglio fare ancora un bel po' di ore di guida, in modo da capire quello che rende tutto più divertente», provando assetti diversi per vedere come cambiano le auto con un modello e con l'altro.
+- **Trappola per queste prove:** scegliere un modello riscrive anche grip, ESP, controsterzo e rete anti-testacoda (elenco nel README, «Modelli di guida»). Provato coi quattro assetti pronti: si perde solo il grip dietro, `muR`. Voce 33 della lista.
+
+## Motore 3D: Tre Dino e le sue proposte (17 dicembre 2026)
+- **Nuovo agente, Tre Dino**, per luci, ombre, suolo, effetti e fluidità. Unito alla Versione 4 senza cambiare il gioco.
+- **Primo esame, sul codice della 3** (la 4 non tocca i file del 3D). Mac, qualità Alta, gara con 7 avversari: 2,72 ms a fotogramma e 320 ordini di disegno, limite 6 ms. La velocità sul Mac c'è; l'iPhone vero non è mai stato misurato.
+- **Cordoli:** la pista è un'immagine da 5-8 punti per metro, il Mac ne mostra circa 39, e in curva stretta il tratteggio si spezza in schegge. Prototipo con forme vere su 3 piste: difetto sparito, +1 ordine, entro ±0,1 ms. Era una prova, non è nel gioco.
+- **Barriera doppia:** sotto le gomme 3D si vede la striscia dipinta per il 2D. Toglierla non costa nulla, ma le gomme, una ogni 2 m, vanno infittite.
+- **Memoria** (calcolata dalle misure delle immagini): Acqua Rossa ne prepara circa 450 MB, l'Originale 40; 82 piastrelle su 140 non toccano la strada. Che l'iPhone ne soffra è un'ipotesi.
+- **Ordini di disegno delle auto:** togliere i 7 avversari ne leva 231, ma sul Mac il processore risparmia solo 0,3-0,5 ms. Per questo la voce 30 scende in fondo.
+- **Da non fare:** ingrandire l'immagine della pista. Il doppio dei punti per metro vuol dire quattro volte la memoria.

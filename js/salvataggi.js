@@ -1,5 +1,5 @@
 import { stato, $ } from './stato.js';
-import { P, DEF, MOT_KEYS, RES_KEYS, CARS, FAB_KEYS, fabbrica, larghe } from './parametri.js';
+import { P, DEF, MOT_KEYS, RES_KEYS, CARS, FAB_KEYS, fabbrica, larghe, guidaAttiva, guidaVal } from './parametri.js';
 import { PISTE } from './piste.js';
 import { GARA } from './gara.js';
 import { URTO } from './urti.js';
@@ -41,13 +41,13 @@ export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(lis
    e un assetto fatto a mano non si perde. rimetti = hai premuto il modello che stai già guidando: torna l'assetto di fabbrica */
 const GOMMA=['muR','tSlide','tDrop'], TUTTE=['muF',...FAB_KEYS,...GOMMA];
 const cassetto=k=>CARS[k]&&CARS[k].fabbrica?k:'tuo';
-export function cambiaAuto(q,rimetti=false){ const da=cassetto(P.car), a=cassetto(q.car||P.car);
+export function cambiaAuto(q,rimetti=false){ const guida=guidaAttiva(), da=cassetto(P.car), a=cassetto(q.car||P.car);
   if(da!==a){ const A=stato.assetti, s=A[a]||fabbrica(a,P.muF)||DEF, nudo=P.muR/larghe(P.car); A[da]=Object.fromEntries(TUTTE.map(k=>[k,P[k]]));
     for(const k of FAB_KEYS) P[k]=s[k];
     /* come molla la gomma e il grip dietro dipendono anche dallo stile di guida, che vale per tutte le auto: se intanto l'hai cambiato (muF diverso) comanda quello nuovo */
     if('muF' in s&&Math.abs(s.muF-P.muF)<1e-6) for(const k of GOMMA) P[k]=s[k]; else P.muR=Math.round(nudo*larghe(a)*1e4)/1e4; }
   else if(rimetti) Object.assign(P,fabbrica(a,P.muF)||{});
-  Object.assign(P,q); }
+  Object.assign(P,q); if(guida) Object.assign(P,guidaVal(guida)); }      // il modello di guida scelto in alto vale per tutte le auto
 export const diFabbrica=()=>{ const f=fabbrica(P.car,P.muF); return f&&FAB_KEYS.every(k=>Math.abs(P[k]-f[k])<1e-6); };
 
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura

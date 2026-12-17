@@ -135,6 +135,20 @@ function monta(A){ car=A.car; tel=A.tel; input=A.input; aidT=A.aidT; EV=A.EV; dr
 export function conAuto(A,fn){ if(A===sopra) return fn(); const B=sopra; smonta(B); monta(A); try{ return fn(); } finally{ smonta(A); monta(B); } }
 export const idxDi=A=>A===sopra?stato.trackIdx:A.idx;      // a che metro della pista è un'auto
 
+/* STERZO ENTRO IL LIMITE DELLE GOMME. Quanto girano le ruote davanti (radianti) con il comando a fondo da quella parte (verso: + = sinistra).
+   Una gomma tiene di lato in base alla DERIVA: l'angolo tra dove punta e dove sta andando davvero. Cresce fino al picco (circa 7°), poi scivola e non dà niente in più.
+   A 100 km/h il fondo corsa girava le ruote di 16°: metà della levetta, e qualunque tocco di tasto, finivano oltre il picco.
+   Qui il fondo corsa vale "direzione in cui va l'asse davanti + angolo di picco" (e un decimo): è il massimo che la gomma può dare, a qualunque velocità, e tutta la corsa diventa utile.
+   Se il retro parte, l'asse davanti va verso l'esterno e il limite lo segue: chi tiene il tasto premuto non spinge più dentro un'auto che si sta già girando.
+   Da fermi non serve: entra tra 3 e 8 m/s. P.sterzoLim: 0 = corsa di sempre, 1 = tutta entro il limite */
+const SMORZA=12;      // retro progressivo: quanto in fretta viene smorzato lo scatto (1/s): il di più si dimezza in circa 6 centesimi di secondo
+const OLTRE=1.1, suTerra=i=>!!tel.out&&tel.out[i].terr===TERRA&&tel.out[i+1].terr===TERRA;      // le due ruote di un assale (0 davanti, 2 dietro) erano sulla terra un passo fa
+export function sterzoPieno(verso,vx=car.vx*Math.cos(car.h)+car.vy*Math.sin(car.h),vy=car.vy*Math.cos(car.h)-car.vx*Math.sin(car.h)){
+  const tutto=0.55/(1+Math.abs(vx)/P.steerFade); if(!(P.sterzoLim>0)||vx<=3||!verso) return tutto;
+  const asse=Math.atan2(vy+stato.L*(1-P.wf)*car.r,vx), picco=P.tPeak*D2R*(suTerra(0)?P.tePk:1)*OLTRE;
+  return tutto+(Math.max(0,Math.min(tutto,Math.sign(verso)*asse+picco))-tutto)*P.sterzoLim*Math.min(1,(vx-3)/5);
+}
+
 export function step(dt){
   const m=P.mass, a=stato.L*(1-P.wf), b=stato.L*P.wf;   // a: baricentro→asse ant., b: baricentro→asse post.
   const Izz=m*a*b*1.1, Ixx=0.41*m, Iyy=1.45*m;
@@ -145,12 +159,15 @@ export function step(dt){
   // --- Sterzo: meno angolo massimo ad alta velocità, e lo sterzo non è istantaneo
   const steer = input.left - input.right;
   // lo sterzo massimo cala con la velocità: "steerFade" è la velocità (m/s) a cui ne resta metà
-  let target = steer*0.55/(1+Math.abs(vx)/P.steerFade);
+  let target = P.sterzoLim>0&&steer ? steer*sterzoPieno(steer,vx,vy) : steer*0.55/(1+Math.abs(vx)/P.steerFade);
   /* Controsterzo assistito: quando l'auto scivola, le ruote davanti si girano da sole verso
      dove sta andando l'asse anteriore. Tu devi solo dosare; il gioco fa il grosso della correzione. */
   if(P.csAssist>0 && vx>3){
     const bf=Math.atan2(vy+a*r,vx), beta=Math.atan2(vy,vx), on=Math.min(1,Math.max(0,(Math.abs(beta)-0.03)/0.09));
-    target=Math.max(-0.6,Math.min(0.6,target+P.csAssist*on*bf));
+    /* chi sterza verso l'interno ha già il limite che segue l'auto: aggiungere anche questo vorrebbe dire correggere due volte. Chi controsterza non va oltre il limite */
+    const aiuto=P.csAssist*on*bf, contro=steer*bf>0;
+    target=Math.max(-0.6,Math.min(0.6,target+aiuto*(steer&&!contro&&P.sterzoLim>0?1-P.sterzoLim*Math.min(1,(vx-3)/5):1)));
+    if(P.sterzoLim>0&&contro){ const tetto=Math.abs(bf)+P.tPeak*D2R*(suTerra(0)?P.tePk:1)*OLTRE; if(Math.abs(target)>tetto) target+=(Math.sign(target)*tetto-target)*P.sterzoLim; }
   }
   car.delta += Math.max(-P.steerRate*dt, Math.min(P.steerRate*dt, target-car.delta));
   const d = car.delta;
@@ -362,6 +379,19 @@ export function step(dt){
   // rete anti-testacoda: oltre "spinAngle" gradi di traverso, una coppia frena la rotazione che lo aumenta
   if(P.spinGuard>0 && sp>3 && !car.air){ const beta=Math.atan2(vy,Math.abs(vx)), ex=Math.abs(beta)-P.spinAngle*D2R;
     if(ex>0 && beta*r<0) Mz+=-P.spinGuard*Math.min(1,ex*3)*Izz*5*r; }
+
+  /* FRENO ALLA SBANDATA. Oltre il picco la gomma dietro non tira di più se l'auto si mette ancora più di traverso: niente la riporta indietro, e il retro scappa finché non interviene la rete, a 32°.
+     Qui una coppia si oppone alla rotazione che AUMENTA il traverso, e solo a quella: parte dal picco della gomma ed è piena 5° dopo. Non raddrizza l'auto da sola e non toglie gas.
+     Per fare drift va a zero. Sulla terra il picco è più lontano, e parte più tardi */
+  if(P.frenoSb>0 && sp>5 && !car.air){ const beta=Math.atan2(vy,Math.abs(vx)), ex=Math.abs(beta)-P.tPeak*D2R*(suTerra(2)?P.tePk:1);
+    if(ex>0 && beta*r<0) Mz+=-P.frenoSb*Math.min(1,ex*12)*Izz*5*r; }
+
+  /* RETRO PROGRESSIVO. Quello che non si riesce a riprendere non è il traverso grande: è il traverso che arriva, o che torna indietro, di scatto.
+     P.sbVel è quanti gradi al secondo può cambiare il traverso senza che nessuno intervenga; il di più viene smorzato da una coppia, in andata e al rientro (il colpo di frusta).
+     Non c'è un limite di angolo: gas, freno e peso fanno girare l'auto quanto vuoi, solo con più gradualità. Lo sterzo non viene toccato. 100 = libera, come prima.
+     Il traverso cambia perché la direzione di marcia curva (forza di lato / velocità) e perché il muso ruota (r): la differenza è la sua velocità.
+     Entra graduale tra 30 e 50 km/h: più piano, girando stretto, il traverso cambia in fretta anche senza sbandare, e smorzarlo spingerebbe il muso dentro la curva */
+  if(P.sbVel<100 && sp>8.3 && !car.air){ const bd=(vx*Fy-vy*Fx)/(m*sp*sp)-r, ex=Math.abs(bd)-P.sbVel*D2R; if(ex>0) Mz+=Math.sign(bd)*Math.min(1.5,ex)*SMORZA*Izz*Math.min(1,(sp-8.3)/5.6); }
 
   // accelerazioni nel telaio auto (quello che misurerebbe un accelerometro)
   const ax=Fx/m, ay=Fy/m;

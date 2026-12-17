@@ -1,6 +1,6 @@
 # Cose da fare
 
-Copia della lista online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27-31).
+**Fa fede questa lista.** Nata come copia di quella online (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9) al 16 dicembre 2026, più le voci aggiunte qui dopo (27-34).
 Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare alla successiva.
 
 | # | Cosa | Area | Dettagli | Priorità | Stato |
@@ -37,6 +37,9 @@ Ordine di esecuzione proposto; una voce alla volta, verificata prima di passare 
 | 29 | Qualità grafica automatica più graduale | Grafica | oggi ha tre gradini e, se scendere aiuta, non risale più. Regolare la risoluzione a passi piccoli, in su e in giù, senza che si noti. Prima serve una prova sull'iPhone vero. Per Tre Dino | Alta | Da fare |
 | 30 | Meno ordini di disegno per ogni auto | Prestazioni | ogni avversario ne aggiunge circa 36: in gara con 7 si passa da 68 a 320. Il Mac non se ne accorge (2,9 ms), un telefono forse sì. Stessa forma, pezzi raggruppati meglio. Per Tre Dino | Media | Da fare |
 | 31 | Cordoli e scritte a terra più nitidi | Grafica | da vicino cordoli e scacchiera del traguardo sono sgranati: l'immagine della pista ha pochi punti per metro. Per Tre Dino | Media | Da fare |
+| 32 | Scegliere il modello di guida | Guida | Lorenzo prova per diverse ore i sette modelli con auto e assetti diversi, registrando. Finché non decide restano tutti selezionabili. Come fare le prove: `PASSAGGIO.md`, sezione 3 | Alta | In prova (dal 17 dic 2026) |
+| 33 | Cambiare modello di guida senza perdere pezzi di assetto | Guida | scegliere un modello riscrive 13 cursori (elenco nel README, «Modelli di guida»), tra cui grip, ESP, controsterzo e rete anti-testacoda: chi li ha ritoccati a mano li perde. Inoltre gli assetti pronti riportano sempre sulla Classica, quindi non si possono provare su un'altra auto. Da proporre a Lorenzo: un avviso, o far muovere al modello solo i cursori che lo distinguono | Media | Da fare |
+| 34 | Catorcham col «Retro progressivo» e gli aiuti di serie | Guida | al 100% del ritmo allarga ed esce al metro 290 dell'Originale, 3 volte su 3; con `sbVel` 20 passa (misura di Guido) | Bassa | Da fare, se il modello resta |
 
 ## Voce 3: perché la mappa delle altezze è rimandata (16 dicembre 2026)
 

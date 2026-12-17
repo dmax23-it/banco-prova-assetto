@@ -14,7 +14,7 @@ AUTO = next((x.split(',') for x in arg if x not in ('regole', 'misure')), ['cavi
 # [0-50 s, 0-100 s (None = non ci arriva), velocità massima km/h, frenata da 100 m, tenuta a 60 in g, testacoda accettati su 100 togliendo tutti gli aiuti]
 ATTESI = {'cavilli': [(5.3, 7), (26, 34), (115, 127), (44, 51), (.82, 1.0), 5], 'merenders': [(2.6, 3.4), (9.2, 10.7), (181, 199), (43, 51), (.82, 1.0), 8], 'catorcham': [(1.2, 1.9), (2.7, 3.8), (242, 265), (25, 31), (1.38, 1.65), 12],
           'porchetta': [(1.7, 2.3), (4.5, 5.3), (257, 283), (30, 37), (1.25, 1.5), 12], 'generale': [(2.2, 3.2), (5.7, 7.2), (199, 221), (36, 43), (.95, 1.12), 25]}
-MIS = """()=>{ const C=__c, o={}; o.a=C.accelera({},90); o.f=C.frena(100); o.t=C.tenuta(60); o.t1=C.tenuta(100); o.ril=C.rilascio(100,.2); o.r=C.riprendi([60,80,100]); o.n=C.riprendi([60,80,100],{tc:0,csAssist:0,spinGuard:0,esc:0});
+MIS = """()=>{ const C=__c, o={}; o.a=C.accelera({},90); o.f=C.frena(100); o.t=C.tenuta(60); o.t1=C.tenuta(100); o.ril=C.rilascio(100,.2); o.r=C.riprendi([60,80,100]); o.n=C.riprendi([60,80,100],{tc:0,csAssist:0,spinGuard:0,frenoSb:0,sbVel:100,esc:0});
   o.s=C.passa('dossi',70,200,100); o.O=C.giro('originale',.85,120); o.D=C.giro('dossi',.9,150); o.P=C.giro('parabolica',.9,320); return o; }"""
 LEGGI = "()=>({P:{...__sim.P},info:document.getElementById('carInfo').textContent,auto:[...document.querySelectorAll('#carS button.on')].map(b=>b.dataset.c),stile:[...document.querySelectorAll('#styleS button.on,[data-st].on')].map(b=>b.dataset.st)})"
 CURS = "([k,v])=>{ const e=document.getElementById('s_'+k); e.value=v; e.dispatchEvent(new Event('input')); }"
@@ -58,7 +58,7 @@ async def main():
             await scegli(g, 'catorcham'); await g.evaluate("()=>{ document.querySelector('#carName').value='Catorcio mio'; document.querySelector('#carF button').click(); document.querySelector('#myName').value='Da siluro'; document.querySelector('#myF button').click(); }"); cat = (await leggi())['P']
             await scegli(g, 'classica'); await g.evaluate("()=>document.querySelector('#carList .ld').click()"); r = await leggi(); ok('auto salvata: torna con l\'assetto suo', not diff(cat, r['P']), diff(cat, r['P']))
             await scegli(g, 'generale'); await g.evaluate("()=>document.querySelector('#myList .ld').click()"); r = await leggi(); ok('assetto salvato su un\'altra auto: cambia l\'assetto, non l\'auto', r['P']['car'] == 'generale' and r['P']['springF'] == cat['springF'])
-            TIENE = {'esc', 'tc', 'steerRate', 'abs', 'csAssist', 'steerFade', 'wtScale', 'spinGuard', 'spinAngle', 'loadSens', 'tGrip', 'tPeak', 'tSlide', 'tDrop', 'teMu', 'tePk', 'teSl', 'surface'}      # gomme e aiuti che i preset di assetto non toccano, da sempre
+            TIENE = {'sterzoLim', 'frenoSb', 'sbVel', 'esc', 'tc', 'steerRate', 'abs', 'csAssist', 'steerFade', 'wtScale', 'spinGuard', 'spinAngle', 'loadSens', 'tGrip', 'tPeak', 'tSlide', 'tDrop', 'teMu', 'tePk', 'teSl', 'surface'}      # gomme e aiuti che i preset di assetto non toccano, da sempre
             await g.locator('[data-p="Di serie"]').dispatch_event('click'); r = await leggi(); d = diff(serie, r['P'], TIENE)
             ok('«Di serie» da una speciale: auto, molle e freni di serie, e le gomme che avevo sulle vecchie', not d and r['P']['tGrip'] == 1.1, d)
             # pulsanti leggibili anche sul telefono, cursori che contengono i valori delle auto, gare

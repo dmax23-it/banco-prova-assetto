@@ -1,6 +1,7 @@
 # Istruzioni per Claude su questo progetto
 
-Leggi `README.md` prima di toccare qualsiasi cosa: contiene la mappa del codice, il modello fisico,
+**Parti da `PASSAGGIO.md`**: dice a che punto siamo, cosa ha deciso Lorenzo e cosa aspetta una risposta. Vale anche per gli agenti.
+Poi leggi `README.md` prima di toccare qualsiasi cosa: contiene la mappa del codice, il modello fisico,
 i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 (e online: https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9).
 
@@ -25,7 +26,7 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 1. **Niente parametri nascosti.** Ogni preset (stile di guida, gomme, auto) deve muovere cursori visibili.
    Nessun comportamento che cambi "dietro le quinte".
 2. **Misura prima di consegnare.** Dopo ogni modifica alla fisica: `tests/giri_e_salti.py 110`
-   (giri validi ~36 s, nessun NaN, carico max ~4 g) più il test specifico della parte toccata.
+   (giri validi ~33 s, nessun NaN, carico max ~4 g) più il test specifico della parte toccata.
    Confronta con i numeri di riferimento del README e riporta le differenze.
 3. **Controllo visivo con un agente separato.** Per ogni cambiamento visibile (3D, 2D, interfaccia, effetti):
    fai gli screenshot con gli script `tests/screenshot_*.py` e falli valutare a un sotto-agente che non ha scritto
@@ -50,7 +51,7 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
     **Prima di lanciare** qualunque prova di guida, scrivere a Lorenzo tutte le impostazioni con cui si farà, soprattutto gli aiuti (`tests/collaudo.py --impostazioni`), e quali prove ne cambiano qualcuna. Numeri e briefing restano in `collaudi/`.
 
 12. **Una versione alla volta, numerata.** A ogni pubblicazione: alzare il numero accanto al titolo in `index.html`, aggiungere la riga in `VERSIONI.md` e mettere l'etichetta git `vN`.
-    Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata.
+    Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata. Eccezione in corso: si lavora sulla 4, pubblicata col suo sì, finché non sceglie il modello di guida.
 
 13. **Piste.** Le piste nuove e le modifiche a quelle esistenti le fa Edi Lizio, l'agente `costruttore-piste` (`.claude/agents/costruttore-piste.md`; se non compare tra gli agenti,
     un agente generico che legge quel file), in una copia separata della cartella. Prima propone tracciati disegnati, Lorenzo sceglie, poi costruisce.
@@ -61,6 +62,14 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 15. **Motore 3D.** I lavori chiusi sulla grafica 3D (luci, ombre, suolo, alberi, effetti, qualità grafica, fluidità) li fa Tre Dino, l'agente `motore-3d` (`.claude/agents/motore-3d.md`; se non compare tra gli agenti,
     un agente generico che legge quel file e `.claude/skills/threejs-performance/SKILL.md`), in una copia separata della cartella. Le sue foto le giudica un altro agente (regola 3).
     I piccoli ritocchi a gusto si fanno direttamente in chat con Lorenzo. Prima viene la fluidità, poi l'aspetto; lo stile resta low poly. Ogni modifica al 3D passa da `tests/costo_3d.py`.
+
+16. **Modelli di guida: nessuno è ancora scelto.** Lorenzo vuole molte ore di prova prima di decidere quale rende il gioco più divertente. Restano tutti selezionabili (`GUIDE` in `js/parametri.js`);
+    il gioco nuovo si apre sulla «Versione 3» solo perché da qualcosa deve partire. Non cambiare i valori di un modello che ha già provato: se serve una variante, si aggiunge un modello. Non toglierne e non sceglierne uno al posto suo.
+
+17. **Si ragiona sui dati della sua guida.** Quando dice di aver guidato, leggere prima la registrazione (comando in `PASSAGGIO.md`, sezione 3) e poi rispondere: lui porta le impressioni, Claude i numeri, si decide insieme.
+    Se i numeri del pilota simulato e le sue impressioni non vanno d'accordo, cercare quale misura manca prima di dargli torto: è già successo, e aveva ragione lui. Le registrazioni non vanno su GitHub, che è pubblico.
+
+18. **Tenere vivo il passaggio di consegne.** Alla fine di ogni lavoro aggiornare `PASSAGGIO.md` (a che punto siamo, decisioni, domande aperte) e `STORIA.md` (cosa, perché, numeri, vicoli ciechi), così chi arriva dopo non riparte da zero.
 
 ## Primo lavoro proposto in Claude Code
 

@@ -141,6 +141,17 @@ footer b{color:var(--ink)}
 #pausaV{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 30px;border-radius:14px;border:1px solid var(--line);background:rgba(14,15,17,.88)}
 #pausaV b{font:700 34px/1 "Barlow Condensed",sans-serif}
 #riprendi{min-height:42px;padding:0 22px;border-radius:9px;border:0;background:var(--acc);color:#111;font-weight:600;cursor:pointer}
+/* modello di guida e registratore: seconda fila, sempre in vista */
+#barra2{position:absolute;top:56px;left:318px;display:flex;gap:6px;z-index:2}
+#barra2>button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(14,15,17,.86);color:var(--ink);font:500 14px/1 Inter,sans-serif;cursor:pointer;white-space:nowrap}
+#barra2>button[hidden],#guidaM[hidden]{display:none}
+#barra2>button:hover,#guidaB.aperto{border-color:var(--acc)}
+#guidaB small{color:var(--mute);font-size:12px} #guidaB b{color:var(--acc)}
+#recB{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums} #recB i{width:11px;height:11px;border-radius:50%;background:var(--bad)}
+#recB.on{background:#a3230d;border-color:#ff8a70} #recB.on i{background:#fff;border-radius:2px}
+#guidaM{position:absolute;top:44px;left:0;width:310px;padding:6px;border-radius:10px;border:1px solid var(--line);background:rgba(14,15,17,.96);display:grid;gap:4px;max-height:calc(100vh - 190px);overflow-y:auto}
+#guidaM button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;font:400 14px/1.3 Inter,sans-serif}
+#guidaM button span{display:block;color:var(--mute);font-size:12.5px} #guidaM button:hover{background:#292b30} #guidaM button.on{border-color:var(--acc)} #guidaM button.on b{color:var(--acc)}
 /* linguetta sul bordo: apre e chiude il pannello delle regolazioni */
 #panX{position:absolute;right:0;top:50%;transform:translateY(-50%);width:30px;height:76px;padding:0;border-right:0;border-radius:10px 0 0 10px;font:600 20px/1 Inter,sans-serif;z-index:1}
 body.solo aside,body.solo header,body.solo footer{display:none}
@@ -148,7 +159,8 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
 @media (max-width:900px){body.solo #stage{height:100vh}}
 /* finestra stretta col pannello accanto: tra telemetria e minimappa non c'è posto per tre pulsanti in fila, vanno in colonna */
 @media (min-width:901px) and (max-width:1100px) and (min-height:501px){body:not(.solo) #barra{flex-direction:column} body:not(.solo) #riqM{top:0;left:44px}}
-@media (max-width:600px){#barra{top:auto;bottom:132px;left:10px}#riqM{top:auto;bottom:44px}#prest{bottom:180px}#mapBox .chiudi{top:calc(100% + 4px);left:auto;right:0}}
+@media (min-width:901px) and (max-width:1100px) and (min-height:501px){body:not(.solo) #barra2{left:364px;top:10px;flex-direction:column;align-items:flex-start}}
+@media (max-width:600px){#barra{top:auto;bottom:132px;left:10px}#riqM{top:auto;bottom:44px}#barra2{top:auto;bottom:178px;left:10px}#guidaM{top:auto;bottom:44px;max-height:300px;overflow-y:auto}#prest{bottom:226px}#mapBox .chiudi{top:calc(100% + 4px);left:auto;right:0}}
 
 /* contagiri: arco dei giri con la marcia al centro, e accanto la marcia per la prossima curva */
 #giri{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 14px 7px 9px;border-radius:14px;border:1px solid var(--line);background:rgba(14,15,17,.86);pointer-events:none;--q:128px}
@@ -197,6 +209,7 @@ body.solo main{grid-template-columns:minmax(0,1fr);min-height:100vh}
   #tel tr.det,#tel .misc,#tel tr:first-child{display:none}
   #tel .spd{font-size:23px} #bal{font-size:14px} #lapT{font-size:22px}
   #barra{left:270px;top:10px;bottom:auto} #riqM{top:44px;bottom:auto;max-height:calc(100vh - 70px);overflow-y:auto}
+  #barra2{left:270px;top:54px} #guidaM{max-height:calc(100vh - 110px);overflow-y:auto}
   #msg{top:18%;bottom:auto}
   #pad{padding:10px 12px}
   #giri{left:calc(50% - 32px);right:auto;bottom:8px;transform:translateX(-50%);gap:7px;padding:5px 9px 5px 7px;--q:80px} #giriN{font-size:13px} #giriC{font-size:11px} #giri .chiudi{right:auto;left:-31px}

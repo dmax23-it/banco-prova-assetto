@@ -6,7 +6,7 @@ in attesa solo 5 connessioni. Se ne arriva una di troppo la rifiuta, manca un mo
 (misurato: 2 avvii falliti su 80). Qui la coda è di 128. In più dice al browser di non tenere copie vecchie dei file.
 Il server è visibile solo da questo computer.
 """
-import os, sys
+import os, re, sys
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
@@ -19,6 +19,21 @@ class Server(ThreadingHTTPServer):
 
 class Risposte(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_POST(self):
+        """Il registratore del gioco (js/registratore.js) manda qui i suoi pezzi: si aggiungono in coda a registrazioni/<data>/<file>.
+        Si accettano solo quei file, e solo dalla pagina del gioco: un altro sito aperto nel browser non può mettere quell'intestazione (il browser glielo vieta) né un nome diverso nell'indirizzo."""
+        via = re.fullmatch(r'/registra/(\d{4}-\d\d-\d\d_\d{6})/(guida\.csv|eventi\.jsonl|scheda\.json|video\.(?:webm|mp4))', self.path)
+        casa = self.headers.get('Host', '').rsplit(':', 1)[0]
+        try: lungo = int(self.headers.get('Content-Length', ''))
+        except ValueError: lungo = -1
+        if not via or casa not in ('localhost', '127.0.0.1') or self.headers.get('X-Banco-Prova') != '1' or not 0 <= lungo <= 32_000_000:
+            self.close_connection = True; return self.send_error(403)
+        dati = self.rfile.read(lungo)
+        if len(dati) != lungo: return self.send_error(400)          # pezzo arrivato a metà: il gioco lo rimanda
+        cartella = os.path.join(self.directory, 'registrazioni', via[1]); os.makedirs(cartella, exist_ok=True)
+        with open(os.path.join(cartella, via[2]), 'ab') as f: f.write(dati)
+        self.send_response(204); self.end_headers()
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')
         super().end_headers()
