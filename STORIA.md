@@ -374,3 +374,16 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Non spiegato:** uno scatto da 100 ms sui Guadi in una prova di `cambio_pista.py`, mai più visto nelle due successive.
 - **Giudizio di Lorenzo:** prova breve su Safari del Mac, «direi che va tutto bene. Al limite lo correggiamo dopo». Unito a `main` col suo sì, non ancora pubblicato.
 - **Non provato:** iPhone vero.
+
+## Cerchi specifici e intercambiabili (17 dicembre 2026)
+- **Richiesta di Lorenzo:** un cerchio specifico per ogni auto (per la Delta quello da rally di quegli anni) e almeno una decina di classici riconoscibili, intercambiabili. I nomi si decidono dopo.
+- **Nomi: decisi da Lorenzo** (17 dicembre 2026). Ha tenuto tutti quelli proposti.
+- **Fatto da Pininfecoladipatate:** 19 cerchi in `js/cerchi.js`: le cinque razze di prima, 7 nati per un'auto e 11 classici. Scelta con le figurine nel pannello Auto; regole nel README, «Cerchi».
+- **Perché solo estetica:** un cerchio più leggero cambierebbe la guida, e falserebbe le prove in corso sui modelli. La scelta sta fuori da `P`.
+- **Costo:** 3 pezzi a ruota come prima, da 304 a 728 triangoli a cerchio (prima 728 per tutti). Il lato verso l'auto è un fondo semplice: era disegnato due volte e non si vedeva. Fotogrammi al secondo con 8 auto non misurati.
+- **Delta:** il riferimento è la macchina ufficiale 1992 fotografata sulla terra (https://rmsothebys.com/private-sales/inventory/r5634-1992-lancia-delta-hf-integrale-group-a/). Finestre interne lunghe, esterne corte, anello sottile. Lo stradale ha la fascia in mezzo più larga: sono due cerchi diversi.
+  La prima versione aveva le finestre al contrario, l'ha visto il revisore. Su una foto del 2018, su asfalto, una Delta con la stessa livrea porta un cinque razze bianco: non si sa se fosse così nel 1992.
+- **Controllo visivo separato, due giri:** al primo 13 riconoscibili su 19, 5 in parte, 1 no (il tre razze). Dopo le correzioni, sì tutti i 10 rivisti. Il revisore conosceva già i modelli cercati: regge il confronto, non è un riconoscimento alla cieca.
+- **Meno garantiti:** il cerchio del prototipo da pista (nessun primo piano trovato per il controllo) e quello della Classe G. In movimento non li ha ancora guardati nessuno.
+- **Test:** fisica identica alla 4 (24 prove); `confronto_esatto.py` segnala 1 differenza, la sezione nuova del pannello. Giri 32,6 / 32,6 / 33,2 s.
+- **Pubblicati come Versione 5** (sì di Lorenzo, 17 dicembre 2026), senza Dieta Integrale e Orecchietta, ancora nel loro ramo.

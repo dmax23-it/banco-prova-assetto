@@ -8,6 +8,7 @@ import { car, tel, skids, input, angoloRuota, TUA, conAuto } from './fisica.js';
 import { gara, GARA, inGara } from './gara.js';
 import { speedState, linea } from './assistenza.js';
 import { costruisciAuto } from './carrozzeria.js';
+import { cerchioDi } from './cerchi.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
 import { stendiBordi, postiGomme } from './bordi.js';
 import { aZone, piantaBosco, casa } from './alberi.js';
@@ -248,7 +249,7 @@ function montaScena(R){
 
   // ---- l'auto: la forma sta in carrozzeria.js. Qui si monta nella scena: ruote (non sospese) e scocca (sospesa) separate, così si vede l'escursione
   function buildCar(C,ghost){
-    const ws=+$('wheelS').value||2, A=costruisciAuto(C,ghost,ws,zRuota(ws),R), g=new T.Group(), tilt=new T.Group(); g.add(tilt); tilt.add(A.body,...A.wheels.map(w=>w.hold));   // tilt: l'auto si inclina con la pendenza del terreno
+    const ws=+$('wheelS').value||2, A=costruisciAuto({...C,cerchio:cerchioDi(P.car,stato.cerchio)},ghost,ws,zRuota(ws),R), g=new T.Group(), tilt=new T.Group(); g.add(tilt); tilt.add(A.body,...A.wheels.map(w=>w.hold));   // tilt: l'auto si inclina con la pendenza del terreno
     let sotto=null; if(!ghost){ sotto=new T.Mesh(piano,macchia()); sotto.scale.set(A.len+1.1,1,C.wid+1.5); sotto.position.set(A.ox,0.1,0); sotto.renderOrder=3; sotto.userData.forza=1.5; A.mats.push(sotto.material); tilt.add(sotto); }
     return {...A,g,tilt,sotto,roll:0};
   }
@@ -320,7 +321,7 @@ function togliGriglia(G){ const m=G.griglia; if(!m) return; G.S.remove(m); m.geo
 function togliRivali(G){ for(const r of G.rivali){ G.S.remove(r.M.g,r.nome,r.punto); r.M.g.traverse(x=>{ if(x.geometry&&x!==r.M.sotto) x.geometry.dispose(); }); r.M.mats.forEach(m=>m.dispose()); for(const s of [r.nome,r.punto]){ s.material.map.dispose(); s.material.dispose(); } G.contatti=G.contatti.filter(m=>m!==r.M.sotto); } G.rivali=[]; }
 function rivali3D(G,dt,ex,raggio,plast){
   const ws=+$('wheelS').value||2;
-  if(G.garaN!==gara.id||G.rivali.some(r=>r.M.ws!==ws)){ togliRivali(G); if(G.garaN!==gara.id){ togliGriglia(G); if(inGara()) dipingiGriglia(G); } G.garaN=gara.id; if(inGara()) for(const A of gara.auto) if(A!==TUA) conAuto(A,()=>{ const M=G.buildCar({...CAR(),col:A.col,acc:A.acc},false), nome=nomeSopra(A), punto=bollino(A.col); G.S.add(M.g,nome,punto); G.contatti.push(M.sotto); G.rivali.push({A,M,nome,punto,rot:[0,0,0,0]}); }); luceUI3D(); }
+  if(G.garaN!==gara.id||G.rivali.some(r=>r.M.ws!==ws||r.M.cerchio!==cerchioDi(r.A.P.car,stato.cerchio))){ togliRivali(G); if(G.garaN!==gara.id){ togliGriglia(G); if(inGara()) dipingiGriglia(G); } G.garaN=gara.id; if(inGara()) for(const A of gara.auto) if(A!==TUA) conAuto(A,()=>{ const M=G.buildCar({...CAR(),col:A.col,acc:A.acc},false), nome=nomeSopra(A), punto=bollino(A.col); G.S.add(M.g,nome,punto); G.contatti.push(M.sotto); G.rivali.push({A,M,nome,punto,rot:[0,0,0,0]}); }); luceUI3D(); }
   for(const {A,M,nome,punto,rot} of G.rivali){ const c=A.car, t=A.tel, si=!!t.out&&(plast||Math.hypot(c.x-cam.x,c.y-cam.y)<raggio); M.g.visible=si; nome.visible=si&&GARA.nomi&&!plast; punto.visible=si&&plast; if(!si) continue;
     conAuto(A,()=>poseCar(M,c.x,c.y,c.h,c.phi,c.th,c.delta,t.a,t.b,ex,true,c.air?[-.1,-.1,-.1,-.1]:c.rd,c.zb,c.air?c:null,t.out.map(o=>o.camber)));
     const R=.32*ws; M.wheels.forEach((w,i)=>{ rot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=rot[i]; }); M.sotto.visible=LUCE.contatto>0&&!c.air; M.stop.color.set(A.input.brake>.05?0xff2a1c:0x8f120d);
@@ -330,10 +331,10 @@ function rivali3D(G,dt,ex,raggio,plast){
 export function draw3D(dt){
   const G=G3, t=tel; if(!t.out) return;
   const a=t.a, b=t.b, ex=+($('suspX')?$('suspX').value:3);
+  if(G.carM.ws!==(+$('wheelS').value||2)||G.carM.cerchio!==cerchioDi(P.car,stato.cerchio)) G.rebuildCars(G.carId);      // i parafanghi sono fatti sulla misura della ruota. Prima della posa, se no per un fotogramma l'auto nuova sta al centro del mondo
   poseCar(G.carM,car.x,car.y,car.h,car.phi,car.th,car.delta,a,b,ex,true,car.air?[-0.1,-0.1,-0.1,-0.1]:car.rd,car.zb,car.air?car:null,t.out.map(o=>o.camber));
   { const R=0.32*(+$('wheelS').value||1); G.carM.wheels.forEach((w,i)=>{ wheelRot[i]-=t.out[i].gira*dt/R; w.spin.rotation.z=wheelRot[i]; }); }   // ogni ruota gira alla sua velocità: ferma se bloccata, più svelta se pattina
   G.carM.sotto.visible=LUCE.contatto>0&&!car.air;      // in volo ci pensa l'ombra a macchia staccata dall'auto
-  if(G.carM.ws!==(+$('wheelS').value||2)) G.rebuildCars(G.carId);      // i parafanghi sono fatti sulla misura della ruota
   G.carM.stop.color.set(input.brake>0?0xff2a1c:0x8f120d);      // luci di stop
   // fantasma
   const gv=stato.mode==='pista' && showG.checked && stato.best && lap.active && !stato.gara;

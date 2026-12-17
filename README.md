@@ -62,8 +62,9 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `sintesi.js` | il calcolo del suono, **su un filo a parte** (AudioWorklet): `makeEngineModel` (motore a guide d'onda), **`MIX`** (volume di ogni suono), `voceTampone` e `voceLamiera` (i colpi), **`voceCampioni`** (motore a campioni), `creaSintesi`. Non importa niente |
 | `campioni.js` | `SERIE` (i suoni a campioni offerti dal gioco), `leggiSerie`: apre il WAV dell'officina, lo controlla e calcola forza e somiglianza dei pezzi |
 | `vista2d.js` | telecamera (`updateCam`), texture, pista e piazzale 2D, minimappa, segni delle gomme, scintille |
+| `cerchi.js` | il catalogo dei cerchi (`CERCHI`: chiave, nome, disegno) e quale porta di serie ogni auto (`DI_SERIE`). Solo numeri e colori, niente Three.js |
 | `forme.js` | il disegno delle cinque auto speciali: sagome, vetri, fari, particolari. Solo numeri e colori, niente Three.js |
-| `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, cerchi, luci di stop. `costruisciAuto()`; il cielo finto che si riflette su vernice e vetri |
+| `carrozzeria.js` | il modello 3D delle auto, fatto di numeri: scocca, vetri, parafanghi sulla misura delle ruote, ruote col cerchio preso da `cerchi.js`, luci di stop. `costruisciAuto()`; `iconaCerchio()` (le figurine del pannello); il cielo finto che si riflette su vernice e vetri |
 | `suolo.js` | grana, macchie e striscia gommata della vista 3D: rumore moltiplicato sul colore dalla scheda video, niente immagini più grandi. `vestiSuolo()` |
 | `bordi.js` | cordoli, righe bianche, traguardo a scacchi e tacche dei settori della vista 3D, come forme vere stese sul terreno (`stendiBordi()`); i posti delle gomme della barriera (`postiGomme()`) |
 | `alberi.js` | gli alberi della vista 3D (pino a tre piani, due latifoglie, varietà col seme fisso) e `aZone()`, che divide alberi e barriere in quadrati di 120 m: quelli fuori schermo non si disegnano |
@@ -148,6 +149,15 @@ Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md`.
 
 ---
 
+**Cerchi** (`js/cerchi.js`). Solo estetica: non toccano massa, grip né raggio della ruota, e il pannello lo dice. Ogni auto ha il suo di serie, e qualsiasi cerchio si monta su qualsiasi auto.
+- La scelta sta in `stato.cerchio` = `{auto, cerchio}`, oppure `null` = di serie. È fuori da `P` apposta: così non entra nella fisica, non fa risultare l'assetto «cambiato» e non sta negli assetti salvati. Sta nelle ultime regolazioni e, se scelto a mano, in «Le mie auto» (`C.cerchio`).
+- Cambiando modello, o ripremendo il modello che si ha, torna quello di serie (`cambiaAuto`). Chiave sconosciuta o salvataggio vecchio: di serie.
+- `cerchioDi(auto, scelta)` decide per tutti: il fantasma porta il tuo, un avversario con la tua stessa auto pure, gli altri il loro di serie. Vale anche per un avversario delle gare «miste» che ha per caso il tuo modello.
+- **Cambiare un nome:** la parola dopo `nome:` in `CERCHI`. La chiave a sinistra non si tocca, è scritta nei salvataggi.
+- **Aggiungere un cerchio:** una voce in `CERCHI`, disegnata con gli attrezzi in cima al file (canale, razza, costola, lastra, mozzo, dadi). La vernice va nel pezzo `opaco`, il metallo in `lucido`: i pezzi per ruota restano tre. Le lastre devono essere convesse. Poi `tests/cerchi.py`, che cerca buchi e facce troppo vicine.
+- **Auto nuova:** una voce in `DI_SERIE`; se manca prende le cinque razze.
+- Si disegna solo la faccia esterna; verso l'auto c'è un fondo semplice. La ruota sinistra è la destra allo specchio, così la girante ha le pale giuste su tutti e due i lati.
+
 ## 4. Test (`tests/`)
 
 Script Python che aprono il gioco in Chromium senza finestra, lo pilotano tramite `window.__sim` e
@@ -191,6 +201,8 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `screenshot_freni.py` | foto di spia ABS, ruote bloccate e pannello | da guardare |
 | `auto_nuove.py [auto] [regole\|misure]` | le cinque auto speciali: prestazioni, testacoda, giri sulle tre piste, assetto di fabbrica, salvataggi, gare, pulsanti sul telefono | `RISULTATO: A POSTO` |
 | `screenshot_unione.py` | auto nuove sulle piste nuove, in 3D e 2D, elenco delle piste su Mac e telefono | per il controllo visivo |
+| `cerchi.py [cartella vecchia]` | i cerchi: scelta, salvataggi vecchi e rovinati, «Le mie auto», fantasma, avversari, nessun effetto sulla fisica, pezzi e triangoli, buchi e facce che sfarfallano | `A POSTO`; 3 pezzi a ruota, da 304 a 728 triangoli a cerchio (728 per tutti fino alla Versione 4) |
+| `screenshot_cerchi.py [catalogo\|auto\|gioco\|misure\|pannello]` | un primo piano per cerchio, ogni auto col suo, distanza di gioco, ruota piccola e grande, pannello | per il controllo visivo |
 | `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara | per il controllo visivo |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |
 | `screenshot_suolo.py` | il suolo da vicino, in frenata, sui dossi, coi cursori a zero e al massimo, più il pannello | per il controllo visivo |

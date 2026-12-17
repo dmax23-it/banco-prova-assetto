@@ -7,6 +7,7 @@ import { PILOTI, TRATTI } from './piloti.js';
 import { SERIE } from './campioni.js';
 import { AE, AU, VIB } from './audio.js';
 import { LUCE } from './vista3d.js';
+import { sceltaLetta } from './cerchi.js';
 import { FUMO, SEGNI, showF, showV, showG, showA, showL } from './vista2d.js';
 
 /* =====================================================================
@@ -41,7 +42,8 @@ export function writeMine(list){ try{ localStorage.setItem(KS,JSON.stringify(lis
    e un assetto fatto a mano non si perde. rimetti = hai premuto il modello che stai già guidando: torna l'assetto di fabbrica */
 const GOMMA=['muR','tSlide','tDrop'], TUTTE=['muF',...FAB_KEYS,...GOMMA];
 const cassetto=k=>CARS[k]&&CARS[k].fabbrica?k:'tuo';
-export function cambiaAuto(q,rimetti=false){ const guida=guidaAttiva(), da=cassetto(P.car), a=cassetto(q.car||P.car);
+export function cambiaAuto(q,rimetti=false){ if(rimetti||q.car&&q.car!==P.car) stato.cerchio=null;      // auto nuova, cerchio suo
+  const guida=guidaAttiva(), da=cassetto(P.car), a=cassetto(q.car||P.car);
   if(da!==a){ const A=stato.assetti, s=A[a]||fabbrica(a,P.muF)||DEF, nudo=P.muR/larghe(P.car); A[da]=Object.fromEntries(TUTTE.map(k=>[k,P[k]]));
     for(const k of FAB_KEYS) P[k]=s[k];
     /* come molla la gomma e il grip dietro dipendono anche dallo stile di guida, che vale per tutte le auto: se intanto l'hai cambiato (muF diverso) comanda quello nuovo */
@@ -52,7 +54,7 @@ export const diFabbrica=()=>{ const f=fabbrica(P.car,P.muF); return f&&FAB_KEYS.
 
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
 let lastT=0, lastTimer=0;
-function snapshot(){ return {P:{...P},assettiAuto:stato.assetti,ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
+function snapshot(){ return {P:{...P},assettiAuto:stato.assetti,cerchio:stato.cerchio,ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
   showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,rivali:AU.rivali,doppler:AU.doppler,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},gara:{...GARA},urto:{...URTO},piloti:Object.fromEntries(PILOTI.map(p=>[p.nome,Object.fromEntries(Object.keys(TRATTI).map(k=>[k,p[k]]))])),fumo:{...FUMO},segni:{...SEGNI},luce:{...LUCE},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
 export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
 export function loadLast(){
@@ -83,6 +85,7 @@ export function loadLast(){
   if(u.telMini===true) $('tel').classList.add('mini'); if([0,1,2,3].includes(u.map)) stato.mapSize=u.map; if(u.hint===false) $('showH').checked=false;
   if(u.giriOff===true) $('giri').classList.add('off');
   if(u.telOff===true) $('tel').classList.add('off'); if(u.solo===true) document.body.classList.add('solo');
+  stato.cerchio=v.cerchio&&v.cerchio.auto===P.car?sceltaLetta(P.car,v.cerchio.cerchio):null;      // vecchio, rovinato o di un'altra auto: di serie
   return true;
 }
 // anche le regolazioni di vista e audio fanno scattare il salvataggio

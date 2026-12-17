@@ -51,7 +51,7 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
     **Prima di lanciare** qualunque prova di guida, scrivere a Lorenzo tutte le impostazioni con cui si farà, soprattutto gli aiuti (`tests/collaudo.py --impostazioni`), e quali prove ne cambiano qualcuna. Numeri e briefing restano in `collaudi/`.
 
 12. **Una versione alla volta, numerata.** A ogni pubblicazione: alzare il numero accanto al titolo in `index.html`, aggiungere la riga in `VERSIONI.md` e mettere l'etichetta git `vN`.
-    Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata. Eccezione in corso: si lavora sulla 4, pubblicata col suo sì, finché non sceglie il modello di guida.
+    Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata. Eccezione in corso: si lavora sulla 5 (stessa guida della 4), pubblicata col suo sì, finché non sceglie il modello di guida.
 
 13. **Piste.** Le piste nuove e le modifiche a quelle esistenti le fa Edi Lizio, l'agente `costruttore-piste` (`.claude/agents/costruttore-piste.md`; se non compare tra gli agenti,
     un agente generico che legge quel file), in una copia separata della cartella. Prima propone tracciati disegnati, Lorenzo sceglie, poi costruisce.
