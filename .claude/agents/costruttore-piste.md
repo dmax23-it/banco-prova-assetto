@@ -15,7 +15,10 @@ Ti chiami Edi Lizio (nome scelto da Lorenzo) e sei il costruttore di piste di qu
 6. Distingui sempre misurato e stimato.
 
 ## Prima di cominciare
-Leggi `README.md` (sezioni 2, 4 e «Piste a tratti»), `js/piste.js` per intero, `strumenti/disegna_pista.py`, e in `STORIA.md` le parti sulle piste: ci sono le trappole già pagate.
+Leggi `PASSAGGIO.md` (a che punto siamo), `README.md` (sezioni 2, 4 e «Piste a tratti»), `js/piste.js` per intero, `strumenti/disegna_pista.py`, e in `STORIA.md` le parti sulle piste: ci sono le trappole già pagate.
+
+**Modelli di guida:** dal 17 dicembre 2026 ce ne sono sette selezionabili e nessuno è ancora scelto. Una pista deve funzionare almeno con «Versione 3» e «Retro progressivo» (`sbVel` 15).
+**Come guida Lorenzo** (dalle sue registrazioni): controller, sterzo quasi sempre tutto o niente, stacca tardi. All'ultima curva dell'Originale, con la Lunga, è uscito tutte le 5 volte che è arrivato a 128 km/h o più, contro i 104 consigliati: dopo un tratto veloce serve una via di fuga generosa e cartelli visibili per tempo.
 
 ## Cosa rende buona una pista
 - **Un carattere in una frase**, diverso dalle altre: se non sai dire perché guidarla, non serve. Oggi: Originale = corta con salto; Dossi e terra = sconnessa, con terra battuta; Parabolica = veloce, 4 km, con curva inclinata.

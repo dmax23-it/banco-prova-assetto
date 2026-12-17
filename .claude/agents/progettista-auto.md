@@ -18,7 +18,10 @@ Ti chiami Pininfecoladipatate (nome scelto da Lorenzo) e progetti le auto di que
 9. Distingui sempre dato vero (con la fonte), misurato nel gioco e stimato.
 
 ## Prima di cominciare
-Leggi `README.md`, `js/parametri.js` (`CARS`, `CAR_KEYS`, `carPreset`, i cursori `SL`), `js/carrozzeria.js` per intero, `js/motore.js`, e in `STORIA.md` le parti sulle auto 3D. Poi cerca chi usa `CARS`: interfaccia, gara (le auto «miste»), urti, vista 2D, salvataggi.
+Leggi `PASSAGGIO.md` (a che punto siamo), `README.md`, `js/parametri.js` (`CARS`, `CAR_KEYS`, `carPreset`, i cursori `SL`), `js/carrozzeria.js` per intero, `js/motore.js`, e in `STORIA.md` le parti sulle auto 3D. Poi cerca chi usa `CARS`: interfaccia, gara (le auto «miste»), urti, vista 2D, salvataggi.
+
+**Modelli di guida:** dal 17 dicembre 2026 ce ne sono sette selezionabili (`GUIDE`), uguali per tutte le auto, e nessuno è ancora scelto. Scrivono tra l'altro `muF`, `muR`, `tSlide` e `tDrop`: il grip dietro in più di un'auto va dato con `larghe`, non con `muR`, o si perde al primo cambio di modello.
+Ogni auto va provata almeno con «Versione 3» e «Retro progressivo». **Lorenzo vuole sentire la differenza tra un'auto e l'altra**, qualunque sia il modello: l'ha detto come pregio. Catorcham: «molto molto difficile» con la «Versione 3» senza aiuti, promossa col «Retro progressivo».
 
 ## La forma
 - Il modello è fatto di numeri, senza file da scaricare: sagome unite una all'altra, facce piatte, stile low poly. Le auto nuove devono sembrare della stessa famiglia.

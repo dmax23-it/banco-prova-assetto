@@ -15,7 +15,7 @@ if not a.cartella:
     base = os.path.join(QUI, 'registrazioni'); v = sorted(x for x in os.listdir(base) if os.path.exists(os.path.join(base, x, 'guida.csv'))) if os.path.isdir(base) else []
     if not v: sys.exit('Nessuna registrazione in registrazioni/')
     a.cartella = os.path.join(base, v[-1])
-D = a.cartella; S = json.load(open(os.path.join(D, 'scheda.json')))
+D = os.path.abspath(a.cartella); S = json.load(open(os.path.join(D, 'scheda.json')))
 R = [r for r in csv.reader(open(os.path.join(D, 'guida.csv')))]; H = R[0]; R = [r for r in R[1:] if len(r) == len(H)]      # l'ultima riga può essere a metà se il browser si è chiuso
 if len(R) < 60: sys.exit('Registrazione troppo corta')
 C = {k: np.array([r[i] for r in R]) if k == 'tasti' else np.array([float(r[i]) for r in R]) for i, k in enumerate(H)}
@@ -28,6 +28,15 @@ fuori = np.sum([(C['fondo_'+r] >= 2) & (C['fondo_'+r] <= 4) for r in ('as', 'ad'
 
 # regolazioni in vigore istante per istante: si parte dalla scheda e si applicano i cambi
 picco = np.full(len(t), float(S['regolazioni']['tPeak'])); guida = np.array([S['guida']]*len(t), dtype=object)
+# PROVE: ogni combinazione di auto, modello di guida e assetto è una prova a sé (A, B, C...). Tornando alla stessa combinazione si torna alla stessa lettera
+reg = dict(S['regolazioni']); g0 = S['guida']; PROVE = {}; prova = np.zeros(len(t), int)
+def quale():
+    k = (g0, tuple(sorted((x, v) for x, v in reg.items() if not isinstance(v, (dict, list))))); PROVE.setdefault(k, (len(PROVE), g0, dict(reg))); return PROVE[k][0]
+prova[:] = quale()
+for e in E:
+    if e['tipo'] == 'regolazioni':
+        g0 = e['cambiate'].get('guida', [0, g0])[1]; reg.update({x: v[1] for x, v in e['cambiate'].items() if x in reg}); prova[t >= e['t']] = quale()
+PROVE = list(PROVE.values()); LETT = lambda n: chr(65+n) if n < 26 else f'#{n+1}'
 for e in E:
     if e['tipo'] == 'regolazioni':
         k = t >= e['t']
@@ -68,13 +77,20 @@ def riassunto():
     print('\nCOME MUOVI I COMANDI (quota del tempo in movimento)')
     for n, v in (('sterzo', np.abs(C['sterzo'])), ('gas', C['gas']), ('freno', C['freno'])):
         v = v[m]; print(f'  {n:7} niente {np.mean(v < .05)*100:3.0f}%   una parte {np.mean((v >= .05) & (v < .95))*100:3.0f}%   a fondo {np.mean(v >= .95)*100:3.0f}%')
-    print('\nPER MODELLO DI GUIDA')
-    for g in dict.fromkeys(guida):
-        k = guida == g; q = k & CURVA; i = np.flatnonzero(k); s = len(i)/Hz
+    print('\nPROVE (una riga per ogni combinazione di auto, modello di guida e assetto; dopo un cambio di regolazioni)')
+    vt = np.abs(np.gradient(C['traverso'], t)); serve = kmh > 50; nota = {}
+    for n, g, r in PROVE:
+        k = prova == n; q = k & CURVA; s = k.sum()/Hz
         if s < 3: continue
-        c = max(1, q.sum()); print(f"  {g:18} {s:5.0f} s   in curva: pulita {np.mean(~(SOTTO|SOVRA)[q])*100 if q.any() else 0:3.0f}%  muso largo {SOTTO[q].sum()/c*100:3.0f}%  di traverso {SOVRA[q].sum()/c*100:3.0f}%   traverso massimo {trav[k & (kmh > 30)].max(initial=0):.0f}°   passaggi muso↔retro {passaggi(i[0], i[-1])/s*60:.1f} al minuto   uscite {len(tratti(k & fuori))}")
+        sb = [1 for i, j in tratti(k & (trav > 15) & (kmh > 30), .5)]; us = len(tratti(k & fuori, 1)); c = max(1, q.sum()); pz = [passaggi(i, j) for i, j in tratti(k)]
+        print(f"  {LETT(n)}  {r['car']:10} {g:18} {s:4.0f} s{'  POCHI DATI' if s < 100 else ''}")
+        print(f"       in curva: pulita {np.mean(~(SOTTO|SOVRA)[q])*100 if q.any() else 0:.0f}%, muso largo {SOTTO[q].sum()/c*100:.0f}%, di traverso {SOVRA[q].sum()/c*100:.0f}%   al minuto: sbandate oltre 15° {len(sb)/s*60:.1f}, passaggi muso↔retro {sum(pz)/s*60:.1f}, uscite {us/s*60:.1f}   traverso massimo {trav[k & (kmh > 30)].max(initial=0):.0f}°, velocità nei momenti bruschi {np.percentile(vt[k & serve], 95) if (k & serve).any() else 0:.0f}°/s")
+        prima = nota.get(r['car'])
+        if prima:      # in cosa differisce dalla prima prova con la stessa auto
+            d = [f'{x} {prima[1][x]}→{r[x]}' for x in r if r[x] != prima[1].get(x)]; print(f"       rispetto a {LETT(prima[0])}: "+(', '.join(d) or 'solo il nome del modello'))
+        else: nota[r['car']] = (n, r)
     giri = [e for e in E if e['tipo'] == 'giro']
-    if giri: print('\nGIRI  '+'   '.join(f"{e['tempo']:.2f}{'' if e['valido'] else ' (non valido)'} [{guida[min(len(t)-1, np.searchsorted(t, e['t']))]}]" for e in giri))
+    if giri: print('\nGIRI  '+'   '.join(f"{e['tempo']:.2f}{'' if e['valido'] else ' (non valido)'} [{LETT(prova[max(0, np.searchsorted(t, e['t'])-1)])}]" for e in giri))
     for e in E:
         if e['tipo'] == 'regolazioni': print(f"cambio a t {e['t']:.1f}: "+', '.join(f'{k} {v[0]}→{v[1]}' for k, v in e['cambiate'].items()))
     print('\nEPISODI (i più forti, in ordine di tempo)')
@@ -93,7 +109,7 @@ def zoom(da, al, nome):
         print(f"{t[i]:6.2f} {kmh[i]:4.0f} {C['kmh_consigliati'][i]:4.0f} {C['sterzo'][i]*100:+5.0f}% {C['gas'][i]*100:3.0f}% {C['freno'][i]*100:4.0f}% {C['ruote'][i]:+6.1f} {C['traverso'][i]:+6.1f} {C['rotazione'][i]:+5.0f} {C['g_lato'][i]:+5.2f} {ant[i]:7.1f} {post[i]:8.1f}  {' '.join(st)}")
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     f, ax = plt.subplots(4, 1, figsize=(11, 9), sharex=True, constrained_layout=True); T = t[k]
-    ax[0].plot(T, C['sterzo'][k]*100, label='sterzo %'); ax[0].plot(T, C['gas'][k]*100, color='green', label='gas %'); ax[0].plot(T, C['freno'][k]*100, color='red', label='freno %'); ax[0].set_title(f"{os.path.basename(D)} · {S['auto']} · {guida[k[0]]}")
+    ax[0].plot(T, C['sterzo'][k]*100, label='sterzo %'); ax[0].plot(T, C['gas'][k]*100, color='green', label='gas %'); ax[0].plot(T, C['freno'][k]*100, color='red', label='freno %'); ax[0].set_title(f"{os.path.basename(D)} · {PROVE[prova[k[0]]][2]['car']} · {guida[k[0]]}")
     ax[1].plot(T, kmh[k], label='km/h'); ax[1].plot(T, C['kmh_consigliati'][k], '--', color='gray', label='consigliati')
     ax[2].plot(T, ant[k], label='deriva davanti °'); ax[2].plot(T, post[k], label='deriva dietro °'); ax[2].plot(T, lim[k], ':', color='k', label='picco della gomma')
     ax[3].plot(T, C['traverso'][k], label='traverso °'); ax[3].plot(T, C['ruote'][k], label='ruote davanti °'); ax[3].plot(T, C['g_lato'][k]*10, color='gray', label='g di lato ×10'); ax[3].set_xlabel('t (s)')

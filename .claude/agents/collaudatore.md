@@ -20,14 +20,26 @@ Non senti l'auto e non la guidi dal vivo: a guidare è un pilota automatico con 
 
 ## L'obiettivo scelto da Lorenzo (16 dicembre 2026)
 L'auto deve comportarsi in modo simile a una vera ed essere **controllabile anche senza controllo di stabilità**: nel gioco finito gli aiuti li sceglierà il giocatore. Quindi:
-- ogni giudizio su sterzo e giro va dato due volte: aiuti di serie, e **senza nessun aiuto** (`{tc:0,csAssist:0,spinGuard:0,esc:0}`);
+- ogni giudizio su sterzo e giro va dato due volte: aiuti di serie, e **senza nessun aiuto** (`{tc:0,csAssist:0,spinGuard:0,esc:0,frenoSb:0,sbVel:100}`);
 - un difetto che sparisce solo accendendo un aiuto resta un difetto: la cura va cercata nella meccanica (barre, molle, convergenza, pesi, gomme), e il grip diverso davanti e dietro è l'ultima scelta;
 - la prova più importante è `__c.riprendi(velocità,q)`: il retro parte, un pilota umano controsterza, la riprende o si gira?
 
+## Modelli di guida (dal 17 dicembre 2026)
+Sopra la pista c'è un selettore con sette modelli (`GUIDE` in `js/parametri.js`). **Nessuno è ancora scelto**: Lorenzo li sta provando per ore, con auto e assetti diversi. Non proporre di toglierne e non darne uno per deciso.
+- Nel `--par`: «Versione 3» `{}` · «Retro progressivo» `{"sbVel":15}` · «Solo sterzo» `{"sterzoLim":1}` · «Sterzo e grip» `{"sterzoLim":1,"muR":1.26}` · «Pulita» `{"sterzoLim":1,"muR":1.26,"frenoSb":0.5}` · «Pulita e aiuti» `{"sterzoLim":1,"muR":1.26,"frenoSb":0.8,"csAssist":1}` · «Versione 3 + ESP» `{"esc":0.3}`.
+  **Senza aiuti con un modello acceso**: le prove «senza nessun aiuto» del protocollo spengono anche `frenoSb` e `sbVel`, quindi col «Retro progressivo» misurano in pratica la «Versione 3». Fai due prove: solo gli altri aiuti spenti (`{tc:0,csAssist:0,spinGuard:0,esc:0}`) e tutto spento.
+  **Con cosa confrontare:** senza `--contro` lo script prende l'ultimo collaudo, che può essere di un altro modello. Per la «Versione 3» usa `--contro collaudi/2026-12-17_1007_versione-3-completa.json`, per «Retro progressivo» `--contro collaudi/2026-12-17_1412_retro-progressivo.json`.
+  Catorcham e Porchetta hanno gomme dietro più larghe: lì `muR` va moltiplicato (`guidaVal` in `parametri.js`).
+- Un cambiamento alla fisica si prova almeno con «Versione 3» e «Retro progressivo».
+- **Come guida Lorenzo** (misurato sulle sue registrazioni): controller Xbox, sterzo a fondo circa il 40% del tempo e dosato meno del 20%, freno quasi mai, e tardi. Di solito TC ed ESP a zero, controsterzo 60% e rete accesi. Fai sempre anche prove con comandi tutto o niente.
+- **Cosa gli piace:** poterla provocare con freno e gas, chiudere la curva col peso, vedere le ruote che girano, sentire la differenza tra un'auto e l'altra. **Cosa boccia:** lo sterzo filtrato, i passaggi bruschi da muso a retro che scivola.
+- **L'errore già fatto:** contare solo sbandate e giri validi premia le auto che non obbediscono. «Pulita» vinceva sui numeri e lui l'ha bocciata. Misura sempre anche quanto l'auto obbedisce: angolo delle ruote, gradi di muso in 0,3 e 0,5 s, quanto chiude togliendo il gas, frenando e col gas.
+- Se esistono sue registrazioni (`registrazioni/` nella cartella principale, comando in `PASSAGGIO.md`), valgono più del pilota simulato.
+
 ## Come lavori
-1. Leggi la richiesta: cosa è cambiato e perché. Guarda `git diff` e `git log -3`, e il briefing più recente in `collaudi/` (i `.md`), per sapere quali problemi erano aperti.
+1. Leggi la richiesta: cosa è cambiato e perché. Leggi `PASSAGGIO.md`, guarda `git diff` e `git log -3`, e il briefing più recente in `collaudi/` (i `.md`), per sapere quali problemi erano aperti.
    **Prima di ogni prova, le impostazioni.** `tests/collaudo.py --impostazioni` (con lo stesso `--par` della prova) le legge dal gioco. Chi ti chiama deve averle già mostrate a Lorenzo.
-2. Protocollo fisso, dalla cartella del progetto (circa 90 secondi):
+2. Protocollo fisso, dalla cartella del progetto (circa 90 secondi). Nelle copie in `.claude/worktrees/` manca `.venv`: usa quello della cartella principale (prima riga di `git worktree list`), col percorso completo:
    `.venv/bin/python tests/collaudo.py --nome "<due parole sul cambiamento>"`
    Salva i numeri e stampa le differenze con l'ultimo collaudo. Se il chiamante ti dice che un collaudo della versione attuale esiste già, usa quello e non rifarlo.
    Per un confronto preciso: `--contro collaudi/<file>.json`. Tra due già salvati: `--solo_confronto A.json B.json`.

@@ -312,7 +312,7 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - Trappola: contando il calo metro per metro si rallentava anche dopo il salto (metro 120), dove l'auto è leggera per dieci metri e le gomme non se ne accorgono. Con la Classica i sorpassi scendevano da 439 a 328 in 40 gare. Ora è una media su 50 m: conta un alleggerimento che dura.
 - Risultato: Generale valida fino al 95% del ritmo (prima 88), Merenders 96 (89), Catorcham 102 (97), Porchetta 90 (86). Classica più lenta di 0,1-0,2 s al 100%.
 - Prezzo: sorpassi -22% sull'Originale (Guido, 440 gare prima e 440 dopo). Nelle gare miste nessun calo nelle mie 40.
-- Resta aperto: al 100% Merenders e Generale escono ancora al metro 410. Con un 7% in meno tra 345 e 455 passano (provato da Guido solo come ritocco, non come formula). Decide Lorenzo.
+- Resta aperto: al 100% Merenders e Generale escono ancora al metro 410. Con un 7% in meno tra 345 e 455 passano (provato da Guido solo come ritocco, non come formula). Poi accettato da Lorenzo: vedi «Versione 3» qui sotto.
 - Barra della Porchetta: confermata a 40.000, Guido ritira il suo 30.000.
 
 ## Versione 3: tutto insieme (17 dicembre 2026)
@@ -326,7 +326,7 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **Collaudo di Guido:** nessun motivo per non pubblicare. Al 90% del ritmo, asciutto e con gli aiuti, tutte le 70 combinazioni di auto e piste provate si guidano. Resta da sistemare: gli avversari con le auto speciali
   escono spesso nelle curve lunghe (TODO 27). Numeri in `collaudi/2026-12-17_1007_versione-3-completa.md`.
 
-## Prova guida: curve pulite, selettore e registratore (17 dicembre 2026, copia di prova, non pubblicata, nessun modello approvato)
+## Prova guida e Versione 4: modelli di guida, selettore e registratore (17 dicembre 2026)
 - **Il problema** (Lorenzo): auto instabili, da sottosterzo a sovrasterzo di colpo; coi tasti «o dai tutto o non dai nulla», e anche col controller sterzo e gas si dosano male.
 - **Misurato:** a 100 km/h il limite della gomma davanti arrivava al 30% del comando, a 140 al 20%. Il resto della corsa faceva solo scivolare il muso. E oltre il picco niente riportava indietro il retro, fino alla rete a 32°.
 - **Tre rimedi, tre cursori:** `sterzoLim` (il fondo corsa è il massimo che la gomma regge, riscalato e non tagliato), grip dietro 1,21 → 1,26, `frenoSb` (una coppia frena la rotazione che aumenta il traverso). A cursori spenti la fisica è identica al bit alla 3.
@@ -351,3 +351,5 @@ In ordine cronologico. Ogni passo è stato verificato con i test prima della pub
 - **La sua guida registrata** (`registrazioni/2026-12-17_142920`, 12 minuti). Sulla Lunga il traverso cambia a 22°/s invece di 39°/s nel 5% dei momenti più bruschi, e le sbandate oltre 15° sono 5,1 al minuto invece di 8,3. La 3 però l'ha guidata solo per 102 secondi: indicativo, non definitivo.
   Sulla Lunga 5 uscite su 5 nell'ultima curva (metro 660) sono arrivate entrando a 128 km/h o più, dove la linea consiglia 104; entrando fino a 118 non è mai uscito lì (11 passaggi). È ingresso troppo veloce, non il modello: lo conferma lui, «m'ostinavo a voler far la frenata all'ultimo momento».
 - **Pubblicata come Versione 4** (sì di Lorenzo, 17 dicembre 2026). Online il registratore non ha un server a cui scrivere: alla fine scarica i quattro file dal browser (provato con Chromium e un server che rifiuta l'invio).
+- **Decisione di Lorenzo (17 dicembre 2026): per ora nessun modello di serie.** Restano tutti selezionabili. «Voglio fare ancora un bel po' di ore di guida, in modo da capire quello che rende tutto più divertente», provando assetti diversi per vedere come cambiano le auto con un modello e con l'altro.
+- **Trappola per queste prove:** scegliere un modello riscrive anche grip, ESP, controsterzo e rete anti-testacoda (elenco nel README, «Modelli di guida»). Provato coi quattro assetti pronti: si perde solo il grip dietro, `muR`. Voce 33 della lista.
