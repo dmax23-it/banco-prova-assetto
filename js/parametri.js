@@ -8,11 +8,14 @@ export let P = {
   springF:30000, springR:30000,     // rigidezza molla alla ruota, N/m
   arbF:35000, arbR:10000,           // barra antirollio, N·m/rad. Più rigida davanti: in curva il peso si sposta soprattutto sulla gomma anteriore esterna, il muso cede un po' prima del retro e l'auto si riprende anche senza aiuti
   dampF:3000, dampR:3000,           // ammortizzatore alla ruota, N·s/m
+  ammEst:2,                         // quante volte l'ammortizzatore frena di più quando la ruota torna giù (estensione) rispetto a quando sale
   convF:0, convR:0,                 // convergenza, gradi per ruota: + = punte verso l'interno (chiusa), − = aperte
   ack:0.6,                          // Ackermann: 0 = le ruote davanti sterzano uguale, 1 = ognuna segue esattamente il suo cerchio
   camF:-1.5, camR:-1.5,             // camber da ferma, gradi: − = la ruota pende in dentro in alto
   recF:0.7, recR:0.7, camS:1,       // quanto camber recupera la sospensione comprimendosi (1 = la ruota resta dritta quando l'auto rolla); quanto lo sente la gomma
   mass:1100, wf:0.55, cgH:0.50,     // massa, quota di peso davanti, altezza baricentro
+  alaF:0, alaR:0, aeroE:4,           // ali: quanto l'aria schiaccia a terra ogni assale (N per ogni (m/s)²; 0 = niente ali) e quanti chili di carico danno per ogni chilo di freno
+  ruoteV:1, mRuota:35, kPneu:220000, bsIst:0.5,   // ruota vera: acceso o spento, massa di una ruota completa (cerchio, gomma, freno, mezza sospensione) in kg, rigidezza verticale della gomma in N/m
   aria:0.42, rotola:14,             // cosa frena l'auto anche a gas aperto: aria (N per ogni (m/s)², cioè mezza densità dell'aria × Cx × superficie frontale) e rotolamento (N per ogni m/s)
   /* motore: coppia massima (N·m), a quanti giri, quota che resta ai bassi e al regime massimo, freno motore (quota della coppia massima) */
   cMax:181, cGiri:4500, cBassi:0.70, cAlti:0.80, rpmMax:7200, fMot:0.15,   /* freno motore 15%: a 0,25 bastava togliere il gas in curva per far partire il retro, perché frena solo le ruote dietro */
@@ -33,8 +36,13 @@ export let P = {
 export const DEF = {...P};
 /* RESISTENZE, in newton: quanto rotolamento e aria spingono indietro. Il rotolamento cresce con la velocità, l'aria col suo quadrato: a 200 all'ora frena quattro volte che a 100.
    È quella che decide la velocità massima: si smette di accelerare quando il motore spinge quanto l'aria trattiene. La usano la fisica (step) e il grafico del cambio.
-   v = velocità lungo l'asse che interessa, sp = velocità totale, scia = quota d'aria che resta stando in scia, terra = le ruote toccano */
-export const resistenza=(v,sp=v,scia=1,terra=true)=>(terra?v*P.rotola:0)+P.aria*scia*v*sp;
+   v = velocità lungo l'asse che interessa, sp = velocità totale, scia = quota d'aria che resta stando in scia, terra = le ruote toccano.
+   Le ali si pagano: il carico che danno, diviso per la loro efficienza, si aggiunge a quello che frena */
+export const resistenza=(v,sp=v,scia=1,terra=true)=>(terra?v*P.rotola:0)+(P.aria+(P.alaF+P.alaR)/P.aeroE)*scia*v*sp;
+/* CARICO AERODINAMICO, in newton, su un assale (s = F o R). Un'ala è l'ala di un aereo messa a testa in giù: invece di sollevare, schiaccia. Cresce col quadrato della velocità:
+   a 50 all'ora quasi non si sente, a 200 è sedici volte tanto. Serve perché dà grip SENZA dare massa da frenare e da far girare.
+   v = velocità nel verso del muso: di traverso o in retromarcia l'ala non lavora. scia = quota d'aria che resta dietro a un'altra auto: chi è in scia frena meno ma ha anche meno carico */
+export const carico=(s,v,scia=1)=>v>0?P['ala'+s]*scia*v*v:0;
 export const montaP=p=>{ P=p; };      // in gara ogni auto ha i suoi parametri: la fisica legge quelli dell'auto montata (vedi conAuto in fisica.js)
 
 /* TAMPONE di fine corsa: un cilindretto di gomma espansa infilato sullo stelo dell'ammortizzatore. x = quanto è schiacciato (m).
@@ -43,6 +51,9 @@ export const montaP=p=>{ P=p; };      // in gara ogni auto ha i suoi parametri: 
    2. più si schiaccia più indurisce: a schiacciamento completo (x = lunghezza) la forza è 2,4 volte K·x
    3. finita la gomma resta il metallo: 1500 N/mm, praticamente un muro */
 export const METALLO=1.5e6;
+/* AMMORTIZZATORE A DUE VIE. v = velocità con cui la sospensione si schiaccia (+) o si riapre (−). Quelli veri frenano di più quando si riaprono (estensione),
+   di solito da 1,5 a 3 volte: la buca entra morbida, ma la scocca non viene rilanciata e non rimbalza. ammEst = 1 è il vecchio ammortizzatore uguale nei due versi */
+export const smorza=(c,v)=>c*v*(v<0?P.ammEst:1);
 export function tampone(x,L,K){ if(x<=0) return 0;
   return K*x*(1+1.4*Math.min(x,L)/L)+(x>L?METALLO*(x-L):0); }
 export const inizioTampone=s=>Math.max(0,P['trav'+s]-P['bsL'+s]);          // compressione a cui la ruota incontra il tampone (s = F o R)
@@ -51,6 +62,7 @@ const primo=s=>{ const t=inizioTampone(s); return t<P.clr?'tampone dopo '+Math.r
 
 const virg=(v,n)=>v.toFixed(n).replace('.',','), mila=v=>String(v).replace(/(\d)(\d{3})$/,'$1.$2');
 const gradi=(v,n)=>(v>0?'+':v<0?'−':'')+virg(Math.abs(v),n)+'°', verso=v=>gradi(v,2)+(v>0.001?' · chiusa':v<-0.001?' · aperta':' · dritte');
+const ala=v=>v?virg(v,2)+' · a 100 km/h '+Math.round(v*(100/3.6)**2/9.81)+' kg, a 200 '+Math.round(v*(200/3.6)**2/9.81)+' kg':'nessuno';
 export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, passo, formato, gruppo]
   ['muF','Grip anteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
   ['muR','Grip posteriore',0.5,1.6,0.01,v=>v.toFixed(2),0],
@@ -69,6 +81,7 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['arbR','Barra antirollio post.',0,80000,1000,v=>(v/1000)+' kN·m/rad',1],
   ['dampF','Ammortizzatori ant.',500,9000,100,v=>v+' N·s/m',1],
   ['dampR','Ammortizzatori post.',500,9000,100,v=>v+' N·s/m',1],
+  ['ammEst','Ammortizzatori in estensione',1,3,0.05,v=>v===1?'come in compressione':'×'+v.toFixed(2).replace('.',',')+' quando la ruota torna giù',1],
   ['convF','Convergenza ant.',-3,3,0.05,verso,11],
   ['convR','Convergenza post.',-3,3,0.05,verso,11],
   ['ack','Ackermann (sterzo interna-esterna)',-0.5,1.5,0.05,v=>v===0?'ruote parallele':(v<0?'contrario · ':'')+Math.round(v*100).toString().replace('-','−')+' %',11],
@@ -77,7 +90,11 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['recF','Recupero di camber ant.',0,1,0.05,v=>Math.round(v*100)+' % del rollio',11],
   ['recR','Recupero di camber post.',0,1,0.05,v=>Math.round(v*100)+' % del rollio',11],
   ['camS','Quanto la gomma sente il camber',0,2,0.05,v=>v?Math.round(v*100)+' %':'per niente',11],
-  ['clr','Altezza da terra',0.08,0.35,0.01,v=>Math.round(v*100)+' cm',1],
+  ['ruoteV','Ruote con peso proprio',0,1,1,v=>v?'sì: le buche tolgono presa':'no: com\'era prima',13],
+  ['mRuota','Massa di ogni ruota',12,80,1,v=>v+' kg',13],
+  ['kPneu','Rigidezza verticale della gomma',100000,450000,5000,v=>Math.round(v/1000)+' N/mm',13],
+  ['bsIst','Botta persa a fine corsa',0,0.9,0.05,v=>Math.round(v*100)+' %',13],
+  ['clr','Altezza da terra',0.05,0.35,0.01,v=>Math.round(v*100)+' cm',1],
   ['travF','Corsa ant.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('F'),8],
   ['travR','Corsa post.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('R'),8],
   ['bsLF','Lunghezza tampone ant.',0.01,0.12,0.005,v=>Math.round(v*1000)+' mm',8],
@@ -91,6 +108,9 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['cgH','Altezza baricentro',0.25,0.80,0.01,v=>v.toFixed(2)+' m',6],
   ['aria','Resistenza dell\'aria',0.2,1.2,0.01,v=>virg(v,2)+' · a 100 km/h frena con '+Math.round(v*(100/3.6)**2/9.81)+' kg',6],
   ['rotola','Resistenza al rotolamento',0,20,0.5,v=>virg(v,1)+' · a 100 km/h frena con '+Math.round(v*100/3.6/9.81)+' kg',6],
+  ['alaF','Carico ala anteriore',0,3,0.02,v=>ala(v),12],
+  ['alaR','Carico ala posteriore',0,3,0.02,v=>ala(v),12],
+  ['aeroE','Efficienza delle ali',1.5,8,0.1,v=>virg(v,1)+' kg di carico per ogni kg di freno',12],
   ['awdF','Ripartizione coppia',0,1,0.05,v=>Math.round(v*100)+' % davanti · '+Math.round((1-v)*100)+' % dietro',6],
   ['cMax','Coppia massima',30,1200,1,v=>Math.round(v)+' N·m',9],
   ['cGiri','Coppia massima: a quanti giri',1500,10000,100,v=>mila(v)+' giri',9],
@@ -108,7 +128,7 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['frizG','Partenza: giri tenuti dalla frizione',1000,6000,100,v=>mila(v)+' giri',10],
   ['diffL','Bloccaggio del differenziale',0,1,0.05,v=>v<=0?'aperto':v>=1?'bloccato':Math.round(v*100)+' %',10],
   ['jRuo','Inerzia di ogni ruota',0.3,3,0.1,v=>v.toFixed(1).replace('.',',')+' kg·m²',10],
-  ['brkP','Potenza frenante',0.4,2.5,0.05,v=>v.toFixed(2)+' g a pedale a fondo',3],
+  ['brkP','Potenza frenante',0.4,3.5,0.05,v=>v.toFixed(2)+' g a pedale a fondo',3],
   ['bias','Frenata sull\'anteriore',0.40,0.85,0.01,v=>Math.round(v*100)+' %',3],
   ['lockG','Aderenza a ruota bloccata',0.4,1,0.01,v=>Math.round(v*100)+' % del massimo',3],
   ['lockT','Tempo per bloccarsi',0.02,0.4,0.01,v=>Math.round(v*1000)+' millesimi',3],
@@ -149,14 +169,16 @@ export const GROUPS = [
   ['Aiuti alla guida','Il controsterzo assistito gira le ruote davanti verso dove sta scivolando l\'auto. Il controllo stabilità confronta quanto gira l\'auto con quanto chiede lo sterzo e frena una sola ruota per raddrizzarla: sotto il 60 % prima di intervenire ti lascia derapare fino ai gradi scritti accanto al cursore; il controllo trazione toglie spinta prima che le ruote motrici pattinino: dal 40 % in su non le lascia pattinare, sotto concede sempre più scivolamento (i km/h accanto al cursore); e la priorità alla curva si riduce in proporzione; con la priorità alla curva lascia passare solo la spinta che avanza dopo aver tenuto l\'auto di lato: a 100 % puoi spalancare il gas in curva, a zero devi dosarlo tu e il retro parte (serve per il drift). Uno sterzo più lento aiuta molto con la tastiera.'],
   ['Stile di guida','Arcade e Simulazione sono solo preimpostazioni: impostano i cursori qui sotto e, nel gruppo Gomme, grip anteriore e posteriore, sensibilità al carico, aderenza in strisciamento e distacco. Niente cambia di nascosto: tutto quello che fanno lo vedi muoversi.'],
 ];
-GROUPS[6]=['Auto','Forma e meccanica dell\'auto, separate dall\'assetto: le salvi a parte in "Le mie auto". I modelli sono solo preimpostazioni: muovono i cursori qui sotto e cambiano la carrozzeria. Classica, Corta e Lunga tengono l\'assetto che hai adesso; le cinque auto speciali portano il loro assetto di fabbrica (molle, barre, ammortizzatori, altezza, gomme, freni), che vedi muoversi nei suoi gruppi. Gli aiuti alla guida non li tocca nessuna. Quando torni a un\'auto, ritrovi l\'assetto che le avevi lasciato; premendo di nuovo il modello rimetti quello di fabbrica. Passo corto = l\'auto gira prima ed è più nervosa; carreggiata larga = meno carico si sposta sulle ruote esterne. Aria e rotolamento sono ciò che frena anche a gas aperto: il primo cresce col quadrato della velocità (a 200 trattiene quattro volte che a 100) e decide la velocità massima, il secondo conta di più andando piano.'];
+GROUPS[6]=['Auto','Forma e meccanica dell\'auto, separate dall\'assetto: le salvi a parte in "Le mie auto". I modelli sono solo preimpostazioni: muovono i cursori qui sotto e cambiano la carrozzeria. Classica, Corta e Lunga tengono l\'assetto che hai adesso; le sette auto speciali portano il loro assetto di fabbrica (molle, barre, ammortizzatori, altezza, gomme, freni), che vedi muoversi nei suoi gruppi. Gli aiuti alla guida non li tocca nessuna. Quando torni a un\'auto, ritrovi l\'assetto che le avevi lasciato; premendo di nuovo il modello rimetti quello di fabbrica. Passo corto = l\'auto gira prima ed è più nervosa; carreggiata larga = meno carico si sposta sulle ruote esterne. Aria e rotolamento sono ciò che frena anche a gas aperto: il primo cresce col quadrato della velocità (a 200 trattiene quattro volte che a 100) e decide la velocità massima, il secondo conta di più andando piano.'];
 GROUPS[7]=['Terra battuta','Come cambia la gomma sul fondo smosso. Il grip massimo è più basso, ma arriva a un angolo più grande e dopo non crolla: la gomma scava e si appoggia alla terra che sposta. Per questo di traverso l\'auto si tiene più facilmente che sull\'asfalto.'];
 GROUPS[8]=['Fine corsa e tamponi','La corsa è quanto può comprimersi la sospensione prima di metallo contro metallo; il tampone di gomma ne occupa l\'ultimo tratto e attutisce l\'arrivo. Lungo e morbido = arrivo dolce ma la ruota lo tocca prima, e in curva l\'auto diventa più rigida da quella parte. Corto e duro = corsa libera più lunga, poi una botta secca. Abbassando l\'auto la corsa e i tamponi si accorciano in proporzione, come in un kit ribassato: vedi muoversi i cursori.'];
 GROUPS[9]=['Motore','La coppia è quanto forte il motore torce l\'albero; la potenza è coppia per giri. Coppia che arriva presto = riprende bene anche ai bassi; coppia che tiene in alto e regime massimo alto = più potenza, ma devi tenerlo su di giri.'];
 GROUPS[10]=['Cambio','Numero grande = marcia corta: spinge di più e finisce prima. Accanto a ogni rapporto c\'è la velocità al regime massimo. Il rapporto finale e il raggio della ruota accorciano o allungano tutte le marce insieme.'];
 GROUPS[11]=['Camber e convergenza','CONVERGENZA, vista dall\'alto: chiusa = punte delle ruote verso l\'interno. Dietro chiusa rende stabile, aperta fa partire il retro. Davanti chiusa risponde di più ai piccoli colpi di sterzo, aperta la rende più calma. Oltre un grado le gomme si tirano contro: l\'auto rallenta e tiene meno.<br><br>ACKERMANN: in curva la ruota interna fa un cerchio più stretto, quindi deve sterzare più dell\'esterna. A 100 % ognuna segue il suo cerchio e non striscia: ideale piano e nello stretto. Forte in curva le gomme lavorano di traverso e conta l\'esterna: per questo le auto da corsa ne usano poco, a volte al contrario.<br><br>CAMBER, visto da davanti: negativo = ruote inclinate in dentro in alto. In curva l\'auto rolla e raddrizza la ruota esterna, che così appoggia bene. Se esageri, sul dritto la gomma lavora su un bordo solo e frena meno.<br><br>Su strada si usano decimi di grado di convergenza e 1 o 2 gradi di camber.'];
+GROUPS[13]=['Ruote e buche','Ogni ruota pesa e sta appoggiata su una gomma che si schiaccia. Sulle buche rimbalza: quando è per aria quella gomma non tiene. Ruote leggere e gomme morbide seguono meglio la strada; molle dure e ruote pesanti la fanno saltellare. «Ruote con peso proprio» spento = la fisica di prima, per confrontare.'];
+GROUPS[12]=['Aerodinamica','Le ali schiacciano l\'auto a terra: più peso sulle gomme, quindi più grip, senza massa in più da frenare. Il carico cresce col quadrato della velocità: nelle curve lente non c\'è, in quelle veloci cambia tutto. Si paga in rettilineo, perché le ali frenano: l\'efficienza dice quanto.<br><br>Conta dove lo metti. Più carico dietro = stabile in velocità ma il muso allarga; più davanti = il muso entra e il retro si alleggerisce. Regola pratica: la quota davanti vicina a quella del peso, un po\' meno se vuoi un\'auto tranquilla.<br><br>Il carico preme anche sulle molle: più vai forte, più l\'auto si abbassa. Se tocca con la pancia, molle più dure o auto più alta. Di traverso le ali smettono di lavorare.'];
 export const MOT_KEYS=['cMax','cGiri','cBassi','cAlti','rpmMax','fMot','nM','r1','r2','r3','r4','r5','r6','r7','r8','rFin','rRuota','rend','cambT','frizG','jMot','jRuo','diffL'];
-export const RES_KEYS=['aria','rotola'];
+export const RES_KEYS=['aria','rotola','aeroE','mRuota','kPneu'];
 export const CAR_KEYS=['car','wb','tr','mass','wf','cgH',...RES_KEYS,...MOT_KEYS,'drive','awdF'];   // cosa appartiene all'AUTO; tutto il resto è ASSETTO
 /* MODELLI DI GUIDA: il selettore in alto a sinistra sopra la pista. Servono a confrontare lo stesso giro con regole diverse.
    Sono solo preimpostazioni, come gli stili: muovono questi cursori, che restano visibili e regolabili. Ognuno li scrive tutti, così passando dall'uno all'altro non resta niente di quello prima.
@@ -203,49 +225,66 @@ export const g = 9.81;
 /* stella a cinque punte per il tetto del Generale nella vista 2D: punti [x, y], e il colore in fondo */
 const STELLA=[...Array.from({length:10},(_,i)=>{ const r=i%2?.13:.32, t=i*Math.PI/5; return [-.45+Math.cos(t)*r,Math.sin(t)*r]; }),'#f6f4ee'];
 export const CARS={
-  classica:{name:'Classica',miste:true,L:2.5,T:1.5,set:{mass:1100,wf:0.55,cgH:0.50,cMax:181,drive:'rwd'},ovF:0.85,ovR:0.75,wid:1.62,col:'#ffd23f',acc:'#e4b500',roof:'#16171a',sh:0.6,cabL:1.9,cabH:0.5,cabX:-0.25,cabW:1.36,style:'stripe'},
-  corta:{name:'Corta',miste:true,L:2.1,T:1.5,set:{mass:900,wf:0.60,cgH:0.52,cMax:156,drive:'fwd'},ovF:0.62,ovR:0.55,wid:1.62,col:'#e2412f',acc:'#f4f2ec',roof:'#f4f2ec',sh:0.72,cabL:1.5,cabH:0.6,cabX:-0.2,cabW:1.3,style:'bonnet'},
-  lunga:{name:'Lunga',miste:true,L:2.9,T:1.65,set:{mass:1350,wf:0.52,cgH:0.45,cMax:362,rFin:3.40,drive:'rwd'},ovF:1.05,ovR:0.85,wid:1.80,col:'#2f6fe0',acc:'#f4f2ec',roof:'#16171a',sh:0.5,cabL:1.6,cabH:0.42,cabX:-0.6,cabW:1.4,style:'twin'},
-/* LE CINQUE AUTO SPECIALI, di Pininfecoladipatate. Ispirate ad auto vere: i dati veri e le fonti sono in collaudi/ (…cinque-auto.md). La massa comprende 75 kg di pilota.
+  classica:{name:'Classica',miste:true,L:2.5,T:1.5,set:{mRuota:35,kPneu:220000,mass:1100,wf:0.55,cgH:0.50,cMax:181,drive:'rwd'},ovF:0.85,ovR:0.75,wid:1.62,col:'#ffd23f',acc:'#e4b500',roof:'#16171a',sh:0.6,cabL:1.9,cabH:0.5,cabX:-0.25,cabW:1.36,style:'stripe'},
+  corta:{name:'Corta',miste:true,L:2.1,T:1.5,set:{mRuota:30,kPneu:200000,mass:900,wf:0.60,cgH:0.52,cMax:156,drive:'fwd'},ovF:0.62,ovR:0.55,wid:1.62,col:'#e2412f',acc:'#f4f2ec',roof:'#f4f2ec',sh:0.72,cabL:1.5,cabH:0.6,cabX:-0.2,cabW:1.3,style:'bonnet'},
+  lunga:{name:'Lunga',miste:true,L:2.9,T:1.65,set:{mRuota:40,kPneu:250000,mass:1350,wf:0.52,cgH:0.45,cMax:362,rFin:3.40,drive:'rwd'},ovF:1.05,ovR:0.85,wid:1.80,col:'#2f6fe0',acc:'#f4f2ec',roof:'#16171a',sh:0.5,cabL:1.6,cabH:0.42,cabX:-0.6,cabW:1.4,style:'twin'},
+/* LE SETTE AUTO SPECIALI, di Pininfecoladipatate. Ispirate ad auto vere: i dati veri e le fonti sono in collaudi/ (…cinque-auto.md e …due-auto-rally-e-pista.md). La massa comprende 75 kg di pilota.
    set = meccanica (cursori Auto, Motore, Cambio) · fabbrica = assetto (cursori Sospensioni, Gomme, Freni…): quello che non è scritto vale come di serie
    tGrip: il gioco tiene circa una volta e mezza più del vero, quindi contano le proporzioni tra un'auto e l'altra, non il numero
    larghe = gomme dietro più larghe di quelle davanti: il cursore Grip posteriore vale tanto così in più di quello dello stile di guida
+   ali = la forma segue i cursori del carico: il modello 3D si ricostruisce quando si muovono
    detto = una riga per il pannello · sopra = decorazioni della vista 2D: [da, a, sinistra, destra, colore], metri; da e a si contano dal centro tra gli assi, + = verso il muso */
   /* Dyane 6: 602 cc, due cilindri, 32 CV. Molle da materasso: si corica e non molla */
   cavilli:{name:'Due Cavilli',detto:'Due cilindri, 32 cavalli e molle da materasso: si corica tutta, ma non molla.',L:2.4,T:1.26,
-    set:{mass:690,aria:0.44,rotola:3,wf:0.58,cgH:0.54,cMax:41,cGiri:4000,cBassi:0.75,cAlti:0.96,rpmMax:6000,fMot:0.15,nM:4,r1:5.75,r2:2.93,r3:1.92,r4:1.35,rFin:3.90,rRuota:0.305,rend:0.86,cambT:0.60,frizG:2200,jMot:0.06,jRuo:0.6,diffL:0,drive:'fwd'},
+    set:{mRuota:26,kPneu:150000,mass:690,aria:0.44,rotola:3,wf:0.58,cgH:0.54,cMax:41,cGiri:4000,cBassi:0.75,cAlti:0.96,rpmMax:6000,fMot:0.15,nM:4,r1:5.75,r2:2.93,r3:1.92,r4:1.35,rFin:3.90,rRuota:0.305,rend:0.86,cambT:0.60,frizG:2200,jMot:0.06,jRuo:0.6,diffL:0,drive:'fwd'},
     fabbrica:{springF:8000,springR:7000,arbF:7500,arbR:0,dampF:1000,dampR:900,clr:0.28,travF:0.30,travR:0.30,bsLF:0.08,bsLR:0.08,bsKF:30000,bsKR:30000,tGrip:0.95,tPeak:9,brkP:0.9,bias:0.82,camF:0,camR:0,recF:0.85,recR:0.85,teMu:0.80},
     ovF:0.72,ovR:0.62,wid:1.50,col:'#86b9c4',acc:'#f1ead6',roof:'#eadfc2',sh:0.62,cabL:2.0,cabH:0.66,cabX:-0.25,cabW:1.24,style:'cavilli',archi:[{basso:.1,alto:.08,fuori:.05},{basso:.15,gonna:.30,fuori:.02}],
     sopra:[[1.85,1.65,-.62,-.38,'#fff6d8'],[1.85,1.65,.38,.62,'#fff6d8'],[1.70,.80,-.10,-.04,'#5d7f86'],[1.70,.80,.04,.10,'#5d7f86'],[.45,.40,-.47,.47,'#b9ab88'],[.05,0,-.47,.47,'#b9ab88'],[-.35,-.40,-.47,.47,'#b9ab88'],[-.75,-.80,-.47,.47,'#b9ab88']]},
   /* G 500 lunga (W463, dal 2000): V8 da 296 CV, quasi due tonnellate e mezza, sempre integrale */
   merenders:{name:'Merenders',nome:'Merenders Classe Gigante',detto:'Due tonnellate e mezza di armadio a trazione integrale: in curva con calma, su terra e dossi senza pietà.',L:2.85,T:1.48,
-    set:{mass:2500,aria:0.98,rotola:7,wf:0.52,cgH:0.70,cMax:456,cGiri:3200,cBassi:0.60,cAlti:0.75,rpmMax:6000,fMot:0.15,nM:5,r1:3.59,r2:2.19,r3:1.41,r4:1.00,r5:0.83,rFin:4.40,rRuota:0.385,rend:0.74,cambT:0.60,frizG:1500,jMot:0.40,jRuo:2.8,diffL:0.50,drive:'awd',awdF:0.50},
+    set:{mRuota:62,kPneu:340000,mass:2500,aria:0.98,rotola:7,wf:0.52,cgH:0.70,cMax:456,cGiri:3200,cBassi:0.60,cAlti:0.75,rpmMax:6000,fMot:0.15,nM:5,r1:3.59,r2:2.19,r3:1.41,r4:1.00,r5:0.83,rFin:4.40,rRuota:0.385,rend:0.74,cambT:0.60,frizG:1500,jMot:0.40,jRuo:2.8,diffL:0.50,drive:'awd',awdF:0.50},
     fabbrica:{springF:54000,springR:42000,arbF:50000,arbR:5000,dampF:5200,dampR:5000,clr:0.32,travF:0.31,travR:0.31,bsLF:0.09,bsLR:0.09,bsKF:200000,bsKR:200000,tGrip:0.90,tPeak:8.5,brkP:1.2,bias:0.78,camF:-0.5,camR:0,teMu:0.95},
     ovF:0.78,ovR:0.72,wid:1.66,col:'#8f2f40',acc:'#16171a',roof:'#8f2f40',sh:0.86,cabL:3.0,cabH:0.74,cabX:-0.55,cabW:1.50,style:'merenders',archi:[{quadro:1.16,alto:.07},{quadro:1.16,alto:.07}],
     sopra:[[2.12,1.86,-.68,-.48,'#ffa02a'],[2.12,1.86,.48,.68,'#ffa02a'],[.70,-1.80,-.42,-.37,'#16171a'],[.70,-1.80,.37,.42,'#16171a'],[-2.05,-2.40,-.40,.40,'#16171a'],[-2.12,-2.42,-.24,.24,'#b8bdc4']]},
   /* Seven 620R: 2 litri col compressore, 310 CV per 600 kg. Cambio sequenziale a sei marce.
      Gomme dietro +18% e ruote posteriori chiuse di 0,20°: a Lorenzo era «molto molto nervosa». Con il +12% il retro partiva nella metà delle prove, ora in una su cinque */
   catorcham:{name:'Catorcham',detto:'Seicento chili con trecentodieci cavalli: più che guidarla, la si convince.',L:2.25,T:1.35,larghe:1.18,
-    set:{mass:680,aria:0.58,rotola:1.5,wf:0.49,cgH:0.40,cMax:297,cGiri:7300,cBassi:0.55,cAlti:0.92,rpmMax:8000,fMot:0.18,nM:6,r1:2.18,r2:1.68,r3:1.37,r4:1.15,r5:1.00,r6:0.87,rFin:3.60,rRuota:0.28,rend:0.90,cambT:0.12,frizG:4500,jMot:0.06,jRuo:0.6,diffL:0.50,drive:'rwd'},
+    set:{mRuota:20,kPneu:190000,mass:680,aria:0.58,rotola:1.5,wf:0.49,cgH:0.40,cMax:297,cGiri:7300,cBassi:0.55,cAlti:0.92,rpmMax:8000,fMot:0.18,nM:6,r1:2.18,r2:1.68,r3:1.37,r4:1.15,r5:1.00,r6:0.87,rFin:3.60,rRuota:0.28,rend:0.90,cambT:0.12,frizG:4500,jMot:0.06,jRuo:0.6,diffL:0.50,drive:'rwd'},
     fabbrica:{springF:46000,springR:42000,arbF:40000,arbR:0,dampF:3400,dampR:3200,clr:0.20,travF:0.20,travR:0.20,bsLF:0.05,bsLR:0.05,bsKF:70000,bsKR:70000,tGrip:1.42,tPeak:8,brkP:1.8,bias:0.66,camF:-2,camR:-1.5,convR:0.20,teMu:0.62},
     ovF:0.82,ovR:0.50,wid:1.36,col:'#1f7a3a',acc:'#ffd23f',roof:'#16171a',sh:0.46,cabL:0.95,cabH:0.2,cabX:-0.62,cabW:1.0,style:'catorcham',archi:[{stretto:1,alto:.035,basso:.5,col:'#ffd23f'},{alto:.05}],
     pianta:[[1.94,-.20],[1.94,.20],[1.0,.42],[.1,.56],[-1.60,.56],[-1.60,-.56],[.1,-.56],[1.0,-.42]],
     sopra:[[1.40,1.32,-.56,-.28,'#16171a'],[1.40,1.32,.28,.56,'#16171a'],[1.36,1.16,-.57,-.41,'#14592a'],[1.36,1.16,.41,.57,'#14592a'],[1.46,1.36,-.59,-.39,'#fff6d8'],[1.46,1.36,.39,.59,'#fff6d8'],[1.46,.79,-.76,-.62,'#ffd23f'],[1.46,.79,.62,.76,'#ffd23f'],[-.74,-1.50,-.80,-.54,'#1f7a3a'],[-.74,-1.50,.54,.80,'#1f7a3a'],[1.94,-.05,-.11,.11,'#ffd23f'],[-1.10,-1.60,-.11,.11,'#ffd23f'],[-.78,-.86,-.50,.50,'#b8bdc4'],[-.40,-.66,-.32,-.06,'#ffd23f']]},
   /* 964 Turbo 3.3: 320 CV, il motore dietro l'asse posteriore. Coppia scarsa ai bassi = il turbo che deve svegliarsi */
   porchetta:{name:'Porchetta Turbo',detto:'Il motore è dove le altre hanno il bagagliaio. Sotto i 3.000 giri dorme; se chiudi il gas in curva, il retro ti saluta.',L:2.25,T:1.46,larghe:1.2,
-    set:{mass:1550,aria:0.41,rotola:3,wf:0.39,cgH:0.46,cMax:450,cGiri:4500,cBassi:0.30,cAlti:0.55,rpmMax:6800,fMot:0.22,nM:5,r1:3.15,r2:1.79,r3:1.27,r4:0.97,r5:0.76,rFin:3.45,rRuota:0.315,cambT:0.40,frizG:2200,jMot:0.15,jRuo:1.2,diffL:0.40,drive:'rwd'},
+    set:{mRuota:42,kPneu:270000,mass:1550,aria:0.41,rotola:3,wf:0.39,cgH:0.46,cMax:450,cGiri:4500,cBassi:0.30,cAlti:0.55,rpmMax:6800,fMot:0.22,nM:5,r1:3.15,r2:1.79,r3:1.27,r4:0.97,r5:0.76,rFin:3.45,rRuota:0.315,cambT:0.40,frizG:2200,jMot:0.15,jRuo:1.2,diffL:0.40,drive:'rwd'},
     fabbrica:{springF:44000,springR:54000,arbF:40000,arbR:0,dampF:4000,dampR:4700,clr:0.20,travF:0.20,travR:0.20,bsLF:0.06,bsLR:0.06,bsKF:110000,bsKR:140000,tGrip:1.18,tPeak:7,brkP:1.7,bias:0.62,camF:-1.5,camR:-2.2,convR:0.15,teMu:0.68},
     ovF:0.80,ovR:0.92,wid:1.66,col:'#f08ba0',acc:'#8a2f47',roof:'#f08ba0',sh:0.56,cabL:1.9,cabH:0.50,cabX:-0.30,cabW:1.30,style:'porchetta',archi:[{},{fuori:.08,alto:.075}],
     sopra:[[-1.35,-1.75,-.72,.72,'#16171a'],[-1.42,-1.62,-.62,.62,'#f08ba0'],[1.10,1.04,-.44,-.28,'#8a2f47'],[1.10,1.04,-.08,.08,'#8a2f47'],[1.10,1.04,.28,.44,'#8a2f47'],[1.80,1.60,-.60,-.40,'#fff6d8'],[1.80,1.60,.40,.60,'#fff6d8']]},
   /* Charger R/T 440 del 1969: V8 da 7,2 litri. Coppia NETTA stimata: i 651 N·m dichiarati allora erano misurati col motore nudo sul banco */
   generale:{name:'Generale Lì',detto:'Sette litri, cinque metri e molle da salto. Le curve si fanno di traverso, i fossi in volo.',L:2.95,T:1.51,
-    set:{mass:1790,aria:0.58,rotola:4.5,wf:0.56,cgH:0.54,cMax:570,cGiri:3200,cBassi:0.80,cAlti:0.62,rpmMax:5300,fMot:0.15,nM:4,r1:2.65,r2:1.93,r3:1.39,r4:1.00,rFin:3.25,rRuota:0.335,rend:0.86,cambT:0.50,frizG:2600,jMot:0.40,jRuo:1.8,diffL:0.60,drive:'rwd'},
+    set:{mRuota:48,kPneu:230000,mass:1790,aria:0.58,rotola:4.5,wf:0.56,cgH:0.54,cMax:570,cGiri:3200,cBassi:0.80,cAlti:0.62,rpmMax:5300,fMot:0.15,nM:4,r1:2.65,r2:1.93,r3:1.39,r4:1.00,rFin:3.25,rRuota:0.335,rend:0.86,cambT:0.50,frizG:2600,jMot:0.40,jRuo:1.8,diffL:0.60,drive:'rwd'},
     fabbrica:{springF:36000,springR:30000,arbF:32000,arbR:6000,dampF:4400,dampR:3900,clr:0.30,travF:0.30,travR:0.30,bsLF:0.11,bsLR:0.11,bsKF:130000,bsKR:130000,tGrip:1.06,tPeak:8.5,brkP:1.1,bias:0.80,camF:-0.5,camR:0,teMu:0.80},
     ovF:1.12,ovR:1.20,wid:1.80,col:'#f26a1b',acc:'#16171a',roof:'#f26a1b',sh:0.54,cabL:1.95,cabH:0.46,cabX:-0.45,cabW:1.40,style:'generale',
     sopra:[[1.84,1.24,-.21,-.08,'#16171a'],[1.84,1.24,.08,.21,'#16171a'],[2.58,2.46,-.72,.72,'#16171a'],[-2.50,-2.62,-.72,.72,'#16171a'],STELLA]},
+  /* Delta HF integrale Evoluzione da rally, Gruppo A 1992: rapporti, passo e carreggiata dalla scheda di omologazione FIA. La massa comprende DUE persone: nei rally si corre in coppia */
+  dieta:{name:'Dieta Integrale',detto:'Trazione integrale, fibra e turbo: asfalto, terra, dossi, digerisce tutto. Dimagrita no: ha messo su i parafanghi.',L:2.5,T:1.57,ali:true,
+    set:{mRuota:36,kPneu:230000,mass:1250,aria:0.52,rotola:4,aeroE:3,wf:0.56,cgH:0.48,cMax:535,cGiri:4000,cBassi:0.40,cAlti:0.50,rpmMax:7500,fMot:0.18,nM:6,r1:3.18,r2:2.46,r3:1.88,r4:1.47,r5:1.24,r6:1.04,rFin:4.10,rRuota:0.315,rend:0.82,cambT:0.18,frizG:4500,jMot:0.12,jRuo:1.1,diffL:0.50,drive:'awd',awdF:0.47},
+    fabbrica:{springF:34000,springR:30000,arbF:36000,arbR:3000,dampF:4000,dampR:3700,clr:0.28,travF:0.30,travR:0.30,bsLF:0.10,bsLR:0.10,bsKF:120000,bsKR:120000,tGrip:1.25,tPeak:8,brkP:1.6,bias:0.82,camF:-1.5,camR:-1,teMu:0.92,tePk:1.6,alaF:0.04,alaR:0.10},
+    ovF:0.77,ovR:0.66,wid:1.70,col:'#f4f3ee',acc:'#14296b',roof:'#f4f3ee',sh:0.72,cabL:2.1,cabH:0.54,cabX:-0.42,cabW:1.40,style:'dieta',archi:[{fuori:.08,alto:.085,quadro:1.08},{fuori:.06,alto:.085,quadro:1.08}],
+    pianta:[[2.02,.58],[1.92,.71],[1.10,.73],[-1.70,.73],[-1.86,.69],[-1.91,.58],[-1.91,-.58],[-1.86,-.69],[-1.70,-.73],[1.10,-.73],[1.92,-.71],[2.02,-.58]],
+    sopra:[[1.70,.62,-.38,-.21,'#14296b'],[1.70,.62,.21,.38,'#14296b'],[1.70,.62,-.202,-.134,'#58b4e6'],[1.70,.62,.134,.202,'#58b4e6'],[1.70,.62,-.122,.122,'#d8232a'],[.42,-1.28,-.38,-.21,'#14296b'],[.42,-1.28,.21,.38,'#14296b'],[.42,-1.28,-.202,-.134,'#58b4e6'],[.42,-1.28,.134,.202,'#58b4e6'],[.42,-1.28,-.122,.122,'#d8232a'],[2.00,1.76,-.67,.67,'#16171a'],[1.97,1.79,-.64,-.44,'#fff0b8'],[1.97,1.79,-.40,-.22,'#fff0b8'],[1.97,1.79,.22,.40,'#fff0b8'],[1.97,1.79,.44,.64,'#fff0b8'],[-1.36,-1.70,-.70,.70,'#16171a'],[-1.40,-1.66,-.66,.66,'#f4f3ee']]},
+  /* Sport-prototipo chiuso LMP2 (Oreca 07, 2017-2020): V8 aspirato da 603 CV per 930 kg. Carico e posizione dalla scheda di un LMP2 chiuso del 2011 in configurazione da carico alto */
+  orecchia:{name:'Orecchietta',detto:'Seicento cavalli sotto un coperchio. Già piano sta incollata, forte l\'aria la schiaccia a terra: più vai veloce, più tiene.',L:3.0,T:1.56,larghe:1.12,ali:true,
+    set:{mRuota:30,kPneu:300000,mass:1010,aria:0.24,rotola:4,aeroE:6,wf:0.47,cgH:0.30,cMax:556,cGiri:7000,cBassi:0.55,cAlti:0.86,rpmMax:9000,fMot:0.15,nM:6,r1:4.10,r2:2.89,r3:2.23,r4:1.81,r5:1.50,r6:1.25,rFin:3.00,rRuota:0.345,rend:0.90,cambT:0.05,frizG:5000,jMot:0.06,jRuo:1.0,diffL:0.50,drive:'rwd'},
+    fabbrica:{springF:85000,springR:90000,arbF:50000,arbR:10000,dampF:5800,dampR:6000,clr:0.08,travF:0.08,travR:0.08,bsLF:0.03,bsLR:0.03,bsKF:200000,bsKR:200000,tGrip:1.55,tPeak:7.5,brkP:3.0,bias:0.66,camF:-2.5,camR:-1.5,convR:0.10,teMu:0.50,alaF:0.84,alaR:1.12},
+    ovF:0.95,ovR:0.80,wid:1.86,col:'#5b2fb0',acc:'#c6f135',roof:'#16171a',sh:0.40,cabL:1.6,cabH:0.4,cabX:0.1,cabW:1.0,style:'orecchia',archi:[{fuori:.22,alto:.05,basso:.10},{fuori:.19,alto:.05,basso:.05,gonna:.40}],
+    pianta:[[2.40,.90],[1.96,.90],[1.90,.60],[1.10,.60],[1.02,.90],[-1.02,.92],[-1.10,.62],[-1.90,.62],[-1.96,.90],[-2.22,.90],[-2.22,-.90],[-1.96,-.90],[-1.90,-.62],[-1.10,-.62],[-1.02,-.92],[1.02,-.90],[1.10,-.60],[1.90,-.60],[1.96,-.90],[2.40,-.90]],
+    sopra:[[2.54,2.40,-.92,.92,'#16171a'],[2.32,2.06,-.84,-.58,'#fff6d8'],[2.32,2.06,.58,.84,'#fff6d8'],[2.40,.86,-.10,.10,'#c6f135'],[-.72,-1.80,-.04,.04,'#c6f135'],[-1.84,-2.16,-.95,.95,'#24262c'],[-2.16,-2.30,-.95,.95,'#c6f135']]},
 };
 /* la carrozzeria segue passo e carreggiata dei cursori: sbalzi e stile restano quelli del modello */
-export const CAR=()=>{ const C=CARS[P.car]||CARS.classica; return {...C, L:P.wb, T:P.tr, wid:C.wid+(P.tr-C.T)}; };
+export const CAR=()=>{ const C=CARS[P.car]||CARS.classica; return {...C, L:P.wb, T:P.tr, wid:C.wid+(P.tr-C.T), alaF:P.alaF, alaR:P.alaR}; };
+/* quando il modello 3D va ricostruito: cambia il modello, il passo, la carreggiata o, sulle auto che hanno le ali disegnate (ali:true), la loro inclinazione */
+export const chiaveForma=()=>P.car+'|'+P.wb+'|'+P.tr+(CARS[P.car]&&CARS[P.car].ali?'|'+P.alaF+'|'+P.alaR:'');
 export const carPreset=k=>{ const C=CARS[k]; return {car:k, wb:C.L, tr:C.T, ...Object.fromEntries([...RES_KEYS,...MOT_KEYS].map(q=>[q,DEF[q]])), ...C.set}; };
 /* ASSETTO DI FABBRICA delle auto speciali. Chiavi dell'assetto che un'auto può decidere: niente aiuti alla guida, quelli li sceglie chi guida.
    tSlide e tDrop (come la gomma molla) e il grip dietro vengono invece dallo stile di guida che hai scelto, riconosciuto dal grip davanti muF */
@@ -255,7 +294,7 @@ export const stile=n=>({...STYLES[n],muR:conLarghe(STYLES[n].muR,P.car)});
 /* i valori di un modello di guida per l'auto che stai guidando, e quale modello corrisponde ai cursori di adesso (null = regolati a mano) */
 export const guidaVal=n=>{ const {detto,...v}=GUIDE[n]; return {...v,muR:conLarghe(v.muR,P.car)}; };
 export const guidaAttiva=()=>Object.keys(GUIDE).find(n=>{ const v=guidaVal(n); return Object.keys(v).every(k=>Math.abs(P[k]-v[k])<1e-6); })||null;
-export const FAB_KEYS=['springF','springR','arbF','arbR','dampF','dampR','clr','travF','travR','bsLF','bsLR','bsKF','bsKR','tGrip','tPeak','brkP','bias','camF','camR','recF','recR','convF','convR','ack','teMu','tePk'];
+export const FAB_KEYS=['springF','springR','arbF','arbR','dampF','dampR','clr','travF','travR','bsLF','bsLR','bsKF','bsKR','tGrip','tPeak','brkP','bias','camF','camR','recF','recR','convF','convR','ack','teMu','tePk','alaF','alaR'];
 export function fabbrica(k,muF=DEF.muF){ const C=CARS[k]; if(!C||!C.fabbrica) return null; const s=Object.values(STYLES).find(s=>Math.abs(s.muF-muF)<1e-6);
   return {...Object.fromEntries(FAB_KEYS.map(q=>[q,DEF[q]])), ...C.fabbrica, ...(s?{muF:s.muF,muR:conLarghe(s.muR,k),tSlide:s.tSlide,tDrop:s.tDrop}:{})}; }
 

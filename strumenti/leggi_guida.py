@@ -85,6 +85,9 @@ def riassunto():
         sb = [1 for i, j in tratti(k & (trav > 15) & (kmh > 30), .5)]; us = len(tratti(k & fuori, 1)); c = max(1, q.sum()); pz = [passaggi(i, j) for i, j in tratti(k)]
         print(f"  {LETT(n)}  {r['car']:10} {g:18} {s:4.0f} s{'  POCHI DATI' if s < 100 else ''}")
         print(f"       in curva: pulita {np.mean(~(SOTTO|SOVRA)[q])*100 if q.any() else 0:.0f}%, muso largo {SOTTO[q].sum()/c*100:.0f}%, di traverso {SOVRA[q].sum()/c*100:.0f}%   al minuto: sbandate oltre 15° {len(sb)/s*60:.1f}, passaggi muso↔retro {sum(pz)/s*60:.1f}, uscite {us/s*60:.1f}   traverso massimo {trav[k & (kmh > 30)].max(initial=0):.0f}°, velocità nei momenti bruschi {np.percentile(vt[k & serve], 95) if (k & serve).any() else 0:.0f}°/s")
+        if 'alza' in C:      # registrazioni dal 18 dicembre: quanto si muove la scocca, a terra e sopra i 30 km/h
+            z = k & (C['volo'] == 0) & (kmh > 30); v = C['alza_v'][z]; vr = np.abs(np.gradient(C['rollio'], t))[z]; vb = np.abs(np.gradient(C['beccheggio'], t))[z]
+            if v.size: print(f"       scocca: su e giù {np.sqrt(np.mean(v**2)):.2f} m/s, rollio {np.sqrt(np.mean(vr**2)):.1f}°/s, beccheggio {np.sqrt(np.mean(vb**2)):.1f}°/s (medie efficaci), escursione {np.ptp(C['alza'][z]):.0f} cm")
         prima = nota.get(r['car'])
         if prima:      # in cosa differisce dalla prima prova con la stessa auto
             d = [f'{x} {prima[1][x]}→{r[x]}' for x in r if r[x] != prima[1].get(x)]; print(f"       rispetto a {LETT(prima[0])}: "+(', '.join(d) or 'solo il nome del modello'))

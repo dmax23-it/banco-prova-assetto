@@ -1,7 +1,7 @@
 import { stato } from './stato.js';
-import { P, g } from './parametri.js';
+import { P, g, tampone, smorza, inizioTampone } from './parametri.js';
 import { N, RL_DS, RCURV, inTerra, QUOTA, INCL, CANALA, FONDI, gripFondo, HALF, CL, TAN, RL } from './pista.js';
-import { HmR } from './terreno.js';
+import { HmR, HbR, JMP } from './terreno.js';
 
 /* =====================================================================
    ASSISTENZA VELOCITÀ
@@ -12,9 +12,51 @@ import { HmR } from './terreno.js';
    Calcolata sulla traiettoria ideale (vedi pista.js): se la segui, sono velocità vere; se stai a centro pista sono un po' ottimiste.
    ===================================================================== */
 export let VPROF; let A_BRK=8;                            // decelerazione possibile sull'asfalto (gomme) …
-const frenata=gr=>Math.min(A_BRK*gr,0.9*P.brkP*g);       // … e quella vera: decide il più debole tra gomme e freni
+let ALI=0;                                               // carico delle ali per ogni (m/s)², in quote del peso: a velocità v l'auto pesa 1 + ALI·v²
+/* quanto grip in più danno le ali a v m/s: più peso, ma la gomma caricata di più rende un po' meno per ogni chilo. Senza ali vale 1 */
+const conAli=v=>{ const q=ALI*v*v; return (1+q)*Math.max(0.4,1-P.loadSens*q); };
+const frenata=(gr,v=0)=>Math.min(A_BRK*gr*conAli(v),0.9*P.brkP*g);      // … e quella vera: decide il più debole tra gomme e freni
 let FONDO=null;                                          // grip di ghiaccio, acqua e pavé lungo la linea che sto calcolando; null se la pista non ne ha
-const grip=i=>(inTerra(i)?P.teMu:1)*(FONDO?FONDO[i]:1);                       // quanto grip c'è in quel metro, rispetto all'asfalto
+/* BUCHE. Con le ruote vere (P.ruoteV) una gomma che saltella tiene meno, e il consiglio deve saperlo. SCONNESSO = quanto grip resta in quel metro, da 0,5 a 1; null se la pista è liscia.
+   Si fa passare un quarto d'auto (scocca, molla, ammortizzatore, ruota, gomma) sulla strada vera, alla velocità consigliata, sotto tutte e quattro le ruote, e si guarda quanto peso porta la gomma.
+   Vale la media di una dozzina di metri attorno, e il peggiore dei due assali: basta che molli quello */
+let SCONNESSO=null, quoteDi=null, quote={};
+function altezze(corsia){ if(quoteDi!==RL){ quoteDi=RL; quote={}; } const k=(corsia??'linea')+'|'+P.tr; if(quote[k]) return quote[k];
+  const f=l=>Float32Array.from({length:2*N},(_,n)=>{ const i=n>>1, j=(i+1)%N, u=(n&1)/2, p=q=>{ const L=corsia==null?RL[q]:CL[q], d=(corsia??0)+l; return [L[0]-TAN[q][1]*d,L[1]+TAN[q][0]*d]; }, A=p(i), Z=p(j); return HbR(A[0]*(1-u)+Z[0]*u,A[1]*(1-u)+Z[1]*u); });
+  const m=Float32Array.from({length:2*N},(_,n)=>{ if(!JMP) return 0; const i=n>>1, q=(i+1)%N, u=(n&1)/2, A=corsia==null?RL:CL, l=corsia??0, p=t=>HmR(A[t][0]-TAN[t][1]*l,A[t][1]+TAN[t][0]*l); return p(i)*(1-u)+p(q)*u; });      // la quota larga serve solo dove c'è una rampa
+  const s=f(P.tr/2), d=f(-P.tr/2); let c=false; const mossa=new Uint8Array(N); for(let n=0;n<2*N;n++) if(Math.abs(s[n])+Math.abs(d[n])>.002){ c=true; mossa[n>>1]=1; } 
+  /* zone da prendere tutte alla stessa velocità: un gruppo di buche vicine (meno di 12 m tra l'una e l'altra) si somma, la seconda prende l'auto già in movimento. La rampa del salto è una zona a sé */
+  const zone=[]; for(let i=0;i<N;i++) if(mossa[i]){ const z=zone[zone.length-1]; if(z&&i-z.b<12) z.b=i; else zone.push({a:i,b:i}); }
+  if(JMP&&P.ruoteV) zone.push({a:0,b:JMP.L0+JMP.Lr+2,fine:JMP.S1,salto:true});
+  return quote[k]={s,d,m,mossa,c,zone}; }
+/* VOLI. Su una fila di conche, o dopo un salto preso troppo forte, l'auto resta per aria e chi guida non può né sterzare né frenare. Per ogni zona si fa passare mezza auto, davanti e dietro, sulla strada vera
+   e si abbassa la velocità del 4% alla volta finché non vola più di VOLO secondi. Il salto della rampa è voluto e non conta: conta il rimbalzo dopo l'atterraggio */
+let LIM=null; const VOLO=.32;
+function voli(corsia){ const H=altezze(corsia); if(!P.ruoteV||!H.zone.length) return null; let L=null;
+  const b=Math.max(1,Math.round(P.wb)), h=1/480, ct=0.1*Math.sqrt(P.kPneu*P.mRuota), A=[[P.springF,P.dampF,P.wf,P.bsLF,P.bsKF,inizioTampone('F')],[P.springR,P.dampR,1-P.wf,P.bsLR,P.bsKR,inizioTampone('R')]];
+  const y=n=>{ const q=(n+4*N)%(2*N); return (H.s[q]+H.d[q])/2+H.m[q]; }, strada=x=>{ const k=Math.floor(2*x), u=2*x-k; return y(k)*(1-u)+y(k+1)*u; };
+  for(const z of H.zone){ let cima=0; for(let i=z.a;i<=z.b;i++) cima=Math.max(cima,VPROF[i]); let tetto=cima;
+    for(let giro=0;giro<45&&tetto>8;giro++){ /* quote assolute: la strada sale e scende, la gravità tira sempre uguale. Si parte venti metri prima, in equilibrio */
+      let x=z.a-20, primo=z.salto, aria=0, male=false, v=Math.min(tetto,VPROF[(z.a+N)%N]); const fine=(z.fine||z.b)+30;
+      const st=A.map(([k,,q],j)=>{ const F0=P.mass*9.81*q/2, e=strada(x-j*b); return {F0,M:P.mass*q/2,z:e,dz:0,w:e,dw:0,e}; });
+      while(x<fine){ v=Math.min(tetto,Math.max(5,VPROF[(Math.floor(x)+N)%N])); x+=v*h; let tocca=false;
+        for(let j=0;j<2;j++){ const [k,c,,bl,bk,ini]=A[j], o=st[j], s=strada(x-j*b), ds=(s-o.e)/h; o.e=s; const F=Math.max(0,o.F0+P.kPneu*(s-o.w)+ct*(ds-o.dw)); if(F>0) tocca=true;
+          const Q=o.F0+k*(o.w-o.z)+tampone(Math.max(0,o.w-o.z-ini),bl,bk)+smorza(c,o.dw-o.dz); o.dw+=(F-Q)/P.mRuota*h; o.w+=o.dw*h; o.dz+=(Q-o.F0)/o.M*h; o.z+=o.dz*h; }
+        if(tocca){ if(primo&&aria>.2) primo=false; aria=0; } else { aria+=h; if(aria>VOLO&&!primo){ male=true; break; } } }
+      if(!male) break; tetto*=.96; }
+    if(tetto<cima){ L=L||new Float32Array(N).fill(999); for(let i=z.a-3;i<=z.b;i++){ const q=(i+N)%N; L[q]=Math.min(L[q],tetto); } } }
+  return L; }
+function sconnesso(corsia){ const H=altezze(corsia); if(!P.ruoteV||!H.c) return null;
+  const G=[new Float32Array(N).fill(1),new Float32Array(N).fill(1)], h=1/480;
+  for(const [A,k,c,quota,bl,bk,ini] of [[0,P.springF,P.dampF,P.wf,P.bsLF,P.bsKF,inizioTampone('F')],[1,P.springR,P.dampR,1-P.wf,P.bsLR,P.bsKR,inizioTampone('R')]]){ const F0=P.mass*g*quota/2, M=P.mass*quota/2; const som=new Float32Array(N), ct=0.1*Math.sqrt(P.kPneu*P.mRuota);
+    for(const Q of [H.s,H.d]){ let z=0,dz=0,w=0,dw=0,e=0;                        // scocca e ruota, come scostamento da ferme
+      for(let i=0;i<N;i++){ let vicino=false; for(let j=-3;j<=0;j++) if(H.mossa[(i+j+N)%N]) vicino=true; if(!vicino&&Math.abs(z)+Math.abs(w)+Math.abs(dz)*.1<.002){ z=dz=w=dw=0; som[i]+=.5; continue; }
+        const v=Math.max(5,VPROF[i]), n=Math.max(1,Math.round(1/(v*h))); let t=0; for(let q=0;q<n;q++){ const x=2*(i+q/n), a=Math.floor(x), u=x-a, s=Q[a%(2*N)]*(1-u)+Q[(a+1)%(2*N)]*u, ds=Math.max(-4,Math.min(4,(s-e)/h)); e=s;
+          const F=Math.max(0,F0+P.kPneu*(s-w)+ct*(ds-dw)), S=F0+k*(w-z)+tampone(Math.max(0,w-z-ini),bl,bk)+smorza(c,dw-dz); dw+=(F-S)/P.mRuota*h; w+=dw*h; dz+=(S-F0)/M*h; z+=dz*h; const L=Math.min(4,F/F0); t+=L*Math.max(.3,1-P.loadSens*(L-1)); }
+        som[i]+=t/n/2; } }
+    for(let i=0;i<N;i++){ let m=0; for(let j=-8;j<=5;j++) m+=som[(i+j+N)%N]; G[A][i]=Math.max(.5,Math.min(1,m/14)); } }
+  return Float32Array.from({length:N},(_,i)=>Math.min(G[0][i],G[1][i])); }
+const grip=i=>(inTerra(i)?P.teMu:1)*(FONDO?FONDO[i]:1)*(SCONNESSO?SCONNESSO[i]:1);                       // quanto grip c'è in quel metro, rispetto all'asfalto
 const dellaLinea=i=>(RL[i][1]-CL[i][1])*TAN[i][0]-(RL[i][0]-CL[i][0])*TAN[i][1];      // a quanti metri dal centro passa la traiettoria
 /* CURVE SOPRA UN DOSSO, sulle piste a punti (Originale, Dossi e terra). Dove la strada curva verso il basso l'auto si alleggerisce, e una gomma che porta meno peso tiene meno:
    al metro 390 dell'Originale, a 110 km/h, il peso scende al 70%. CALO = quanto la strada curva in giù attorno a quel metro (1/raggio del dosso, sempre ≤ 0), misurato lungo la traiettoria ideale.
@@ -36,13 +78,20 @@ function margineDosso(giu,ks){ const d=new Float32Array(N), f=new Float32Array(N
   for(let i=0;i<N;i++){ d[i]=gradino(.07,.11,-giu[i]*VPROF[i]*VPROF[i]/g)*gradino(1/130,1/100,ks[i]); if(d[i]>0) c=1; } if(!c) return;
   for(let i=0;i<N;i++) if(d[i]>0) for(let j=-15;j<=50;j++){ const q=(i+j+N)%N; if(d[i]>f[q]) f[q]=d[i]; }
   for(let i=0;i<N;i++){ let m=0; for(let j=-5;j<=5;j++) m+=f[(i+j+N)%N]; VPROF[i]*=1-MARG*m/11; } }
+/* il grip sulle buche dipende dalla velocità e la velocità dal grip: prima si calcola come se fosse liscio, poi si corregge due volte */
 export function computeProfile(K=RCURV,DS=RL_DS,corsia=null){      // corsia: metri di lato se non è la traiettoria
+  SCONNESSO=LIM=null; profilo(K,DS,corsia); for(let n=0;n<2;n++){ const s=sconnesso(corsia); if(!s) break; SCONNESSO=SCONNESSO?s.map((x,i)=>(x+SCONNESSO[i])/2):s; profilo(K,DS,corsia); }
+  LIM=voli(corsia); if(LIM) profilo(K,DS,corsia); }
+/* RUOTA INTERNA PER ARIA. Il peso che passa di lato non si divide a metà: ne prende di più l'assale più rigido (molle e barra). Se su un assale ne passa più di quanto ce n'è, la ruota interna si alza:
+   quell'assale lavora con una gomma sola, sovraccarica, ed è lui a decidere quanto si tiene in curva. Restituisce quanto siamo vicini: 0 = nessuna ruota si alza, 1 = una è per aria e il resto passa all'altro assale */
+function alzata(mu){ const T2=P.tr*P.tr/2, F=P.springF*T2+P.arbF, R=P.springR*T2+P.arbR, q=2*P.wtScale*mu*P.cgH/P.tr; return gradino(.85,1.15,q*Math.max(F/(F+R)/P.wf,R/(F+R)/(1-P.wf))); }
+function profilo(K,DS,corsia){
   FONDO=FONDI.length?Float32Array.from({length:N},(_,i)=>gripFondo(i,corsia??dellaLinea(i))):null;
   const giu=QUOTA?null:calo(), ks=giu&&new Float32Array(N); if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface;
   /* QUANTO GRIP SI PERDE IN CURVA. Il peso passa sulle ruote esterne (t = quota spostata) e la gomma carica il doppio non tiene il doppio:
      tra interna che perde peso ed esterna che ne prende, l'assale cala di sensibilità·t². Se la strada schiaccia l'auto (peso = quante volte il suo) cala ancora */
-  const t=Math.min(1,2*P.wtScale*0.85*mu*P.cgH/P.tr), resta=peso=>Math.max(0.4,1-P.loadSens*(t*t+Math.max(0,peso-1))), aLat=0.85*mu*resta(1)*g; A_BRK=0.75*mu*g*(P.abs?1:0.85);
+  let t=Math.min(1,2*P.wtScale*0.85*mu*P.cgH/P.tr); if(P.ruoteV) t=Math.max(t,alzata(mu)); const resta=peso=>Math.max(0.4,1-P.loadSens*(t*t+Math.max(0,peso-1))), aLat=0.85*mu*resta(1)*g; A_BRK=0.75*mu*g*(P.abs?1:0.85); ALI=(P.alaF+P.alaR)/(P.mass*g);
   for(let i=0;i<N;i++){ let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(K[(i+j+N)%N]); k/=13;
     /* serve v²·curvatura, la gomma dà μ·(g + v²·calo): da qui v. Con calo = 0 è la formula di sempre */
     if(giu) ks[i]=k;
@@ -50,23 +99,28 @@ export function computeProfile(K=RCURV,DS=RL_DS,corsia=null){      // corsia: me
     else { /* STRADA INCLINATA E SCOLLINI. Inclinata verso l'interno (e>0): una parte del peso tira già l'auto dentro la curva, e la curva stessa la schiaccia a terra.
               Uno scollino (quota che curva in giù, z<0) toglie peso e quindi grip, una compressione ne aggiunge:
               v²·curvatura = e·g + μ·(g + v²·(e·curvatura + z)), e da qui si ricava v */
-      const e=(INCL[i]-(CANALA?2*CANALA[i]*(corsia??dellaLinea(i))/(HALF*HALF):0))*Math.sign(K[i]), q=j=>QUOTA[(i+j+N)%N], z=(q(5)-2*q(0)+q(-5))/25;
+      const e=(INCL[i]-(CANALA?2*CANALA[i]*(corsia??dellaLinea(i))/(HALF*HALF):0))*Math.sign(K[i]), q=j=>QUOTA[(i+j+N)%N], z=(q(5)-2*q(0)+q(-5))/25+ALI*g;      // le ali schiacciano come una conca che non finisce mai
       /* il peso in curva dipende dalla velocità e la velocità dal grip: si parte dal peso normale e si corregge, bastano pochi giri */
       let peso=1; for(let n=0;n<6;n++){ const m=0.85*mu*grip(i)*resta(peso); VPROF[i]=Math.min(110,Math.sqrt(g*Math.max(0.1,m+e)/Math.max(k-m*(e*k+z),1e-4))); peso=(peso+Math.min(4,Math.max(0,1+VPROF[i]*VPROF[i]*(e*k+z)/g)))/2; } } }
+  if(ALI&&!QUOTA) for(let i=0;i<N;i++){ /* CON LE ALI la velocità dipende dal grip e il grip dalla velocità: si parte da quella senza ali e si corregge, fermandosi a metà strada ogni volta */
+    let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(K[(i+j+N)%N]); k/=13; const dosso=giu?giu[i]*inCurva(k):0; let v=VPROF[i];
+    for(let n=0;n<16;n++){ const m=aLat*grip(i)*Math.max(0.4,1-P.loadSens*ALI*v*v)/g; v=(v+Math.min(75,Math.sqrt(m*g/Math.max(k-m*(dosso+ALI*g),1e-4))))/2; } VPROF[i]=v; }
   if(giu) margineDosso(giu,ks);
-  for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*frenata(grip(i))*DS[i])); }
+  if(LIM) for(let i=0;i<N;i++) VPROF[i]=Math.min(VPROF[i],LIM[i]);
+  for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*frenata(grip(i),VPROF[j])*DS[i])); }
 }
 /* lo stesso conto per un'altra auto (quella montata adesso) o per un'altra corsia, senza toccare il tuo profilo */
-export function profiloPer(K,DS,corsia){ const era=VPROF, fr=A_BRK, fo=FONDO; VPROF=null; computeProfile(K,DS,corsia); const v=VPROF; VPROF=era; A_BRK=fr; FONDO=fo; return v; }
+export function profiloPer(K,DS,corsia){ const era=VPROF, fr=A_BRK, fo=FONDO, al=ALI, sc=SCONNESSO, li=LIM; VPROF=null; computeProfile(K,DS,corsia); const v=VPROF; VPROF=era; A_BRK=fr; FONDO=fo; ALI=al; SCONNESSO=sc; LIM=li; return v; }
 /* stato di un punto davanti, a k metri: ci arrivi alla velocità giusta frenando da adesso?
    margine = metri che restano dopo la frenata necessaria. 0 verde, 1 giallo (frena adesso), 2 rosso (non ci arrivi) */
 /* m = metri di rettilineo che ti restano prima di DOVER frenare.
    Rosso quando restano meno dei metri che percorri nel tempo di "anticipo" (reazione + pedale): frena adesso.
    Giallo un secondo prima del rosso (almeno 15 m): preparati. */
 
+const media=(a,b)=>Math.sqrt((a*a+b*b)/2);               // velocità a metà della frenata: con le ali si frena forte all'inizio e meno alla fine
 export function speedState(sp,i,k){
   const v=VPROF[i]; if(sp<=v) return 0;
-  const m=k-(sp*sp-v*v)/(2*frenata(Math.min(grip(i),grip((i-k+2*N)%N))));   // se si frena sulla terra serve più strada
+  const m=k-(sp*sp-v*v)/(2*frenata(Math.min(grip(i),grip((i-k+2*N)%N)),media(sp,v)));   // se si frena sulla terra serve più strada
   const red=sp*stato.WARN_T, yel=red+Math.max(15,sp*1.0);
   return m>yel?0:m>red?1:2;
 }
@@ -88,7 +142,7 @@ export function aggiornaLinea(sp,i0,dt,soloStaccata){
   const prima=linea.mira;        // curva superata (o auto ferma): fine
   let kMin=-1, resta=sp*(stato.WARN_T+stato.LINEA_T);                                    // metri percorsi da qui al momento di frenare, avviso compreso
   for(let k=0;k<260&&sp>5;k+=2){ const i=(i0+k)%N, v=VPROF[i]; if(sp<=v) continue;
-    const m=k-(sp*sp-v*v)/(2*frenata(Math.min(grip(i),grip(i0)))); if(m<resta){ resta=m; kMin=k; } }
+    const m=k-(sp*sp-v*v)/(2*frenata(Math.min(grip(i),grip(i0)),media(sp,v))); if(m<resta){ resta=m; kMin=k; } }
   const vicina=sp>5&&kMin>=0?1-Math.max(0,Math.min(1,(resta/sp-stato.WARN_T)/stato.LINEA_T)):0;
   if(kMin>=0){ let k=kMin; while(k<LUNGA && VPROF[(i0+k+1)%N]<VPROF[(i0+k)%N]-1e-4) k++;   // dalla staccata scendo fino al punto più lento
     linea.mira=(i0+k)%N; }

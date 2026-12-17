@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.js';      // Three.js r187, copia locale: il 3D funziona anche senza internet
 import { stato, G3, $, ganci } from './stato.js';
-import { P, CAR, D2R } from './parametri.js';
+import { P, CAR, chiaveForma, D2R } from './parametri.js';
 import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP, FONDI, CASE } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
@@ -10,6 +10,7 @@ import { speedState, linea } from './assistenza.js';
 import { costruisciAuto } from './carrozzeria.js';
 import { cerchioDi } from './cerchi.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
+import { stendiBordi, postiGomme } from './bordi.js';
 import { aZone, piantaBosco, casa } from './alberi.js';
 import { cones, cam, tile, speck, makePAT, AMB, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
 
@@ -21,6 +22,7 @@ import { cones, cam, tile, speck, makePAT, AMB, BOARDS, drawTrack, SPARKS, PUFF,
 
 const tmapAt=(x,y)=>{const ix=((x-minX)*MPX)|0, iy=((maxY-y)*MPX)|0; return (ix<0||iy<0||ix>=MW||iy>=MH)?WALL:TMAP[iy*MW+ix];};
 const SOLE=new T.Vector3(-80,160,60), SX=new T.Vector3(0,1,0).cross(SOLE).normalize(), SU=SOLE.clone().cross(SX).normalize();      // da dove arriva il sole, e i due assi della mappa delle ombre
+const PASSO_GOMME=1.25;      // m tra una gomma e l'altra della barriera (larghe 1 m). Erano ogni 2 m, ma sotto c'era una striscia dipinta: da sole devono leggersi come un muro
 const CODA=4;      // punti per ogni scintilla 3D
 function rnd(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }   // casuale ma ripetibile
 
@@ -61,6 +63,18 @@ export function ricostruisci3D(){
   G3.S.traverse(o=>{ if(o.geometry) o.geometry.dispose(); for(const m of [].concat(o.material||[])){ if(m.map) m.map.dispose(); if(m.uniforms&&m.uniforms.map) m.uniforms.map.value.dispose(); /* il fumo tiene la sua immagine nello shader */ m.dispose(); } if(o.isInstancedMesh||o.isLight) o.dispose(); });
   montaScena(G3.R); size3D();
 }
+/* IMMAGINE DEL SUOLO CON LE SUE COPIE RIMPICCIOLITE (metà, un quarto, un ottavo...). Da lontano la scheda video legge quelle, così più punti finiscono già mescolati in uno solo.
+   L'immagine piena, che si vede da vicino, è senza cordoli e righe: ci sono le forme di bordi.js. La copia a metà la dipingo io, coi bordi, e da quella la scheda video ricava le più piccole.
+   Le fa lei e non una tela perché mescola in proporzione alla luce: su una tela il bianco di una riga sottile diventerebbe grigio scuro. dipingi(tela, scala x, scala y, bordi) */
+function immagineSuolo(R,c,dipingi){
+  const m=document.createElement('canvas'); m.width=c.width>>1; m.height=c.height>>1;
+  dipingi(c.getContext('2d'),1,1,false); dipingi(m.getContext('2d'),m.width/c.width,m.height/c.height,true);
+  const tex=new T.CanvasTexture(c); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+  tex.onUpdate=()=>{ const g=R.getContext(), t=g.TEXTURE_2D; tex.onUpdate=null;      // qui l'immagine piena è appena stata copiata ed è ancora quella "in mano" alla scheda video
+    g.texSubImage2D(t,1,0,0,g.RGBA,g.UNSIGNED_BYTE,m); g.texParameteri(t,g.TEXTURE_BASE_LEVEL,1); g.generateMipmap(t); g.texParameteri(t,g.TEXTURE_BASE_LEVEL,0);
+    c.width=c.height=m.width=m.height=1; };      // le tele non servono più
+  return tex;
+}
 /* TERRENO A PIASTRELLE, per le piste lunghe (PISTA.ppm = pixel per metro). Una pista di un chilometro e mezzo su una sola immagine sarebbe o sfocata o
    troppo grande per la scheda video di un telefono. Divisa in quadrati: ognuno ha la sua immagine, e quelli fuori inquadratura non si disegnano nemmeno */
 function terrenoAPiastrelle(S,R,bw,bh){
@@ -69,18 +83,19 @@ function terrenoAPiastrelle(S,R,bw,bh){
   const Z=(i,j)=>z[Math.max(0,Math.min(H-1,j))*W+Math.max(0,Math.min(W-1,i))], passo=Math.round(LATO/M), LUCE=2.2; let P3=null;   // LUCE: la luce vede le pendenze 2,2 volte più ripide. Dall'alto 5 gradi veri non si distinguerebbero. La forma resta quella vera
   for(let j0=0;j0<py;j0+=passo) for(let i0=0;i0<px;i0+=passo){
     const i1=Math.min(px,i0+passo), j1=Math.min(py,j0+passo), n=i1-i0+1, m=j1-j0+1, x0=minX+i0*dx, y0=minY+j0*dy, lx=(i1-i0)*dx, ly=(j1-j0)*dy;
-    const c=document.createElement('canvas'); c.width=Math.ceil(lx*ppm)+2*BORDO; c.height=Math.ceil(ly*ppm)+2*BORDO; const t=c.getContext('2d');   // 4 pixel di bordo in più: da lontano le giunture non si vedono
-    const metri=k=>k.setTransform(ppm,0,0,-ppm,BORDO-x0*ppm,BORDO+(y0+ly)*ppm);
+    const c=document.createElement('canvas'); c.width=Math.ceil(lx*ppm)+2*BORDO; c.height=Math.ceil(ly*ppm)+2*BORDO; const cw=c.width, ch=c.height;   // 4 pixel di bordo in più: da lontano le giunture non si vedono
+    const tex=immagineSuolo(R,c,(t,fx,fy,bordi)=>{ const metri=k=>k.setTransform(ppm*fx,0,0,-ppm*fy,(BORDO-x0*ppm)*fx,(BORDO+(y0+ly)*ppm)*fy);
     if(!P3){ P3=makePAT(t); P3.gravel=tile(128,6,(x,n)=>{x.fillStyle=AMB().ghiaia3[0];x.fillRect(0,0,n,n); speck(x,1400,n,AMB().ghiaia3.slice(1),1);},t); P3.out=tile(256,16,(x,n)=>{x.fillStyle=AMB().fuori3[0];x.fillRect(0,0,n,n); speck(x,6000,n,AMB().fuori3.slice(1),1);},t); }
-    metri(t); t.fillStyle=P3.out; t.fillRect(x0-2,y0-2,lx+4,ly+4); drawTrack(t,P3,metri,false,[x0+lx/2,y0+ly/2,Math.max(lx,ly)/2+40]);
-    const tex=new T.CanvasTexture(c); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy()); tex.onUpdate=()=>{ c.width=c.height=1; tex.onUpdate=null; };   // copiata nella scheda video: la tela non serve più
+    metri(t); t.fillStyle=P3.out; t.fillRect(x0-2,y0-2,lx+4,ly+4); drawTrack(t,P3,metri,false,[x0+lx/2,y0+ly/2,Math.max(lx,ly)/2+40],bordi); });
     const pos=new Float32Array(n*m*3), nor=new Float32Array(n*m*3), uv=new Float32Array(n*m*2), ix=new Uint32Array((n-1)*(m-1)*6); let q=0;
     for(let b=0;b<m;b++) for(let a=0;a<n;a++){ const o=b*n+a, i=i0+a, j=j0+b, gx=LUCE*(Z(i+1,j)-Z(i-1,j))/(2*dx), gy=LUCE*(Z(i,j+1)-Z(i,j-1))/(2*dy), l=Math.hypot(gx,gy,1);
-      pos.set([x0+a*dx,Z(i,j),-(y0+b*dy)],3*o); nor.set([-gx/l,1/l,gy/l],3*o); uv.set([(BORDO+a*dx*ppm)/c.width,1-(BORDO+(ly-b*dy)*ppm)/c.height],2*o);
+      pos.set([x0+a*dx,Z(i,j),-(y0+b*dy)],3*o); nor.set([-gx/l,1/l,gy/l],3*o); uv.set([(BORDO+a*dx*ppm)/cw,1-(BORDO+(ly-b*dy)*ppm)/ch],2*o);
       if(a<n-1&&b<m-1){ ix.set([o,o+1,o+n, o+1,o+n+1,o+n],q); q+=6; } }
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('normal',new T.BufferAttribute(nor,3)); g.setAttribute('uv',new T.BufferAttribute(uv,2)); g.setIndex(new T.BufferAttribute(ix,1));
     const me=new T.Mesh(g,new T.MeshLambertMaterial({map:tex})); me.receiveShadow=true; G.add(me); }
-  S.add(G); return [G,minH];
+  /* la maglia, per chi ci deve stendere sopra qualcosa (bordi.js) */
+  const maglia={x0:minX,y0:minY,dx,dy,W,H,z,verso:-1,normale:(i,j)=>[-LUCE*(Z(i+1,j)-Z(i-1,j))/(2*dx),1,LUCE*(Z(i,j+1)-Z(i,j-1))/(2*dy)]};
+  S.add(G); return [G,minH,maglia];
 }
 function montaScena(R){
   /* COLORI. I codici come 0x2f6fd0 sono "sRGB": numeri pensati per l'occhio, non proporzionali alla luce. I conti della luce
@@ -98,20 +113,20 @@ function montaScena(R){
   // ---- il plastico: la pista viene dipinta (stesso disegno della vista 2D) su una texture
   // tela quadrata, 2048×2048 o più (PISTA.tela: potenza di 2: la scheda video può farne le versioni ridotte e da lontano non "sfarfalla")
   const bw=maxX-minX, bh=maxY-minY, cx=(minX+maxX)/2, cy=(minY+maxY)/2, TS=PISTA.tela, PX=TS/Math.max(bw,bh);
-  let minH=0, ground;
-  if(PISTA.ppm){ [ground,minH]=terrenoAPiastrelle(S,R,bw,bh); } else {
+  let minH=0, ground, maglia;
+  if(PISTA.ppm){ [ground,minH,maglia]=terrenoAPiastrelle(S,R,bw,bh); } else {
   const tc=document.createElement('canvas'); tc.width=TS; tc.height=TS;
   const t2=tc.getContext('2d'), P3=makePAT(t2);
   P3.gravel=tile(128,6,(x,n)=>{x.fillStyle=AMB().ghiaia3[0];x.fillRect(0,0,n,n); speck(x,1400,n,AMB().ghiaia3.slice(1),1);},t2);
   P3.out=tile(256,16,(x,n)=>{x.fillStyle=AMB().fuori3[0];x.fillRect(0,0,n,n); speck(x,6000,n,AMB().fuori3.slice(1),1);},t2);
-  t2.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX); t2.fillStyle=P3.out; t2.fillRect(minX,minY,bw,bh);
-  drawTrack(t2,P3,c=>c.setTransform(PX,0,0,-PX,-minX*PX,maxY*PX),false);
-  const tex=new T.CanvasTexture(tc); tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+  const tex=immagineSuolo(R,tc,(t,fx,fy,bordi)=>{ const metri=k=>k.setTransform(PX*fx,0,0,-PX*fy,-minX*PX*fx,maxY*PX*fy); metri(t); t.fillStyle=P3.out; t.fillRect(minX,minY,bw,bh); drawTrack(t,P3,metri,false,null,bordi); });
   tex.repeat.set(bw*PX/TS,bh*PX/TS); tex.offset.set(0,1-bh*PX/TS);   // uso solo la parte di tela con la pista
   // terreno: una griglia di punti ogni ~1 m (PISTA.maglia), sollevata all'altezza del suolo (colline + asperità)
   const gg=new T.PlaneGeometry(bw,bh,Math.round(bw/PISTA.maglia),Math.round(bh/PISTA.maglia)), gpa=gg.attributes.position;
   for(let k=0;k<gpa.count;k++){ const h=HmR(cx+gpa.getX(k),cy+gpa.getY(k))+HbR(cx+gpa.getX(k),cy+gpa.getY(k)); gpa.setZ(k,h); minH=Math.min(minH,h); }
   gg.computeVertexNormals();
+  { const W=gg.parameters.widthSegments+1, H=gg.parameters.heightSegments+1, z=new Float32Array(W*H), gn=gg.attributes.normal, k=(i,j)=>(H-1-j)*W+i;      // la griglia di Three.js comincia da nord, la maglia da sud
+    for(let j=0;j<H;j++) for(let i=0;i<W;i++) z[j*W+i]=gpa.getZ(k(i,j)); maglia={x0:minX,y0:minY,dx:bw/(W-1),dy:bh/(H-1),W,H,z,verso:1,normale:(i,j)=>[gn.getX(k(i,j)),gn.getZ(k(i,j)),-gn.getY(k(i,j))]}; }
   ground=new T.Mesh(gg,new T.MeshLambertMaterial({map:tex}));
   ground.rotation.x=-Math.PI/2; ground.position.set(cx,0,-cy); ground.receiveShadow=true; S.add(ground); }
   // base del plastico (i bordi chiari che si vedono in GeneRally)
@@ -143,12 +158,7 @@ function montaScena(R){
   ribbon.frustumCulled=false; S.add(ribbon);
 
   // ---- barriera di gomme: pile di gomme dove l'erba finisce
-  const r1=rnd(7), tyres=[];
-  for(let i=0;i<N;i+=2) for(const sd of [1,-1]){
-    const nx=-TAN[i][1]*sd, ny=TAN[i][0]*sd, o=HALF+KERBW+GRASSW;
-    const px=CL[i][0]+nx*(o+0.7), py=CL[i][1]+ny*(o+0.7);
-    if(tmapAt(px,py)===WALL && tmapAt(CL[i][0]+nx*(o-1),CL[i][1]+ny*(o-1))!==WALL) tyres.push([px,py,(i/2)%2]);
-  }
+  const tyres=postiGomme(HALF+KERBW+GRASSW+0.7,PASSO_GOMME,(x,y)=>tmapAt(x,y)===WALL);
   const m4=new T.Matrix4(), col=new T.Color();
   const ty=aZone(new T.CylinderGeometry(0.5,0.5,0.9,10),new T.MeshLambertMaterial({color:0xffffff}),tyres,(t,m,c)=>{ m.makeTranslation(t[0],HmR(t[0],t[1])+0.45,-t[1]); c.set(t[2]?0xe8e4dc:0x1b1b1e); });
 
@@ -166,7 +176,7 @@ function montaScena(R){
   const bosco=piantaBosco(trees,PISTA.ambiente), q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
 
   // ---- tutto l'arredo della pista sta in un gruppo, così sul piazzale si nasconde con un interruttore
-  const decor=new T.Group(); decor.add(ty,bosco); S.add(decor);
+  const decor=new T.Group(), bordi=stendiBordi(maglia); decor.add(ty,bosco,bordi); S.add(decor);
   if(CASE.length){ const giro=new T.Euler(), borgo=aZone(casa(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),CASE,([x,y,g,w,d,h,t],m,c)=>{ m.compose(pv.set(x,HmR(x,y),-y),q.setFromEuler(giro.set(0,g,0)),sv.set(w,h,d)); c.setRGB(.88+.16*t,.86+.12*((t*7)%1),.80+.16*((t*13)%1)); }); decor.add(borgo); }      // sempre a zone, anche nel plastico: sono poche
   /* ombre di contatto: un disco sfumato per oggetto, steso sul terreno (inclinato come lui). Tutti insieme sono un solo ordine di disegno per tipo */
   const mc=document.createElement('canvas'); mc.width=mc.height=64; { const x=mc.getContext('2d'), rg=x.createRadialGradient(32,32,3,32,32,32); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(0.5,'rgba(0,0,0,.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.fillRect(0,0,64,64); }
@@ -245,10 +255,10 @@ function montaScena(R){
   }
   G3.buildCar=buildCar; G3.rivali=[]; G3.griglia=null; G3.garaN=-1;      // avversari: li monta rivali3D() quando serve
   const carM=buildCar(CAR(),false), ghostM=buildCar(CAR(),true);
-  S.add(carM.g,ghostM.g); G3.carId=P.car+'|'+P.wb+'|'+P.tr;
+  S.add(carM.g,ghostM.g); G3.carId=chiaveForma();
   G3.rebuildCars=key=>{ for(const k of ['carM','ghostM']){ const o=G3[k]; S.remove(o.g); o.g.traverse(x=>{ if(x.geometry) x.geometry.dispose(); }); o.mats.forEach(m=>m.dispose()); }
     G3.carM=buildCar(CAR(),false); G3.ghostM=buildCar(CAR(),true); S.add(G3.carM.g,G3.ghostM.g); G3.carId=key; G3.contatti[0]=G3.carM.sotto; luceUI3D(); };
-  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,bosco,barriere:ty,contatti:[carM.sotto,...contatti]}); luceUI3D();
+  Object.assign(G3,{ok:true,T,R,S,C,sun,carM,ghostM,ribbon,decor,plaza,marker,rp,rc,segni,SEGN,sgN:0,skDrawn:0,skVia:stato.skVia,cx,cy,bw,bh,ground,base,cielo,bosco,bordi,ppmSuolo:PISTA.ppm||PX,barriere:ty,contatti:[carM.sotto,...contatti]}); luceUI3D();
 }
 
 export const zRuota=ws=>Math.max(stato.T/2,0.81+0.13*Math.min(ws,2.5));      // ruote ingrandite: le sposto in fuori, se no entrerebbero nella scocca
@@ -360,7 +370,9 @@ export function draw3D(dt){
     tx=G.cx; ty=G.cy-G.bh*0.04;
   } else { tx=cam.x; ty=cam.y; D=(stato.H>stato.W*1.2?100:85)/zoomV(); sx0=stato.VCX; sy0=stato.VCY; }
   // sposto il punto guardato perché il bersaglio finisca al centro della zona libera, non al centro dello schermo
-  const ppm3=stato.H/(2*D*vf); G.ppm3=ppm3; G.ppm3y=ppm3*Math.sin(EL);
+  const ppm3=stato.H/(2*D*vf); G.ppm3=ppm3;
+  /* pista intera e così piccola che la scheda video legge già le copie rimpicciolite del suolo, coi bordi dipinti: le forme di bordi.js si spezzerebbero, via. 1,3 = il lato vicino del plastico è più grande del centro */
+  G.bordi.visible=!(plast&&ppm3*G.R.getPixelRatio()*1.3<G.ppmSuolo/2);  G.ppm3y=ppm3*Math.sin(EL);
   const lx=tx-(sx0-stato.W/2)/ppm3, ly=ty+(sy0-stato.H/2)/G.ppm3y;
   const hy=plast?0:Hm(lx,ly);
   rivali3D(G,dt,ex,Math.hypot(D*vf*G.C.aspect,D*vf/Math.sin(EL))+Math.hypot(lx-tx,ly-ty)+8,plast);
