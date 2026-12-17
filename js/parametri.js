@@ -206,10 +206,11 @@ export const CARS={
     fabbrica:{springF:54000,springR:42000,arbF:50000,arbR:5000,dampF:5200,dampR:5000,clr:0.32,travF:0.31,travR:0.31,bsLF:0.09,bsLR:0.09,bsKF:200000,bsKR:200000,tGrip:0.90,tPeak:8.5,brkP:1.2,bias:0.78,camF:-0.5,camR:0,teMu:0.95},
     ovF:0.78,ovR:0.72,wid:1.66,col:'#8f2f40',acc:'#16171a',roof:'#8f2f40',sh:0.86,cabL:3.0,cabH:0.74,cabX:-0.55,cabW:1.50,style:'merenders',archi:[{quadro:1.16,alto:.07},{quadro:1.16,alto:.07}],
     sopra:[[2.12,1.86,-.68,-.48,'#ffa02a'],[2.12,1.86,.48,.68,'#ffa02a'],[.70,-1.80,-.42,-.37,'#16171a'],[.70,-1.80,.37,.42,'#16171a'],[-2.05,-2.40,-.40,.40,'#16171a'],[-2.12,-2.42,-.24,.24,'#b8bdc4']]},
-  /* Seven 620R: 2 litri col compressore, 310 CV per 600 kg. Cambio sequenziale a sei marce */
-  catorcham:{name:'Catorcham',detto:'Seicento chili con trecentodieci cavalli: più che guidarla, la si convince.',L:2.25,T:1.35,larghe:1.12,
+  /* Seven 620R: 2 litri col compressore, 310 CV per 600 kg. Cambio sequenziale a sei marce.
+     Gomme dietro +18% e ruote posteriori chiuse di 0,20°: a Lorenzo era «molto molto nervosa». Con il +12% il retro partiva nella metà delle prove, ora in una su cinque */
+  catorcham:{name:'Catorcham',detto:'Seicento chili con trecentodieci cavalli: più che guidarla, la si convince.',L:2.25,T:1.35,larghe:1.18,
     set:{mass:680,aria:0.58,rotola:1.5,wf:0.49,cgH:0.40,cMax:297,cGiri:7300,cBassi:0.55,cAlti:0.92,rpmMax:8000,fMot:0.18,nM:6,r1:2.18,r2:1.68,r3:1.37,r4:1.15,r5:1.00,r6:0.87,rFin:3.60,rRuota:0.28,rend:0.90,cambT:0.12,frizG:4500,jMot:0.06,jRuo:0.6,diffL:0.50,drive:'rwd'},
-    fabbrica:{springF:46000,springR:42000,arbF:40000,arbR:0,dampF:3400,dampR:3200,clr:0.20,travF:0.20,travR:0.20,bsLF:0.05,bsLR:0.05,bsKF:70000,bsKR:70000,tGrip:1.42,tPeak:8,brkP:1.8,bias:0.66,camF:-2,camR:-1.5,teMu:0.62},
+    fabbrica:{springF:46000,springR:42000,arbF:40000,arbR:0,dampF:3400,dampR:3200,clr:0.20,travF:0.20,travR:0.20,bsLF:0.05,bsLR:0.05,bsKF:70000,bsKR:70000,tGrip:1.42,tPeak:8,brkP:1.8,bias:0.66,camF:-2,camR:-1.5,convR:0.20,teMu:0.62},
     ovF:0.82,ovR:0.50,wid:1.36,col:'#1f7a3a',acc:'#ffd23f',roof:'#16171a',sh:0.46,cabL:0.95,cabH:0.2,cabX:-0.62,cabW:1.0,style:'catorcham',archi:[{stretto:1,alto:.035,basso:.5,col:'#ffd23f'},{alto:.05}],
     pianta:[[1.94,-.20],[1.94,.20],[1.0,.42],[.1,.56],[-1.60,.56],[-1.60,-.56],[.1,-.56],[1.0,-.42]],
     sopra:[[1.40,1.32,-.56,-.28,'#16171a'],[1.40,1.32,.28,.56,'#16171a'],[1.36,1.16,-.57,-.41,'#14592a'],[1.36,1.16,.41,.57,'#14592a'],[1.46,1.36,-.59,-.39,'#fff6d8'],[1.46,1.36,.39,.59,'#fff6d8'],[1.46,.79,-.76,-.62,'#ffd23f'],[1.46,.79,.62,.76,'#ffd23f'],[-.74,-1.50,-.80,-.54,'#1f7a3a'],[-.74,-1.50,.54,.80,'#1f7a3a'],[1.94,-.05,-.11,.11,'#ffd23f'],[-1.10,-1.60,-.11,.11,'#ffd23f'],[-.78,-.86,-.50,.50,'#b8bdc4'],[-.40,-.66,-.32,-.06,'#ffd23f']]},
