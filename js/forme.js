@@ -1,5 +1,5 @@
 /* =====================================================================
-   LE FORME DELLE CINQUE AUTO SPECIALI
+   LE FORME DELLE SETTE AUTO SPECIALI
    Qui c'è solo il disegno: quali sagome, dove, di che colore. Gli attrezzi (pezzi, vernici, ruote, parafanghi) stanno in carrozzeria.js, che li passa a ogni forma.
    Due attrezzi fanno quasi tutto:
    - guscio: una fila di sagome dal muso alla coda, come le ordinate di una nave. [x, mezza larghezza, fondo, sommità]
@@ -9,10 +9,21 @@
    quindi le proporzioni sono "da giocattolo": i tratti che fanno riconoscere l'auto sono esagerati apposta.
    x1 = punta del muso, x0 = fine della coda: seguono passo e sbalzi, così la forma regge anche muovendo il cursore del passo
    ===================================================================== */
+import { CARS } from './parametri.js';
 const NERO=0x16171a, VETRO=0x10161e, FARO=0xfff6d8, BIANCO=0xffffff, GRIGIO=0x8f949b;
 /* numeri e stelle sono bianchi; se l'auto è già chiara (Iris, in gara) prendono il colore d'accento del pilota, come le strisce delle altre */
 const luce=c=>((c>>16)*.3+(c>>8&255)*.59+(c&255)*.11)/255, segno=(col,acc)=>luce(col)>.72?(luce(acc)<.6?acc:NERO):0xf6f4ee;
+/* LIVREA. sua = i colori di serie: è la tua auto. Gli avversari hanno i loro; chi ha una tinta vicina a quella di serie (simile) si veste a rovescio, con le superfici grandi nel colore d'accento: in gara non deve sembrare la tua */
+const livrea=C=>{ const D=CARS[C.style], n=s=>parseInt(s.slice(1),16), a=n(C.col), b=n(D.col), sua=C.col===D.col&&C.acc===D.acc; return {sua,simile:!sua&&Math.hypot((a>>16)-(b>>16),(a>>8&255)-(b>>8&255),(a&255)-(b&255))<110}; };
+/* seconda tinta: crema o nero, quella che stacca di più sia dalla vernice sia dall'accento */
+const stacca=(col,acc)=>{ const q=t=>Math.min(Math.abs(luce(t)-luce(col)),Math.abs(luce(t)-luce(acc))); return q(0xf6f4ee)>=q(NERO)?0xf6f4ee:NERO; };
 const due=fn=>{ for(const z of [-1,1]) fn(z); };
+
+/* ala: una tavola tesa da un fianco all'altro, l = mezza larghezza. Ruota attorno al bordo davanti: ang = quanto si alza quello dietro (radianti), così l'aria la schiaccia in giù */
+const asse=(pz,x,y,l,corda,sp,ang,c)=>{ const k=Math.cos(ang), q=Math.sin(ang), P=(a,h,z)=>[x-a*k-h*q,y+a*q-h*k,z]; pz.prisma([-l,l].map(z=>[P(0,0,z),P(corda*.5,-sp*.5,z),P(corda,0,z),P(corda*.5,sp,z)]),c); };
+
+/* labbro sotto il bordo d'uscita dell'ala: alto h, cresce col carico. Da dietro un'ala più inclinata si vede di taglio e sembrerebbe più sottile: così invece si legge che spinge di più */
+const labbro=(pz,x,y,l,ang,h,c)=>{ const k=Math.cos(ang), q=Math.sin(ang), P=(a,v,z)=>[x-a*k-v*q,y+a*q-v*k,z]; pz.prisma([-l,l].map(z=>[P(-.02,0,z),P(.022,-.012,z),P(.022,h,z),P(-.004,h,z)]),c); };
 
 /* attrezzi legati ai pezzi di QUESTA auto */
 export function attrezzi(k){ const {vet}=k;
@@ -37,7 +48,7 @@ export function attrezzi(k){ const {vet}=k;
   /* disco con l'asse lungo X (fari tondi, ruota di scorta) */
   const disco=(pz,x,y,z,r,l,c,n=10,r2=r)=>pz.prisma([[x-l/2,r],[x+l/2,r2]].map(([X,q])=>Array.from({length:n},(_,i)=>{ const t=(i+.5)/n*2*Math.PI; return [X,y+Math.sin(t)*q,z+Math.cos(t)*q]; })),c);
   /* faro tondo rivolto in avanti e un po' in su: dalla telecamera alta un faro verticale si vede di taglio e sembra una scheggia. da, a = spessore lungo il suo asse */
-  const faro=(pz,x,y,z,r,da,a,c,r2=r)=>pz.prisma([[da,r],[a,r2]].map(([h,q])=>Array.from({length:12},(_,i)=>{ const t=-(i+.5)/12*2*Math.PI, s=Math.sin(t)*q; return [x-s*.68+h*.73,y+s*.73+h*.68,z+Math.cos(t)*q]; })),c);
+  const faro=(pz,x,y,z,r,da,a,c,r2=r,su=.68,av=.73)=>pz.prisma([[da,r],[a,r2]].map(([h,q])=>Array.from({length:12},(_,i)=>{ const t=-(i+.5)/12*2*Math.PI, s=Math.sin(t)*q; return [x-s*su+h*av,y+s*av+h*su,z+Math.cos(t)*q]; })),c);
   return {guscio,volta,disco,faro}; }
 
 export const FORME={
@@ -125,4 +136,57 @@ generale(k){ const {ver,opa,vet,far,sto,x0,x1,W,COL,attr}=k, {guscio,volta}=attr
     q(-.24,.06,.11,.40); q(.04,.06,.10,.40); q(.28,.06,.10,.40); q(.16,.215,.34,.09); q(.16,-.095,.34,.09); });
   opa.scatola(x0-.005,.09,0,.06,.24,W*1.84,NERO); due(z=>{ for(const a of [.34,.66]) sto.scatola(x0-.05,.12,z*W*a,.10,.17,.24,BIANCO); }); c.nastro(opa,x0+.22,x0+.01,0,W*.86,NERO,.012);
   opa.scatola(x0-.05,-.15,0,.12,.11,W*1.92,0xc9ccd2); due(z=>{ opa.scatola(k.ox,-.29,z*(W-.08),1.5,.07,.10,NERO); ver.scatola(cr+.02,.40,z*(W-.05),.10,.09,.18,0xc9ccd2); ver.scatola(cr+.02,.31,z*(W-.12),.05,.16,.05,0xc9ccd2);      /* specchietto e braccetto */ opa.scatola(x0-.02,-.28,z*.40,.20,.07,.09,GRIGIO); }); },
+
+/* DIETA INTEGRALE. Scatola spigolosa a due volumi, quattro fari tondi, gobba e griglie sul cofano, parafanghi gonfi, aletta in cima al lunotto.
+   Le fasce corrono su cofano, tetto e fiancata: sono loro a farla riconoscere dall'alto. L'aletta segue il cursore «Carico ala posteriore», la lama sotto il muso quello anteriore */
+dieta(k){ const {ver,opa,vet,far,sto,x0,x1,yt,W,COL,ACC,C,attr}=k, {guscio,volta,faro}=attr, cr=x1-1.06, tet=yt+C.cabH, {sua,simile}=livrea(C), DUE=stacca(COL,ACC),
+    ROSSO=sua?0xd8232a:simile?DUE:ACC, BLU=sua?0x14296b:simile?ACC:DUE, AZZ=sua?0x58b4e6:ACC, FONDO=simile?ACC:COL, PARA=sua?0xd8232a:ACC;      // FONDO = cofano, tetto e ala
+  const FASCE=!sua?[[-.295,.093,BLU],[0,.202,ROSSO],[.295,.093,BLU]]:[[-.295,.085,BLU],[-.168,.034,AZZ],[0,.122,ROSSO],[.168,.034,AZZ],[.295,.085,BLU]];      // dal centro: [z, mezza larghezza, colore]
+  const c=guscio(ver,[[x1,W*.93,-.14,yt-.17],[x1-.06,W*.98,-.26,yt-.10],[cr,W,-.28,yt],[x0+.12,W,-.28,yt+.02],[x0,W*.95,-.20,yt-.03]],COL,.05);
+  const g0=x1-.20, g1=cr+.16, gob=x=>c.alt(x)+.065;      // la gobba del cofano
+  ver.prisma([g0,g0-.16,g1].map((x,i)=>[[x,c.alt(x)-.03,-.50],[x,c.alt(x)+(i?.065:.01),-.46],[x,c.alt(x)+(i?.065:.01),.46],[x,c.alt(x)-.03,.50]]),FONDO);
+  /* le fasce si fermano 2 cm prima dei capi della gobba: con le facce di testa sullo stesso piano sfarfallano */
+  for(const [z,l,t] of FASCE) ver.prisma([g0-.02,g0-.16,g1+.02].map((x,i)=>{ const y=c.alt(x)+(i?.065:.01+.055*.02/.16); return [[x,y-.02,z-l],[x,y+.014,z-l],[x,y+.014,z+l],[x,y-.02,z+l]]; }),t);
+  due(z=>{ for(let i=0;i<3;i++){ const a=x1-.44-i*.12, b=a-.065; opa.prisma([a,b].map(x=>[[x,gob(x)-.02,z*.44-.052],[x,gob(x)+.012,z*.44-.052],[x,gob(x)+.012,z*.44+.052],[x,gob(x)-.02,z*.44+.052]]),NERO); } });      // sfoghi ai lati delle fasce, dove i parafanghi non li coprono
+  opa.scatola(x1+.005,yt-.27,0,.06,.24,W*1.84,NERO);                                                                      // mascherina
+  due(z=>{ faro(far,x1+.058,yt-.275,z*.635,.135,-.02,.035,FARO,.125,.42,.908); faro(far,x1+.052,yt-.275,z*.355,.115,-.02,.035,FARO,.105,.42,.908); });      // i quattro fari, dentro la mascherina e appena rivolti in su
+  ver.scatola(x1+.02,-.17,0,.16,.20,W*2.0,COL,.8,1); opa.scatola(x1+.095,-.16,0,.03,.12,W*1.05,NERO); opa.scatola(x1+.05+C.alaF*.033,-.28,0,.14+C.alaF*.067,.04,W*1.96,NERO);
+  const v=volta(ver,[[cr+.05,yt,yt+.04,W-.05,W-.12],[cr-.46,yt,tet-.05,W-.05,W-.19],[cr-.58,yt,tet,W-.05,W-.20],[x0+.50,yt,tet,W-.05,W-.20],[x0+.38,yt,tet-.05,W-.05,W-.19],[x0+.04,yt,yt+.08,W-.07,W-.12]],COL);
+  v.sopra(vet,cr+.02,cr-.43,.96,VETRO,.018); v.fianco(cr-.50,cr-1.20,.14,.88); v.fianco(cr-1.30,x0+.68,.14,.88); v.sopra(vet,x0+.36,x0+.10,.90,VETRO,.018);
+  if(simile) v.sopra(ver,cr-.59,x0+.51,1.1,FONDO,.008);
+  const lt=W-.20-.09; for(const [z,l,t] of FASCE) v.sopra(ver,cr-.60,x0+.52,l/lt,t,.016,z);                                  // le stesse fasce sul tetto
+  ver.scatola(cr-.80,tet+.05,0,.24,.07,.30,COL,.7,.9); opa.scatola(cr-.685,tet+.045,0,.02,.05,.24,NERO);                  // presa d'aria sul tetto
+  { const a=.10+C.alaR*.17, l=W-.14, xa=x0+.50, ya=tet+.10; asse(ver,xa,ya,l,.40,.035,a,FONDO); labbro(ver,xa-.40*Math.cos(a),ya+.40*Math.sin(a),l-.004,a,.035+C.alaR*.035,sua?ROSSO:simile?COL:ACC); due(z=>opa.scatola(xa-.10,tet+.035,z*(W-.30),.14,.12,.04,NERO)); }      // aletta: usa tutta la corsa del cursore
+  due(z=>{ const zf=z*(W+.008); for(const [y,h,t] of [[.01,.20,BLU],[.15,.08,AZZ],[.225,.07,ROSSO]]) ver.scatola(-.085,y,zf,C.L-1.37,h,.03,t);      // fasce sulla fiancata
+    opa.scatola(k.ox,-.27,z*(W+.01),C.L-1.35,.08,.06,NERO); opa.scatola(cr-.10,yt+.10,z*(W+.06),.12,.11,.20,NERO,.8,.8);
+    sto.scatola(x0-.005,yt-.10,z*(W-.20),.12,.17,.30,BIANCO); ver.scatola(-C.L/2-.80,-.40,z*(W+.16),.035,.30,.34,PARA); ver.scatola(C.L/2-.80,-.44,z*(W+.16),.035,.22,.30,PARA); });      // paraspruzzi
+  c.nastro(opa,x0+.09,x0+.005,0,W*.84,NERO,.014); opa.scatola(x0-.005,yt-.12,0,.06,.20,W*1.0,NERO); opa.scatola(x0-.03,-.19,0,.14,.18,W*1.96,NERO); opa.scatola(x0-.10,-.27,.42,.14,.09,.11,GRIGIO); },
+
+/* ORECCHIETTA. Bassa e piatta: abitacolo a goccia stretto in mezzo, quattro parafanghi staccati, pinna dorsale e un'ala larga quanto l'auto.
+   L'inclinazione dell'ala e la lama davanti seguono i due cursori del carico: la regolazione si vede */
+orecchia(k){ const {ver,opa,vet,far,sto,x0,x1,C,attr}=k, rov=livrea(C).simile, COL=rov?k.ACC:k.COL, ACC=rov?k.COL:k.ACC, {guscio,volta,disco}=attr, F=-.50, B=1.12, ra=C.L/2, sb=ra-.74;      // F = fondo, B = mezza larghezza, sb = dove finisce il vano delle ruote
+  guscio(opa,[[x1-.02,B,F,F+.05],[x1-.3,B,F,F+.07],[-ra-.5,B,F,F+.07],[x0+.06,B*.9,F+.04,F+.10]],NERO,.02);                // pianale
+  { const l=.10+C.alaF*.13; opa.scatola(x1+l/2-.04,F+.03,0,l+.06,.045,B*2.02,NERO); opa.scatola(x1+l-.02,F+.058,0,.035,.016,B*1.96,ACC); }      // lama davanti: più carico, più sporge
+  const c=guscio(ver,[[x1,.26,F+.06,-.26],[x1-.12,.36,F+.05,-.16],[x1-.60,.50,F+.05,-.02],[sb+.05,.66,F+.05,.10],[sb-.35,.68,F+.05,.15],[-sb,.68,F+.05,.18],[-ra-.35,.60,F+.10,.12],[x0+.10,.52,F+.16,.0]],COL,.14);      // corpo centrale
+  c.nastro(ver,x1-.03,sb+.12,0,.10,ACC,.016);
+  due(z=>{ /* muso dei parafanghi: scende davanti alla ruota fino alla lama */
+    ver.prisma([[x1-.02,-.36,.40,1.08],[x1-.14,-.20,.46,1.14],[x1-.42,.06,.62,1.20]].map(([x,y,a,b])=>[[x,F+.06,z*a],[x,y,z*(a+.04)],[x,y,z*(b-.05)],[x,F+.06,z*b]]),COL);
+    far.prisma([[x1-.05,-.295,.74,1.05],[x1-.36,.035,.90,1.12]].map(([x,y,a,b])=>[[x,y-.04,z*a],[x+.015,y+.014,z*a],[x+.015,y+.014,z*b],[x,y-.04,z*b]]),FARO);
+    { const a=.08+C.alaF*.22, q=.26; opa.prisma([1.08,1.26].map(l=>[[x1-.08,-.31,z*l],[x1-.08,-.29,z*l],[x1-.08-q*Math.cos(a),-.29+q*Math.sin(a),z*l],[x1-.08-q*Math.cos(a),-.31+q*Math.sin(a),z*l]]),NERO); }      // baffo
+   
+    /* fiancate: presa d'aria davanti, poi una spalla piatta fino alla ruota dietro */
+    ver.prisma([[sb-.02,-.02,.62,1.0],[sb-.30,.12,.60,1.13],[0,.17,.60,1.16],[-sb+.02,.20,.60,1.15]].map(([x,y,a,b])=>[[x,F+.05,z*a],[x,y,z*a],[x,y,z*(b-.08)],[x,y-.10,z*b],[x,F+.05,z*b]]),COL);
+    opa.scatola(sb,-.20,z*.78,.05,.28,.28,NERO); ver.scatola(-.05,-.40,z*1.165,C.L-1.75,.05,.03,ACC);
+    for(let i=0;i<3;i++) opa.scatola(-.18-i*.14,.185+i*.006,z*.80,.07,.02,.26,NERO);
+    /* specchi tondi: le orecchie */ opa.scatola(sb-.22,.30,z*.56,.04,.04,.26,NERO); disco(ver,sb-.20,.36,z*.70,.115,.10,ACC,10,.08); });
+  const v=volta(ver,[[sb+.30,.02,.08,.44,.36],[sb-.35,.10,.56,.50,.31],[sb-.62,.12,.64,.50,.29],[-.20,.12,.64,.48,.27],[-.85,.12,.50,.44,.20],[-ra-.05,.10,.28,.36,.14],[x0+.30,.02,.08,.28,.10]],COL);
+  v.sopra(vet,sb+.24,sb-.56,1.12,VETRO,.018); v.fianco(sb-.36,-.12,.30,.92); v.sopra(ver,sb-.66,-.30,.30,ACC,.018);
+  opa.scatola(-.28,.70,0,.30,.12,.26,NERO,.8,.8); ver.prisma([[-.34,.60,.80],[-.62,.52,.92],[x0+.60,.10,.90],[x0+.28,.05,.48]].map(([x,a,b])=>[[x,a-.1,-.022],[x,b,-.018],[x,b,.018],[x,a-.1,.022]]),ACC);      // presa d'aria e pinna
+  for(let i=0;i<4;i++) due(z=>opa.scatola(-.95-i*.16,.185-i*.012,z*.50,.09,.02,.24,NERO));                                  // sfoghi del motore
+  { const a=.05+C.alaR*.13, b=a+.38, xa=x0+.50, ya=.80, f=xa-.42*Math.cos(a), h=ya+.42*Math.sin(a), q=.17;             // ala: piano grande e flap, che insieme girano col cursore
+    asse(opa,xa,ya,B+.03,.42,.045,a,0x24262c); asse(ver,f+.03,h+.045,B+.03,q,.025,b,ACC); labbro(ver,f+.03-q*Math.cos(b),h+.045+q*Math.sin(b),B+.026,b,.03+C.alaR*.03,ACC);
+    due(z=>{ /* paratie: dietro salgono fin sopra il flap, anche al massimo del cursore */ ver.prisma([B+.03,B+.06].map(l=>[[xa+.07,.66,z*l],[xa+.07,.90,z*l],[xa-.24,1.10,z*l],[xa-.36,1.20,z*l],[xa-.66,1.20,z*l],[xa-.66,.66,z*l]]),COL);
+      sto.scatola(xa-.68,ya+.10,z*(B+.045),.05,.32,.06,BIANCO); opa.prisma([[-ra-.10,.10],[xa-.10,ya+.02]].map(([x,y])=>[[x-.10,y,z*.26-.02],[x+.10,y,z*.26-.02],[x+.10,y,z*.26+.02],[x-.10,y,z*.26+.02]]),NERO); }); }
+  due(z=>{ ver.prisma([[-ra-.40,.20,.66,1.20],[x0+.12,.06,.62,1.18],[x0+.02,-.06,.62,1.14]].map(([x,y,a,b])=>[[x,F+.14,z*a],[x,y,z*a],[x,y,z*(b-.05)],[x,F+.14,z*b]]),COL); sto.scatola(x0+.01,-.02,z*.90,.10,.14,.40,BIANCO); });      // coda dei parafanghi e stop
+  opa.scatola(x0+.05,-.24,0,.10,.30,1.16,NERO); for(const z of [-.6,-.3,0,.3,.6]) opa.scatola(x0+.10,F+.11,z,.34,.20,.025,GRIGIO); },
 };

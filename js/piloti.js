@@ -51,14 +51,14 @@ export function profiliAuto(){      // da chiamare con l'auto montata (conAuto):
   f={chiave,linea:profiloPer(),corsie:[]}; const W=margine();
   for(let c=0;c<CORSIE;c++){ const L=-W+2*W*c/(CORSIE-1), K=new Float64Array(N), D=new Float64Array(N); for(let i=0;i<N;i++){ const q=Math.max(.25,1-CURV[i]*L); K[i]=CURV[i]/q; D[i]=q; } f.corsie.push(profiloPer(K,D,L)); }
   /* quanto accelera quest'auto a 0, 2, 4… m/s: spinta del motore nella marcia giusta (al massimo quello che tengono due ruote) meno rotolamento e aria */
-  f.lat=.85*(P.muF+P.muR)/2*P.tGrip*P.surface*9.81;
+  f.ali=(P.alaF+P.alaR)/(P.mass*9.81); f.lat=.85*(P.muF+P.muR)/2*P.tGrip*P.surface*9.81;
   f.acc=Array.from({length:56},(_,k)=>{ const v=2*k, m=marciaPer(v); return (Math.min(spintaA(giriA(v,m),m),P.mass*4.5)-resistenza(v))/P.mass; });
   fatti.push(f); if(fatti.length>16) fatti.shift(); return f; }
 function limite(prof,i,lat){ i=(i%N+N)%N; const v=prof.linea[i], d=Math.abs(lat-LATO[i]), w=Math.min(1,d/2.5); if(w<.05) return v;
   const W=margine(), x=serra((lat+W)/(2*W),0,1)*(CORSIE-1), a=Math.min(CORSIE-2,x|0), c=prof.corsie[a][i]+(prof.corsie[a+1][i]-prof.corsie[a][i])*(x-a); return v*(1-w)+Math.min(c,v*1.02)*w; }
 
 /* quanta spinta resta in curva: la gomma che già tiene l'auto di lato ne ha meno per spingerla avanti */
-function resta(prof,i,lat,v){ const w=Math.min(1,Math.abs(lat-LATO[i])/2.5), k=RCURV[i]*(1-w)+CURV[i]/Math.max(.25,1-CURV[i]*lat)*w, u=v*v*k/prof.lat; return Math.sqrt(Math.max(.04,1-u*u)); }
+function resta(prof,i,lat,v){ const w=Math.min(1,Math.abs(lat-LATO[i])/2.5), k=RCURV[i]*(1-w)+CURV[i]/Math.max(.25,1-CURV[i]*lat)*w, u=v*v*k/(prof.lat*(1+prof.ali*v*v)); return Math.sqrt(Math.max(.04,1-u*u)); }
 
 let seme=12345; const caso=()=>{ seme=seme*16807%2147483647; return seme/2147483647; };      // casuale ma ripetibile: la stessa gara si può rifare uguale
 export const semina=s=>{ seme=1+Math.abs(Math.round(s))%2147483646; };

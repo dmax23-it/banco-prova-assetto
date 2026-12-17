@@ -1,5 +1,5 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, DEF, SL, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal } from './parametri.js';
+import { P, DEF, SL, carico, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, chiaveForma, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal } from './parametri.js';
 import { motore, tras, coppiaA, giriA, velA, spintaA, azzeraCambio } from './motore.js';
 import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
@@ -13,7 +13,7 @@ import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D
 import { init3D, ricostruisci3D, LUCE, luceUI3D } from './vista3d.js';
 import { setupNames, esc, pickP, cambiaAuto, diFabbrica, readCars, writeCars, readMine, writeMine, saveLast } from './salvataggi.js';
 
-function applyCar(){ stato.L=P.wb; stato.T=P.tr; const key=P.car+'|'+P.wb+'|'+P.tr; if(G3.ok && G3.carId!==key && G3.rebuildCars) G3.rebuildCars(key); }
+function applyCar(){ stato.L=P.wb; stato.T=P.tr; const key=chiaveForma(); if(G3.ok && G3.carId!==key && G3.rebuildCars) G3.rebuildCars(key); }
 
 /* =====================================================================
    TELEMETRIA
@@ -183,13 +183,14 @@ $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
 
 /* ---- pannello regolazioni ---- */
 const groupsEl=$('groups');
-groupsEl.innerHTML=[6,9,10,5,0,7,1,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
+groupsEl.innerHTML=[6,9,10,12,5,0,7,1,13,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
   (gi===6?`<div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
   (gi===0?`<div class="seg" id="tyres">${Object.keys(TYRES).map(n=>`<button data-t="${n}">${n}</button>`).join('')}</div><canvas id="tyreCv" aria-label="Curva della gomma"></canvas><p class="why" id="tyreCap">Curva della gomma: in ciano dove sta lavorando l'anteriore, in magenta il posteriore. La linea tratteggiata è la gomma sportiva, per confronto.</p>`:'')+
   (gi===9?`<p class="why" id="motInfo" style="margin-top:10px"></p><canvas id="motCv" class="graf" role="img" aria-label="Coppia e potenza secondo i giri"></canvas><p class="why">In giallo la coppia (scala a sinistra), in ciano la potenza (scala a destra). Il pallino è dove sta girando adesso.</p>`:'')+
   (gi===10?`<canvas id="camCv" class="graf" role="img" aria-label="Spinta di ogni marcia secondo la velocità"></canvas><p class="why avviso" id="camAvv" role="status" hidden></p><p class="why" id="camInfo"></p>`:'')+
+  (gi===12?`<p class="why" id="aeroInfo" style="margin-top:10px"></p>`:'')+
   (gi===11?`<p class="why" id="camOra" style="margin-top:10px;white-space:pre-line;font-variant-numeric:tabular-nums"></p>`:'')+
   (gi===3?`<p class="why" style="margin:10px 0 0">ABS. Senza, le ruote si bloccano (e con troppa frenata dietro l'auto gira); il classico frena forte ma in curva lascia poco grip per sterzare; quello con priorità alla curva fa girare l'auto ma frena meno.</p><div class="seg" id="absS"><button data-a="0">Spento</button><button data-a="1">Classico</button><button data-a="2">Priorità curva</button></div><p class="why" id="brkInfo" style="margin-top:10px"></p>`:'')+
   (gi===6?`<p class="why" style="margin:10px 0 0">Trazione.</p><div class="seg" id="drv">${[['fwd','Anteriore'],['rwd','Posteriore'],['awd','Integrale']].map(d=>`<button data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
@@ -208,6 +209,9 @@ const ribassa=r=>{ for(const k of ['travF','travR','bsLF','bsLR']) P[k]*=r; };
 function freniUI(){ const {ant,post}=bloccaggio(), n=x=>x.toFixed(2).replace('.',',')+' g', f=P.brkP, primo=ant<=post?'davanti':'dietro', t=Math.min(ant,post);
   $('brkInfo').textContent=(P.abs?'Con l\'ABS spento: ':'')+(t>f?`i freni arrivano a ${n(f)} e su questo fondo non bastano a bloccare le ruote (servirebbero ${n(t)}).`
     :`si bloccano prima le ruote ${primo}, a circa ${n(t)}${Math.max(ant,post)<=f?`, poi le altre a ${n(Math.max(ant,post))}`:''}. `+(primo==='davanti'?'L\'auto tira dritto ma resta stabile.':'Il retro perde tenuta: rischio testacoda.'))+' Stima in rettilineo.'; }
+/* a parole: quanto premono le ali, dove, quanto costano */
+function aeroUI(){ const T=P.alaF+P.alaR, kg=k=>{ const v=k/3.6; return Math.round((carico('F',v)+carico('R',v))/g); }, pc=x=>Math.round(x*100);
+  $('aeroInfo').textContent=!T?'Nessuna ala: l\'aria frena e basta.':`Carico totale: ${kg(100)} kg a 100 km/h, ${kg(200)} a 200 (l'auto ne pesa ${P.mass}). ${pc(P.alaF/T)} % davanti, e il peso è ${pc(P.wf)} % davanti: in velocità ${P.alaF/T>P.wf+.005?'il retro si alleggerisce rispetto al muso, l\'auto diventa nervosa':P.alaF/T<P.wf-.08?'il muso allarga':'l\'equilibrio cambia poco'}. Alle ali si devono ${Math.round(T/P.aeroE*(200/3.6)**2/g)} kg dei ${Math.round((P.aria+T/P.aeroE)*(200/3.6)**2/g)} che l'aria trattiene a 200. Velocità massima circa ${Math.round(massima()*3.6)} km/h. Sotto quel carico le molle cedono ${Math.round(kg(200)*g/(2*(P.springF+P.springR))*1000)} mm a 200 km/h.`; }
 /* ---- MODELLO DI GUIDA: il selettore sopra la pista (valori in parametri.js). Tasto C o croce del controller destra/sinistra: il modello dopo o prima, senza fermarsi ---- */
 function guidaUI(){ const n=guidaAttiva(); $('guidaN').textContent=n||'a mano'; for(const b of $('guidaM').children) b.classList.toggle('on',b.dataset.g===n); }
 $('guidaM').innerHTML=Object.entries(GUIDE).map(([n,g])=>`<button type="button" data-g="${n}"><b>${n}</b><span>${g.detto}</span></button>`).join('');
@@ -218,7 +222,7 @@ export function scegliGuida(n){ Object.assign(P,guidaVal(n)); syncUI(); markPres
 export function giraGuida(passo=1){ const L=Object.keys(GUIDE), i=L.indexOf(guidaAttiva()); scegliGuida(L[i<0?0:(i+passo+L.length)%L.length]); }
 $('guidaM').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; scegliGuida(b.dataset.g); menuGuida(false); b.blur(); });
 export function syncUI(){ segniUI(); guidaUI();
-  computeProfile(); freniUI(); $('s_awdF').closest('.row').hidden=P.drive!=='awd';
+  computeProfile(); freniUI(); aeroUI(); $('s_awdF').closest('.row').hidden=P.drive!=='awd';
   $('s_absL').closest('.row').classList.toggle('spenta',P.abs!==1);   // attenuato quando non ha effetto
   document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
   document.querySelectorAll('#tyres button').forEach(b=>{const t=TYRES[b.dataset.t]; b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));});
@@ -234,12 +238,12 @@ export function syncUI(){ segniUI(); guidaUI();
 }
 // ogni modifica all'assetto crea un nuovo numero di assetto (una volta per gesto)
 let dirty=false;
-function setupChanged(){ computeProfile(); freniUI(); syncCarInfo(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
+function setupChanged(){ computeProfile(); freniUI(); aeroUI(); syncCarInfo(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
 for(const s of SL){
   const el=$('s_'+s[0]);
   el.addEventListener('input',()=>{const era=P[s[0]]; P[s[0]]=+el.value;
     if(s[0]==='clr') ribassa(P.clr/era);
-    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } if(s[6]===9||s[6]===10||RES_KEYS.includes(s[0])) cambioUI(); $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0]==='tc'){ const q=SL.find(q=>q[0]==='tcCurva'); $('o_tcCurva').textContent=q[5](P.tcCurva); } if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); guidaUI(); document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
+    if(s[6]===8||s[0]==='clr') for(const q of SL) if(q[6]===8){ $('s_'+q[0]).value=P[q[0]]; $('o_'+q[0]).textContent=q[5](P[q[0]]); } if(s[6]===12) applyCar(); if(CAR_KEYS.includes(s[0])){ applyCar(); markCar(null); syncCarInfo(); } if(s[6]===9||s[6]===10||s[6]===12||RES_KEYS.includes(s[0])) cambioUI(); $('o_'+s[0]).textContent=s[5](P[s[0]]); if(s[0]==='tc'){ const q=SL.find(q=>q[0]==='tcCurva'); $('o_tcCurva').textContent=q[5](P.tcCurva); } if(s[0][0]==='t'&&s[0]!=='tc') syncUI(); else { markPreset(null); guidaUI(); document.querySelectorAll('#styleS button').forEach(b=>{const t=stile(b.dataset.st); b.classList.toggle('on',Object.keys(t).every(k=>Math.abs(P[k]-t[k])<1e-6));}); } setupChanged();});
   el.addEventListener('change',()=>el.blur());
 }
 $('carS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; cambiaAuto(carPreset(b.dataset.c),true); syncUI(); markPreset(null); markCar(null); setupChanged(); b.blur();});

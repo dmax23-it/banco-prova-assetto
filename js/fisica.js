@@ -1,5 +1,5 @@
 import { stato, ganci } from './stato.js';
-import { P, g, CAR, D2R, tyre, gripCamber, SPINTA_CAMBER, tampone, inizioTampone, montaP, scivoloTC, quotaTC, quotaCurva, traversoESC, ESC_PIENO, resistenza } from './parametri.js';
+import { P, g, CAR, D2R, tyre, gripCamber, SPINTA_CAMBER, tampone, smorza, inizioTampone, montaP, scivoloTC, quotaTC, quotaCurva, traversoESC, ESC_PIENO, resistenza, carico } from './parametri.js';
 import { trasmissione, tras, motoreNuovo, salvaMotore, montaMotore } from './motore.js';
 import { PISTA, KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
@@ -176,6 +176,8 @@ export function step(dt){
      gx, gy = pendenza (metri di salita per metro); lf = quanto pesa l'auto rispetto al piano:
      su un dosso in velocità lf < 1 (si alleggerisce, meno grip), in una compressione lf > 1.
      rd[i] = di quanto il suolo sotto la ruota i sta sopra o sotto il "piano" dell'auto: è quello che spinge le sospensioni. */
+  /* CARICO DELLE ALI sui due assali, in newton; aer = lo stesso, in quote del peso dell'auto. Senza ali sono tutti zero e i conti restano quelli di prima */
+  const alaF=carico('F',vx,stato.aria), alaR=carico('R',vx,stato.aria), alaT=alaF+alaR, aer=alaT/(m*g);
   const WP=[[a,stato.T/2],[a,-stato.T/2],[-b,stato.T/2],[-b,-stato.T/2]];          // ruote: 0 ant.sx, 1 ant.dx, 2 post.sx, 3 post.dx
   let gx=0, gy=0, lf=1; const rd=[0,0,0,0];
   if(stato.mode==='pista' && !car.air){
@@ -185,13 +187,13 @@ export function step(dt){
     let lfRaw=1, hss=0;
     if(v2>1){ const sv=Math.sqrt(v2), ux=car.vx/sv, uy=car.vy/sv, q=1.5;
       hss=(Hm(car.x+ux*q,car.y+uy*q)-2*h0+Hm(car.x-ux*q,car.y-uy*q))/(q*q);   // curvatura verticale lungo la marcia
-      lfRaw=1+v2*hss/g; lf=Math.max(0,Math.min(PISTA.pesoMax||2,lfRaw)); }
+      lfRaw=1+v2*hss/g; lf=Math.max(0-aer,Math.min(PISTA.pesoMax||2,lfRaw)); }      // su un dosso le ali tengono giù l'auto anche quando il peso non basterebbe più
     /* STACCO: se per restare attaccata al suolo l'auto dovrebbe scendere con un'accelerazione maggiore di g
        (lf < 0: il suolo "scappa" sotto più in fretta di quanto lei cada), la gravità non basta più e decolla. */
     // velocità verticale vera: pendenza del tratto APPENA percorso (sul labbro, quella davanti è già in discesa)
     let vzNow=gx*car.vx+gy*car.vy;
     if(v2>1){ const sv=Math.sqrt(v2), d=0.6; vzNow=(h0-Hm(car.x-car.vx/sv*d,car.y-car.vy/sv*d))/d*sv; }
-    if(lfRaw<0 && v2>36){
+    if(lfRaw+aer<0 && v2>36){
       const sv=Math.sqrt(v2);
       car.air=true; car.z=h0; car.vz=vzNow;                         // parte con la velocità verticale che aveva sulla rampa
       car.ap=Math.atan(car.vz/sv);                                    // assetto in volo: quello della rampa (muso su)
@@ -203,21 +205,45 @@ export function step(dt){
       rd[i]=Hb(wx,wy)+(Hm(wx,wy)-h0-gx*(wx-car.x)-gy*(wy-car.y)); }
   }
   if(car.air){ lf=0; rd.fill(-0.10); }                                // in volo le ruote pendono: sospensioni tutte estese
-  if(!car.rdOK){ car.rd=rd.slice(); car.rdOK=true; }      // dopo un riposizionamento non c'è un "salto" del suolo da far sentire
+  if(P.ruoteV>0&&(!car.rdOK||!car.w)){ car.w=rd.slice(); car.dw=[0,0,0,0]; } if(!car.rdOK){ car.rd=rd.slice(); car.rdOK=true; }      // dopo un riposizionamento non c'è un "salto" del suolo da far sentire
   const drd=rd.map((v,i)=>Math.max(-4,Math.min(4,(v-car.rd[i])/dt))); car.rd=rd;
   /* SPIGOLO: una ruota che da un passo all'altro cambia di colpo velocità verticale ha preso uno scalino (crepa, bordo di una buca). Serve solo al suono e alla vibrazione */
   if(!car.air&&sp0>3){ let c=0; for(let i=0;i<4;i++) c=Math.max(c,Math.abs(drd[i]-drdP[i])); if(c>0.7) EV.crepa=Math.max(EV.crepa,c); } drdP=drd;
-  // ingressi della strada: rollio e beccheggio "imposti" dal suolo, e alza-abbassa medio per assale
-  const rrF=(rd[1]-rd[0])/stato.T, rrR=(rd[3]-rd[2])/stato.T, drrF=(drd[1]-drd[0])/stato.T, drrR=(drd[3]-drd[2])/stato.T;
-  const rF=(rd[0]+rd[1])/2, rR=(rd[2]+rd[3])/2, drF=(drd[0]+drd[1])/2, drR=(drd[2]+drd[3])/2;
-  const pR=(rF-rR)/stato.L, dpR=(drF-drR)/stato.L;
+  /* ingressi della strada: rollio e beccheggio "imposti" dal suolo, e alza-abbassa medio per assale.
+     Con la ruota vera (più sotto) le sospensioni non sentono il suolo ma la ruota, che lo segue come può: gli stessi conti si rifanno con la quota delle ruote */
+  let rrF,rrR,drrF,drrR,rF,rR,drF,drR,pR,dpR;
+  const appoggia=(q,dq)=>{ rrF=(q[1]-q[0])/stato.T; rrR=(q[3]-q[2])/stato.T; drrF=(dq[1]-dq[0])/stato.T; drrR=(dq[3]-dq[2])/stato.T;
+    rF=(q[0]+q[1])/2; rR=(q[2]+q[3])/2; drF=(dq[0]+dq[1])/2; drR=(dq[2]+dq[3])/2; pR=(rF-rR)/stato.L; dpR=(drF-drR)/stato.L; };
+  appoggia(rd,drd); const suF=rF, suR=rR, dsuF=drF, dsuR=drR;          // su* = il suolo vero sotto gli assali: serve al pianale, che tocca la strada e non le ruote
 
   // --- Carichi verticali
   const W=m*g, We=W*lf, FzF0=We*b/stato.L, FzR0=We*a/stato.L;
   // rigidezza a rollio per assale: molle (k·T²/2) + barra
   const KrF=P.springF*stato.T*stato.T/2+P.arbF, KrR=P.springR*stato.T*stato.T/2+P.arbR;
-  const CrF=P.dampF*stato.T*stato.T/2, CrR=P.dampR*stato.T*stato.T/2;
-  const Kp=2*(P.springF*a*a+P.springR*b*b), Cp=2*(P.dampF*a*a+P.dampR*b*b);
+  /* nel rollio una ruota dell'assale si schiaccia e l'altra si riapre: dell'ammortizzatore a due vie conta la media. Nel beccheggio (th>0 = muso giù) quando il muso scende
+     si schiacciano le anteriori e si riaprono le posteriori, e viceversa */
+  const rol=(1+P.ammEst)/2, CrF=P.dampF*stato.T*stato.T/2*rol, CrR=P.dampR*stato.T*stato.T/2*rol;
+  const Kp=2*(P.springF*a*a+P.springR*b*b), Cp=2*(P.dampF*a*a*(car.dth<0?P.ammEst:1)+P.dampR*b*b*(car.dth>0?P.ammEst:1));
+  /* RUOTA VERA (cursore «Ruote con peso proprio»). Tra strada e sospensione c'è una ruota che pesa (mRuota) appoggiata su una gomma che si schiaccia come una molla (kPneu).
+     - la strada può solo SPINGERE la ruota, mai tirarla giù: se il suolo scende troppo in fretta la ruota resta per aria e quella gomma non tiene niente finché non ricade
+     - la scocca sente solo molle e ammortizzatori: quello che la strada dà alle quattro gomme, in media, è esattamente il peso dell'auto. Prima una ruota staccata tirava giù la scocca,
+       e alla compressione dopo quel peso inventato diventava grip
+     La ruota si muove in fretta (10-20 volte al secondo), quindi dentro ogni passo si calcola quattro volte; alla scocca va la media */
+  /* Il tampone, e la pancia quando tocca l'asfalto, non sono molle perfette: si scaldano e restituiscono meno di quanto è costato schiacciarli (bsIst = quota persa). Senza, dopo una botta forte l'auto verrebbe rilanciata in aria.
+     ritorno(v): v = velocità con cui si sta schiacciando; 1 in compressione, 1 − bsIst quando si riapre, con un passaggio graduale */
+  const vera=P.ruoteV>0&&!car.air, ritorno=v=>1-P.bsIst*Math.max(0,Math.min(1,.5-v/.1)); let FzG=null;
+  if(vera){
+    const w=car.w, dw=car.dw, h=dt/4, kt=P.kPneu, ct=0.1*Math.sqrt(kt*P.mRuota), st=[W*b/stato.L/2,W*b/stato.L/2,W*a/stato.L/2,W*a/stato.L/2], mw=[0,0,0,0], md=[0,0,0,0]; FzG=[0,0,0,0];
+    const ala=alaF-alaT*P.springF/(P.springF+P.springR), lungo=P.wtScale*(Kp*car.th+Cp*car.dth)/stato.L+(1-P.wtScale)*ala, iF=inizioTampone('F'), iR=inizioTampone('R');
+    for(let k=0;k<4;k++){
+      const mF=(w[0]+w[1])/2, mR=(w[2]+w[3])/2, vF=(dw[0]+dw[1])/2, vR=(dw[2]+dw[3])/2;
+      const AF=FzF0/2+lungo/2+P.springF*(mF-car.zb)+tampone(Math.max(0,mF-car.zb-iF),P.bsLF,P.bsKF)*ritorno(vF-car.dzb)+smorza(P.dampF,vF-car.dzb), AR=FzR0/2-lungo/2+P.springR*(mR-car.zb)+tampone(Math.max(0,mR-car.zb-iR),P.bsLR,P.bsKR)*ritorno(vR-car.dzb)+smorza(P.dampR,vR-car.dzb);
+      const LF=P.wtScale*(KrF*(car.phi+(w[1]-w[0])/stato.T)+CrF*(car.dphi+(dw[1]-dw[0])/stato.T))/stato.T, LR=P.wtScale*(KrR*(car.phi+(w[3]-w[2])/stato.T)+CrR*(car.dphi+(dw[3]-dw[2])/stato.T))/stato.T;
+      const su=[AF-LF,AF+LF,AR-LR,AR+LR];                                     // quanto la sospensione preme ogni ruota verso il basso, peso della ruota compreso
+      for(let i=0;i<4;i++){ const F=Math.max(0,st[i]+kt*(rd[i]-w[i])+ct*(drd[i]-dw[i])); dw[i]+=(F-su[i])/P.mRuota*h; w[i]+=dw[i]*h; FzG[i]+=F/4; mw[i]+=w[i]/4; md[i]+=dw[i]/4; }
+    }
+    appoggia(mw,md);
+  } else if(car.air&&car.w){ car.w=rd.slice(); car.dw=[0,0,0,0]; }
   // trasferimento longitudinale: dal beccheggio (th>0 = muso giù)
   const wt=P.wtScale;                      // peso dei trasferimenti di carico (1 = fisica vera)
   const dLong=wt*(Kp*(car.th+pR)+Cp*(car.dth+dpR))/stato.L;
@@ -231,20 +257,28 @@ export function step(dt){
        portano meno → meno grip; e striscia → frena. */
   const clr=P.clr;
   const bsF=Math.max(0,rF-car.zb-inizioTampone('F')), bsR=Math.max(0,rR-car.zb-inizioTampone('R'));
-  const penF=car.air?0:Math.max(0,rF-(car.zb-a*car.th)-clr), penR=car.air?0:Math.max(0,rR-(car.zb+b*car.th)-clr);
-  const vpF=drF-(car.dzb-a*car.dth), vpR=drR-(car.dzb+b*car.dth);
-  const flF=penF>0?Math.max(0,300000*penF+9000*vpF):0, flR=penR>0?Math.max(0,300000*penR+9000*vpR):0;
+  const penF=car.air?0:Math.max(0,suF-(car.zb-a*car.th)-clr), penR=car.air?0:Math.max(0,suR-(car.zb+b*car.th)-clr);
+  const vpF=dsuF-(car.dzb-a*car.dth), vpR=dsuR-(car.dzb+b*car.dth);
+  const flF=penF>0?Math.max(0,300000*penF*(vera?ritorno(vpF):1)+9000*vpF):0, flR=penR>0?Math.max(0,300000*penR*(vera?ritorno(vpR):1)+9000*vpR):0;
   // botta sul tampone: velocità con cui ci arriva (per il suono)
   const bumpIn=Math.max(bsF>0&&!car.bsF?drF-car.dzb:0, bsR>0&&!car.bsR?drR-car.dzb:0); car.bsF=bsF>0; car.bsR=bsR>0;
   // botta del pianale: velocità verticale della scocca nell'istante in cui tocca l'asfalto (per suono e scintille)
   const hitIn=Math.max(flF>0&&!toccaF?vpF:0, flR>0&&!toccaR?vpR:0); toccaF=flF>0; toccaR=flR>0;
   if(hitIn>0){ EV.hit=hitIn; EV.hitT=stato.simT; }
-  const btF=tampone(bsF,P.bsLF,P.bsKF), btR=tampone(bsR,P.bsLR,P.bsKR);      // newton per ruota
-  const hvF=2*(P.springF*(rF-car.zb)+btF)+2*P.dampF*(drF-car.dzb), hvR=2*(P.springR*(rR-car.zb)+btR)+2*P.dampR*(drR-car.dzb);
-  const FzF=FzF0+dLong+hvF-flF, FzR=FzR0-dLong+hvR-flR;   // quello che regge il pianale non lo reggono le gomme
+  const btF=tampone(bsF,P.bsLF,P.bsKF)*(vera?ritorno(drF-car.dzb):1), btR=tampone(bsR,P.bsLR,P.bsKR)*(vera?ritorno(drR-car.dzb):1);      // newton per ruota
+  const hvF=2*(P.springF*(rF-car.zb)+btF)+2*smorza(P.dampF,drF-car.dzb), hvR=2*(P.springR*(rR-car.zb)+btR)+2*smorza(P.dampR,drR-car.dzb);
+  /* Le ali spingono sulla SCOCCA, non sulle ruote: il carico arriva alle gomme passando dalle molle, che si schiacciano (più sotto, in dth e dzb). Lo scuotimento lo divide
+     tra gli assali secondo la rigidezza delle molle; piegaAla è la coppia di beccheggio che porta il resto dove l'ala spinge davvero. Se wtScale non è 1 il beccheggio
+     ne passa solo una parte: quello che manca si aggiunge qui */
+  const piegaAla=alaF-alaT*P.springF/(P.springF+P.springR), resto=(1-wt)*piegaAla;
+  const FzF=FzF0+dLong+hvF-flF+resto, FzR=FzR0-dLong+hvR-flR-resto;   // quello che regge il pianale non lo reggono le gomme
   // ordine ruote: 0 ant.sx, 1 ant.dx, 2 post.sx, 3 post.dx (phi>0 = carico verso destra)
   // la gomma non regge più di ~4 volte il carico da ferma: oltre si schiaccia sul cerchio (e non dà grip in più)
-  const Fz=[FzF/2-dLatF, FzF/2+dLatF, FzR/2-dLatR, FzR/2+dLatR].map(z=>car.air?0:Math.max(0,Math.min(W,z)));   // in volo nessuna gomma tocca
+  const Fz=(FzG||[FzF/2-dLatF, FzF/2+dLatF, FzR/2-dLatR, FzR/2+dLatR]).map(z=>car.air?0:Math.max(0,Math.min(W,z)));   // in volo nessuna gomma tocca
+
+  /* tutte e quattro le ruote staccate su una conca o dopo una botta: è un volo anche se l'auto non è partita da un dosso. Gli aiuti che raddrizzano l'auto agiscono attraverso le gomme: in aria non possono niente */
+  const inAria=car.air||(vera&&Fz.every(z=>z<=0));
+  if(vera){ if(inAria){ car.staccata=(car.staccata||0)+dt; car.cade=Math.min(0,car.dzb); } else { if(car.staccata>.15&&car.cade<-1.5&&!stato.altra) ganci.atterraggio(car.cade); car.staccata=0; } }
 
   // --- Forze longitudinali richieste
   const split = P.drive==='fwd'?[1,0]:P.drive==='rwd'?[0,1]:[P.awdF,1-P.awdF], sc=tras.sc;
@@ -260,7 +294,7 @@ export function step(dt){
   let escW=-1, escF=0;
   if(P.esc>0 && vx>4){
     const muAvg=(P.muF+P.muR)/2*P.surface*P.tGrip;
-    const rMax=0.9*muAvg*g/vx;
+    const rMax=0.9*muAvg*g*(1+aer)/vx;
     const rRef=Math.max(-rMax,Math.min(rMax, vx*d/(stato.L*(1+0.0012*vx*vx))));
     // all'errore di rotazione si somma la deriva dell'auto: se il retro sta scappando, l'ESC lo vede prima
     const beta=Math.atan2(vy,vx);
@@ -377,13 +411,13 @@ export function step(dt){
   // gravità lungo la pendenza: in salita frena, in discesa spinge
   { const fgx=-m*g*gx, fgy=-m*g*gy; Fx+=fgx*c+fgy*s; Fy+=-fgx*s+fgy*c; }
   // rete anti-testacoda: oltre "spinAngle" gradi di traverso, una coppia frena la rotazione che lo aumenta
-  if(P.spinGuard>0 && sp>3 && !car.air){ const beta=Math.atan2(vy,Math.abs(vx)), ex=Math.abs(beta)-P.spinAngle*D2R;
+  if(P.spinGuard>0 && sp>3 && !inAria){ const beta=Math.atan2(vy,Math.abs(vx)), ex=Math.abs(beta)-P.spinAngle*D2R;
     if(ex>0 && beta*r<0) Mz+=-P.spinGuard*Math.min(1,ex*3)*Izz*5*r; }
 
   /* FRENO ALLA SBANDATA. Oltre il picco la gomma dietro non tira di più se l'auto si mette ancora più di traverso: niente la riporta indietro, e il retro scappa finché non interviene la rete, a 32°.
      Qui una coppia si oppone alla rotazione che AUMENTA il traverso, e solo a quella: parte dal picco della gomma ed è piena 5° dopo. Non raddrizza l'auto da sola e non toglie gas.
      Per fare drift va a zero. Sulla terra il picco è più lontano, e parte più tardi */
-  if(P.frenoSb>0 && sp>5 && !car.air){ const beta=Math.atan2(vy,Math.abs(vx)), ex=Math.abs(beta)-P.tPeak*D2R*(suTerra(2)?P.tePk:1);
+  if(P.frenoSb>0 && sp>5 && !inAria){ const beta=Math.atan2(vy,Math.abs(vx)), ex=Math.abs(beta)-P.tPeak*D2R*(suTerra(2)?P.tePk:1);
     if(ex>0 && beta*r<0) Mz+=-P.frenoSb*Math.min(1,ex*12)*Izz*5*r; }
 
   /* RETRO PROGRESSIVO. Quello che non si riesce a riprendere non è il traverso grande: è il traverso che arriva, o che torna indietro, di scatto.
@@ -391,7 +425,7 @@ export function step(dt){
      Non c'è un limite di angolo: gas, freno e peso fanno girare l'auto quanto vuoi, solo con più gradualità. Lo sterzo non viene toccato. 100 = libera, come prima.
      Il traverso cambia perché la direzione di marcia curva (forza di lato / velocità) e perché il muso ruota (r): la differenza è la sua velocità.
      Entra graduale tra 30 e 50 km/h: più piano, girando stretto, il traverso cambia in fretta anche senza sbandare, e smorzarlo spingerebbe il muso dentro la curva */
-  if(P.sbVel<100 && sp>8.3 && !car.air){ const bd=(vx*Fy-vy*Fx)/(m*sp*sp)-r, ex=Math.abs(bd)-P.sbVel*D2R; if(ex>0) Mz+=Math.sign(bd)*Math.min(1.5,ex)*SMORZA*Izz*Math.min(1,(sp-8.3)/5.6); }
+  if(P.sbVel<100 && sp>8.3 && !inAria){ const bd=(vx*Fy-vy*Fx)/(m*sp*sp)-r, ex=Math.abs(bd)-P.sbVel*D2R; if(ex>0) Mz+=Math.sign(bd)*Math.min(1.5,ex)*SMORZA*Izz*Math.min(1,(sp-8.3)/5.6); }
 
   // accelerazioni nel telaio auto (quello che misurerebbe un accelerometro)
   const ax=Fx/m, ay=Fy/m;
@@ -404,11 +438,13 @@ export function step(dt){
   car.h  += car.r*dt;
   car.x  += car.vx*dt; car.y += car.vy*dt;
   // rollio e beccheggio: massa-molla-smorzatore spinti dalle accelerazioni
+  /* ruota vera: a far beccheggiare è la differenza di quota tra le ruote davanti e quelle dietro, non quanto sono schiacciate tutte insieme. Le due molle lavorano una contro l'altra: la coppia è quella di due molle in serie */
+  const serie=(x,y)=>x*y/Math.max(1,x+y);
   car.dphi += (m*ay*P.cgH - KrF*(car.phi+rrF) - KrR*(car.phi+rrR) - CrF*(car.dphi+drrF) - CrR*(car.dphi+drrR))/Ixx*dt; car.phi += car.dphi*dt;
-  car.dth  += (-m*ax*P.cgH - Kp*(car.th+pR) - Cp*(car.dth+dpR) - flF*a + flR*b)/Iyy*dt;   car.th  += car.dth*dt;   // pianale davanti → muso su
-  car.dzb  += (hvF+hvR+flF+flR)/m*dt;                                                car.zb  += car.dzb*dt;
+  car.dth  += ((vera?-m*ax*P.cgH - Kp*car.th - Cp*car.dth - 2*stato.L*(serie(P.springF,P.springR)*(rF-rR)+serie(P.dampF,P.dampR)*(drF-drR)):-m*ax*P.cgH - Kp*(car.th+pR) - Cp*(car.dth+dpR)) - flF*a + flR*b + piegaAla*stato.L)/Iyy*dt;   car.th  += car.dth*dt;   // pianale davanti → muso su
+  car.dzb  += (hvF+hvR+flF+flR-alaT)/m*dt;                                                car.zb  += car.dzb*dt;
   // limite di sicurezza: oltre 10 cm "dentro" l'asfalto la scocca si ferma comunque
-  const zFloor=Math.min(rF,rR)-clr-0.10; if(car.zb<zFloor){ car.zb=zFloor; if(car.dzb<0) car.dzb*=-0.2; }
+  const zFloor=Math.min(suF,suR)-clr-0.10; if(car.zb<zFloor){ car.zb=zFloor; if(car.dzb<0) car.dzb*=-0.2; }
   car.a0=a+0.2; car.b0=b+0.2;
   tel.floor=fl; tel.floorF=flF; tel.floorR=flR; tel.bumpIn=bumpIn; tel.bumpOn=(bsF>0)||(bsR>0); tel.tampF=btF; tel.tampR=btR; tel.schF=bsF/P.bsLF; tel.schR=bsR/P.bsLR;   // forza (N) e schiacciamento (1 = tutto, oltre = metallo)
   if(bumpIn>0.25){ EV.bump=Math.max(EV.bump,bumpIn); EV.bumpT=stato.simT; }
@@ -419,7 +455,7 @@ export function step(dt){
      ATTERRAGGIO: la velocità verticale rispetto al suolo finisce tutta nelle sospensioni (e nei tamponi, se è tanta). */
   tel.land=0;
   if(car.air){
-    car.vz-=g*dt; car.z+=car.vz*dt; car.airT+=dt;
+    car.vz-=(g+alaT/m)*dt; car.z+=car.vz*dt; car.airT+=dt;
     // assetto in volo: segue in parte la traiettoria (muso su in salita, muso giù in caduta), senza scatti
     { const sv=Math.hypot(car.vx,car.vy)||1, aim=0.6*Math.atan(car.vz/sv); car.ap+=(aim-car.ap)*Math.min(1,dt*4); }
     const hN=Hm(car.x,car.y); car.airH=Math.max(car.airH,car.z-hN);

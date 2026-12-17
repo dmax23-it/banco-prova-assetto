@@ -40,6 +40,9 @@ const COL=[
   ['marcia',()=>stato.gear], ['giri',()=>Math.round(stato.rpm)], ['abs',()=>fa('abs')], ['tc',()=>fa('tc')], ['esp',()=>fa('esc')], ['muro',()=>fa('wall')],
   ['metro',()=>stato.trackIdx], ['lato',()=>{ const i=stato.trackIdx; return stato.mode==='pista'?r2((car.y-CL[i][1])*TAN[i][0]-(car.x-CL[i][0])*TAN[i][1]):0; }], ['kmh_consigliati',()=>stato.mode==='pista'?r1(VPROF[stato.trackIdx]*3.6):0],
   ['x',()=>r2(car.x)], ['y',()=>r2(car.y)], ['muso',()=>r1(car.h*R%360)], ['volo',()=>car.air?1:0], ['giro_t',()=>lap.active?r2(stato.simT-lap.t0):-1],
+  /* movimenti della scocca, per misurare i rimbalzi: alza = cm sopra la posizione di riposo, alza_v = m/s (+ sale),
+     beccheggio e rollio in gradi, col segno che usa la fisica. In fondo alla riga, così i lettori vecchi non si confondono */
+  ['alza',()=>r1(car.zb*100)], ['alza_v',()=>r2(car.dzb)], ['beccheggio',()=>r2(car.th*R)], ['rollio',()=>r2(car.phi*R)],
 ];
 
 /* ---- INVIO. Una fila sola: ogni pezzo aspetta quello prima, così i file restano in ordine anche se il disco rallenta ---- */

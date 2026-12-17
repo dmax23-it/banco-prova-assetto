@@ -85,7 +85,19 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Posizione e peso del motore** (voce 25): vuole usarla per limare Porchetta e Catorcham.
 - **Rifiniture alle piste nuove** (voce 28). Sulle undici piste di Edi manca ancora il suo giudizio.
 
+- **Due auto nuove e aerodinamica** (17 dicembre, ramo `claude/two-cars-adjustable-aerodynamics-d497a0`, **senza commit, non pubblicate**): Dieta Integrale (rally, tipo Delta gruppo A) e Orecchietta (prototipo da pista con ali regolabili), sezione «Aerodinamica» nel pannello.
+  Si provano con `python3 avvia.py 8022` da quella copia. Controllo visivo, test e collaudo di Guido fatti; Lorenzo non le ha ancora giudicate. Se le registra da lì, i file finiscono in `registrazioni/` della copia.
+- **Le buche non tolgono presa** (voce 35): difetto della fisica di sempre. Lorenzo ha chiesto la correzione completa «in una copia separata», da guidare prima di decidere. Sta nella copia `.claude/worktrees/prova-buche`, ramo `claude/prova-buche`, **senza commit**:
+  `python3 avvia.py 8023` da lì, titolo «PROVA BUCHE». Contiene anche le due auto nuove. Porta diversa = regolazioni e registrazioni separate dal gioco. Il cursore «Ruote con peso proprio» a zero rimette la fisica di prima. Se piace si unisce, se no si butta la copia.
+  Guido, dopo il secondo collaudo: Lorenzo può guidarla, come prova. Resta: velocità consigliata troppo prudente sulle conche dei Dossi (circa 79 km/h basterebbero a Classica, Corta, Dieta e Porchetta); Porchetta e Corta in Parabolica e Catorcham al 100% sull'Originale escono col pilota simulato.
+  Cosa chiedergli dopo la guida: com'è l'Originale rispetto a prima, se le conche devono far volare, se accetta Porchetta e Catorcham con circa il 10% di tenuta in meno (era grip finto).
+  **18 dicembre:** Lorenzo l'ha guidata: «decisamente sulla buona strada». Aggiunti su sua richiesta gli ammortizzatori a due vie (`ammEst` 2) e nel registratore i movimenti della scocca. Ha chiesto «una versione unica»: questa copia contiene tutto quello della 8022 ed è salvata in git nel ramo `claude/prova-buche` (solo sul Mac, niente push). Parte dalla Versione 4: su `main` nel frattempo sono uscite la 5 (cerchi) e la 6 (cordoli 3D), non ancora unite qui.
+  Porchetta: altalena nelle curve lunghe (ruota anteriore interna che si stacca e riatterra), sparisce con barra ant 0 e post 10000: **proposto, non deciso**. Con l'estensione a 2 il retro parte più facilmente togliendo il gas (44% contro 22%).
+
 ### In attesa di una sua decisione
+- **Dieta:** resta a 208 km/h o si allunga verso i 236 (`rFin` 4,10 → 3,6)? Già decisi il 17 dicembre: freni all'82% davanti («sì, portala all'82%») e sulla terra «molto facile da controllare». Per questo `teMu` resta 0,92: a 0,80 scivola di più e si controlla peggio.
+- **Orecchietta:** il viola va bene? Può restare un'auto per esperti senza aiuti con la «Versione 3»?
+- **Buche:** dopo aver guidato la copia sulla 8023, la correzione entra nel gioco o no? Cambia un po' anche l'Originale, che lui ha approvato.
 - **Controsterzo assistito** (voce 20): si somma a quello del pilota e peggiora la sbandata. Lorenzo ha detto «prima provo»: **non applicare il rimedio senza il suo sì**.
 - **Freno alla sbandata e retro progressivo** vanno tra gli aiuti che il giocatore può spegnere? Guido dice di sì.
 - **Drift:** con un modello a parte o dentro quello di serie?
