@@ -52,6 +52,7 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
 
 12. **Una versione alla volta, numerata.** A ogni pubblicazione: alzare il numero accanto al titolo in `index.html`, aggiungere la riga in `VERSIONI.md` e mettere l'etichetta git `vN`.
     Si pubblica solo col sì di Lorenzo. È lui ad approvare una versione, provandola online: il suo giudizio va scritto in `VERSIONI.md`, e le modifiche nuove partono dall'ultima approvata. Eccezione in corso: si lavora sulla 5 (stessa guida della 4), pubblicata col suo sì, finché non sceglie il modello di guida.
+    **Diario delle versioni** (regola di Lorenzo, 18 dicembre 2026): chiunque apra una nuova versione, sessione o agente, la scrive **prima di cominciare** nel diario in fondo a `VERSIONI.md` della cartella principale (`/Users/lorenzo/Documents/Giochino Auto/banco-prova-assetto/VERSIONI.md`, mai la copia di un worktree): perché e obiettivi. Alla fine aggiunge esito, giudizio di Lorenzo, note e commenti. Le regole sono lì, in testa al diario. Prima di aprire una versione, leggere il diario per sapere cosa è già in corso.
 
 13. **Piste.** Le piste nuove e le modifiche a quelle esistenti le fa Edi Lizio, l'agente `costruttore-piste` (`.claude/agents/costruttore-piste.md`; se non compare tra gli agenti,
     un agente generico che legge quel file), in una copia separata della cartella. Prima propone tracciati disegnati, Lorenzo sceglie, poi costruisce.

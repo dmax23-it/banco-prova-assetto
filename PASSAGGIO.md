@@ -131,6 +131,7 @@ I due rapporti in `imita/risultati/` sono nati prima delle ultime correzioni ai 
 - **Una sola sessione alla volta modifica questa cartella.** Il 16 dicembre ce n'erano tre e ne sono nati file mescolati, un commit con dentro roba altrui e confusione sulle versioni.
 - Mai `git add -A`: aggiungere i file per nome.
 - Niente push né nuova versione senza il sì di Lorenzo. A ogni pubblicazione: numero in `index.html`, riga in `VERSIONI.md`, etichetta `vN`.
+- **Chi apre una nuova versione la scrive prima nel diario in fondo a `VERSIONI.md`** della cartella principale (perché, obiettivi; poi esito, giudizio di Lorenzo, note). Prima di cominciare, leggere lì cosa è già in corso.
 - Il Mac ha 8 GB di memoria: con troppe simulazioni insieme va a scatti e i test scadono per finta. Poche alla volta, soprattutto mentre Lorenzo guida.
 - `tests/auto_risposta_sterzo.py` si blocca su un clic da prima della Versione 1: è il test a essere rotto, non l'auto.
 - `tests/sezioni_e_schermo.py` è fallito una volta su cinque senza una causa trovata: prima di preoccuparsi, rilanciarlo.
