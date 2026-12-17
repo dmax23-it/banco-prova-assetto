@@ -27,16 +27,25 @@ let CALO=null, caloDi=null;
 function calo(){ if(caloDi===RL) return CALO; caloDi=RL;
   const h=RL.map(p=>HmR(p[0],p[1])), z=h.map((q,i)=>(h[(i+5)%N]-2*q+h[(i-5+N)%N])/25);
   return CALO=Float32Array.from({length:N},(_,i)=>{ let m=0; for(let j=-25;j<=25;j++) m+=z[(i+j+N)%N]; return Math.min(0,m/51); }); }
-const inCurva=k=>{ const t=Math.max(0,Math.min(1,(k-1/300)/(1/150-1/300))); return t*t*(3-2*t); };
+const gradino=(a,b,x)=>{ const t=Math.max(0,Math.min(1,(x-a)/(b-a))); return t*t*(3-2*t); }, inCurva=k=>gradino(1/300,1/150,k);
+/* MARGINE SUL DOSSO. La formula dice quanto tiene l'auto mentre è leggera, ma non che sta cambiando peso: il muso si alza, il gas lo scarica ancora, e quando il peso torna l'auto è già larga.
+   Misurato da Guido Stig: al consiglio pieno Merenders e Generale uscivano lo stesso, con il 7% in meno passano. Conta quanto peso si perde alla velocità consigliata (v²·calo/g):
+   sotto il 7% niente, dall'11% margine pieno. Così le curve lente su una gobba restano come sono, e il salto di partenza pure: serve una curva vera, raggio sotto i 130 m. Comincia 15 m prima del dosso, dura 50 m oltre, entra ed esce piano */
+const MARG=.07;
+function margineDosso(giu,ks){ const d=new Float32Array(N), f=new Float32Array(N); let c=0;
+  for(let i=0;i<N;i++){ d[i]=gradino(.07,.11,-giu[i]*VPROF[i]*VPROF[i]/g)*gradino(1/130,1/100,ks[i]); if(d[i]>0) c=1; } if(!c) return;
+  for(let i=0;i<N;i++) if(d[i]>0) for(let j=-15;j<=50;j++){ const q=(i+j+N)%N; if(d[i]>f[q]) f[q]=d[i]; }
+  for(let i=0;i<N;i++){ let m=0; for(let j=-5;j<=5;j++) m+=f[(i+j+N)%N]; VPROF[i]*=1-MARG*m/11; } }
 export function computeProfile(K=RCURV,DS=RL_DS,corsia=null){      // corsia: metri di lato se non è la traiettoria
   FONDO=FONDI.length?Float32Array.from({length:N},(_,i)=>gripFondo(i,corsia??dellaLinea(i))):null;
-  const giu=QUOTA?null:calo(); if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
+  const giu=QUOTA?null:calo(), ks=giu&&new Float32Array(N); if(!VPROF||VPROF.length!==N) VPROF=new Float32Array(N);           // pista cambiata: un valore per ogni suo metro
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface;
   /* QUANTO GRIP SI PERDE IN CURVA. Il peso passa sulle ruote esterne (t = quota spostata) e la gomma carica il doppio non tiene il doppio:
      tra interna che perde peso ed esterna che ne prende, l'assale cala di sensibilità·t². Se la strada schiaccia l'auto (peso = quante volte il suo) cala ancora */
   const t=Math.min(1,2*P.wtScale*0.85*mu*P.cgH/P.tr), resta=peso=>Math.max(0.4,1-P.loadSens*(t*t+Math.max(0,peso-1))), aLat=0.85*mu*resta(1)*g; A_BRK=0.75*mu*g*(P.abs?1:0.85);
   for(let i=0;i<N;i++){ let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(K[(i+j+N)%N]); k/=13;
     /* serve v²·curvatura, la gomma dà μ·(g + v²·calo): da qui v. Con calo = 0 è la formula di sempre */
+    if(giu) ks[i]=k;
     if(!QUOTA) VPROF[i]=Math.min(75,Math.sqrt(aLat*grip(i)/Math.max(k-aLat*grip(i)/g*giu[i]*inCurva(k),1e-4)));
     else { /* STRADA INCLINATA E SCOLLINI. Inclinata verso l'interno (e>0): una parte del peso tira già l'auto dentro la curva, e la curva stessa la schiaccia a terra.
               Uno scollino (quota che curva in giù, z<0) toglie peso e quindi grip, una compressione ne aggiunge:
@@ -44,6 +53,7 @@ export function computeProfile(K=RCURV,DS=RL_DS,corsia=null){      // corsia: me
       const e=(INCL[i]-(CANALA?2*CANALA[i]*(corsia??dellaLinea(i))/(HALF*HALF):0))*Math.sign(K[i]), q=j=>QUOTA[(i+j+N)%N], z=(q(5)-2*q(0)+q(-5))/25;
       /* il peso in curva dipende dalla velocità e la velocità dal grip: si parte dal peso normale e si corregge, bastano pochi giri */
       let peso=1; for(let n=0;n<6;n++){ const m=0.85*mu*grip(i)*resta(peso); VPROF[i]=Math.min(110,Math.sqrt(g*Math.max(0.1,m+e)/Math.max(k-m*(e*k+z),1e-4))); peso=(peso+Math.min(4,Math.max(0,1+VPROF[i]*VPROF[i]*(e*k+z)/g)))/2; } } }
+  if(giu) margineDosso(giu,ks);
   for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*frenata(grip(i))*DS[i])); }
 }
 /* lo stesso conto per un'altra auto (quella montata adesso) o per un'altra corsia, senza toccare il tuo profilo */
