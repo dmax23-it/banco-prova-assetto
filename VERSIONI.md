@@ -206,3 +206,10 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Esito (18 dicembre 2026, notte):** fatta nel ramo `claude/campionato-gare-configurabili-7f71a9` (commit `e7baf7e`), **non pubblicata**, gioco di prova sulla **porta 8028**. Fisica identica al bit alla 15 (tutte le prove di `confronto_esatto.py`; diverse solo le 4 voci nuove della porta dei test). `tests/campionato.py`: 3 gare simulate, punti e spareggio giusti, campionato che resta dopo aver ricaricato la pagina. `gara_dal_vivo.py` e `dipendenze.py` a posto. Foto controllate da Claude, senza giudice separato.
 - **Giudizio di Lorenzo:** da scrivere dopo la sua prova.
 - **18 dicembre, notte:** punti a chi è ancora in pista quando arrivi, per la posizione di quel momento: Lorenzo «vanno bene». Sta provando sulla 8028.
+
+### Moviola del riavvolgimento e A per ripartire (18 dicembre 2026, notte; non ancora una versione)
+- **Chi:** sessione del riavvolgimento, ramo `claude/game-rewind-button-0c7d45` (con dentro la 15). Voce scritta a lavoro avviato, non prima: dimenticanza del muretto.
+- **Perché:** Lorenzo: «fai in modo che durante il riavvolgimento si veda davvero tornare indietro veloce con effetto tipo riavvolgimento davvero»; poi «al posto di X mettiamo A per ripartire».
+- **Obiettivi:** il nastro che torna indietro a vista (4×) con effetto videocassetta, poi fermo; A sul controller per ripartire senza tirare il freno a mano; stato finale identico al bit al salto di colpo; guida identica alla 15.
+- **Esito:** fatto nel ramo, **non pubblicato**, prova sulla porta 8027. `tests/riavvolgi.py` 6 prove a posto, fisica identica al bit alla 15, giri 33,0 / 33,0 / 33,5.
+- **Giudizio di Lorenzo:** da scrivere dopo la prova.
