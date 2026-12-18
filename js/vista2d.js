@@ -259,6 +259,15 @@ export function dipingiPiazzola(c,n,h){
   c.fillStyle='#f4f1ea'; c.fillRect(-.2,-1.95,.2,3.9); for(const y of [-1.95,1.75]) c.fillRect(-2.4,y,2.4,.2);
   c.save(); c.translate(1.5,0); c.rotate(-Math.round(h/(Math.PI/2))*Math.PI/2); c.scale(.02,-.02); c.font='700 112px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(n,0,6); c.restore(); }
 const piazzole2D=(c,zona)=>gara.piazzole.forEach((q,k)=>{ if(!vicino([q.x,q.y],zona)) return; const d=q.av+PIAZZ.stacco; c.save(); c.translate(q.x+Math.cos(q.h)*d,q.y+Math.sin(q.h)*d); c.rotate(q.h); dipingiPiazzola(c,k+1,q.h); c.restore(); });
+/* SABBIA FINO AL CORDOLO, solo nell'immagine del suolo del 3D. La ghiaia della fisica è una fila di cerchi (pathGravel in pista.js): fuori dalla curva i centri si allargano
+   e tra un cerchio e l'altro restavano triangolini d'erba accanto al cordolo, larghi fino a 40 cm. Il cordolo nitido di bordi.js li faceva notare.
+   Qui riempio di ghiaia la fascia tra il cordolo e i centri dei cerchi, solo tra due cerchi vicini dalla stessa parte e solo dove c'è cordolo: cambia soltanto quei triangolini,
+   più piccoli di un punto della mappa del terreno (50 cm). La fisica e il disegno 2D non cambiano. Stessa regola di pathGravel: se cambia là, va cambiata qui */
+function sabbiaAlCordolo(c){
+  const passo=PISTA.erba?2:4, off=HALF+KERBW+(PISTA.erba?GRASSW-4:6.5), soglia=1/(55/9*HALF), cordolo=i=>{ const j=(i+N)%N; return CORDOLI[j]&&!inTerra(j-3)&&!inTerra(j+3); };
+  for(let i=0;i+passo<N;i+=passo){ const a=CURV[i], b=CURV[i+passo]; if(Math.abs(a)<soglia||Math.abs(b)<soglia||a*b<0||!cordolo(i)||!cordolo(i+passo)) continue;
+    const v=a>0?-1:1; fascia(c,i,i+passo,v*(HALF+KERBW-0.3),v*off); }      // lato: + = sinistra. Stesso verso dei centri di pathGravel: con CURV > 0 stanno a destra
+}
 /* dyn = false: è l'immagine del suolo per la vista 3D. Lì barriera, cordoli, righe bianche, traguardo e tacche dei settori NON si dipingono: sono forme vere (bordi.js), nitide a ogni zoom.
    bordi = true con dyn = false: le copie rimpicciolite di quell'immagine, usate solo da lontano. Lì una forma larga 25 cm è più stretta di un pixel e si spezzerebbe: meglio dipinta, così sfuma */
 export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null,bordi=dyn){   // zona = [x, y, raggio] da dipingere, se non è quello che vede la telecamera
@@ -268,7 +277,7 @@ export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null,bordi=dyn){
   if(dyn){ c.strokeStyle='#0e0e10'; c.lineWidth=2*(HALF+KERBW+GRASSW)+1.4; c.stroke(pathAll);
   c.setLineDash([1.1,1.1]); c.strokeStyle='#d9d6cf'; c.lineCap='butt'; c.stroke(pathAll); c.setLineDash([]); c.lineCap='round'; }
   c.strokeStyle=P.grass; c.lineWidth=2*(HALF+KERBW+GRASSW); c.stroke(pathAll);
-  c.fillStyle=P.gravel; c.fill(pathGravel);
+  c.fillStyle=P.gravel; c.fill(pathGravel); if(!dyn) sabbiaAlCordolo(c);
   if(bordi){ if(QUOTA) cordoli(c,zn); else {
   c.strokeStyle='#d8322b'; c.lineWidth=2*(HALF+KERBW); c.stroke(pathKerb);
   c.setLineDash([2,2]); c.strokeStyle='#f2efe8'; c.lineCap='butt'; c.stroke(pathKerb); c.setLineDash([]); c.lineCap='round'; } }
