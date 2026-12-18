@@ -81,10 +81,16 @@ export const CERCHI={
   /* lo stesso coupé turbo, anni '90, col cerchio scomposto: un disco pieno al centro da cui partono cinque razze larghe che si stringono verso il labbro (a punta tronca, in cima larghe il 40% che alla base: a punta sembrerebbe una stella),
      cinque vani scuri a goccia tra l'una e l'altra, e un labbro argento chiaro, più in alto delle razze, con la fila di bulloncini.
      Il labbro sta nel pezzo opaco: in quello lucido rifletterebbe il cielo e da lontano sembrerebbe azzurro. Bulloni più grossi del vero, se no spariscono */
-  tazzina:{nome:'Tazzina',detto:'cinque razze a coppetta in fondo a un labbro d\'argento: ristretto, col turbo',fa(k){ const o=k.opaco, LABBRO=0xd8dce0; k.canale({zf:.040,ri:.177,col:LABBRO,pz:o,dentro:0xa9aeb5,filo:LABBRO,z:.110});
-    k.fascia(o,[.090,.040],[.090,.086],VERNS,[1,0]); k.fascia(o,[.090,.086],[.045,.092],VERN,[.15,1]);      // il disco al centro, con la sua parete: è lì che i vani finiscono stretti
-    ripeti(5,t=>k.lastra(o,t,[[.085,-.036,.086],[.178,-.0145,.077],[.178,.0145,.077],[.085,.036,.086]],.04,VERN,VERNS,[3]));
-    k.mozzo(o,.045,.09,.040,.098,VERN,10); k.mozzo(k.lucido,.024,.096,.020,.108,LUCIDO,10); k.dadi(5,.060,.094,.0075,GRAFITE,o); k.dadi(15,.1885,.1115,.0048,GRAFITE,o); }},
+  tazzina:{nome:'Tazzina',detto:'cinque razze a coppetta in fondo a un labbro d\'argento: ristretto, col turbo',fa(k){ const o=k.opaco, LABBRO=0xd8dce0;
+    /* PROFONDITÀ: il labbro è il punto più in fuori (z 0,110), le razze stanno 9 cm più in dentro (z 0,026-0,016), circa il 35% della larghezza della gomma.
+       In mezzo la parete del canale, argento più scuro del labbro (è in ombra), e il fondo grigio scuro: nero, a 1,5× di tre quarti il barile mangiava il cerchio.
+       Le razze sono larghe (al mozzo quasi due terzi del giro, al labbro più di un terzo) e in fondo risalgono a saldarsi sulla parete: tra l'una e l'altra restano
+       cinque gocce scure, e la faccia è per due terzi argento pieno, come quella vera */
+    k.canale({zf:-.030,ri:.177,col:LABBRO,pz:o,dentro:0xa6abb2,fondo:0x34383e,filo:LABBRO,z:.110});
+    k.fascia(o,[.100,-.030],[.100,.026],VERNS,[1,0]); k.fascia(o,[.100,.026],[.045,.032],VERN,[.15,1]);      // il disco al centro, con la sua parete: è lì che le gocce finiscono strette
+    /* faccia della razza piana (un piano storto, a ventaglio, la faceva sembrare una girandola); in fondo uno scivolo a parte che risale sulla parete: la saldatura */
+    ripeti(5,t=>{ k.lastra(o,t,[[.095,-.040,.026],[.163,-.046,.017],[.163,.046,.017],[.095,.040,.026]],-.030,VERN,VERNS,[3]); k.lastra(o,t,[[.163,-.046,.017],[.1772,-.047,.042],[.1772,.047,.042],[.163,.046,.017]],-.030,VERN,VERNS,[0,2]); });
+    k.mozzo(o,.045,.030,.040,.040,VERN,10); k.mozzo(k.lucido,.024,.038,.020,.052,LUCIDO,10); k.dadi(5,.064,.034,.0075,GRAFITE,o); k.dadi(15,.1885,.1115,.0048,GRAFITE,o); }},
   /* coupé americano arancione: dieci pale dritte e sottili, filo lucido e fianchi neri */
   turbina:{nome:'Turbina',detto:'dieci pale dritte, da inseguimento sullo sterrato',fa(k){ const m=k.lucido; k.canale({zf:.030,ri:.184,col:LUCIDO,dentro:FERRO});
     ripeti(10,t=>k.razza(m,t,.080,.0075,.100,.186,.0095,.107,.03,LUCIDO,FERRO)); k.fascia(m,[.090,.030],[.088,.103],FERRO,[1,0],20); k.fascia(m,[.088,.103],[.072,.103],LUCIDO); k.fascia(m,[.072,.103],[.070,.085],FERRO,[-1,0],20);

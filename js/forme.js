@@ -103,14 +103,18 @@ catorcham(k){ const {ver,opa,vet,far,sto,x0,x1,COL,ACC,attr}=k, {guscio,disco,fa
 
 /* PORCHETTA TURBO. Fari tondi in cima ai parafanghi, cofano basso, tetto che scende in un arco solo fino al paraurti, fianchi larghi dietro, alettone a vassoio */
 porchetta(k){ const {ver,opa,vet,far,sto,x0,x1,W,COL,ACC,attr}=k, {guscio,volta,faro}=attr, cr=x1-1.28;
-  /* muso: il cofano parte da dietro il paraurti e sale basso fino al parabrezza, più basso dei parafanghi */
-  const c=guscio(ver,[[x1-.08,W*.93,-.28,-.02],[x1-.45,W*.96,-.30,.13],[cr,W*.97,-.30,.28],[cr-1.0,W*.98,-.30,.32],[x0+.75,W*1.04,-.30,.32],[x0+.30,W*.98,-.28,.22],[x0+.05,W*.88,-.24,.08],[x0,W*.80,-.16,.0]],COL,.16);
+  /* muso: il cofano parte da dietro il paraurti e sale basso fino al parabrezza, più basso dei parafanghi. Quasi dritto: con una piega a metà, di fianco faceva il gomito */
+  const c=guscio(ver,[[x1-.08,W*.93,-.28,-.02],[x1-.45,W*.96,-.30,.10],[cr,W*.97,-.30,.28],[cr-1.0,W*.98,-.30,.32],[x0+.75,W*1.04,-.30,.32],[x0+.30,W*.98,-.28,.22],[x0+.05,W*.88,-.24,.08],[x0,W*.80,-.16,.0]],COL,.16);
   /* faro tondo QUASI DRITTO: 13° all'indietro. inc = quanto arretra la faccia per ogni metro che sale */
   const inc=Math.tan(13*Math.PI/180), fy=.175, fx=y=>x1-.20-(y-fy)*inc;
   due(z=>{ const zf=z*W*.75;
-    /* dorsi dei parafanghi: davanti finiscono con una faccia quasi dritta che porta il faro; la linea di sopra scende dal parabrezza verso il muso.
-       Il fondo resta dentro il paraurti, così tra faro e paraurti non resta un buco */
-    ver.prisma([[fx(-.1),fx(.33),.33,.19],[x1-.30,x1-.30,.34,.19],[x1-.70,x1-.70,.37,.17],[cr+.05,cr+.05,.42,.14]].map(([xb,xt,y,l])=>[[xb,-.1,zf-l],[xt,y,zf-l*.75],[xt,y,zf+l*.75],[xb,-.1,zf+l]]),COL);
+    /* dorsi dei parafanghi, dal faro al parabrezza. In sezione sono una gobba tonda a sette punti: dentro nascono dal cofano (che resta incavato in mezzo),
+       in cima due smussi per lato, fuori scendono sulla spalla della fiancata alla stessa quota della scocca dietro, così la linea di cintura prosegue senza gradino.
+       Davanti la sezione è grande quanto la cornice del faro; dietro si abbassa e si stringe fino a morire alla base del montante del parabrezza.
+       [x, quota della cresta, centro della cresta, mezza larghezza della cresta, piede dentro, lato fuori]; davanti x segue la faccia inclinata del faro */
+    const dorso=([x,yc,zc,w,zi,zo])=>{ const X=y=>x==null?fx(y):x, yh=y=>c.alt(X(y))-.03, q=[[zi,yh(.1)],[zi+.035,yc-.075],[zc-w*.5,yc],[zc+w*.5,yc],[zo-.025,yc-.075],[zo,.13],[zo,-.1]];
+      return q.map(([Z,y])=>[X(y),y,z*Z]); };
+    ver.prisma([[null,.33,.625,.15,.47,.785],[x1-.32,.345,.635,.15,.46,.80],[x1-.72,.36,.65,.14,.47,.81],[cr+.10,.33,.70,.10,.60,.81],[cr-.04,.30,.72,.08,.63,.81],[cr-.20,.27,.74,.05,.66,.81]].map(dorso),COL);
     /* il faro appoggiato su quella faccia, senza sporgere: cornice nera e vetro a cupola bassa (di fianco si vede la gobbetta, non una lineetta) */
     const su=Math.sin(13*Math.PI/180), av=Math.cos(13*Math.PI/180); faro(opa,fx(fy),fy,zf,.152,-.012,.016,NERO,.152,su,av); faro(far,fx(fy),fy,zf,.140,-.006,.030,FARO,.10,su,av);      // occhioni: la cornice copre quasi tutta la punta, la cupola sporge 3 cm
     /* paraurti: i fanali stanno nella fascia nera, arancione fuori e chiaro dentro; sotto, le prese d'aria */
