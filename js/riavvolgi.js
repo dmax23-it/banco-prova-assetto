@@ -22,7 +22,7 @@ import { gara, inGara } from './gara.js';
    quanto la fisica di tutte (misurato: da 22 a 46 ms per secondo di gara con 7 avversari); a 30 si dimezza, e si riparte al massimo 33 millesimi più in là.
    Non cambia la guida: finché non premi il tasto, legge e basta (prova: tests/riavvolgi.py, identico al bit).
    ===================================================================== */
-export const RIAVV={secondi:3};                 // cursore: di quanti secondi torna indietro a ogni pressione (0 = spento)
+export const RIAVV={secondi:3,suono:1};         // cursori: di quanti secondi torna indietro a ogni pressione (0 = spento); volume del suono del nastro (0-1)
 const OGNI=4, OGNI_GARA=8, TIENI=10;            // una foto ogni 4 passi da 1/240 s (in gara ogni 8); si tengono gli ultimi 10 secondi
 let foto=[], n=0, garaFoto=-1;
 
@@ -140,6 +140,7 @@ export function passoNastro(dt){
   const N=stato.nastro; if(!N) return true;
   if(N.gid!==gara.id){ stato.nastro=null; return true; }      // la gara è cambiata sotto: si lascia perdere
   N.el+=dt; const x=Math.min(1,N.el/N.dur), p=0.5-0.5*Math.cos(Math.PI*x);    // piano, veloce, piano
+  N.v=Math.sin(Math.PI*x);                         // velocità del nastro da 0 a 1 (la derivata di p): la usa il suono
   const meta=foto[N.i].t; N.ora=N.da-(N.da-meta)*p;
   if(x>=1){ finisciNastro(); return true; }
   let j=foto.length-1; while(j>N.i&&foto[j].t>N.ora) j--;      // la foto più vicina a «ora», andando indietro

@@ -9,7 +9,7 @@ import { VPROF, speedState, linea, aggiornaLinea } from './assistenza.js';
 import { gara, GARA, inGara, passoGara, avviaGara, fermaGara, rimetti, distacco, luciAccese } from './gara.js';
 import { PILOTI } from './piloti.js';
 import { URTO } from './urti.js';
-import { updateGear, AE, AU, audioToggle, audLabel, audioUpdate, inviaAudio, vibStato, VIB } from './audio.js';
+import { updateGear, AE, AU, suonoNastro, audioToggle, audLabel, audioUpdate, inviaAudio, vibStato, VIB } from './audio.js';
 import { size, cam, updateCam, toS, BOARDS, SPARKS, PUFF, FUMO, SEGNI, updateFumo, drawOverlay, zoomV, draw, addSkids, tracceRivali, scintilleUrto, updateSparks, showL } from './vista2d.js';
 import { init3D, draw3D, LUCE } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
@@ -39,6 +39,7 @@ function frame(now){
   /* la moviola del riavvolgimento: a ogni fotogramma rimette una foto un po' più vecchia. Va col tempo vero, non con la fisica (che è ferma) */
   const vero=Math.min(0.1,(now-(frame.prev||now))/1000);
   if(stato.nastro) passoNastro(vero);
+  suonoNastro(stato.nastro?stato.nastro.v||0:-1,RIAVV.suono);      // fruscio e fischio del nastro (audio.js); -1 = fermo
   attesaUI();
   readPad(); leggiStart();
   // tastiera e tasti touch sono tutto-o-niente: gas e freno salgono in ~0,3 s (al rilascio tornano a zero subito)
