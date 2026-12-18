@@ -193,3 +193,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Obiettivi:** la 14 più la correzione del riavvolgimento oltre il traguardo. Guida identica al bit alla 14. Titolo «Versione 15», etichetta `v15`, push.
 - **Esito:** **pubblicata il 18 dicembre 2026** (`v15`, push su `main`). Giri 33,0 / 33,0 / 33,6 s, nessun NaN, 4,0 g; riavvolgimento 5 prove a posto; guida identica al bit alla 14.
 - **Giudizio di Lorenzo:** da scrivere.
+
+### Versione 16: campionato (aperta il 18 dicembre 2026, notte; non pubblicata)
+- **Chi:** sessione «campionato-gare-configurabili», copia `.claude/worktrees/campionato-gare-configurabili-7f71a9` (ramo `claude/campionato-gare-configurabili-7f71a9`), partita da `main` con la 15.
+- **Perché:** Lorenzo: «costruire una piccola forma di campionato che proverò a fare io da solo. Si può scegliere il numero delle gare… il punteggio a primo, secondo e terzo… scegli te quelli migliori… che piste utilizzare o piste random, e anche le auto, o auto fissa o auto random, e anche le auto contro quali si corre».
+- **Obiettivi:** sezione «Campionato» nel pannello (macro Guida): numero di gare, punteggi visibili (scala scelta, nessun numero nascosto), piste scelte o a caso, la tua auto fissa o a caso, auto degli avversari (come la tua, miste, una scelta, a caso). Dopo ogni gara classifica con i punti presi, alla fine classifica finale e campione. Avversari, giri e piloti restano quelli della sezione Gara. **Fisica e gara identiche al bit** (il campionato sceglie solo pista, auto e opzioni prima del via). Prova nel browser e foto.
