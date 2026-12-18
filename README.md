@@ -154,6 +154,7 @@ carrozzeria. **Niente cambia di nascosto**: ogni preset muove cursori visibili (
 (`fabbrica`: molle, barre, ammortizzatori, gomme, freni, camber, ali) e, alcune, gomme dietro più larghe (`larghe`: moltiplica il cursore Grip posteriore
 dello stile di guida). Gli aiuti alla guida non li tocca nessuna. Classica, Corta e Lunga non hanno un assetto loro: passando dall'una all'altra resta il tuo.
 Passando a una speciale il tuo assetto va in un cassetto (`stato.assetti`) e ricompare al ritorno; ripremere il modello rimette quello di fabbrica.
+**Porchetta Turbo, muso del 18 dicembre 2026:** parafanghi davanti con la linea che scende verso il muso e finisce in una faccia quasi dritta (13° all'indietro) che porta il faro tondo, senza sporgere; cofano più basso in mezzo; paraurti pieno largo quanto i parafanghi, fronte dritta con gli angoli smussati, fascia di gomma nera a tutta larghezza coi fanali dentro, che continua sul fianco fino al passaruota; prese d'aria sotto. Parabrezza a circa 59° (prima 43°). Foto prima/dopo con ruote 1×, 1,5× e 2×: `tests/screenshot_porchetta.py <prefisso> [cartella]` (con `CERCHIO=<chiave>` monta un altro cerchio; i coni del piazzale vengono nascosti).
 `miste:true` = può capitare agli avversari nelle gare miste (solo le tre di sempre). `sopra` = particolari nella vista 2D, `pianta` = contorno 2D se non è un rettangolo (allora anche i fari vanno scritti in `sopra`), `archi` = forma dei parafanghi in 3D.
 `ali:true` = la carrozzeria si ridisegna quando si muovono i cursori del carico aerodinamico (`alaF`, `alaR`): le ali si inclinano.
 Dieta Integrale: rally a quattro ruote motrici. Orecchietta: prototipo da pista con carico forte, ali di fabbrica 0,84 davanti e 1,12 dietro; regolazione sensata da 0/0 a circa 1,38/1,82, oltre le gomme arrivano al loro tetto di carico.
@@ -168,6 +169,7 @@ Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md` (le prime c
 - **Cambiare un nome:** la parola dopo `nome:` in `CERCHI`. La chiave a sinistra non si tocca, è scritta nei salvataggi.
 - **Aggiungere un cerchio:** una voce in `CERCHI`, disegnata con gli attrezzi in cima al file (canale, razza, costola, lastra, mozzo, dadi). La vernice va nel pezzo `opaco`, il metallo in `lucido`: i pezzi per ruota restano tre. Le lastre devono essere convesse. Poi `tests/cerchi.py`, che cerca buchi e facce troppo vicine.
 - **Auto nuova:** una voce in `DI_SERIE`; se manca prende le cinque razze.
+- **Catalogo:** 20 cerchi. L'ultimo arrivato (18 dicembre 2026) è la **Tazzina** (`tazzina`): disco pieno al centro, cinque razze larghe al mozzo e strette al labbro, vani scuri a goccia, labbro argento chiaro coi bulloncini, il cerchio scomposto delle coupé turbo anni '90. Non è di serie su nessuna: la Porchetta porta ancora il Ciccione finché Lorenzo non decide.
 
 **Garage** (`js/menuauto.js`, dal 18 dicembre 2026). Si apre col pulsante «Garage» sopra la pista o «Apri il garage» nel pannello Auto. Il banco intanto si ferma (`stato.menu`, che fa saltare il ciclo in `main.js`).
 - **Stessa fisica:** l'auto del garage è un'auto in più (`nuovaAuto`), mossa da `step()` dentro `conAuto`, ferma sul piazzale. I suoi parametri sono quelli che avresti scegliendola dal pannello: `anteprima()` chiama davvero `cambiaAuto` e poi rimette tutto com'era. Sull'auto che guidi tiene il tuo assetto.
@@ -226,6 +228,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `garage.py` | il garage: banco fermo e intatto, anteprima uguale al pannello, bilance di tutte le auto a riposo, sacchi, caduta da 40 cm (2,8 m/s), rialzo | `A POSTO` |
 | `screenshot_garage.py` | il garage su Mac, telefono verticale e orizzontale, con sacchi, rialzo e caduta | per il controllo visivo |
 | `screenshot_cerchi.py [catalogo\|auto\|gioco\|misure\|pannello]` | un primo piano per cerchio, ogni auto col suo, distanza di gioco, ruota piccola e grande, pannello | per il controllo visivo |
+| `screenshot_porchetta.py <prefisso> [cartella]` | la Porchetta in cinque inquadrature (tre quarti davanti, davanti, fianco, tre quarti dietro, dall'alto) con ruote 1×, 1,5× e 2×; `CERCHIO=`, `AUTO=`, `BANCO_GIOCO=` per altri cerchi, auto o versioni | per il prima e dopo |
 | `screenshot_auto_nuove.py` | le auto speciali: da dietro, tre quarti, dall'alto, i due fianchi, 2D, gruppo, gara, ali a zero, di fabbrica e al massimo | per il controllo visivo |
 | `screenshot_auto3d.py [prefisso]` | le tre auto da vicino nella vista 3D: davanti, dietro, lato, curva, ruote piccole e grandi | per il controllo visivo |
 | `screenshot_suolo.py` | il suolo da vicino, in frenata, sui dossi, coi cursori a zero e al massimo, più il pannello | per il controllo visivo |

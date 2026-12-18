@@ -102,24 +102,39 @@ catorcham(k){ const {ver,opa,vet,far,sto,x0,x1,COL,ACC,attr}=k, {guscio,disco,fa
   opa.scatola(x0-.01,.02,0,.06,.24,.80,NERO); due(z=>{ sto.scatola(x0-.02,.19,z*.44,.12,.28,.18,BIANCO); }); },
 
 /* PORCHETTA TURBO. Fari tondi in cima ai parafanghi, cofano basso, tetto che scende in un arco solo fino al paraurti, fianchi larghi dietro, alettone a vassoio */
-porchetta(k){ const {ver,opa,vet,far,sto,x0,x1,W,COL,ACC,attr}=k, {guscio,volta}=attr, cr=x1-1.28;
-  const c=guscio(ver,[[x1,W*.72,-.22,-.02],[x1-.10,W*.86,-.28,.06],[x1-.50,W*.95,-.30,.17],[cr,W*.97,-.30,.28],[cr-1.0,W*.98,-.30,.32],[x0+.75,W*1.04,-.30,.32],[x0+.30,W*.98,-.28,.22],[x0+.05,W*.88,-.24,.08],[x0,W*.80,-.16,.0]],COL,.16);
-  due(z=>{ const zf=z*W*.76; ver.prisma([[x1-.10,.05,.10],[x1-.22,.19,.17],[x1-.62,.30,.17],[cr+.05,.32,.12]].map(([x,y,l])=>[[x,-.1,zf-l],[x,y,zf-l*.75],[x,y,zf+l*.75],[x,-.1,zf+l]]),COL);      // dorsi dei parafanghi, più alti del cofano
-    /* faro tondo, sdraiato all'indietro: è lo sguardo che fa riconoscere l'auto. Cerchio nero sotto, vetro chiaro sopra */
-    const tondo=(p,r,su,c)=>p.prisma([-.10,su].map(h=>Array.from({length:10},(_,i)=>{ const t=-(i+.5)/10*2*Math.PI, s=Math.sin(t)*r; return [x1-.20-s*.62+h*.78,.165+s*.78+h*.62,zf+Math.cos(t)*r]; })),c);
-    tondo(opa,.185,.02,NERO); tondo(far,.155,.045,FARO); });
-  opa.scatola(x1-.01,-.17,0,.10,.12,W*1.45,NERO); due(z=>far.scatola(x1-.02,-.06,z*W*.52,.06,.05,.22,0xffa02a));
-  const v=volta(ver,[[cr+.10,.24,.28,.66,.58],[cr-.42,.30,.76,.68,.497],[cr-.80,.30,.82,.68,.47],[cr-1.20,.30,.74,.68,.506],[cr-1.75,.30,.49,.68,.62],[x0+.40,.20,.22,.62,.46]],COL);
-  v.sopra(vet,cr+.04,cr-.38,.94,VETRO); v.fianco(cr-.42,cr-1.02,.18,.90); v.fianco(cr-1.10,cr-1.50,.30,.86);      /* dal parabrezza alla coda la fiancata è un piano solo (stessa pendenza in ogni sagoma), così i vetri ci stanno sopra puliti */ v.sopra(vet,cr-1.16,cr-1.70,.86,VETRO);
+porchetta(k){ const {ver,opa,vet,far,sto,x0,x1,W,COL,ACC,attr}=k, {guscio,volta,faro}=attr, cr=x1-1.28;
+  /* muso: il cofano parte da dietro il paraurti e sale basso fino al parabrezza, più basso dei parafanghi */
+  const c=guscio(ver,[[x1-.08,W*.93,-.28,-.02],[x1-.45,W*.96,-.30,.13],[cr,W*.97,-.30,.28],[cr-1.0,W*.98,-.30,.32],[x0+.75,W*1.04,-.30,.32],[x0+.30,W*.98,-.28,.22],[x0+.05,W*.88,-.24,.08],[x0,W*.80,-.16,.0]],COL,.16);
+  /* faro tondo QUASI DRITTO: 13° all'indietro. inc = quanto arretra la faccia per ogni metro che sale */
+  const inc=Math.tan(13*Math.PI/180), fy=.175, fx=y=>x1-.20-(y-fy)*inc;
+  due(z=>{ const zf=z*W*.75;
+    /* dorsi dei parafanghi: davanti finiscono con una faccia quasi dritta che porta il faro; la linea di sopra scende dal parabrezza verso il muso.
+       Il fondo resta dentro il paraurti, così tra faro e paraurti non resta un buco */
+    ver.prisma([[fx(-.1),fx(.33),.33,.19],[x1-.30,x1-.30,.34,.19],[x1-.70,x1-.70,.37,.17],[cr+.05,cr+.05,.42,.14]].map(([xb,xt,y,l])=>[[xb,-.1,zf-l],[xt,y,zf-l*.75],[xt,y,zf+l*.75],[xb,-.1,zf+l]]),COL);
+    /* il faro appoggiato su quella faccia, senza sporgere: cornice nera e vetro a cupola bassa (di fianco si vede la gobbetta, non una lineetta) */
+    const su=Math.sin(13*Math.PI/180), av=Math.cos(13*Math.PI/180); faro(opa,fx(fy),fy,zf,.152,-.012,.016,NERO,.152,su,av); faro(far,fx(fy),fy,zf,.140,-.006,.030,FARO,.10,su,av);      // occhioni: la cornice copre quasi tutta la punta, la cupola sporge 3 cm
+    /* paraurti: i fanali stanno nella fascia nera, arancione fuori e chiaro dentro; sotto, le prese d'aria */
+    far.scatola(x1-.008,-.105,z*.58,.05,.07,.15,0xffa02a); far.scatola(x1-.008,-.105,z*.43,.05,.07,.14,0xe9ecef);
+    for(const y of [-.20,-.235]) opa.scatola(x1-.02,y,z*.45,.04,.016,.34,NERO);
+    opa.scatola(x1-.22,-.105,z*.797,.16,.04,.02,NERO); });      // la fascia nera sul fianco del paraurti, a filo: più in fuori, da dietro si vedrebbe come un trattino
+  /* paraurti pieno, largo quanto i parafanghi: fronte dritta, angoli smussati in tre facce. La parte alta pende all'indietro e prende luce come il cofano */
+  const pu=[[-.80,x1-.14],[-.76,x1-.04],[-.66,x1],[.66,x1],[.76,x1-.04],[.80,x1-.14]];
+  ver.prisma(pu.map(([z,f])=>[[x1-.30,-.28,z],[f-.02,-.28,z],[f,-.20,z],[f,-.09,z],[f-.05,.02,z],[x1-.30,.05,z]]),COL);      // arriva fin sotto la punta del parafango: di fianco niente gradino
+  /* fascia di gomma nera a tutta larghezza, alla quota dei fanali: segue gli stessi smussi */
+  opa.prisma(pu.map(([z,f])=>[z*1.015,f+.012]).map(([z,x])=>[[x-.03,-.125,z],[x,-.125,z],[x,-.085,z],[x-.03,-.085,z]]),NERO);
+  opa.scatola(x1-.09,-.285,0,.16,.04,W*1.90,NERO);                                                                         // labbro sotto il paraurti
+  /* parabrezza DRITTO: sale di .49 m in .29 m, circa 59° sull'orizzontale (prima 43°). Il tetto parte piatto e poi scende nell'arco unico fino alla coda */
+  const v=volta(ver,[[cr+.10,.24,.28,.66,.58],[cr-.19,.30,.77,.68,.492],[cr-.80,.30,.82,.68,.47],[cr-1.20,.30,.74,.68,.506],[cr-1.75,.30,.49,.68,.62],[x0+.40,.20,.22,.62,.46]],COL);
+  v.sopra(vet,cr+.06,cr-.16,.94,VETRO); v.fianco(cr-.24,cr-1.02,.18,.90); v.fianco(cr-1.10,cr-1.50,.30,.86);      /* dal parabrezza alla coda la fiancata è un piano solo (stessa pendenza in ogni sagoma), così i vetri ci stanno sopra puliti */ v.sopra(vet,cr-1.16,cr-1.70,.86,VETRO);
   const xa=x0+.44;                                                                                                        // alettone: vassoio largo col bordo di gomma nera
   ver.prisma([[xa+.36,.36,.56,.30],[xa+.06,.44,.66,.30],[xa-.28,.48,.70,.40]].map(([x,y,l,g])=>[[x,y-.14,-l*.8],[x,y,-l],[x,y,l],[x,y-.14,l*.8]]),COL);
   opa.prisma([[xa+.10,.44,.75],[xa-.30,.50,.80],[xa-.38,.55,.78]].map(([x,y,l])=>[[x,y-.05,-l],[x,y+.012,-l],[x,y+.012,l],[x,y-.05,l]]),NERO); ver.prisma([[xa+.02,.465,.62],[xa-.22,.50,.66]].map(([x,y,l])=>[[x,y-.03,-l],[x,y+.018,-l],[x,y+.018,l],[x,y-.03,l]]),COL);
   for(let i=0;i<3;i++) opa.scatola(xa-.03-i*.075,.505+i*.011,0,.03,.07,.9,NERO);                                             // griglia del motore
   sto.scatola(x0+.03,.04,0,.12,.15,W*1.62,BIANCO); opa.scatola(x0+.0,-.17,0,.10,.13,W*1.6,NERO); due(z=>opa.scatola(x0-.04,-.24,z*.42,.12,.08,.14,GRIGIO));
   /* linee tratteggiate da macellaio: è una porchetta, i tagli vanno segnati */
-  for(const z of [-.34,-.17,0,.17,.34]) c.nastro(opa,x1-.78,x1-.82,z,.055,ACC,.02); for(let i=0;i<4;i++) c.nastro(opa,x1-.28-i*.15,x1-.37-i*.15,0,.018,ACC,.02);
+  for(const z of [-.34,-.13,.13,.34]) c.nastro(opa,x1-.78,x1-.82,z,.07,ACC,.02); for(let i=0;i<2;i++) c.nastro(opa,x1-.36-i*.15,x1-.45-i*.15,0,.018,ACC,.02);      // la fila davanti ha un vuoto in mezzo: con la linea lunga si leggeva una «T»
   for(const z of [-.27,-.09,.09,.27]) ver.scatola(cr-.80,.835,z,.035,.012,.10,ACC);
-  due(z=>ver.scatola(cr-.30,.40,z*.78,.11,.10,.18,COL,.8,.8)); },
+  due(z=>ver.scatola(cr-.12,.40,z*.78,.11,.10,.18,COL,.8,.8)); },      // specchietti, sulla porta subito dietro il montante
 
 /* GENERALE LÌ. Cofano e coda lunghissimi e piatti, muso tutto nero coi fari nascosti, montanti che scendono sulla coda, numero sulle porte e una stella da generale sul tetto */
 generale(k){ const {ver,opa,vet,far,sto,x0,x1,W,COL,attr}=k, {guscio,volta}=attr, cr=x1-1.78;

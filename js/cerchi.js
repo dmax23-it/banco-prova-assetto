@@ -78,6 +78,13 @@ export const CERCHI={
       k.lastra(m,t,[[.148,-.036,.102],[.172,-.048,.103],[.172,.048,.103],[.148,.036,.102]],.04,VERN,VERNS,[1,3]); k.lastra(m,t,[[.172,-.048,.103],[.190,-.074,.106],[.196,0,.107],[.190,.074,.106],[.172,.048,.103]],.04,VERN,VERNS,[1,2,4]);
       k.lastra(k.opaco,t,[[.040,0,.111],[.050,-.011,.111],[.068,-.009,.110],[.076,0,.110],[.068,.009,.110],[.050,.011,.111]],null,NERO); });
     k.fascia(m,[.052,.104],[.030,.1075],VERN,[0,1],10); k.mozzo(m,.030,.104,.025,.116,VERNS,10); }},
+  /* lo stesso coupé turbo, anni '90, col cerchio scomposto: un disco pieno al centro da cui partono cinque razze larghe che si stringono verso il labbro (a punta tronca, in cima larghe il 40% che alla base: a punta sembrerebbe una stella),
+     cinque vani scuri a goccia tra l'una e l'altra, e un labbro argento chiaro, più in alto delle razze, con la fila di bulloncini.
+     Il labbro sta nel pezzo opaco: in quello lucido rifletterebbe il cielo e da lontano sembrerebbe azzurro. Bulloni più grossi del vero, se no spariscono */
+  tazzina:{nome:'Tazzina',detto:'cinque razze a coppetta in fondo a un labbro d\'argento: ristretto, col turbo',fa(k){ const o=k.opaco, LABBRO=0xd8dce0; k.canale({zf:.040,ri:.177,col:LABBRO,pz:o,dentro:0xa9aeb5,filo:LABBRO,z:.110});
+    k.fascia(o,[.090,.040],[.090,.086],VERNS,[1,0]); k.fascia(o,[.090,.086],[.045,.092],VERN,[.15,1]);      // il disco al centro, con la sua parete: è lì che i vani finiscono stretti
+    ripeti(5,t=>k.lastra(o,t,[[.085,-.036,.086],[.178,-.0145,.077],[.178,.0145,.077],[.085,.036,.086]],.04,VERN,VERNS,[3]));
+    k.mozzo(o,.045,.09,.040,.098,VERN,10); k.mozzo(k.lucido,.024,.096,.020,.108,LUCIDO,10); k.dadi(5,.060,.094,.0075,GRAFITE,o); k.dadi(15,.1885,.1115,.0048,GRAFITE,o); }},
   /* coupé americano arancione: dieci pale dritte e sottili, filo lucido e fianchi neri */
   turbina:{nome:'Turbina',detto:'dieci pale dritte, da inseguimento sullo sterrato',fa(k){ const m=k.lucido; k.canale({zf:.030,ri:.184,col:LUCIDO,dentro:FERRO});
     ripeti(10,t=>k.razza(m,t,.080,.0075,.100,.186,.0095,.107,.03,LUCIDO,FERRO)); k.fascia(m,[.090,.030],[.088,.103],FERRO,[1,0],20); k.fascia(m,[.088,.103],[.072,.103],LUCIDO); k.fascia(m,[.072,.103],[.070,.085],FERRO,[-1,0],20);
