@@ -93,6 +93,10 @@ let PAT=makePAT(ctx), patDi=PISTA.ambiente;
 
 /* Cartelli di frenata: 100, 50 e 25 m prima di ogni curva stretta, sul lato esterno */
 export const BOARDS=[];
+/* Grandezza dei cartelli rispetto a quella di prima (1 = 3,4 × 1,9 m). Lorenzo, 18 dicembre 2026: in corsa non si leggevano. A 160 km/h la telecamera
+   sale a 112 m e un cartello di 1,9 m diventava di 21 punti sullo schermo, con lettere di 13 punti che scorrono di 8 punti a ogni immagine:
+   l'occhio le impasta. Raddoppiando, le lettere arrivano a circa 26 punti, quanto un titolo. Vale per il 3D e per il 2D */
+export const CARTELLO=2;
 export function nuovaPista2D(){                               // quando si cambia pista: cartelli nuovi, ombreggiatura da rifare
   BOARDS.length=0; SHADE=null; if(patDi!==PISTA.ambiente){ patDi=PISTA.ambiente; PAT=makePAT(ctx); }
   const hot=CURV.map(k=>Math.abs(k)>1/(5*HALF));
@@ -105,10 +109,10 @@ export function nuovaPista2D(){                               // quando si cambi
       for(let j=1;j<dist;j++) if(hot[(e-j+N)%N]){clear=false;break;}
       if(!clear) continue;
       const nx=TAN[i][1]*side, ny=-TAN[i][0]*side, off=HALF+KERBW+3;
-      BOARDS.push({x:CL[i][0]+nx*off,y:CL[i][1]+ny*off,t:String(dist)});
+      BOARDS.push({x:CL[i][0]+nx*off,y:CL[i][1]+ny*off,t:String(dist),ox:nx,oy:ny});      // ox, oy: verso l'esterno della pista, per allontanarli se sono grandi
     }
   }
-  for(const [i,t] of PISTA.cartelli||[]){ const off=HALF+KERBW+3; for(const l of [off,-off]) BOARDS.push({x:CL[i][0]-TAN[i][1]*l,y:CL[i][1]+TAN[i][0]*l,t,giallo:true}); }   // avvisi: gialli, su tutti e due i lati
+  for(const [i,t] of PISTA.cartelli||[]){ const off=HALF+KERBW+3; for(const l of [off,-off]) BOARDS.push({x:CL[i][0]-TAN[i][1]*l,y:CL[i][1]+TAN[i][0]*l,t,giallo:true,ox:-TAN[i][1]*Math.sign(l),oy:TAN[i][0]*Math.sign(l)}); }   // avvisi: gialli, su tutti e due i lati
 }
 let SHADE=null;                                               // ombreggiatura 2D, disegnata una volta per pista (drawShade)
 nuovaPista2D();
@@ -357,10 +361,11 @@ export function drawOverlay(){ const n=performance.now(); if(n-ovT<48&&!window._
 export function zoomV(){const z=document.getElementById('zoomS'); return z?+z.value:1;}
 function drawBoards(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const bw0=Math.max(26,2.6*stato.ppm), bh=Math.max(16,1.5*stato.ppm);
+  const bw0=CARTELLO*Math.max(26,2.6*stato.ppm), bh=CARTELLO*Math.max(16,1.5*stato.ppm), fuori=(CARTELLO-1)*bh*0.6;      // più grandi: un po' più lontani dalla pista
   ctx.font=`700 ${Math.round(bh*0.72)}px "Barlow Condensed",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
   for(const b of BOARDS){
-    const [sx,sy]=toS(b.x,b.y); if(sx<-40||sy<-40||sx>stato.W+40||sy>stato.H+40) continue;
+    const [px,py]=toS(b.x,b.y), [qx,qy]=toS(b.x+(b.ox||0),b.y+(b.oy||0)), lo=Math.hypot(qx-px,qy-py)||1, sx=px+(qx-px)/lo*fuori, sy=py+(qy-py)/lo*fuori;
+    if(sx<-40-bw0||sy<-40-bh||sx>stato.W+40+bw0||sy>stato.H+40+bh) continue;
     const bw=b.giallo?Math.max(bw0*1.7,ctx.measureText(b.t).width+bh*.7):bw0;
     ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(sx-bw/2+3,sy-bh/2+3,bw,bh);
     ctx.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; ctx.fillRect(sx-bw/2,sy-bh/2,bw,bh);

@@ -1,3 +1,4 @@
+import { ASSETTI_SERIE } from './assetti_serie.js';
 /* =====================================================================
    PARAMETRI REGOLABILI
    Unità SI: metri, chili, newton, secondi, radianti.
@@ -295,6 +296,10 @@ export const stile=n=>({...STYLES[n],muR:conLarghe(STYLES[n].muR,P.car)});
 export const guidaVal=n=>{ const {detto,...v}=GUIDE[n]; return {...v,muR:conLarghe(v.muR,P.car)}; };
 export const guidaAttiva=()=>Object.keys(GUIDE).find(n=>{ const v=guidaVal(n); return Object.keys(v).every(k=>Math.abs(P[k]-v[k])<1e-6); })||null;
 export const FAB_KEYS=['springF','springR','arbF','arbR','dampF','dampR','clr','travF','travR','bsLF','bsLR','bsKF','bsKR','tGrip','tPeak','brkP','bias','camF','camR','recF','recR','convF','convR','ack','teMu','tePk','alaF','alaR'];
+/* l'assetto di serie che Lorenzo ha salvato dal gioco (assetti_serie.js) prende il posto di quello scritto qui sopra; quello scritto resta in fabbricaCodice */
+export function metteSerie(k,valori){ const C=CARS[k]; if(!C||!C.fabbrica) return; C.fabbricaCodice=C.fabbricaCodice||{...C.fabbrica};
+  C.fabbrica=valori?{...C.fabbricaCodice,...Object.fromEntries(FAB_KEYS.filter(q=>Number.isFinite(valori[q])).map(q=>[q,valori[q]]))}:{...C.fabbricaCodice}; }
+for(const [k,v] of Object.entries(ASSETTI_SERIE)) metteSerie(k,v&&v.valori);
 export function fabbrica(k,muF=DEF.muF){ const C=CARS[k]; if(!C||!C.fabbrica) return null; const s=Object.values(STYLES).find(s=>Math.abs(s.muF-muF)<1e-6);
   return {...Object.fromEntries(FAB_KEYS.map(q=>[q,DEF[q]])), ...C.fabbrica, ...(s?{muF:s.muF,muR:conLarghe(s.muR,k),tSlide:s.tSlide,tDrop:s.tDrop}:{})}; }
 

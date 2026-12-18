@@ -12,7 +12,7 @@ import { cerchioDi } from './cerchi.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
 import { stendiBordi, postiGomme } from './bordi.js';
 import { aZone, piantaBosco, casa } from './alberi.js';
-import { cones, cam, tile, speck, makePAT, AMB, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
+import { cones, cam, tile, speck, makePAT, AMB, BOARDS, CARTELLO, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
 
 /* =====================================================================
    VISTA 3D (Three.js)
@@ -212,12 +212,15 @@ function montaScena(R){
 
   // ---- cartelli di frenata (sempre rivolti verso la telecamera)
   for(const b of BOARDS){
-    const c=document.createElement('canvas'); const LG=b.giallo?Math.max(220,b.t.length*22+36):128; c.width=LG; c.height=72; const x=c.getContext('2d');
+    /* disegnato a risoluzione doppia (Q=2): ingrandito, il cartello resta nitido. Grandezza in vista2d.js (CARTELLO) */
+    const Q=2, c=document.createElement('canvas'); const LG=b.giallo?Math.max(220,b.t.length*22+36):128; c.width=LG*Q; c.height=72*Q; const x=c.getContext('2d'); x.scale(Q,Q);
     const scrivi=()=>{ x.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; x.fillRect(0,0,LG,72); x.strokeStyle=b.giallo?'#111':'#d8322b'; x.lineWidth=8; x.strokeRect(4,4,LG-8,64);
     x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,LG/2,39); }; scrivi();
     const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace;
     document.fonts.load('700 44px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});   // il carattere arriva da internet dopo l'avvio: quando c'è, si riscrive
-    const sp=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false})); sp.scale.set(3.4*LG/128,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
+    const K=CARTELLO, alto=1.9*K, fuori=(K-1)*2.2;                                    // più grande: più alto da terra e un po' più lontano dalla pista, per non coprirla
+    const px=b.x+(b.ox||0)*fuori, py=b.y+(b.oy||0)*fuori;
+    const sp=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false})); sp.scale.set(3.4*LG/128*K,alto,1); sp.position.set(px,HmR(px,py)+0.7+alto/2,-py); decor.add(sp);
   }
 
   // ---- piazzale: fondo d'asfalto scuro con griglia ogni 5 m, skidpad e coni (come la vista 2D)

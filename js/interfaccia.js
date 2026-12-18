@@ -1,5 +1,6 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, DEF, SL, carico, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, chiaveForma, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal } from './parametri.js';
+import { P, DEF, SL, carico, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, chiaveForma, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal, FAB_KEYS, fabbrica, metteSerie } from './parametri.js';
+import { ASSETTI_SERIE } from './assetti_serie.js';
 import { motore, tras, coppiaA, giriA, velA, spintaA, azzeraCambio } from './motore.js';
 import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
@@ -407,7 +408,33 @@ function markCar(n){ stato.carOn=n; renderCars(); }
 export function renderCars(){ const list=readCars(), ul=$('carList'); if(!ul) return;
   if(!list.length){ ul.innerHTML='<li class="empty">Nessuna auto salvata.</li>'; return; }
   ul.innerHTML=list.map((x,i)=>`<li><button class="ld${x.name===stato.carOn?' on':''}" data-i="${i}" type="button">${esc(x.name)}</button><button class="del" data-d="${i}" type="button" aria-label="Elimina ${esc(x.name)}">×</button></li>`).join(''); }
-function syncCarInfo(){ cerchiUI(); const C=CAR(), el=$('carInfo'); if(el) el.textContent=(C.detto?`${C.nome||C.name}. ${C.detto} Assetto ${diFabbrica()?'di fabbrica':'cambiato da te: premi di nuovo il modello per rimettere quello di fabbrica'}. `:`Carrozzeria ${C.name.toLowerCase()} · `)+`${C.detto?'Lunga':'lunga'} ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
+/* ASSETTO DI SERIE. Lorenzo, 18 dicembre 2026: «un pulsante nell'assetto che sia "salva come assetto di serie di questa auto"».
+   Salva i valori che vedi adesso come assetto di fabbrica dell'auto speciale che guidi: le chiavi FAB_KEYS (molle, barre, ammortizzatori, altezze, tamponi,
+   gomma, freni, camber, convergenza, Ackermann, terra, ali). Non il modello di guida, il motore o la massa. Lo scrive in js/assetti_serie.js attraverso
+   avvia.py, quindi funziona solo col gioco acceso sul Mac; online vale dopo la pubblicazione. Da lì in poi è di serie per tutto il gioco:
+   «premi di nuovo il modello», avversari con «auto uguali», prove dei test. Quello scritto in parametri.js resta e si può rimettere */
+const sulMac=['localhost','127.0.0.1'].includes(location.hostname);
+const nomeDi=k=>{ const q=SL.find(q=>q[0]===k); return q?q[1]:k; };
+function serieUI(){ const C=CARS[P.car], info=$('serieInfo'); if(!info) return; const ok=!!(C&&C.fabbrica), mia=ok&&ASSETTI_SERIE[P.car];
+  const f=ok&&fabbrica(P.car,P.muF), diversi=ok?FAB_KEYS.filter(q=>Math.abs(P[q]-f[q])>1e-9):[];
+  info.textContent=!ok?`${C.name} non ha un assetto di serie suo: Classica, Corta e Lunga usano quello di base del gioco, approvato con la Versione 2. Da qui si cambia solo quello delle auto speciali.`
+    :`${C.name}: l'assetto di serie è ${mia?`quello salvato da te il ${new Date(mia.quando).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`:'quello originale'}. `+
+     (diversi.length?`Rispetto a quello, adesso hai cambiato ${diversi.length} valor${diversi.length>1?'i':'e'}: ${diversi.map(nomeDi).join(', ').replace(/\.$/,'')}. `:'I valori di adesso sono già quelli di serie. ')+
+     `Il pulsante salva molle, barre, ammortizzatori, altezze e tamponi, gomma, freni, camber, convergenza, Ackermann, terra e ali; non il modello di guida, il motore né la massa.`+
+     (sulMac?'':' Funziona solo col gioco acceso sul Mac (avvia.py): il sito online non può scrivere i file del gioco.');
+  $('serieSalva').disabled=!ok||!sulMac||!diversi.length; $('serieTorna').disabled=!mia||!sulMac; }
+async function mandaSerie(nuovi){ try{ const r=await fetch('serie',{method:'POST',headers:{'X-Banco-Prova':'1','Content-Type':'application/json'},body:JSON.stringify(nuovi)}); return r.ok; }catch(_){ return false; } }
+$('serieSalva').addEventListener('click',async e=>{ e.currentTarget.blur(); const k=P.car, C=CARS[k]; if(!C||!C.fabbrica) return;
+  const valori=Object.fromEntries(FAB_KEYS.map(q=>[q,P[q]])), nuovi={...ASSETTI_SERIE,[k]:{quando:new Date().toISOString(),valori}};
+  if(!confirm(`Salvare i valori di adesso come assetto di serie della ${C.name}? Quello originale resta e si può rimettere.`)) return;
+  if(!await mandaSerie(nuovi)){ $('serieMsg').textContent='Non salvato: il server del gioco non ha risposto. Va acceso con avvia.py.'; return; }
+  ASSETTI_SERIE[k]=nuovi[k]; metteSerie(k,valori); $('serieMsg').textContent=`Salvato in js/assetti_serie.js: ora è l'assetto di serie della ${C.name}. Online varrà dopo la prossima pubblicazione.`; syncCarInfo(); });
+$('serieTorna').addEventListener('click',async e=>{ e.currentTarget.blur(); const k=P.car, C=CARS[k]; if(!ASSETTI_SERIE[k]) return;
+  if(!confirm(`Rimettere l'assetto di serie originale della ${C.name}? I valori che hai adesso sull'auto non cambiano.`)) return;
+  const nuovi={...ASSETTI_SERIE}; delete nuovi[k];
+  if(!await mandaSerie(nuovi)){ $('serieMsg').textContent='Non fatto: il server del gioco non ha risposto. Va acceso con avvia.py.'; return; }
+  delete ASSETTI_SERIE[k]; metteSerie(k,null); $('serieMsg').textContent=`Rimesso l'assetto di serie originale della ${C.name}.`; syncCarInfo(); });
+function syncCarInfo(){ cerchiUI(); serieUI(); const C=CAR(), el=$('carInfo'); if(el) el.textContent=(C.detto?`${C.nome||C.name}. ${C.detto} Assetto ${diFabbrica()?'di fabbrica':'cambiato da te: premi di nuovo il modello per rimettere quello di fabbrica'}. `:`Carrozzeria ${C.name.toLowerCase()} · `)+`${C.detto?'Lunga':'lunga'} ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
   document.querySelectorAll('#carS button').forEach(b=>{const t=carPreset(b.dataset.c); b.classList.toggle('on',Object.keys(t).every(k=>typeof t[k]==='string'?P[k]===t[k]:Math.abs(P[k]-t[k])<1e-6));}); }
 
 function markMine(n){ stato.mineOn=n; renderMine(); }
