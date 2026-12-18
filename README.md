@@ -125,6 +125,9 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
 3. **Carichi.** Statico + trasferimento longitudinale e laterale (molle, barre, ammortizzatori, peso
    `wtScale`) + scuotimento verticale. **Tampone** di gomma negli ultimi millimetri di corsa (`tampone()`:
    corsa `trav`, lunghezza `bsL`, rigidezza `bsK`, per assale), poi metallo contro metallo.
+   **Cedimento** (`cedimento()` in `parametri.js`): l'altezza da terra `clr` vale con massa e peso davanti **di serie** del modello. Il carico in più su un assale
+   schiaccia le sue molle di peso/(2·rigidezza) (negativo se più leggero): fondo più vicino all'asfalto, tampone prima, scocca disegnata più bassa e inclinata.
+   Di serie vale zero e i conti sono quelli di prima. Lo sentono il cursore Massa, il peso davanti e gli stili che lo cambiano.
    **Pianale**: contatto duro per assale quando la compressione supera l'altezza da terra → spinge su la
    scocca, frena (attrito 0,45), toglie carico alle gomme. Carico per gomma limitato a 4× quello statico.
 4. **Gomme.** Curva personalizzata (`tyre()`): sale a quarto di seno fino al picco (`tPeak` gradi di deriva),
@@ -169,7 +172,7 @@ Dati veri, fonti e misure: `collaudi/2026-12-17_0310_cinque-auto.md` (le prime c
 - **«Guida questa»** fa quello che fa il pulsante dell'auto nel pannello; sull'auto che guidi non cambia niente. «Torna al banco» non tocca nulla.
 - **Alza e lascia:** una gru porta l'auto all'altezza scelta con le ruote libere (`car.air`), poi la lascia cadere. Sotto 1 m/s di velocità l'auto in volo resta piatta.
 - **Ruota su un rialzo:** `car.rialzo[i]` in metri si somma al suolo sotto quella ruota. Le auto in pista non ce l'hanno: conti identici.
-- **Sacchi da 100 kg:** cambiano massa, peso davanti e altezza del baricentro dell'auto del garage, secondo dove li posi. Stanno sulla linea di mezzo, perché il baricentro di lato non esiste ancora (voce 43). L'auto non si abbassa col peso, perché la fisica tiene fissa l'altezza da terra: cambiano i chili sulle bilance, non l'altezza.
+- **Sacchi da 100 kg:** cambiano massa, peso davanti e altezza del baricentro dell'auto del garage, secondo dove li posi. Stanno sulla linea di mezzo, perché il baricentro di lato non esiste ancora (voce 43). Le molle cedono sotto il carico in più (vedi «Cedimento» nel modello fisico); la scocca parte da dov'era e scende oscillando.
 - **Bilance:** i chili sono `Fz/g` di ogni ruota, letti dalla fisica. A riposo sommano la massa (lo controlla `tests/garage.py`).
 - Ha un suo disegnatore 3D (WebGLRenderer). Per questo `carrozzeria.js` prepara il cielo finto una volta per ogni disegnatore.
 - Si disegna solo la faccia esterna; verso l'auto c'è un fondo semplice. La ruota sinistra è la destra allo specchio, così la girante ha le pale giuste su tutti e due i lati.

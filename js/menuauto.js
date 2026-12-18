@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.js';
 import { stato, $ } from './stato.js';
-import { P, CARS, carPreset, DT, g } from './parametri.js';
+import { P, CARS, carPreset, DT, g, cedimento } from './parametri.js';
 import { nuovaAuto, conAuto, step } from './fisica.js';
 import { costruisciAuto } from './carrozzeria.js';
 import { CERCHI, cerchioDi } from './cerchi.js';
@@ -144,9 +144,14 @@ function pesoSacchi(){
   for(const s of G.sacchi){
     /* nel modello 3D l'asse davanti sta a L/2−0,05 dal centro della scocca e quello dietro a −L/2−0,05 (vista3d.js, poseCar): la parte che va davanti è
        la distanza dall'asse dietro divisa per il passo. Oltre l'asse dietro (nel bagagliaio) è negativa: il sacco alleggerisce il muso, come una leva */
-    const quota=(s.x+L/2+0.05)/L, h=G.A.P.clr+(s.y+0.3);      // il fondo della scocca (−0,3 nel modello) sta all'altezza da terra
+    const quota=(s.x+L/2+0.05)/L, h=G.A.P.clr-conAuto(G.A,()=>cedimento()[0]*(quota)+cedimento()[1]*(1-quota))+(s.y+0.3);      // il fondo della scocca (−0,3 nel modello) sta all'altezza da terra
     m+=SACCO; fronte+=SACCO*quota; alto+=SACCO*h; }
-  Object.assign(G.A.P,{mass:m,wf:fronte/m,cgH:alto/m}); vassoio(); scheda();
+  /* le molle cedono sotto il carico nuovo (cedimento() in parametri.js). La scocca però parte da dov'era: per la fisica è un po' sopra il nuovo riposo,
+     così scende e oscilla sulle molle come quando appoggi davvero un peso, invece di sparire più in basso in un fotogramma */
+  const c=G.A.car, [f0,r0]=conAuto(G.A,cedimento);
+  Object.assign(G.A.P,{mass:m,wf:fronte/m,cgH:alto/m});
+  const [f1,r1]=conAuto(G.A,cedimento), L2=G.A.P.wb; c.zb+=((f1-f0)+(r1-r0))/2; c.th-=((f1-f0)-(r1-r0))/L2;
+  vassoio(); scheda();
 }
 const sacchetto=(()=>{ let geo=null, mat=null, lab=null; return ()=>{
   if(!geo){ geo=new T.BoxGeometry(0.5,0.22,0.38); mat=new T.MeshStandardMaterial({color:0xa88050,roughness:0.95});
@@ -210,7 +215,7 @@ function inquadra(){ if(!G.M||G.giro.mano) return; const cv=$('gGl'), w=cv.clien
 function scheda(){
   const p=G.A.P, B=G.base, n=G.sacchi.length*SACCO, riga=(a,b)=>`<div class="gR"><span>${a}</span><b>${b}</b></div>`, pc=v=>it(v*100)+' %';
   $('gDati').innerHTML=riga('Massa',it(B.mass)+' kg'+(n?` <em>+ ${n}</em>`:''))+riga('Peso davanti',n?pc(B.wf)+' → '+pc(p.wf):pc(p.wf))+riga('Altezza del baricentro',n?it(B.cgH*100)+' → '+it(p.cgH*100)+' cm':it(p.cgH*100)+' cm')
-    +riga('Trazione',TRAZ[p.drive]||p.drive)+riga('Coppia massima',it(p.cMax)+' N·m')+riga('Altezza da terra',it(p.clr*100)+' cm')+riga('Cerchio',G.dati.cer);
+    +riga('Trazione',TRAZ[p.drive]||p.drive)+riga('Coppia massima',it(p.cMax)+' N·m')+riga('Altezza da terra',conAuto(G.A,()=>{ const [f,r]=cedimento(); return Math.abs(f)+Math.abs(r)<0.001?it(p.clr*100)+' cm':`${it(p.clr*100)} → davanti ${it((p.clr-f)*100)}, dietro ${it((p.clr-r)*100)} cm`; }))+riga('Cerchio',G.dati.cer);
 }
 function bilance(){
   const cv=$('gBil'), x=cv.getContext('2d'), W=cv.width, H=cv.height, t=G.A.tel, p=G.A.P; if(!t.out) return;

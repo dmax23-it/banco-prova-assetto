@@ -35,7 +35,7 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 5 | `v5` | la 4 più 19 cerchi intercambiabili, solo estetica. Stessa guida | da provare |
 | 6 | `v6` | la 5 più cordoli, righe, traguardo e barriera nitidi nel 3D. Stessa guida | **online**, da provare |
 | 7 | nessuna | la 6 più Dieta Integrale e Orecchietta, buche che tolgono presa, ruote con peso proprio, ammortizzatori a due vie. **Cambia la fisica.** Ramo `claude/prova-buche`, porta 8023 | non pubblicata: «decisamente sulla buona strada», da riguidare |
-| 8 | nessuna | Garage, il menu scelta auto con i sacchi da 100 kg. Ramo `claude/auto-cerchi-specifici-3cea39`, parte dalla 5, senza commit | in costruzione |
+| 8 | nessuna | Garage, il menu scelta auto con i sacchi da 100 kg. Ramo `claude/auto-cerchi-specifici-3cea39`, già unita alla 7 (contiene 5, 6, 7), più il cedimento delle molle sotto carico | da provare |
 
 Le schede complete di 7 e 8 sono nel diario in fondo a `VERSIONI.md` della cartella principale.
 
@@ -88,7 +88,8 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Versione 7, prova buche** (ramo `claude/prova-buche`, 3 commit solo sul Mac). `python3 avvia.py 8023` da `.claude/worktrees/prova-buche`. Contiene la 6, le due auto nuove (Dieta Integrale, Orecchietta con sezione «Aerodinamica»), buche che tolgono presa (voce 42), ruote con peso proprio e gomma che si schiaccia (voce 4; cursore «Ruote con peso proprio» a 0 = fisica di prima), ammortizzatori in estensione (`ammEst` 2; a 1 identico al bit), scocca nel registratore.
   Lorenzo l'ha guidata: «decisamente sulla buona strada». Guido: auto più ferme dopo buche e salti; la Porchetta senza aiuti perde il retro togliendo il gas il doppio delle volte (44% contro 22%). Restano: velocità consigliata troppo prudente sulle conche dei Dossi; Porchetta e Corta in Parabolica e Catorcham al 100% sull'Originale escono col pilota simulato. Dettagli nel `PASSAGGIO.md` del ramo.
   La copia `two-cars-adjustable-aerodynamics-d497a0` ha ancora modifiche non salvate: a un controllo a campione sono tutte dentro questo ramo. Da cancellare solo col sì di Lorenzo.
-- **Versione 8, Garage** (ramo `claude/auto-cerchi-specifici-3cea39`, **senza commit**, la sessione ci sta lavorando il 18 dicembre notte). Schermata a parte richiamabile dal banco, sacchi da 100 kg da trascinare (abbozzo A con le bilance del C, scelto da Lorenzo). Codice `js/menuauto.js`, test `tests/garage.py`. Parte dalla 5: va unita a 6 e 7, che toccano gli stessi file.
+- **Versione 8, Garage** (ramo `claude/auto-cerchi-specifici-3cea39`, con commit, **non pubblicata**). Schermata a parte richiamabile dal banco, sacchi da 100 kg da trascinare (abbozzo A con le bilance del C, scelto da Lorenzo). Codice `js/menuauto.js`, test `tests/garage.py`. **Si prova sulla porta 8024** (`python3 avvia.py 8024` da questa copia; la 8023 è della 7). Il 18 dicembre, su richiesta di Lorenzo («unisci»), **unita alla 7**: il ramo contiene 5, 6, 7 e il Garage; guida identica al bit alla 7 in tutte le 24 prove.
+  **Cedimento sotto carico** (Lorenzo: «sì»): l'altezza da terra del cursore vale con massa e peso davanti di serie; il carico in più schiaccia le molle (`cedimento()` in `parametri.js`). Con 4 sacchi la Classica scende di 2,6 cm davanti e 3,9 dietro. Vale anche in pista se si cambia la massa o il peso davanti dal banco, e con gli stili che cambiano il peso davanti (Sottosterzante, Sovrasterzante, Da drift): lì l'auto ora pende un po'. Di serie nessun cambiamento.
 - **Motore 3D (Tre Dino).** Fatte le prime due proposte, **online con la Versione 6** (17 dicembre 2026): cordoli, righe bianche e traguardo come forme vere (`js/bordi.js`, voce 31),
   e barriera di sole gomme, più fitte, senza la striscia dipinta sotto. Fisica identica al bit, gara sul Mac 2,76 ms. Il giudice delle foto l'ha promosso al secondo giro. Numeri in fondo a `STORIA.md`.
   **Giudizio di Lorenzo (17 dicembre 2026, prova breve su Safari del Mac):** «direi che va tutto bene. Al limite lo correggiamo dopo». Pubblicato come Versione 6 col suo sì.
@@ -106,7 +107,7 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Versione 7:** dopo un'altra guida sulla 8023, buche, ruote pesanti e ammortizzatori entrano nel gioco? Cambiano un po' anche l'Originale approvata. Accetta Porchetta e Catorcham con circa il 10% di tenuta in meno (prima era grip finto)? Le conche devono far volare?
 - **Dieta:** resta a 208 km/h o si allunga verso i 236 (`rFin` da 4,10 a 3,6)? **Orecchietta:** il viola va bene? Può restare un'auto per esperti senza aiuti con la «Versione 3»?
 - **Porchetta, altalena nelle curve lunghe:** sparisce con barra anteriore 0 e posteriore 10000. Proposto, non deciso.
-- **Garage:** l'auto deve abbassarsi quando la carichi? Oggi l'altezza da terra è fissa: sarebbe fisica nuova, con effetti anche in pista.
+- **Garage:** da provare (Versione 8, già unita alla 7). Lorenzo ha detto sì al cedimento sotto carico: fatto, da sentire.
 - **Controsterzo assistito** (voce 20): si somma a quello del pilota e peggiora la sbandata. Lorenzo ha detto «prima provo»: **non applicare il rimedio senza il suo sì**.
 - **Freno alla sbandata e retro progressivo** vanno tra gli aiuti che il giocatore può spegnere? Guido dice di sì.
 - **Drift:** con un modello a parte o dentro quello di serie?

@@ -69,6 +69,15 @@ async def main():
         ok(f'un sacco nel bagagliaio, oltre l\'asse dietro: davanti {P0["wf"]*100:.1f} → {P2["wf"]*100:.1f}% e {kg0[0]+kg0[1]:.0f} → {kg2[0]+kg2[1]:.0f} kg', P2['wf'] < P0['wf'] and kg2[0]+kg2[1] < kg0[0]+kg0[1])
         await g.evaluate("__sim.garage.vuota()"); await aspetta(300)
         ok('tolti i sacchi: parametri di prima', await g.evaluate("__sim.garage.P") == P0)
+        # l'auto cede sotto il carico: 4 sacchi in mezzo, le molle si schiacciano di peso in più / (2 × rigidezza) per assale
+        await g.evaluate("__sim.garage.sacco(-0.3); __sim.garage.sacco(-0.3); __sim.garage.sacco(-0.3); __sim.garage.sacco(-0.3)")
+        z0 = await g.evaluate("__sim.garage.car.zb"); await aspetta(2500)
+        P4, z1 = await g.evaluate("[__sim.garage.P, __sim.garage.car.zb]")
+        cF = (P4['mass']*P4['wf']-P0['mass']*P0['wf'])*9.81/(2*P4['springF']); cR = (P4['mass']*(1-P4['wf'])-P0['mass']*(1-P0['wf']))*9.81/(2*P4['springR'])
+        testo = await g.inner_text('#gDati')
+        ok(f'con 4 sacchi cede {cF*100:.1f} cm davanti e {cR*100:.1f} dietro, e la scheda lo dice', 0.01 < cF < 0.06 and 0.01 < cR < 0.06 and f"davanti {round((P4['clr']-cF)*100)}" in testo, testo[-80:])
+        ok(f'la scocca parte da dov\'era e scende piano: {z0*1000:.0f} mm sopra il nuovo riposo, poi {z1*1000:.1f}', z0 > 0.01 and abs(z1) < 0.003)
+        await g.evaluate("__sim.garage.vuota()"); await aspetta(300)
 
         print('ALZA E LASCIA')
         await g.evaluate("__sim.garage.alza(0.4)"); await aspetta(400)

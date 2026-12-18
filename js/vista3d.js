@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.js';      // Three.js r187, copia locale: il 3D funziona anche senza internet
 import { stato, G3, $, ganci } from './stato.js';
-import { P, CAR, chiaveForma, D2R } from './parametri.js';
+import { P, CAR, chiaveForma, D2R, cedimento } from './parametri.js';
 import { PISTA, WALL, HALF, KERBW, GRASSW, CL, N, TAN, RL, minX, minY, maxX, maxY, MPX, MW, MH, TMAP, FONDI, CASE } from './pista.js';
 import { HmR, HbR, Hm, Hall } from './terreno.js';
 import { lap } from './cronometro.js';
@@ -275,8 +275,10 @@ export function poseCar(M,x,y,h,phi,th,delta,a,b,ex,showWheels,rd=[0,0,0,0],zb=0
      (così le ruote non affondano nell'asfalto e non restano sospese) */
   const rF=(rd[0]+rd[1])/2, rR=(rd[2]+rd[3])/2, rAvg=(rF+rR)/2;
   const rr=((rd[1]-rd[0])+(rd[3]-rd[2]))/(2*stato.T), pr=(rF-rR)/stato.L;          // rollio e beccheggio imposti dal suolo
-  M.body.position.set((a-b)/2+0.05,0.68+wr-0.32+(P.clr-0.25)+rAvg+Math.max(-0.35,Math.min(0.5,(zb-rAvg)*ex)),0);   // esagerato, ma senza far entrare la scocca nell'asfalto
-  M.body.rotation.set(-rr+(phi+rr)*ex,0,-(-pr+(th+pr)*ex),'XYZ');
+  /* il cedimento sotto carico è vero, non si esagera: la scocca scende della media dei due assali e si inclina verso quello più schiacciato */
+  const [cF,cR]=cedimento(), cMed=(cF+cR)/2, cPend=(cF-cR)/stato.L;
+  M.body.position.set((a-b)/2+0.05,0.68+wr-0.32+(P.clr-0.25)-cMed+rAvg+Math.max(-0.35,Math.min(0.5,(zb-rAvg)*ex)),0);   // esagerato, ma senza far entrare la scocca nell'asfalto
+  M.body.rotation.set(-rr+(phi+rr)*ex,0,-(-pr+(th+pr)*ex)-cPend,'XYZ');
   const wp=[[a,-stato.T/2],[a,stato.T/2],[-b,-stato.T/2],[-b,stato.T/2]];   // nel modello 3D +Z locale = destra dell'auto
   M.wheels.forEach((w,i)=>{
     w.hold.position.set(wp[i][0],wr+rd[i],Math.sign(wp[i][1])*wz);   // la ruota segue il suolo vero: sale sui dossi, scende nelle buche

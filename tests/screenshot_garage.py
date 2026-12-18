@@ -21,7 +21,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
         await foto(b, 'mac_classica', 1440, 900, [])
-        await foto(b, 'mac_sacchi_rialzo', 1440, 900, [("__sim.garage.sacco(0.2); __sim.garage.sacco(-1.9); __sim.garage.rialzo(1)", 2500)])
+        await foto(b, 'mac_sacchi_rialzo', 1440, 900, [("__sim.garage.sacco(0.2); __sim.garage.sacco(-1.9); __sim.garage.rialzo(1)", 7000)])
         await foto(b, 'mac_merenders_vicino', 1440, 900, [("__sim.garage.mostra('merenders'); Object.assign(__sim.garage.giro,{yaw:0.9,pitch:0.18,dist:5.5})", 900)])
         await foto(b, 'mac_alzata', 1440, 900, [("__sim.garage.mostra('catorcham'); __sim.garage.alza(0.6)", 1000)])
         await foto(b, 'mac_caduta_finita', 1440, 900, [("__sim.garage.mostra('cavilli'); __sim.garage.alza(0.4)", 6500)])

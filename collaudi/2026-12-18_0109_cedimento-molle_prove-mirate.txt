@@ -1,0 +1,1785 @@
+# Prove mirate, cedimento delle molle (18/12/2026 01:09). Classica, modello Versione 3, aiuti di serie.
+# conf: m1100/m1300/m1500 = massa (peso davanti 55%), m1302 = controllo del margine, sotto = stile Sottosterzante completo (wf .62, arbF 45000, arbR 4000, trazione anteriore, muR 1.20)
+
+=== MANOVRA prova.js
+()=>{ const C=__c, S=C.S, c=C.c, HZ=240, P=S.P;
+ const orig=C.passo; let st=null;
+ const nuovo=()=>({n:0,fl:0,flF:0,flR:0,flMax:0,bump:0,schF:0,schR:0,fz:0,air:0});
+ C.passo=()=>{ orig(); if(!st) return; const t=S.tel; st.n++; if(c.air) st.air++; if(t.floor>0) st.fl++; if(t.floorF>0) st.flF++; if(t.floorR>0) st.flR++; st.flMax=Math.max(st.flMax,(t.floor||0)); if(t.bumpOn) st.bump++; st.schF=Math.max(st.schF,t.schF||0); st.schR=Math.max(st.schR,t.schR||0); if(!c.air){ const fz=t.out.reduce((a,o)=>a+o.Fz,0); st.fz=Math.max(st.fz,fz/(P.mass*9.81)); } };
+ const fine=()=>{ const s=st; st=null; const k=v=>+(v/HZ).toFixed(2); return {sec_fondo:k(s.fl),sec_fondo_F:k(s.flF),sec_fondo_R:k(s.flR),forza_fondo_max_N:Math.round(s.flMax),sec_tampone:k(s.bump),schiaccia_tamp_F:+s.schF.toFixed(2),schiaccia_tamp_R:+s.schR.toFixed(2),carico_max_g:+s.fz.toFixed(2),sec_volo:k(s.air)}; };
+ const altezza=q=>{ C.prepara('piazzale',q); for(let i=0;i<3*HZ;i++) C.passo(); return {zb_cm:+(c.zb*100).toFixed(2), th_gradi:+(c.th*57.2958).toFixed(3)}; };
+ const out={HALF:S.HALF, JMP:S.JMP};
+ const conf={m1100:{mass:1100},m1300:{mass:1300},m1500:{mass:1500},sotto:{wf:0.62,arbF:45000,arbR:4000,drive:'fwd',muR:1.20}};
+ for(const [nome,q] of Object.entries(conf)){ const r={};
+   r.ferma=altezza(q);
+   for(const rit of [.9,1]){ st=nuovo(); const g=C.giro('originale',rit,110,q); r['giro_'+rit]={miglior_giro:g.miglior_giro,validi:g.giri_validi,traverso_max:g.traverso_max,...fine()}; }
+   st=nuovo(); const gd=C.giro('dossi',.9,150,q); r.dossi_09={miglior_giro:gd.miglior_giro,validi:gd.giri_validi,...fine()};
+   for(const v of [80,120]){ st=nuovo(); const p=C.passa('dossi',70,200,v,0,q); r['dosso_'+v]={atterraggio:p.atterraggio,colpo_fine_corsa:p.colpo_fine_corsa,colpo_pancia:p.colpo_pancia,traverso_max:p.traverso_max,...fine()}; }
+   st=nuovo(); const pb=C.passa('dossi',356,462,60,0,q); r.buche_60={colpo_pancia:pb.colpo_pancia,...fine()};
+   st=nuovo(); const pc=C.passa('dossi',485,575,70,0,q); r.conche_70={colpo_pancia:pc.colpo_pancia,atterraggio:pc.atterraggio,...fine()};
+   st=nuovo(); const ps=C.passa('parabolica',840,1010,180,0,q); r.scollino_180={colpo_pancia:ps.colpo_pancia,...fine()};
+   st=nuovo(); const pf=C.passa('parabolica',1050,1160,150,0,q,1); r.staccata_crepa={colpo_pancia:pf.colpo_pancia,...fine()};
+   out[nome]=r; }
+ C.passo=orig; return out; }
+
+=== MANOVRA prova2.js
+async ()=>{ const C=__c, S=C.S, c=C.c, HZ=240, P=S.P; let ced=null;
+ try{ const m=await import('./js/parametri.js'); if(m.cedimento){ ced={}; for(const [n,q] of Object.entries({m1100:{mass:1100},m1300:{mass:1300},m1500:{mass:1500},sotto:{wf:.62},m1500wf62:{mass:1500,wf:.62}})){ C.prepara('piazzale',q); ced[n]=m.cedimento().map(x=>+(x*100).toFixed(2)); } } }catch(e){ ced=String(e); }
+ const orig=C.passo; let st=null;
+ C.passo=()=>{ orig(); if(!st) return; const t=S.tel; st.n++; if(t.floor>0) st.fl++; if(t.bumpOn) st.bump++; st.schF=Math.max(st.schF,t.schF||0); st.schR=Math.max(st.schR,t.schR||0); if(t.out.some(o=>o.terr===1)) st.kerb++; };
+ const out={ced};
+ const conf={m1100:{mass:1100},m1300:{mass:1300},m1302:{mass:1302},m1500:{mass:1500},sotto:{wf:0.62,arbF:45000,arbR:4000,drive:'fwd',muR:1.20}};
+ for(const [nome,q] of Object.entries(conf)){ const r={};
+   for(const lat of [9.6,-9.6]){ st={n:0,fl:0,bump:0,schF:0,schR:0,kerb:0}; const p=C.passa('originale',5,S.N-5,90,lat,q); r['cordoli_'+lat]={sec_su_cordolo:+(st.kerb/HZ).toFixed(1),sec_fondo:+(st.fl/HZ).toFixed(2),sec_tampone:+(st.bump/HZ).toFixed(2),schF:+st.schF.toFixed(2),schR:+st.schR.toFixed(2),traverso:p.traverso_max,colpo_pancia:p.colpo_pancia}; }
+   st={n:0,fl:0,bump:0,schF:0,schR:0,kerb:0}; const g=C.giro('originale',1.1,110,q); r.giro_110={tempo:g.miglior_giro,validi:g.giri_validi,trav:g.traverso_max,sec_fondo:+(st.fl/HZ).toFixed(2),sec_tampone:+(st.bump/HZ).toFixed(2),schF:+st.schF.toFixed(2),schR:+st.schR.toFixed(2),sec_cordolo:+(st.kerb/HZ).toFixed(1)};
+   out[nome]=r; }
+ st=null; C.passo=orig; return out; }
+
+=== MANOVRA prova3.js
+()=>{ const C=__c, S=C.S, c=C.c, HZ=240, P=S.P;
+ const orig=C.passo; let st=null;
+ const nuovo=()=>({n:0,fl:0,flF:0,flR:0,flMax:0,bump:0,schF:0,schR:0,fz:0,air:0});
+ C.passo=()=>{ orig(); if(!st) return; const t=S.tel; st.n++; if(c.air) st.air++; if(t.floor>0) st.fl++; if(t.floorF>0) st.flF++; if(t.floorR>0) st.flR++; st.flMax=Math.max(st.flMax,(t.floor||0)); if(t.bumpOn) st.bump++; st.schF=Math.max(st.schF,t.schF||0); st.schR=Math.max(st.schR,t.schR||0); if(!c.air){ const fz=t.out.reduce((a,o)=>a+o.Fz,0); st.fz=Math.max(st.fz,fz/(P.mass*9.81)); } };
+ const fine=()=>{ const s=st; st=null; const k=v=>+(v/HZ).toFixed(2); return {sec_fondo:k(s.fl),sec_fondo_F:k(s.flF),sec_fondo_R:k(s.flR),forza_fondo_max_N:Math.round(s.flMax),sec_tampone:k(s.bump),schiaccia_tamp_F:+s.schF.toFixed(2),schiaccia_tamp_R:+s.schR.toFixed(2),carico_max_g:+s.fz.toFixed(2),sec_volo:k(s.air)}; };
+ const altezza=q=>{ C.prepara('piazzale',q); for(let i=0;i<3*HZ;i++) C.passo(); return {zb_cm:+(c.zb*100).toFixed(2), th_gradi:+(c.th*57.2958).toFixed(3)}; };
+ const out={HALF:S.HALF, JMP:S.JMP};
+ const conf={m1500:{mass:1500},m1500_clr286:{mass:1500,clr:0.286},m1500_molle40:{mass:1500,springF:40000,springR:40000}};
+ for(const [nome,q] of Object.entries(conf)){ const r={};
+   r.ferma=altezza(q);
+   for(const rit of [1]){ st=nuovo(); const g=C.giro('originale',rit,110,q); r['giro_'+rit]={miglior_giro:g.miglior_giro,validi:g.giri_validi,traverso_max:g.traverso_max,...fine()}; }
+   st=nuovo(); const gd=C.giro('dossi',.9,150,q); r.dossi_09={miglior_giro:gd.miglior_giro,validi:gd.giri_validi,...fine()};
+   for(const v of [80,120]){ st=nuovo(); const p=C.passa('dossi',70,200,v,0,q); r['dosso_'+v]={atterraggio:p.atterraggio,colpo_fine_corsa:p.colpo_fine_corsa,colpo_pancia:p.colpo_pancia,traverso_max:p.traverso_max,...fine()}; }
+   st=nuovo(); const pb=C.passa('dossi',356,462,60,0,q); r.buche_60={colpo_pancia:pb.colpo_pancia,...fine()};
+   st=nuovo(); const pc=C.passa('dossi',485,575,70,0,q); r.conche_70={colpo_pancia:pc.colpo_pancia,atterraggio:pc.atterraggio,...fine()};
+   st=nuovo(); const ps=C.passa('parabolica',840,1010,180,0,q); r.scollino_180={colpo_pancia:ps.colpo_pancia,...fine()};
+   st=nuovo(); const pf=C.passa('parabolica',1050,1160,150,0,q,1); r.staccata_crepa={colpo_pancia:pf.colpo_pancia,...fine()};
+   out[nome]=r; }
+ C.passo=orig; return out; }
+
+=== USCITA nuovo (v7 = /private/tmp/claude-501/s/191584822610/scratchpad/v7, senza cedimento)
+{
+ "HALF": 9,
+ "JMP": {
+  "H": 0.8,
+  "L0": 10,
+  "Lr": 14,
+  "dip": 3.6,
+  "Ld": 60,
+  "Lu": 40,
+  "S1": 130,
+  "WIN": 14,
+  "WOUT": 26
+ },
+ "m1100": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 35.72,
+   "validi": 2,
+   "traverso_max": 7.2,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.24,
+   "schiaccia_tamp_F": 0.34,
+   "schiaccia_tamp_R": 0.3,
+   "carico_max_g": 4,
+   "sec_volo": 2.11
+  },
+  "giro_1": {
+   "miglior_giro": 33.33,
+   "validi": 3,
+   "traverso_max": 11.5,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.35,
+   "schiaccia_tamp_F": 0.33,
+   "schiaccia_tamp_R": 0.29,
+   "carico_max_g": 4,
+   "sec_volo": 2.9
+  },
+  "dossi_09": {
+   "miglior_giro": 44.67,
+   "validi": 3,
+   "sec_fondo": 0.21,
+   "sec_fondo_F": 0.2,
+   "sec_fondo_R": 0.18,
+   "forza_fondo_max_N": 90544,
+   "sec_tampone": 1.98,
+   "schiaccia_tamp_F": 0.75,
+   "schiaccia_tamp_R": 0.9,
+   "carico_max_g": 4,
+   "sec_volo": 4.3
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.96,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.4,
+   "colpo_fine_corsa": 3.4,
+   "colpo_pancia": 4.4,
+   "traverso_max": 0,
+   "sec_fondo": 0.05,
+   "sec_fondo_F": 0.05,
+   "sec_fondo_R": 0.04,
+   "forza_fondo_max_N": 81067,
+   "sec_tampone": 0.11,
+   "schiaccia_tamp_F": 0.7,
+   "schiaccia_tamp_R": 0.83,
+   "carico_max_g": 4,
+   "sec_volo": 1.01
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 2.02,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0,
+   "atterraggio": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.53,
+   "schiaccia_tamp_F": 0.63,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.46,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.64,
+   "sec_volo": 0
+  }
+ },
+ "m1300": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 35.97,
+   "validi": 2,
+   "traverso_max": 6.8,
+   "sec_fondo": 0.07,
+   "sec_fondo_F": 0.06,
+   "sec_fondo_R": 0.05,
+   "forza_fondo_max_N": 17410,
+   "sec_tampone": 0.37,
+   "schiaccia_tamp_F": 0.47,
+   "schiaccia_tamp_R": 0.41,
+   "carico_max_g": 4,
+   "sec_volo": 2.01
+  },
+  "giro_1": {
+   "miglior_giro": 33.62,
+   "validi": 3,
+   "traverso_max": 11.8,
+   "sec_fondo": 0.09,
+   "sec_fondo_F": 0.09,
+   "sec_fondo_R": 0.07,
+   "forza_fondo_max_N": 17507,
+   "sec_tampone": 0.49,
+   "schiaccia_tamp_F": 0.47,
+   "schiaccia_tamp_R": 0.41,
+   "carico_max_g": 4,
+   "sec_volo": 2.75
+  },
+  "dossi_09": {
+   "miglior_giro": 45.1,
+   "validi": 3,
+   "sec_fondo": 0.25,
+   "sec_fondo_F": 0.23,
+   "sec_fondo_R": 0.21,
+   "forza_fondo_max_N": 95166,
+   "sec_tampone": 2.42,
+   "schiaccia_tamp_F": 0.86,
+   "schiaccia_tamp_R": 0.97,
+   "carico_max_g": 4,
+   "sec_volo": 4.17
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0.9,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.08,
+   "schiaccia_tamp_F": 0.14,
+   "schiaccia_tamp_R": 0.07,
+   "carico_max_g": 3.71,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 3.1,
+   "colpo_pancia": 4.8,
+   "traverso_max": 0,
+   "sec_fondo": 0.06,
+   "sec_fondo_F": 0.06,
+   "sec_fondo_R": 0.05,
+   "forza_fondo_max_N": 88865,
+   "sec_tampone": 0.13,
+   "schiaccia_tamp_F": 0.83,
+   "schiaccia_tamp_R": 0.92,
+   "carico_max_g": 4,
+   "sec_volo": 1.01
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.84,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0.7,
+   "atterraggio": 0,
+   "sec_fondo": 0.04,
+   "sec_fondo_F": 0.04,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 6277,
+   "sec_tampone": 0.63,
+   "schiaccia_tamp_F": 0.85,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.53,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.57,
+   "sec_volo": 0
+  }
+ },
+ "m1500": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 36.2,
+   "validi": 2,
+   "traverso_max": 5.5,
+   "sec_fondo": 0.13,
+   "sec_fondo_F": 0.13,
+   "sec_fondo_R": 0.1,
+   "forza_fondo_max_N": 31987,
+   "sec_tampone": 0.45,
+   "schiaccia_tamp_F": 0.58,
+   "schiaccia_tamp_R": 0.51,
+   "carico_max_g": 3.99,
+   "sec_volo": 1.91
+  },
+  "giro_1": {
+   "miglior_giro": 33.95,
+   "validi": 3,
+   "traverso_max": 12.7,
+   "sec_fondo": 0.18,
+   "sec_fondo_F": 0.18,
+   "sec_fondo_R": 0.15,
+   "forza_fondo_max_N": 34447,
+   "sec_tampone": 0.6,
+   "schiaccia_tamp_F": 0.58,
+   "schiaccia_tamp_R": 0.51,
+   "carico_max_g": 3.98,
+   "sec_volo": 2.62
+  },
+  "dossi_09": {
+   "miglior_giro": 45.55,
+   "validi": 3,
+   "sec_fondo": 0.24,
+   "sec_fondo_F": 0.24,
+   "sec_fondo_R": 0.21,
+   "forza_fondo_max_N": 103339,
+   "sec_tampone": 2.76,
+   "schiaccia_tamp_F": 0.94,
+   "schiaccia_tamp_R": 0.99,
+   "carico_max_g": 4,
+   "sec_volo": 4.05
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 1.4,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.13,
+   "schiaccia_tamp_F": 0.35,
+   "schiaccia_tamp_R": 0.28,
+   "carico_max_g": 3.39,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 2.7,
+   "colpo_pancia": 5.1,
+   "traverso_max": 0,
+   "sec_fondo": 0.07,
+   "sec_fondo_F": 0.07,
+   "sec_fondo_R": 0.06,
+   "forza_fondo_max_N": 97891,
+   "sec_tampone": 0.14,
+   "schiaccia_tamp_F": 0.95,
+   "schiaccia_tamp_R": 1.01,
+   "carico_max_g": 4,
+   "sec_volo": 1.02
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.73,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 1.2,
+   "atterraggio": 0,
+   "sec_fondo": 0.13,
+   "sec_fondo_F": 0.13,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 12735,
+   "sec_tampone": 0.7,
+   "schiaccia_tamp_F": 0.97,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.42,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.49,
+   "sec_volo": 0
+  }
+ },
+ "sotto": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 35.7,
+   "validi": 2,
+   "traverso_max": 9.4,
+   "sec_fondo": 0.03,
+   "sec_fondo_F": 0.03,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 5216,
+   "sec_tampone": 0.32,
+   "schiaccia_tamp_F": 0.42,
+   "schiaccia_tamp_R": 0.18,
+   "carico_max_g": 4,
+   "sec_volo": 2.11
+  },
+  "giro_1": {
+   "miglior_giro": 33.55,
+   "validi": 3,
+   "traverso_max": 13.2,
+   "sec_fondo": 0.06,
+   "sec_fondo_F": 0.06,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 6304,
+   "sec_tampone": 0.43,
+   "schiaccia_tamp_F": 0.43,
+   "schiaccia_tamp_R": 0.18,
+   "carico_max_g": 4,
+   "sec_volo": 2.9
+  },
+  "dossi_09": {
+   "miglior_giro": 45,
+   "validi": 3,
+   "sec_fondo": 0.22,
+   "sec_fondo_F": 0.22,
+   "sec_fondo_R": 0.15,
+   "forza_fondo_max_N": 92870,
+   "sec_tampone": 2.13,
+   "schiaccia_tamp_F": 0.82,
+   "schiaccia_tamp_R": 0.84,
+   "carico_max_g": 4,
+   "sec_volo": 4.29
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.9,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.4,
+   "colpo_fine_corsa": 3.3,
+   "colpo_pancia": 4.5,
+   "traverso_max": 0,
+   "sec_fondo": 0.05,
+   "sec_fondo_F": 0.05,
+   "sec_fondo_R": 0.04,
+   "forza_fondo_max_N": 80690,
+   "sec_tampone": 0.12,
+   "schiaccia_tamp_F": 0.76,
+   "schiaccia_tamp_R": 0.77,
+   "carico_max_g": 4,
+   "sec_volo": 1.01
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 2.05,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0,
+   "atterraggio": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.56,
+   "schiaccia_tamp_F": 0.66,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.32,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.66,
+   "sec_volo": 0
+  }
+ }
+}
+ERRORI []
+
+=== USCITA v7 (v7 = /private/tmp/claude-501/s/191584822610/scratchpad/v7, senza cedimento)
+{
+ "HALF": 9,
+ "JMP": {
+  "H": 0.8,
+  "L0": 10,
+  "Lr": 14,
+  "dip": 3.6,
+  "Ld": 60,
+  "Lu": 40,
+  "S1": 130,
+  "WIN": 14,
+  "WOUT": 26
+ },
+ "m1100": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 35.72,
+   "validi": 2,
+   "traverso_max": 7.2,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.24,
+   "schiaccia_tamp_F": 0.34,
+   "schiaccia_tamp_R": 0.3,
+   "carico_max_g": 4,
+   "sec_volo": 2.11
+  },
+  "giro_1": {
+   "miglior_giro": 33.33,
+   "validi": 3,
+   "traverso_max": 11.5,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.35,
+   "schiaccia_tamp_F": 0.33,
+   "schiaccia_tamp_R": 0.29,
+   "carico_max_g": 4,
+   "sec_volo": 2.9
+  },
+  "dossi_09": {
+   "miglior_giro": 44.67,
+   "validi": 3,
+   "sec_fondo": 0.21,
+   "sec_fondo_F": 0.2,
+   "sec_fondo_R": 0.18,
+   "forza_fondo_max_N": 90544,
+   "sec_tampone": 1.98,
+   "schiaccia_tamp_F": 0.75,
+   "schiaccia_tamp_R": 0.9,
+   "carico_max_g": 4,
+   "sec_volo": 4.3
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.96,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.4,
+   "colpo_fine_corsa": 3.4,
+   "colpo_pancia": 4.4,
+   "traverso_max": 0,
+   "sec_fondo": 0.05,
+   "sec_fondo_F": 0.05,
+   "sec_fondo_R": 0.04,
+   "forza_fondo_max_N": 81067,
+   "sec_tampone": 0.11,
+   "schiaccia_tamp_F": 0.7,
+   "schiaccia_tamp_R": 0.83,
+   "carico_max_g": 4,
+   "sec_volo": 1.01
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 2.02,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0,
+   "atterraggio": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.53,
+   "schiaccia_tamp_F": 0.63,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.46,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.64,
+   "sec_volo": 0
+  }
+ },
+ "m1300": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 35.97,
+   "validi": 2,
+   "traverso_max": 6.8,
+   "sec_fondo": 0.03,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0.03,
+   "forza_fondo_max_N": 6225,
+   "sec_tampone": 0.33,
+   "schiaccia_tamp_F": 0.37,
+   "schiaccia_tamp_R": 0.34,
+   "carico_max_g": 4,
+   "sec_volo": 2.02
+  },
+  "giro_1": {
+   "miglior_giro": 33.6,
+   "validi": 3,
+   "traverso_max": 11.6,
+   "sec_fondo": 0.04,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0.04,
+   "forza_fondo_max_N": 6318,
+   "sec_tampone": 0.44,
+   "schiaccia_tamp_F": 0.37,
+   "schiaccia_tamp_R": 0.34,
+   "carico_max_g": 4,
+   "sec_volo": 2.75
+  },
+  "dossi_09": {
+   "miglior_giro": 45.08,
+   "validi": 3,
+   "sec_fondo": 0.25,
+   "sec_fondo_F": 0.23,
+   "sec_fondo_R": 0.21,
+   "forza_fondo_max_N": 93107,
+   "sec_tampone": 2.2,
+   "schiaccia_tamp_F": 0.82,
+   "schiaccia_tamp_R": 0.96,
+   "carico_max_g": 4,
+   "sec_volo": 4.17
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.71,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 3.4,
+   "colpo_pancia": 4.8,
+   "traverso_max": 0,
+   "sec_fondo": 0.06,
+   "sec_fondo_F": 0.06,
+   "sec_fondo_R": 0.05,
+   "forza_fondo_max_N": 82703,
+   "sec_tampone": 0.12,
+   "schiaccia_tamp_F": 0.76,
+   "schiaccia_tamp_R": 0.89,
+   "carico_max_g": 4,
+   "sec_volo": 1.01
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.84,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0,
+   "atterraggio": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.59,
+   "schiaccia_tamp_F": 0.79,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.53,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.57,
+   "sec_volo": 0
+  }
+ },
+ "m1500": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 36.19,
+   "validi": 2,
+   "traverso_max": 5.5,
+   "sec_fondo": 0.06,
+   "sec_fondo_F": 0.05,
+   "sec_fondo_R": 0.06,
+   "forza_fondo_max_N": 13751,
+   "sec_tampone": 0.38,
+   "schiaccia_tamp_F": 0.42,
+   "schiaccia_tamp_R": 0.4,
+   "carico_max_g": 3.88,
+   "sec_volo": 1.92
+  },
+  "giro_1": {
+   "miglior_giro": 33.93,
+   "validi": 3,
+   "traverso_max": 12.6,
+   "sec_fondo": 0.09,
+   "sec_fondo_F": 0.06,
+   "sec_fondo_R": 0.09,
+   "forza_fondo_max_N": 14984,
+   "sec_tampone": 0.52,
+   "schiaccia_tamp_F": 0.42,
+   "schiaccia_tamp_R": 0.4,
+   "carico_max_g": 3.89,
+   "sec_volo": 2.62
+  },
+  "dossi_09": {
+   "miglior_giro": 45.55,
+   "validi": 3,
+   "sec_fondo": 0.28,
+   "sec_fondo_F": 0.26,
+   "sec_fondo_R": 0.23,
+   "forza_fondo_max_N": 95713,
+   "sec_tampone": 2.4,
+   "schiaccia_tamp_F": 0.88,
+   "schiaccia_tamp_R": 1,
+   "carico_max_g": 4,
+   "sec_volo": 4.05
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0.4,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.05,
+   "schiaccia_tamp_F": 0.06,
+   "schiaccia_tamp_R": 0.03,
+   "carico_max_g": 3.39,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 3.5,
+   "colpo_pancia": 5,
+   "traverso_max": 0,
+   "sec_fondo": 0.07,
+   "sec_fondo_F": 0.07,
+   "sec_fondo_R": 0.06,
+   "forza_fondo_max_N": 89837,
+   "sec_tampone": 0.14,
+   "schiaccia_tamp_F": 0.85,
+   "schiaccia_tamp_R": 0.97,
+   "carico_max_g": 4,
+   "sec_volo": 1.02
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.73,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0.7,
+   "atterraggio": 0,
+   "sec_fondo": 0.04,
+   "sec_fondo_F": 0.04,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 6598,
+   "sec_tampone": 0.62,
+   "schiaccia_tamp_F": 0.88,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.47,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.49,
+   "sec_volo": 0
+  }
+ },
+ "sotto": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_0.9": {
+   "miglior_giro": 35.7,
+   "validi": 2,
+   "traverso_max": 9.4,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.25,
+   "schiaccia_tamp_F": 0.34,
+   "schiaccia_tamp_R": 0.29,
+   "carico_max_g": 4,
+   "sec_volo": 2.11
+  },
+  "giro_1": {
+   "miglior_giro": 33.55,
+   "validi": 3,
+   "traverso_max": 13.4,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.36,
+   "schiaccia_tamp_F": 0.34,
+   "schiaccia_tamp_R": 0.29,
+   "carico_max_g": 4,
+   "sec_volo": 2.9
+  },
+  "dossi_09": {
+   "miglior_giro": 45.02,
+   "validi": 3,
+   "sec_fondo": 0.22,
+   "sec_fondo_F": 0.2,
+   "sec_fondo_R": 0.17,
+   "forza_fondo_max_N": 90130,
+   "sec_tampone": 1.86,
+   "schiaccia_tamp_F": 0.71,
+   "schiaccia_tamp_R": 0.94,
+   "carico_max_g": 4,
+   "sec_volo": 4.29
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.9,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.4,
+   "colpo_fine_corsa": 3.3,
+   "colpo_pancia": 4.5,
+   "traverso_max": 0,
+   "sec_fondo": 0.05,
+   "sec_fondo_F": 0.05,
+   "sec_fondo_R": 0.04,
+   "forza_fondo_max_N": 80690,
+   "sec_tampone": 0.11,
+   "schiaccia_tamp_F": 0.66,
+   "schiaccia_tamp_R": 0.85,
+   "carico_max_g": 4,
+   "sec_volo": 1.01
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 2.05,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0,
+   "atterraggio": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.51,
+   "schiaccia_tamp_F": 0.59,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.27,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.66,
+   "sec_volo": 0
+  }
+ }
+}
+ERRORI []
+
+=== USCITA nuovo2 (v7 = /private/tmp/claude-501/s/191584822610/scratchpad/v7, senza cedimento)
+{
+ "ced": {
+  "m1100": [
+   0,
+   0
+  ],
+  "m1300": [
+   1.8,
+   1.47
+  ],
+  "m1500": [
+   3.6,
+   2.94
+  ],
+  "sotto": [
+   1.26,
+   -1.26
+  ],
+  "m1500wf62": [
+   5.31,
+   1.23
+  ]
+ },
+ "m1100": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 20.9,
+   "sec_fondo": 0,
+   "sec_tampone": 0.09,
+   "schF": 0.21,
+   "schR": 0.23,
+   "traverso": 30,
+   "colpo_pancia": 0
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 16.6,
+   "sec_fondo": 0,
+   "sec_tampone": 0.08,
+   "schF": 0.17,
+   "schR": 0.2,
+   "traverso": 29.1,
+   "colpo_pancia": 0
+  },
+  "giro_110": {
+   "tempo": 32.46,
+   "validi": 3,
+   "trav": 16.6,
+   "sec_fondo": 0.01,
+   "sec_tampone": 0.36,
+   "schF": 0.36,
+   "schR": 0.32,
+   "sec_cordolo": 0
+  }
+ },
+ "m1300": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 18.9,
+   "sec_fondo": 0.04,
+   "sec_tampone": 0.13,
+   "schF": 0.46,
+   "schR": 0.41,
+   "traverso": 35.8,
+   "colpo_pancia": 1.3
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 13.2,
+   "sec_fondo": 0.03,
+   "sec_tampone": 0.13,
+   "schF": 0.42,
+   "schR": 0.39,
+   "traverso": 20.9,
+   "colpo_pancia": 1.1
+  },
+  "giro_110": {
+   "tempo": 32.71,
+   "validi": 3,
+   "trav": 16,
+   "sec_fondo": 0.1,
+   "sec_tampone": 0.49,
+   "schF": 0.49,
+   "schR": 0.44,
+   "sec_cordolo": 0
+  }
+ },
+ "m1302": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 18.9,
+   "sec_fondo": 0.04,
+   "sec_tampone": 0.13,
+   "schF": 0.46,
+   "schR": 0.41,
+   "traverso": 35.6,
+   "colpo_pancia": 1.3
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 14.7,
+   "sec_fondo": 0.03,
+   "sec_tampone": 0.13,
+   "schF": 0.43,
+   "schR": 0.39,
+   "traverso": 36.7,
+   "colpo_pancia": 1.1
+  },
+  "giro_110": {
+   "tempo": 32.75,
+   "validi": 3,
+   "trav": 18.2,
+   "sec_fondo": 0.1,
+   "sec_tampone": 0.49,
+   "schF": 0.49,
+   "schR": 0.44,
+   "sec_cordolo": 0
+  }
+ },
+ "m1500": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 17.2,
+   "sec_fondo": 0.05,
+   "sec_tampone": 0.14,
+   "schF": 0.6,
+   "schR": 0.55,
+   "traverso": 38.8,
+   "colpo_pancia": 1.8
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 11.2,
+   "sec_fondo": 0.05,
+   "sec_tampone": 0.14,
+   "schF": 0.55,
+   "schR": 0.49,
+   "traverso": 36.6,
+   "colpo_pancia": 1.3
+  },
+  "giro_110": {
+   "tempo": 33.14,
+   "validi": 3,
+   "trav": 27.1,
+   "sec_fondo": 0.19,
+   "sec_tampone": 0.59,
+   "schF": 0.59,
+   "schR": 0.53,
+   "sec_cordolo": 0
+  }
+ },
+ "sotto": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 17,
+   "sec_fondo": 0,
+   "sec_tampone": 0.11,
+   "schF": 0.32,
+   "schR": 0.12,
+   "traverso": 34.4,
+   "colpo_pancia": 0
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 12.1,
+   "sec_fondo": 0,
+   "sec_tampone": 0.1,
+   "schF": 0.29,
+   "schR": 0.07,
+   "traverso": 15.1,
+   "colpo_pancia": 0
+  },
+  "giro_110": {
+   "tempo": 32.91,
+   "validi": 3,
+   "trav": 24.8,
+   "sec_fondo": 0.07,
+   "sec_tampone": 0.45,
+   "schF": 0.47,
+   "schR": 0.23,
+   "sec_cordolo": 0
+  }
+ }
+}
+ERRORI []
+
+=== USCITA v72 (v7 = /private/tmp/claude-501/s/191584822610/scratchpad/v7, senza cedimento)
+{
+ "ced": null,
+ "m1100": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 20.9,
+   "sec_fondo": 0,
+   "sec_tampone": 0.09,
+   "schF": 0.21,
+   "schR": 0.23,
+   "traverso": 30,
+   "colpo_pancia": 0
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 16.6,
+   "sec_fondo": 0,
+   "sec_tampone": 0.08,
+   "schF": 0.17,
+   "schR": 0.2,
+   "traverso": 29.1,
+   "colpo_pancia": 0
+  },
+  "giro_110": {
+   "tempo": 32.46,
+   "validi": 3,
+   "trav": 16.6,
+   "sec_fondo": 0.01,
+   "sec_tampone": 0.36,
+   "schF": 0.36,
+   "schR": 0.32,
+   "sec_cordolo": 0
+  }
+ },
+ "m1300": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 17.7,
+   "sec_fondo": 0.01,
+   "sec_tampone": 0.12,
+   "schF": 0.35,
+   "schR": 0.35,
+   "traverso": 35.8,
+   "colpo_pancia": 1.4
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 15.3,
+   "sec_fondo": 0.01,
+   "sec_tampone": 0.11,
+   "schF": 0.3,
+   "schR": 0.32,
+   "traverso": 36.9,
+   "colpo_pancia": 0.6
+  },
+  "giro_110": {
+   "tempo": 32.74,
+   "validi": 3,
+   "trav": 20.7,
+   "sec_fondo": 0.06,
+   "sec_tampone": 0.44,
+   "schF": 0.41,
+   "schR": 0.38,
+   "sec_cordolo": 0
+  }
+ },
+ "m1302": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 18.8,
+   "sec_fondo": 0.02,
+   "sec_tampone": 0.12,
+   "schF": 0.36,
+   "schR": 0.35,
+   "traverso": 33.7,
+   "colpo_pancia": 0.3
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 13.9,
+   "sec_fondo": 0.01,
+   "sec_tampone": 0.11,
+   "schF": 0.31,
+   "schR": 0.32,
+   "traverso": 14.5,
+   "colpo_pancia": 0.9
+  },
+  "giro_110": {
+   "tempo": 32.77,
+   "validi": 3,
+   "trav": 16.2,
+   "sec_fondo": 0.06,
+   "sec_tampone": 0.45,
+   "schF": 0.41,
+   "schR": 0.38,
+   "sec_cordolo": 0
+  }
+ },
+ "m1500": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 18.8,
+   "sec_fondo": 0.04,
+   "sec_tampone": 0.13,
+   "schF": 0.45,
+   "schR": 0.43,
+   "traverso": 29.1,
+   "colpo_pancia": 1.2
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 12.1,
+   "sec_fondo": 0.03,
+   "sec_tampone": 0.13,
+   "schF": 0.38,
+   "schR": 0.38,
+   "traverso": 35.7,
+   "colpo_pancia": 0.9
+  },
+  "giro_110": {
+   "tempo": 33.13,
+   "validi": 3,
+   "trav": 29.3,
+   "sec_fondo": 0.1,
+   "sec_tampone": 0.51,
+   "schF": 0.44,
+   "schR": 0.42,
+   "sec_cordolo": 0
+  }
+ },
+ "sotto": {
+  "cordoli_9.6": {
+   "sec_su_cordolo": 17.2,
+   "sec_fondo": 0,
+   "sec_tampone": 0.09,
+   "schF": 0.23,
+   "schR": 0.23,
+   "traverso": 30.6,
+   "colpo_pancia": 0
+  },
+  "cordoli_-9.6": {
+   "sec_su_cordolo": 13.4,
+   "sec_fondo": 0,
+   "sec_tampone": 0.08,
+   "schF": 0.19,
+   "schR": 0.18,
+   "traverso": 23.2,
+   "colpo_pancia": 0
+  },
+  "giro_110": {
+   "tempo": 32.92,
+   "validi": 3,
+   "trav": 25.5,
+   "sec_fondo": 0.04,
+   "sec_tampone": 0.37,
+   "schF": 0.38,
+   "schR": 0.35,
+   "sec_cordolo": 0
+  }
+ }
+}
+ERRORI []
+
+=== USCITA nuovo3 (v7 = /private/tmp/claude-501/s/191584822610/scratchpad/v7, senza cedimento)
+{
+ "HALF": 9,
+ "JMP": {
+  "H": 0.8,
+  "L0": 10,
+  "Lr": 14,
+  "dip": 3.6,
+  "Ld": 60,
+  "Lu": 40,
+  "S1": 130,
+  "WIN": 14,
+  "WOUT": 26
+ },
+ "m1500": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_1": {
+   "miglior_giro": 33.95,
+   "validi": 3,
+   "traverso_max": 12.7,
+   "sec_fondo": 0.18,
+   "sec_fondo_F": 0.18,
+   "sec_fondo_R": 0.15,
+   "forza_fondo_max_N": 34447,
+   "sec_tampone": 0.6,
+   "schiaccia_tamp_F": 0.58,
+   "schiaccia_tamp_R": 0.51,
+   "carico_max_g": 3.98,
+   "sec_volo": 2.62
+  },
+  "dossi_09": {
+   "miglior_giro": 45.55,
+   "validi": 3,
+   "sec_fondo": 0.24,
+   "sec_fondo_F": 0.24,
+   "sec_fondo_R": 0.21,
+   "forza_fondo_max_N": 103339,
+   "sec_tampone": 2.76,
+   "schiaccia_tamp_F": 0.94,
+   "schiaccia_tamp_R": 0.99,
+   "carico_max_g": 4,
+   "sec_volo": 4.05
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 1.4,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.13,
+   "schiaccia_tamp_F": 0.35,
+   "schiaccia_tamp_R": 0.28,
+   "carico_max_g": 3.39,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 2.7,
+   "colpo_pancia": 5.1,
+   "traverso_max": 0,
+   "sec_fondo": 0.07,
+   "sec_fondo_F": 0.07,
+   "sec_fondo_R": 0.06,
+   "forza_fondo_max_N": 97891,
+   "sec_tampone": 0.14,
+   "schiaccia_tamp_F": 0.95,
+   "schiaccia_tamp_R": 1.01,
+   "carico_max_g": 4,
+   "sec_volo": 1.02
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.73,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 1.2,
+   "atterraggio": 0,
+   "sec_fondo": 0.13,
+   "sec_fondo_F": 0.13,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 12735,
+   "sec_tampone": 0.7,
+   "schiaccia_tamp_F": 0.97,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.42,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.49,
+   "sec_volo": 0
+  }
+ },
+ "m1500_clr286": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_1": {
+   "miglior_giro": 33.94,
+   "validi": 3,
+   "traverso_max": 12.4,
+   "sec_fondo": 0.01,
+   "sec_fondo_F": 0.01,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 1735,
+   "sec_tampone": 0.65,
+   "schiaccia_tamp_F": 0.66,
+   "schiaccia_tamp_R": 0.58,
+   "carico_max_g": 4,
+   "sec_volo": 2.62
+  },
+  "dossi_09": {
+   "miglior_giro": 45.55,
+   "validi": 3,
+   "sec_fondo": 0.24,
+   "sec_fondo_F": 0.23,
+   "sec_fondo_R": 0.21,
+   "forza_fondo_max_N": 92570,
+   "sec_tampone": 2.82,
+   "schiaccia_tamp_F": 1.05,
+   "schiaccia_tamp_R": 1.06,
+   "carico_max_g": 4,
+   "sec_volo": 4.05
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 1.4,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.13,
+   "schiaccia_tamp_F": 0.35,
+   "schiaccia_tamp_R": 0.28,
+   "carico_max_g": 3.39,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 2.9,
+   "colpo_pancia": 4.8,
+   "traverso_max": 0,
+   "sec_fondo": 0.06,
+   "sec_fondo_F": 0.06,
+   "sec_fondo_R": 0.05,
+   "forza_fondo_max_N": 89670,
+   "sec_tampone": 0.15,
+   "schiaccia_tamp_F": 1.04,
+   "schiaccia_tamp_R": 1.05,
+   "carico_max_g": 4,
+   "sec_volo": 1.02
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.73,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 0.7,
+   "atterraggio": 0,
+   "sec_fondo": 0.03,
+   "sec_fondo_F": 0.03,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 6128,
+   "sec_tampone": 0.71,
+   "schiaccia_tamp_F": 1.02,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.42,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.49,
+   "sec_volo": 0
+  }
+ },
+ "m1500_molle40": {
+  "ferma": {
+   "zb_cm": 0,
+   "th_gradi": 0
+  },
+  "giro_1": {
+   "miglior_giro": 33.71,
+   "validi": 3,
+   "traverso_max": 12.7,
+   "sec_fondo": 0.11,
+   "sec_fondo_F": 0.1,
+   "sec_fondo_R": 0.09,
+   "forza_fondo_max_N": 17135,
+   "sec_tampone": 0.49,
+   "schiaccia_tamp_F": 0.44,
+   "schiaccia_tamp_R": 0.36,
+   "carico_max_g": 3.97,
+   "sec_volo": 2.62
+  },
+  "dossi_09": {
+   "miglior_giro": 45.45,
+   "validi": 3,
+   "sec_fondo": 0.26,
+   "sec_fondo_F": 0.26,
+   "sec_fondo_R": 0.23,
+   "forza_fondo_max_N": 98804,
+   "sec_tampone": 2.48,
+   "schiaccia_tamp_F": 0.88,
+   "schiaccia_tamp_R": 0.96,
+   "carico_max_g": 4,
+   "sec_volo": 4.06
+  },
+  "dosso_80": {
+   "atterraggio": 2,
+   "colpo_fine_corsa": 0.8,
+   "colpo_pancia": 0,
+   "traverso_max": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0.08,
+   "schiaccia_tamp_F": 0.15,
+   "schiaccia_tamp_R": 0.08,
+   "carico_max_g": 3.62,
+   "sec_volo": 0.6
+  },
+  "dosso_120": {
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 3,
+   "colpo_pancia": 5.1,
+   "traverso_max": 0,
+   "sec_fondo": 0.07,
+   "sec_fondo_F": 0.07,
+   "sec_fondo_R": 0.06,
+   "forza_fondo_max_N": 94926,
+   "sec_tampone": 0.13,
+   "schiaccia_tamp_F": 0.85,
+   "schiaccia_tamp_R": 0.94,
+   "carico_max_g": 4,
+   "sec_volo": 1.02
+  },
+  "buche_60": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.73,
+   "sec_volo": 0
+  },
+  "conche_70": {
+   "colpo_pancia": 1.1,
+   "atterraggio": 0,
+   "sec_fondo": 0.1,
+   "sec_fondo_F": 0.1,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 10945,
+   "sec_tampone": 0.65,
+   "schiaccia_tamp_F": 0.94,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 3.66,
+   "sec_volo": 0
+  },
+  "scollino_180": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.02,
+   "sec_volo": 0
+  },
+  "staccata_crepa": {
+   "colpo_pancia": 0,
+   "sec_fondo": 0,
+   "sec_fondo_F": 0,
+   "sec_fondo_R": 0,
+   "forza_fondo_max_N": 0,
+   "sec_tampone": 0,
+   "schiaccia_tamp_F": 0,
+   "schiaccia_tamp_R": 0,
+   "carico_max_g": 1.48,
+   "sec_volo": 0
+  }
+ }
+}
+ERRORI []

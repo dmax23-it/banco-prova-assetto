@@ -1,5 +1,5 @@
 import { stato, ganci } from './stato.js';
-import { P, g, CAR, D2R, tyre, gripCamber, SPINTA_CAMBER, tampone, smorza, inizioTampone, montaP, scivoloTC, quotaTC, quotaCurva, traversoESC, ESC_PIENO, resistenza, carico } from './parametri.js';
+import { P, g, CAR, D2R, cedimento, tyre, gripCamber, SPINTA_CAMBER, tampone, smorza, inizioTampone, montaP, scivoloTC, quotaTC, quotaCurva, traversoESC, ESC_PIENO, resistenza, carico } from './parametri.js';
 import { trasmissione, tras, motoreNuovo, salvaMotore, montaMotore } from './motore.js';
 import { PISTA, KERB, WALL, TERRA, fuori, TERR, HALF, KERBW, GRASSW, CL, N, terrainAt, nearestIdx } from './pista.js';
 import { Hm, Hb } from './terreno.js';
@@ -221,6 +221,8 @@ export function step(dt){
 
   // --- Carichi verticali
   const W=m*g, We=W*lf, FzF0=We*b/stato.L, FzR0=We*a/stato.L;
+  /* molle già schiacciate dal carico in più rispetto all'auto di serie (cedimento() in parametri.js): il fondo è più vicino all'asfalto e il tampone arriva prima */
+  const [cedF,cedR]=cedimento();
   // rigidezza a rollio per assale: molle (k·T²/2) + barra
   const KrF=P.springF*stato.T*stato.T/2+P.arbF, KrR=P.springR*stato.T*stato.T/2+P.arbR;
   /* nel rollio una ruota dell'assale si schiaccia e l'altra si riapre: dell'ammortizzatore a due vie conta la media. Nel beccheggio (th>0 = muso giù) quando il muso scende
@@ -237,7 +239,7 @@ export function step(dt){
   const vera=P.ruoteV>0&&!car.air, ritorno=v=>1-P.bsIst*Math.max(0,Math.min(1,.5-v/.1)); let FzG=null;
   if(vera){
     const w=car.w, dw=car.dw, h=dt/4, kt=P.kPneu, ct=0.1*Math.sqrt(kt*P.mRuota), st=[W*b/stato.L/2,W*b/stato.L/2,W*a/stato.L/2,W*a/stato.L/2], mw=[0,0,0,0], md=[0,0,0,0]; FzG=[0,0,0,0];
-    const ala=alaF-alaT*P.springF/(P.springF+P.springR), lungo=P.wtScale*(Kp*car.th+Cp*car.dth)/stato.L+(1-P.wtScale)*ala, iF=inizioTampone('F'), iR=inizioTampone('R');
+    const ala=alaF-alaT*P.springF/(P.springF+P.springR), lungo=P.wtScale*(Kp*car.th+Cp*car.dth)/stato.L+(1-P.wtScale)*ala, iF=inizioTampone('F')-cedF, iR=inizioTampone('R')-cedR;
     for(let k=0;k<4;k++){
       const mF=(w[0]+w[1])/2, mR=(w[2]+w[3])/2, vF=(dw[0]+dw[1])/2, vR=(dw[2]+dw[3])/2;
       const AF=FzF0/2+lungo/2+P.springF*(mF-car.zb)+tampone(Math.max(0,mF-car.zb-iF),P.bsLF,P.bsKF)*ritorno(vF-car.dzb)+smorza(P.dampF,vF-car.dzb), AR=FzR0/2-lungo/2+P.springR*(mR-car.zb)+tampone(Math.max(0,mR-car.zb-iR),P.bsLR,P.bsKR)*ritorno(vR-car.dzb)+smorza(P.dampR,vR-car.dzb);
@@ -259,8 +261,8 @@ export function step(dt){
        (conta il beccheggio: in frenata tocca prima davanti). Il pianale regge parte del peso → le gomme ne
        portano meno → meno grip; e striscia → frena. */
   const clr=P.clr;
-  const bsF=Math.max(0,rF-car.zb-inizioTampone('F')), bsR=Math.max(0,rR-car.zb-inizioTampone('R'));
-  const penF=car.air?0:Math.max(0,suF-(car.zb-a*car.th)-clr), penR=car.air?0:Math.max(0,suR-(car.zb+b*car.th)-clr);
+  const bsF=Math.max(0,rF-car.zb-(inizioTampone('F')-cedF)), bsR=Math.max(0,rR-car.zb-(inizioTampone('R')-cedR));
+  const penF=car.air?0:Math.max(0,suF-(car.zb-a*car.th)-(clr-cedF)), penR=car.air?0:Math.max(0,suR-(car.zb+b*car.th)-(clr-cedR));
   const vpF=dsuF-(car.dzb-a*car.dth), vpR=dsuR-(car.dzb+b*car.dth);
   const flF=penF>0?Math.max(0,300000*penF*(vera?ritorno(vpF):1)+9000*vpF):0, flR=penR>0?Math.max(0,300000*penR*(vera?ritorno(vpR):1)+9000*vpR):0;
   // botta sul tampone: velocità con cui ci arriva (per il suono)
@@ -447,7 +449,7 @@ export function step(dt){
   car.dth  += ((vera?-m*ax*P.cgH - Kp*car.th - Cp*car.dth - 2*stato.L*(serie(P.springF,P.springR)*(rF-rR)+serie(P.dampF,P.dampR)*(drF-drR)):-m*ax*P.cgH - Kp*(car.th+pR) - Cp*(car.dth+dpR)) - flF*a + flR*b + piegaAla*stato.L)/Iyy*dt;   car.th  += car.dth*dt;   // pianale davanti → muso su
   car.dzb  += (hvF+hvR+flF+flR-alaT)/m*dt;                                                car.zb  += car.dzb*dt;
   // limite di sicurezza: oltre 10 cm "dentro" l'asfalto la scocca si ferma comunque
-  const zFloor=Math.min(suF,suR)-clr-0.10; if(car.zb<zFloor){ car.zb=zFloor; if(car.dzb<0) car.dzb*=-0.2; }
+  const zFloor=Math.min(suF-(clr-cedF),suR-(clr-cedR))-0.10; if(car.zb<zFloor){ car.zb=zFloor; if(car.dzb<0) car.dzb*=-0.2; }
   car.a0=a+0.2; car.b0=b+0.2;
   tel.floor=fl; tel.floorF=flF; tel.floorR=flR; tel.bumpIn=bumpIn; tel.bumpOn=(bsF>0)||(bsR>0); tel.tampF=btF; tel.tampR=btR; tel.schF=bsF/P.bsLF; tel.schR=bsR/P.bsLR;   // forza (N) e schiacciamento (1 = tutto, oltre = metallo)
   if(bumpIn>0.25){ EV.bump=Math.max(EV.bump,bumpIn); EV.bumpT=stato.simT; }

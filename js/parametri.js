@@ -224,6 +224,12 @@ export const g = 9.81;
    miste = corre nelle gare ad «auto miste»: solo auto che vanno più o meno uguale */
 /* stella a cinque punte per il tetto del Generale nella vista 2D: punti [x, y], e il colore in fondo */
 const STELLA=[...Array.from({length:10},(_,i)=>{ const r=i%2?.13:.32, t=i*Math.PI/5; return [-.45+Math.cos(t)*r,Math.sin(t)*r]; }),'#f6f4ee'];
+/* CEDIMENTO DELLE MOLLE SOTTO CARICO, in metri per assale [davanti, dietro]: quanto l'auto sta più bassa (o più alta, se negativo) di come esce di serie.
+   L'altezza da terra del cursore è quella con massa e peso davanti di serie del modello. Ogni chilo in più su un assale schiaccia le sue due molle
+   di peso/(2·rigidezza): con 200 kg in mezzo alla Classica (molle da 30.000 N/m) sono circa 1,6 cm per assale. Con la massa di serie è zero
+   e i conti di prima restano identici. Vale anche per il cursore Massa del banco: un'auto appesantita sta più bassa e tocca prima col fondo. */
+export function cedimento(){ const c=CARS[P.car], s=c&&c.set; if(!s||s.mass==null) return [0,0]; const w0=s.wf??P.wf;
+  return [(P.mass*P.wf-s.mass*w0)*g/(2*P.springF), (P.mass*(1-P.wf)-s.mass*(1-w0))*g/(2*P.springR)]; }
 export const CARS={
   classica:{name:'Classica',miste:true,L:2.5,T:1.5,set:{mRuota:35,kPneu:220000,mass:1100,wf:0.55,cgH:0.50,cMax:181,drive:'rwd'},ovF:0.85,ovR:0.75,wid:1.62,col:'#ffd23f',acc:'#e4b500',roof:'#16171a',sh:0.6,cabL:1.9,cabH:0.5,cabX:-0.25,cabW:1.36,style:'stripe'},
   corta:{name:'Corta',miste:true,L:2.1,T:1.5,set:{mRuota:30,kPneu:200000,mass:900,wf:0.60,cgH:0.52,cMax:156,drive:'fwd'},ovF:0.62,ovR:0.55,wid:1.62,col:'#e2412f',acc:'#f4f2ec',roof:'#f4f2ec',sh:0.72,cabL:1.5,cabH:0.6,cabX:-0.2,cabW:1.3,style:'bonnet'},
