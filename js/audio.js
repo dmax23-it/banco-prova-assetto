@@ -110,10 +110,12 @@ function audioInit(){
   let c; try{ c=new AC({sampleRate:48000}); }catch(_){ c=new AC(); } AU.ctx=c; const sr=c.sampleRate;
   buildModel();
   const bus=c.createGain();   // punto d'incontro di sintesi e motore registrato. Niente compressore: abbasserebbe tutto a ogni colpo
+  /* gioco: i suoni della corsa, che tacciono mentre sei fermo dopo un riavvolgimento. Il suono della moviola entra dopo, nel master, e si sente lo stesso */
+  const gioco=c.createGain();
   const master=c.createGain(); master.gain.value=0;
   const an=c.createAnalyser(); an.fftSize=2048;
-  bus.connect(master).connect(c.destination); master.connect(an);
-  Object.assign(AU,{master,an,bus});
+  bus.connect(gioco).connect(master).connect(c.destination); master.connect(an);
+  Object.assign(AU,{master,an,bus,gioco});
   /* sintesi sulla pagina: la usano i test (calcolano il suono a comando) e i browser troppo vecchi per il filo a parte */
   let qui=null, quiS=null; const blocco=ev=>{ const t0=performance.now(); qui=qui||creaSintesi(sr); if(AU.serie!==quiS) qui.serie(quiS=AU.serie); qui(ev.outputBuffer.getChannelData(0),AE); AU.ms=(AU.ms||0)+performance.now()-t0; };
   const ripiego=()=>{ AU.node=c.createScriptProcessor(2048,0,1); AU.node.onaudioprocess=blocco; AU.node.connect(bus); AU.riv=c.createScriptProcessor(2048,0,2); AU.riv.onaudioprocess=bloccoRiv; AU.riv.connect(bus); };
@@ -132,9 +134,50 @@ export function inviaAudio(){ if(AU.ctx&&inGara()&&!(AU.rivKO>2)) caricaRivali()
 /* volume finale: zero se l'audio è spento o il gioco è in pausa. Scende in ~0,1 s, non di colpo: un taglio netto farebbe clic */
 let dormi=0;
 export function volumeGenerale(){ if(!AU.ctx) return;
-  const suona=AU.on&&!stato.pausa&&stato.attesa===null&&!document.hidden;      /* fermo dopo un riavvolgimento: muto come in pausa */ clearTimeout(dormi);
+  const acceso=AU.on&&!stato.pausa&&!document.hidden;
+  const corsa=acceso&&stato.attesa===null;            /* fermo dopo un riavvolgimento: la corsa tace come in pausa */
+  const suona=corsa||(acceso&&!!stato.nastro);         /* …ma mentre il nastro gira si sente il suo fruscio */ clearTimeout(dormi);
   if(suona) AU.ctx.resume().catch(()=>{}); else dormi=setTimeout(()=>AU.ctx.suspend().catch(()=>{}),500);   // dopo la discesa spengo proprio il motore audio: non consuma più nulla
+  AU.gioco.gain.setTargetAtTime(corsa?1:0,AU.ctx.currentTime,0.05);
   AU.master.gain.setTargetAtTime(suona?AU.vol:0,AU.ctx.currentTime,0.05); }
+
+/* =====================================================================
+   IL SUONO DELLA MOVIOLA: un nastro che si riavvolge
+   Tre pezzi, tutti fatti qui col browser (niente file):
+   - FRUSCIO: rumore bianco passato in un filtro a banda (lascia passare solo un intervallo di frequenze), come il nastro che striscia sulle testine
+   - FISCHIO: un'onda a dente di sega filtrata, che sale di tono quando il nastro accelera e scende quando rallenta (da 160 a 1000 Hz),
+     con un tremolio di 7 volte al secondo: il nastro non gira mai perfettamente tondo
+   - TUNK finale: una nota bassa che scende da 120 a 55 Hz in un decimo di secondo, il meccanismo che si ferma
+   v = velocità del nastro da 0 a 1 (riavvolgi.js), -1 = fermo. vol = cursore «Volume del nastro».
+   Niente clic: ogni volume e ogni tono si muovono con setTargetAtTime (una curva morbida di qualche centesimo di secondo), mai di colpo
+   ===================================================================== */
+let NS=null;
+export function suonoNastro(v,vol=1){
+  const c=AU.ctx; if(!c||c.state!=='running') return;
+  const t=c.currentTime;
+  if(v<0){ if(NS&&NS.vivo){ NS.vivo=false; NS.g.gain.setTargetAtTime(0,t,0.03); tunk(vol); const n=NS; setTimeout(()=>{ try{ n.rum.stop(); n.osc.stop(); n.lfo.stop(); }catch(_){} if(NS===n) NS=null; },600); } return; }
+  if(!NS||!NS.vivo){
+    if(NS){ try{ NS.rum.stop(); NS.osc.stop(); NS.lfo.stop(); }catch(_){} }
+    const sr=c.sampleRate, buf=c.createBuffer(1,sr,sr), d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;   // un secondo di rumore, ripetuto
+    const rum=c.createBufferSource(); rum.buffer=buf; rum.loop=true;
+    const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.4; bp.frequency.value=900;
+    const osc=c.createOscillator(); osc.type='sawtooth'; osc.frequency.value=160;
+    const bo=c.createBiquadFilter(); bo.type='bandpass'; bo.Q.value=5; bo.frequency.value=400;
+    const lfo=c.createOscillator(); lfo.frequency.value=7; const prof=c.createGain(); prof.gain.value=10; lfo.connect(prof).connect(osc.frequency);
+    const gr=c.createGain(); gr.gain.value=0.55; const go=c.createGain(); go.gain.value=0.35;
+    const g=c.createGain(); g.gain.value=0;
+    rum.connect(bp).connect(gr).connect(g); osc.connect(bo).connect(go).connect(g); g.connect(AU.master);
+    rum.start(); osc.start(); lfo.start();
+    NS={rum,osc,lfo,bp,bo,g,vivo:true};
+  }
+  const f=160+840*v;
+  NS.osc.frequency.setTargetAtTime(f,t,0.03); NS.bo.frequency.setTargetAtTime(f*2.5,t,0.03); NS.bp.frequency.setTargetAtTime(700+2600*v,t,0.03);
+  NS.g.gain.setTargetAtTime(vol*(0.10+0.22*v),t,0.03);
+}
+function tunk(vol){ const c=AU.ctx, t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(55,t+0.12);
+  g.gain.setValueAtTime(0,t); g.gain.setTargetAtTime(0.22*vol,t,0.006); g.gain.setTargetAtTime(0,t+0.03,0.04);
+  o.connect(g).connect(AU.master); o.start(t); o.stop(t+0.4); }
 export async function audioToggle(force){
   const want=force??!AU.want; AU.want=want;
   if(want){ if(!audioInit()){ $('audBtn').textContent='Audio non disponibile'; return; } try{ await AU.ctx.resume(); await AU.pronto; }catch(_){}

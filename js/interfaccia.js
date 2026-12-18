@@ -181,6 +181,7 @@ let attesaVista=false;
 let nastroVisto=false, secVisti='';
 export function attesaUI(forza){
   const si=stato.attesa!==null, gira=!!stato.nastro;
+  if(nastroVisto&&!gira) setTimeout(volumeGenerale,250);      // il nastro si è fermato: la corsa resta muta, ma prima si lascia sentire il «tunk» finale
   if(si!==attesaVista||gira!==nastroVisto||forza){ attesaVista=si; nastroVisto=gira; $('riavV').hidden=!si; $('stage').classList.toggle('nastro',gira);
     if(si) $('riavT').textContent=gira?'riavvolgimento':stato.padRef?'A riparti · Y ancora indietro':matchMedia('(pointer:coarse)').matches?'Tocca qui per ripartire':'X riparti · Q ancora indietro'; }      // sul telefono X e Q non ci sono: si tocca il riquadro
   if(!si) return;
@@ -450,8 +451,9 @@ $('viewS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!
 $('wheelS').addEventListener('input',e=>{$('wheelO').textContent='× '+e.target.value;}); $('wheelS').addEventListener('change',e=>e.target.blur());
 $('suspX').addEventListener('input',e=>{$('suspO').textContent='× '+e.target.value;}); $('suspX').addEventListener('change',e=>e.target.blur());
 /* cursori del riavvolgimento (sezione Riavvolgi, macro Guida) */
-export const riavUI=()=>{ $('riavS').value=RIAVV.secondi; $('riavO').textContent=RIAVV.secondi?RIAVV.secondi.toFixed(1).replace('.',',')+' s':'spento'; };
-for(const [id,k] of [['riavS','secondi']]){ $(id).addEventListener('input',e=>{ RIAVV[k]=+e.target.value; riavUI(); saveLast(); }); $(id).addEventListener('change',e=>e.target.blur()); }
+export const riavUI=()=>{ $('riavS').value=RIAVV.secondi; $('riavO').textContent=RIAVV.secondi?RIAVV.secondi.toFixed(1).replace('.',',')+' s':'spento';
+  $('riavA').value=RIAVV.suono; $('riavAO').textContent=RIAVV.suono?Math.round(RIAVV.suono*100)+' %':'muto'; };
+for(const [id,k] of [['riavS','secondi'],['riavA','suono']]){ $(id).addEventListener('input',e=>{ RIAVV[k]=+e.target.value; riavUI(); saveLast(); }); $(id).addEventListener('change',e=>e.target.blur()); }
 export const lineaUI=()=>{ stato.LINEA_T=+$('lineaS').value; $('lineaO').textContent=stato.LINEA_T.toFixed(1)+' s'; };
 $('lineaS').addEventListener('input',()=>{ lineaUI(); saveLast(); }); $('lineaS').addEventListener('change',e=>e.target.blur());
 $('warnS').addEventListener('input',e=>{stato.WARN_T=+e.target.value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; saveLast();});
