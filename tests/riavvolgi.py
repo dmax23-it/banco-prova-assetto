@@ -12,6 +12,11 @@ Prova 2: più riavvolgimenti di fila arrivano al massimo a 10 s; "riparti" cance
   In prova 1 anche la moviola fotogramma per fotogramma: torna sempre indietro e arriva nello stesso punto del salto di colpo, al bit.
 Prova 3, in gara con 5 avversari (e un pilota simulato al posto tuo): 25 s di corsa annotando a ogni passo l'impronta di tutte le auto,
   delle teste dei piloti e della classifica. Poi riavvolge di 3 s e rifà: tutto deve tornare identico al bit, anche le scelte degli avversari.
+Prova 4: in gara, riavvolgendo dopo l'arrivo la gara torna in corsa e al secondo arrivo la classifica è la stessa.
+Prova 5, nelle prove: chiude due giri, riavvolge da subito dopo il traguardo a prima. Il secondo giro deve sparire dall'elenco
+  e il record tornare quello del primo; ripassando il traguardo il giro si conta UNA volta sola (prima veniva contato due volte:
+  registrazione 2026-12-18_135924, 48,41 e 48,42).
+Prova 6: come la 5, ma col tasto vero (la moviola fotogramma per fotogramma): stessi criteri della 5.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -106,6 +111,25 @@ ARRIVO = """()=>{
   S.fermaGara(); return {primo,tornata,secondo};
 }"""
 
+TRAGUARDO = """()=>{
+  const S=__sim, vero=Math.random;
+  const pilota=()=>{ const RL=S.RL,N=S.N,c=S.car,sp=Math.hypot(c.vx,c.vy); let bi=0,bd=1e18; for(let i=0;i<N;i++){const d=(RL[i][0]-c.x)**2+(RL[i][1]-c.y)**2; if(d<bd){bd=d;bi=i;}}
+    const la=(bi+Math.round(6+sp*0.6))%N, vh=sp>2?Math.atan2(c.vy,c.vx):c.h, giro=a=>Math.atan2(Math.sin(a),Math.cos(a));
+    const err=giro(Math.atan2(RL[la][1]-c.y,RL[la][0]-c.x)-vh), beta=giro(vh-c.h), st=Math.max(-1,Math.min(1,(err+beta)/(0.55/(1+sp/S.P.steerFade)))), dv=S.VPROF[(bi+3)%N]*1.08-sp;
+    const I=S.input; I.left=Math.max(0,st); I.right=Math.max(0,-st); I.gas=dv>0?Math.min(1,dv*0.5):0; I.brake=dv<-0.5?Math.min(1,-dv*0.4):0; I.hand=0; };
+  const passo=()=>{ pilota(); S.step(1/240); S.fotografa(); };
+  const finoA=(n,max)=>{ const t=S.simT; while(S.laps.length<n&&S.simT<t+max) passo(); };
+  S.setMode('pista'); S.laps.length=0; S.stato.best=null;
+  finoA(1,200); const best1=S.stato.best&&S.stato.best.time;
+  finoA(2,200); const giri_prima=S.laps.length, best2=S.stato.best&&S.stato.best.time;
+  const t=S.simT; while(S.simT<t+1) passo();
+  INDIETRO; S.stato.attesa=null;
+  const dopo={giri:S.laps.length, best:S.stato.best&&S.stato.best.time, giro_attivo:S.lap.active};
+  const t2=S.simT; while(S.simT<t2+3) passo();      /* abbastanza per ripassare il traguardo */
+  return {giri_prima, best1:best1&&+best1.toFixed(3), best2:best2&&+best2.toFixed(3), dopo_riavvolto:{...dopo,best:dopo.best&&+dopo.best.toFixed(3)},
+          giri_alla_fine:S.laps.length, numeri:S.laps.map(l=>l.n), ultimo_riavvolto:S.laps[0].riavv};
+}"""
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={'width': 1280, 'height': 800})
@@ -115,12 +139,16 @@ async def main():
         r2 = await pg.evaluate(ALTRE); print('prova 2:', json.dumps(r2, ensure_ascii=False))
         r3 = await pg.evaluate(GARA); print('prova 3 (gara):', json.dumps(r3, ensure_ascii=False))
         r4 = await pg.evaluate(ARRIVO); print('prova 4 (arrivo):', json.dumps(r4, ensure_ascii=False))
+        r5 = await pg.evaluate(TRAGUARDO.replace('INDIETRO', 'S.riavvolgi(3)')); print('prova 5 (traguardo):', json.dumps(r5, ensure_ascii=False))
+        r6 = await pg.evaluate(TRAGUARDO.replace('INDIETRO', 'S.avviaNastro(3); for(let k=0;S.stato.nastro&&k<500;k++) S.passoNastro(1/60)')); print('prova 6 (traguardo con la moviola):', json.dumps(r6, ensure_ascii=False))
         await b.close()
     ok = (r1['stato_identico'] and r1['passi_diversi'] == 0 and r1['passi_rifatti'] > 600 and abs(r1['tornato'] - 3) < 0.02 and
           r2['tre_di_fila'][3] < 1.01 and 9.9 <= r2['in_tutto'] <= 10.01 and r1['giro_segnato'] == 1 and r2['dopo_riparti'] == 0 and r2['spento_resta'] and
           abs(r2['tasto_Q'] - 3) < 0.02 and abs(r2['tasto_Y'] - 3) < 0.02 and r2['aspetta']['fermo'] and r2['aspetta']['scritta'] and r2['aspetta']['effetto_finito'] and r2['dopo_X']['riparte'] and not r2['dopo_X']['scritta'] and
           r2['durante']['effetto'] and r2['durante']['a_meta'] and r2['durante']['X_ignorata'] and {k: r2['A_pad'][k] for k in ('riparte','freno_a_mano','dopo_rilascio_frena')} == {'riparte': True, 'freno_a_mano': 0, 'dopo_rilascio_frena': 1} and
           r1['moviola']['identica'] and r1['moviola']['sempre_indietro'] and r1['moviola']['fermo'] and abs(r1['moviola']['tornato'] - 3) < 0.02 and r1['moviola']['giro_segnato'] >= 1 and 20 <= r1['moviola']['fotogrammi'] <= 90 and r3['stato_identico'] and r3['passi_diversi'] == 0 and r3['passi_rifatti'] > 600 and abs(r3['tornato'] - 3) < 0.04 and r3['contatti'] >= 0 and r3['moviola']['identica'] and r3['volte'] == 2 and not errs and
-          r4['tornata']['fase'] == 'corsa' and r4['tornata']['fine'] == 0 and r4['secondo'] == r4['primo'])
+          r4['tornata']['fase'] == 'corsa' and r4['tornata']['fine'] == 0 and r4['secondo'] == r4['primo'] and
+          all(r['giri_prima'] == 2 and r['dopo_riavvolto']['giri'] == 1 and r['dopo_riavvolto']['best'] == r['best1'] and
+              r['giri_alla_fine'] == 2 and r['numeri'] == [2, 1] and r['ultimo_riavvolto'] >= 1 for r in (r5, r6)))
     print('errori:', errs); print('A POSTO' if ok else 'PROBLEMA'); sys.exit(0 if ok else 1)
 asyncio.run(main())

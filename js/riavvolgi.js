@@ -2,7 +2,7 @@ import { stato, ganci } from './stato.js';
 import { P } from './parametri.js';
 import { car, tel, aidT, EV, TUA, memoriaPasso, rimettiPasso } from './fisica.js';
 import { tras } from './motore.js';
-import { lap } from './cronometro.js';
+import { lap, laps } from './cronometro.js';
 import { linea } from './assistenza.js';
 import { semeOra, rimettiSeme } from './piloti.js';
 import { gara, inGara } from './gara.js';
@@ -57,7 +57,7 @@ export function fotografa(){
   if(garaFoto!==gara.id){ foto=[]; garaFoto=gara.id; TUA.riavv=0; }      // una gara comincia o finisce: le foto di prima non valgono più, il conto dei riavvolgimenti riparte
   if(n++%(inGara()?OGNI_GARA:OGNI)) return;
   const F={t:stato.simT,car:copia(car,new Set()),tel:copia(tel,new Set()),aidT:{...aidT},EV:{...EV},tras:copia(tras,new Set()),passo:memoriaPasso(),
-    lap:{...lap,splits:[...lap.splits],rec:lap.rec.length},trackIdx:stato.trackIdx,lastLand:stato.lastLand,staccata:stato.staccata,aria:stato.aria};
+    lap:{...lap,splits:[...lap.splits],rec:lap.rec.length},giro:laps[0],best:stato.best,lapRec:lap.rec,trackIdx:stato.trackIdx,lastLand:stato.lastLand,staccata:stato.staccata,aria:stato.aria};
   if(inGara()){ const tieni=intoccabili(), memo=new Map(), G={};
     for(const k in gara) if(!['auto','piazzole','id'].includes(k)) G[k]=copia(gara[k],tieni,memo);
     F.gara=G; F.auto=gara.auto.map(A=>fotoAuto(A,tieni,memo)); F.seme=semeOra(); }
@@ -79,8 +79,16 @@ function rimetti(F){
     if(gara.fase!==fase) ganci.gara();               // per esempio da «arrivato» di nuovo in corsa: interfaccia e 3D si rimettono in pari
   }
   dentro(car,copia(F.car,new Set())); dentro(tel,copia(F.tel,new Set())); Object.assign(aidT,F.aidT); Object.assign(EV,F.EV); dentro(tras,copia(F.tras,new Set())); rimettiPasso(F.passo);
-  /* cronometro delle prove: il giro riprende da lì. Il fantasma si accorcia allo stesso punto */
-  const L=F.lap, r=lap.riavv; Object.assign(lap,{...L,splits:[...L.splits],rec:lap.rec.slice(0,L.rec)}); if(r) lap.riavv=r; else delete lap.riavv;
+  /* cronometro delle prove: il giro riprende da lì. Il fantasma si accorcia allo stesso punto. Il segno «riavvolto» lo mette chiudi() */
+  const L=F.lap, giroDopo=laps[0]!==F.giro, segnato=Math.max(L.riavv||0,lap.riavv||0);
+  /* se nei secondi annullati hai passato il traguardo, quel giro non è mai finito: si toglie dall'elenco e il record torna quello di prima.
+     Senza, ripassando il traguardo lo stesso giro veniva contato due volte (registrazione 2026-12-18_135924: 48,41 e 48,42).
+     Con la moviola succede al primo fotogramma che torna di là dal traguardo, e il tempo sparisce dall'elenco mentre lo guardi */
+  if(giroDopo){ while(laps.length&&laps[0]!==F.giro) laps.shift(); stato.best=F.best; }
+  /* il fantasma: se sei tornato nel giro di prima, quello che c'era allora è ancora nella foto */
+  const fantasma=giroDopo?F.lapRec:lap.rec;
+  Object.assign(lap,{...L,splits:[...L.splits],rec:fantasma.slice(0,L.rec)}); if(segnato) lap.riavv=segnato; else delete lap.riavv;
+  if(giroDopo) ganci.giroFinito();                  // l'elenco dei tempi si rimette in pari
   stato.simT=F.t; stato.trackIdx=F.trackIdx; stato.lastLand=F.lastLand; stato.staccata=F.staccata; stato.aria=F.aria;
 }
 /* quale foto rimettere per tornare s secondi prima del momento t: l'ultima che non è più giovane di t−s (o la più vecchia che c'è) */

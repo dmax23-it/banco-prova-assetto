@@ -72,14 +72,16 @@ export function riprendi(now){ leggiTasti(); if(!rec) return; rec.adesso=now; re
   if(now-rec.vT>=1000/VID.fps-4){ rec.vT=now; if(rec.mr) dipingi(); }
   if(now-rec.dT>2000){ rec.dT=now; spedisciRighe(); cambiati(); }
   if(stato.pausa!==rec.pausa){ rec.pausa=stato.pausa; evento(stato.pausa?'pausa':'ripresa'); }
-  if(laps.length&&laps[0]!==rec.giro){ rec.giro=laps[0]; const l=laps[0]; evento('giro',{n:l.n,tempo:r2(l.time),valido:l.valid}); }
+  if(laps.length&&laps[0]!==rec.giro){ rec.giro=laps[0]; const l=laps[0];
+    /* dopo un riavvolgimento oltre il traguardo in cima all'elenco torna un giro già annotato: non si annota di nuovo */
+    if(!rec.visti.has(l)){ rec.visti.add(l); evento('giro',{n:l.n,tempo:r2(l.time),valido:l.valid}); } }
   if(now-rec.ms0>20*60000) ferma(); }
 /* regolazioni toccate mentre registri: solo quelle diverse da due secondi fa; il modello di guida subito */
 const foto=()=>({...P,pista:stato.pista,dove:stato.mode,guida:guidaAttiva()||'a mano'});
 function cambiati(){ const ora=foto(), d={}; for(const k in ora) if(ora[k]!==rec.foto[k]) d[k]=[rec.foto[k],ora[k]]; if(Object.keys(d).length) evento('regolazioni',{cambiate:d}); rec.foto=ora; }
 
 export function avvia(){ if(rec) return; const d=new Date(), z=v=>String(v).padStart(2,'0'), now=performance.now();
-  rec={nome:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`,t0:stato.simT,ms0:now,adesso:now,n:0,fot:0,s:-1,vT:0,dT:now,righe:[],segni:0,segnoFino:0,pausa:stato.pausa,giro:laps[0],foto:foto(),fila:Promise.resolve(),cose:new Map(),scarica:false,mandati:false};
+  rec={nome:`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`,t0:stato.simT,ms0:now,adesso:now,n:0,fot:0,s:-1,vT:0,dT:now,righe:[],segni:0,segnoFino:0,pausa:stato.pausa,visti:new WeakSet(laps.slice(0,1)),giro:laps[0],foto:foto(),fila:Promise.resolve(),cose:new Map(),scarica:false,mandati:false};
   const nomi=Object.fromEntries(SL.map(s=>[s[0],s[1]]));
   manda('scheda.json',JSON.stringify({quando:d.toISOString(),versione:$('versione').textContent,pista:stato.pista,dove:stato.mode,auto:P.car,guida:guidaAttiva()||'a mano',controller:stato.padRef?stato.padRef.id:null,vista:stato.view,gara:stato.gara,campioni_al_secondo:240/OGNI,regolazioni:{...P},nomi,chiavi_auto:CAR_KEYS},null,1));
   manda('guida.csv',COL.map(c=>c[0]).join(',')+'\n'); evento('inizio');
