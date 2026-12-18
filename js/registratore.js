@@ -103,7 +103,7 @@ export function segna(){ if(!rec) return; rec.segni++; rec.segnoFino=performance
 $('recB').addEventListener('click',e=>{ e.currentTarget.blur(); rec?ferma():avvia(); });
 $('segnaB').addEventListener('click',e=>{ e.currentTarget.blur(); segna(); });
 addEventListener('keydown',e=>{ const t=e.target; if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type==='text')) return; if(e.code==='KeyV') rec?ferma():avvia(); else if(e.code==='KeyN') segna(); });
-const FAI={2:()=>{ if(stato.xRiparte) stato.xRiparte=false; else segna(); },      /* X: se ha appena fatto ripartire dopo un riavvolgimento (interfaccia.js), non segna */
+const FAI={2:segna,
   8:()=>rec?ferma():avvia(),14:()=>giraGuida(-1),15:()=>giraGuida(1)}, giu={};
 function leggiTasti(){ const g=stato.padRef; for(const b in FAI){ const ora=!!(g&&g.buttons[b]&&g.buttons[b].pressed); if(ora&&!giu[b]) FAI[b](); giu[b]=ora; } }
 addEventListener('pagehide',()=>{ if(rec) spedisciRighe(); });
