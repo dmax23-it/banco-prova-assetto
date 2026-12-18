@@ -145,3 +145,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Chi:** sessione «game-rewind-button», copia `.claude/worktrees/game-rewind-button-0c7d45` (ramo `claude/game-rewind-button-0c7d45`), partita da `main` (13 più differenziale 0,37 della Porchetta).
 - **Perché:** Lorenzo: «poter riavvolgere la partita… un pulsante facilmente raggiungibile anche dal controller, magari la Y, che riavvolge di tipo 3 secondi… vediamo quanto rende più divertente la partita, meno stressante soprattutto». Come decidere nel gioco finale, dopo.
 - **Obiettivi:** fotografia dello stato dell'auto ogni 1/60 s per gli ultimi 10 s; Y sul controller (e un tasto sulla tastiera) rimette l'auto com'era 3 s prima, cronometro compreso; cursori visibili per quanti secondi e quanto resta ferma dopo (regola 1); «riparti» che oggi sta sulla Y va su un altro tasto. Prima solo nelle prove, non in gara. Fisica identica al bit finché non si riavvolge.
+
+### In attesa della prossima versione: ruote 1,5× di serie (18 dicembre 2026, non pubblicato)
+- **Chi:** la sessione principale di Claude, su `main` nella cartella principale, commit **senza push**.
+- **Perché:** Lorenzo: «Mettilo a 1,5… qualsiasi sessione poi pubblichi lo metterà in quel momento, non c'è bisogno di pubblicare subito ora».
+- **Cosa:** cursore «Dimensione ruote (3D)» di serie da 2× a 1,5× (`index.html`, valore ed etichetta). Solo estetica: guida identica al bit, cerchi a posto, costo 3D a posto. Chi apre il gioco con un valore già salvato nel browser tiene il suo. **Chi pubblica la prossima versione lo porta online con sé:** citarlo nella riga della tabella.

@@ -131,6 +131,8 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 
 - **Porchetta nuova, Versione 13 pubblicata** (18 dicembre 2026): muso con fari tondi dritti e paraurti pieno, nervature dei parafanghi raccordate, parabrezza 59° (voluto da Lorenzo, il vero è ~40°), niente tagli da macellaio, cerchio Tazzina a canale di serie (il Ciccione resta nel catalogo). Guida identica al bit alla 12. Da ora le foto delle auto a Lorenzo solo a ruote 1,5×. Aperto: a ruote 2× (valore di serie) i parafanghi davanti sono due bolle grandi; profondità degli altri cerchi in `TODO.md`, da confrontare uno per uno coi cerchi veri.
 
+- **Ruote 1,5× di serie, su `main` ma non pubblicate** (18 dicembre 2026): Lorenzo ha chiesto il cursore «Dimensione ruote (3D)» a 1,5× di serie, senza pubblicare subito. È in un commit su `main` senza push: la prossima versione pubblicata lo porta online; scriverlo nella sua riga di `VERSIONI.md`.
+
 ## 4. Imitatore di motori (`imita/`)
 **Cosa fa:** riceve la registrazione di un motore vero, prova migliaia di combinazioni di cursori dell'officina finché il suono somiglia, spiega le differenze, poi rifinisce i campioni con
 i filtri. Gira tutto sul Mac, senza internet e senza token. Si usa col doppio clic su `imita/Imita un motore.command`.
