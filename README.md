@@ -319,6 +319,12 @@ Se si cambia una manovra in `collaudo.js` va alzato `VERSIONE` in `collaudo.py`:
 Tre Dino, cioè l'agente `motore-3d` (`.claude/agents/motore-3d.md`), si occupa di luci, ombre, suolo, alberi, effetti e fluidità della vista 3D. Nel suo file ci sono i limiti di costo, le strade già scartate e cosa non può toccare.
 Usa la skill `threejs-performance` (`.claude/skills/`, di [CloudAI-X](https://github.com/CloudAI-X/threejs-skills), licenza MIT, versione `0e18186`, non modificata): consigli generici sulla velocità di Three.js. Se contraddice il progetto, vince il progetto.
 
+### Skill nostre: collaudo nel browser e mix audio
+
+In `.claude/skills/`, solo per questo progetto, adattate il 18 dicembre 2026 da due skill della raccolta pubblica `gamedev-skills/awesome-gamedev-agent-skills` (`web-game-playtest` e `audio-design`); il resto della raccolta è stato valutato e non installato (nessuna skill su auto, gomme o corse).
+- **`collaudo-browser`**: `scripts/collaudo_browser.py` guida con gli input veri (tastiera, controller finto, tasti touch) su Mac, portatile basso e telefono, legge `window.__sim` senza scriverlo, controlla errori e perdita della scheda video. Circa 40 s.
+- **`audio-mix`**: `scripts/misura_volume.py` misura volume percepito (LUFS) e picco vero dei WAV di `tests/audio_clic.py`, e stampa cosa fa il cursore Volume. Serve `ffmpeg`.
+
 ### Piste a tratti
 
 La pista «Parabolica» non è disegnata a punti ma a pezzi, come si racconta a voce: `[metri, raggio, salita %, inclinazione °]` nel campo
