@@ -129,7 +129,7 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 
 **Limiti noti:** frenare a cavallo del ghiaccio gira l'auto; Catorcham 0-100 in 2,9 s (la vera 4,5); manca il ritardo del turbo; col «Retro progressivo» sopra i 120 km/h il muso è un po' più lento, contro-colpo di sterzo e freno a mano rendono meno.
 
-- **Porchetta col muso nuovo** (ramo `claude/porchetta-muso`, sopra la 12 pubblicata): muso, nervature raccordate, parabrezza 59°, cerchio Tazzina a canale (20 cerchi, di serie resta il Ciccione). Promossa dal giudice delle foto, fisica identica al bit alla 12. Pubblicarla sarebbe la Versione 13: aspetta il sì di Lorenzo. Foto (solo ruote 1,5×) in `Marketing/03-prima-e-dopo/porchetta/`.
+- **Porchetta nuova, Versione 13 pubblicata** (18 dicembre 2026): muso con fari tondi dritti e paraurti pieno, nervature dei parafanghi raccordate, parabrezza 59° (voluto da Lorenzo, il vero è ~40°), niente tagli da macellaio, cerchio Tazzina a canale di serie (il Ciccione resta nel catalogo). Guida identica al bit alla 12. Da ora le foto delle auto a Lorenzo solo a ruote 1,5×. Aperto: a ruote 2× (valore di serie) i parafanghi davanti sono due bolle grandi; profondità degli altri cerchi in `TODO.md`, da confrontare uno per uno coi cerchi veri.
 
 ## 4. Imitatore di motori (`imita/`)
 **Cosa fa:** riceve la registrazione di un motore vero, prova migliaia di combinazioni di cursori dell'officina finché il suono somiglia, spiega le differenze, poi rifinisce i campioni con
