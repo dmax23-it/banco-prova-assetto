@@ -207,10 +207,14 @@ function gommata(c){ c.strokeStyle='rgba(10,10,12,.11)'; c.lineCap='round'; for(
 const dado=q=>{ const v=Math.sin(q)*43758.5; return v-Math.floor(v); };
 function disegnaFondi(c,zona,dyn){
   for(const f of FONDI){ const m=(f.da+f.a)>>1; if(!(f.asse||CL.slice(f.da,f.a+1)).some(p=>vicino(p,zona))) continue; c.save();
-    /* GHIACCIO NERO: la lastra è blu acciaio scuro, come il ghiaccio vero sull'asfalto, con la brina bianca sul bordo. Prima era azzurro chiaro e la Due Cavilli, azzurra anche lei, ci spariva sopra.
-       Più scura delle auto chiare, più blu e più lucida dell'asfalto grigio: il bordo bianco e le crepe dicono da lontano dove comincia */
-    if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(236,246,252,.85)'; c.lineWidth=1.3; c.stroke(f.path); c.fillStyle='#41708f'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
-      for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(214,236,248,.24)':'rgba(18,38,56,.28)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi del cielo e zone più scure dove è sottile
+    /* GHIACCIO NERO: la lastra è grigio acciaio con un filo di blu, come il ghiaccio vero sull'asfalto, con la brina bianca sul bordo. Prima era azzurro chiaro e la Due Cavilli, azzurra anche lei, ci spariva sopra;
+       un blu più acceso sembrava acqua. Più scura delle auto chiare, più fredda dell'asfalto grigio: il bordo bianco e le crepe dicono da lontano dove comincia */
+    if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(236,246,252,.85)'; c.lineWidth=1.3; c.stroke(f.path); c.fillStyle='#4a6a7c'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
+      /* nell'immagine del suolo 3D (7-8 punti per metro) le venature a spigolo vivo diventavano blocchetti: lì si sfumano di 20 cm. Si dipinge una volta sola, quando nasce la piastrella;
+         nel 2D, ridisegnato a ogni immagine e già nitido allo schermo, niente sfumatura */
+      if(!dyn) c.filter=`blur(${(0.2*Math.hypot(c.getTransform().a,c.getTransform().b)).toFixed(2)}px)`;
+      for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(222,234,242,.24)':'rgba(22,34,44,.28)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi del cielo e zone più scure dove è sottile
+      c.filter='none';
       c.strokeStyle='rgba(246,252,255,.85)'; c.lineWidth=0.13; c.lineCap='butt'; for(let k=0;k<(f.a-f.da)/5;k++){ let s=f.da+dado(k*4.7+m)*(f.a-f.da), l=f.l0+dado(k*8.3+m)*(f.l1-f.l0); c.beginPath(); for(let n=0;n<5;n++){ const i=Math.max(0,Math.min(N-1,Math.floor(s))); c.lineTo(CL[i][0]-TAN[i][1]*l,CL[i][1]+TAN[i][0]*l); s+=(dado(k*11+n)-.35)*4; l+=(dado(k*13+n)-.5)*3.4; } c.stroke(); } }      // incrinature
     if(f.tipo==='acqua'&&f.asse.length){ const vic=f.asse.filter(p=>vicino(p,zona)); c.lineJoin='round'; c.lineCap='round'; c.strokeStyle='rgba(84,62,40,.30)'; c.lineWidth=5; c.stroke(f.path); c.strokeStyle='rgba(84,62,40,.55)'; c.lineWidth=2.2; c.stroke(f.path); c.fillStyle='#4f8ba0'; c.fill(f.path); c.clip(f.path);      // fango sulle rive, poi l'acqua
       c.fillStyle='rgba(22,62,84,.030)'; for(const u of [.36,.27,.18]) for(const [x,y,w] of vic){ c.beginPath(); c.arc(x,y,w*u,0,7); c.fill(); }      // più scura in mezzo, dove è fonda

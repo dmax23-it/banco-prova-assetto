@@ -351,9 +351,9 @@ Campi facoltativi: una pista che non li ha resta identica al bit.
 | `gobbe:[{da,n,passo,h}]` | onde regolari nella quota. Si decolla quando velocità = passo / π · √(g / 2h) |
 | `canali:[{da,a,h}]` | strada a U, bordi alti `h` metri più del centro. La traiettoria ideale resta sulla parete esterna |
 | `ambiente` | `neve`, `deserto`, `autunno`, `dune`: colori, alberi e nome di erba e ghiaia. Il grip non cambia |
-| `bordo` | metri di paesaggio oltre la barriera, di serie 15. Più largo dove la pista corre vicino al bordo della mappa e la vista 3D, che guarda avanti e verso nord, mostrerebbe il cielo. Il di più va in multipli di 12 m: le griglie del terreno restano allineate e la fisica non cambia di un bit. Le Dune: 99. La mappa piccola in alto a destra inquadra la pista come se fosse 15 |
+| `bordo` | metri di paesaggio oltre la barriera, di serie 15. Più largo dove la pista corre vicino al bordo della mappa e la vista 3D, che guarda avanti e verso nord, mostrerebbe il cielo. Il di più va in multipli di 12 m: le griglie del terreno restano allineate e la fisica non cambia di un bit. Le Dune: 111. La mappa piccola in alto a destra inquadra la pista come se fosse 15; gli alberi della mappa normale restano dov'erano e la fascia in più ne riceve altri, una volta e mezzo più fitti |
 
-**Colore del ghiaccio:** blu acciaio scuro con la brina bianca sul bordo (`disegnaFondi` in `js/vista2d.js`). Fino al 18 dicembre era azzurro chiaro e la Due Cavilli, azzurra, ci spariva sopra: un ghiaccio chiaro farebbe sparire anche la Dieta, bianca.
+**Colore del ghiaccio:** grigio acciaio con un filo di blu (`#4a6a7c`) e la brina bianca sul bordo (`disegnaFondi` in `js/vista2d.js`). Fino al 18 dicembre era azzurro chiaro e la Due Cavilli, azzurra, ci spariva sopra: un ghiaccio chiaro farebbe sparire anche la Dieta, bianca; un blu acceso sembrava acqua. Nell'immagine del suolo 3D le venature sono sfumate di 20 cm, se no a 8 punti per metro diventano blocchetti.
 **Trappola del ghiaccio:** con due ruote sul ghiaccio e due sull'asfalto, frenare a fondo fa girare l'auto anche con l'ABS (collaudo del 17 dicembre 2026). Una lastra su mezza strada deve finire prima della staccata.
 Per sentire l'audio dei fondi: `BANCO_PISTA=guadi BANCO_SECONDI=80 tests/audio_clic.py`.
 
