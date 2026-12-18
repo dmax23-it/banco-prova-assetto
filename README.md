@@ -181,7 +181,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 
 | Script | Cosa misura | Riferimento (dicembre 2026) |
 |---|---|---|
-| `confronto_esatto.py <cartella vecchia>` | la fisica è **identica al bit** a un'altra versione? 3 auto × 2 stili × 4 percorsi, più cursori, tasti e `__freeze`. Casualità ripetibile solo dentro `step()` | per le riscritture: `IDENTICHE AL BIT` |
+| `confronto_esatto.py <cartella vecchia>` | la fisica è **identica al bit** a un'altra versione? 3 auto × 2 stili × 4 percorsi, più cursori, tasti e `__freeze`. Casualità ripetibile solo dentro `step()`. Di serie sull'Originale; con `BANCO_PISTA=dune` (o un'altra) guida su quella pista | per le riscritture: `IDENTICHE AL BIT` |
 | `dipendenze.py` | import all'indietro tra i moduli, presenza di `__sim` e `__freeze` | nessuno |
 | `giri_e_salti.py [kW]` | giri col pilota automatico sulla traiettoria, salti, carico massimo | 110 kW: giri 32–33 s validi (37–38 fino al 16 dicembre 2026, prima che le gomme di serie tenessero di più); salto a 82 km/h: 0,70 s, 0,46 m, atterraggio 2,7 m/s; carico max 4,0 g; nessun NaN |
 | `traiettoria_ideale.py [fattore]` | giri seguendo la traiettoria a velocità `VPROF × fattore` | 1,0 → 32,6 s, giri validi (17 dicembre 2026) |
@@ -351,7 +351,9 @@ Campi facoltativi: una pista che non li ha resta identica al bit.
 | `gobbe:[{da,n,passo,h}]` | onde regolari nella quota. Si decolla quando velocità = passo / π · √(g / 2h) |
 | `canali:[{da,a,h}]` | strada a U, bordi alti `h` metri più del centro. La traiettoria ideale resta sulla parete esterna |
 | `ambiente` | `neve`, `deserto`, `autunno`, `dune`: colori, alberi e nome di erba e ghiaia. Il grip non cambia |
+| `bordo` | metri di paesaggio oltre la barriera, di serie 15. Più largo dove la pista corre vicino al bordo della mappa e la vista 3D, che guarda avanti e verso nord, mostrerebbe il cielo. Il di più va in multipli di 12 m: le griglie del terreno restano allineate e la fisica non cambia di un bit. Le Dune: 99. La mappa piccola in alto a destra inquadra la pista come se fosse 15 |
 
+**Colore del ghiaccio:** blu acciaio scuro con la brina bianca sul bordo (`disegnaFondi` in `js/vista2d.js`). Fino al 18 dicembre era azzurro chiaro e la Due Cavilli, azzurra, ci spariva sopra: un ghiaccio chiaro farebbe sparire anche la Dieta, bianca.
 **Trappola del ghiaccio:** con due ruote sul ghiaccio e due sull'asfalto, frenare a fondo fa girare l'auto anche con l'ABS (collaudo del 17 dicembre 2026). Una lastra su mezza strada deve finire prima della staccata.
 Per sentire l'audio dei fondi: `BANCO_PISTA=guadi BANCO_SECONDI=80 tests/audio_clic.py`.
 
