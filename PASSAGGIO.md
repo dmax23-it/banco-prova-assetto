@@ -38,8 +38,8 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 8 | nessuna | Garage, il menu scelta auto con i sacchi da 100 kg. Ramo `claude/auto-cerchi-specifici-3cea39`, già unita alla 7 (contiene 5, 6, 7), più il cedimento delle molle sotto carico | da provare |
 | 9 | nessuna | la 7 più i lavori della notte del 18 dicembre: bordi 3D rifiniti (voci 36-37), avversari che non escono più nelle curve lunghe (voce 27, cursore nuovo nel pannello Gara), Dune senza cielo oltre il bordo e ghiaccio di Vetro Nero grigio acciaio (voce 28). **Stessa fisica della 7, al bit.** Ramo `claude/notte-18`, porta 8025 | non pubblicata: da provare. Riepilogo in `collaudi/2026-12-19_riepilogo-notte.md` |
 | 10 | nessuna | la 9 più cartelli grandi il doppio (3D e 2D) e la sezione «Di serie»: assetto di serie per auto speciale e stile di guida di serie per tutte, con cronologia delle versioni (solo solo col gioco acceso sul Mac: scrive `js/assetti_serie.js`). Ramo `claude/v10`, porta 8026. Guida identica al bit alla 9 | da provare. **La 9 è approvata** (18 dicembre: «approvo tutto quello che è stato fatto») |
-| 11 | `v11` | 7 + 8 (Garage, cedimento sotto carico) + 9 + 10 insieme. Guida identica al bit alla 10 | **online** dal 18 dicembre, da provare |
-| 12 | nessuna | la 11 più il pannello in sei macro categorie, con «Solo sviluppatore» (cursori che il cliente non potrà toccare). Stessa guida. Ramo `claude/auto-cerchi-specifici-3cea39`, porta 8024 | da provare |
+| 11 | `v11` | 7 + 8 (Garage, cedimento sotto carico) + 9 + 10 insieme. Guida identica al bit alla 10 | era online fino alla 12 |
+| 12 | `v12` | la 11 più il pannello in sei macro categorie («Solo sviluppatore» per i cursori che il cliente non toccherà) e l'assetto di serie della Porchetta (versione 2). Stessa guida | **online** dal 18 dicembre |
 
 Le schede complete di 7 e 8 sono nel diario in fondo a `VERSIONI.md` della cartella principale.
 
@@ -91,6 +91,7 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 **Le registrazioni** sono solo sul Mac, in `registrazioni/` della cartella principale. Non vanno su GitHub, che è pubblico.
 
 ### Altri lavori aperti
+- **Marketing e tono** (18 dicembre 2026): materiale per i social in `/Users/lorenzo/Documents/Giochino Auto/Marketing/` (fuori da git, indice in `LEGGIMI.md`): foto della 11, evoluzione dalla prima versione, prima/dopo, 50 momenti dalle conversazioni, ricerca sui tormentoni da box. A ogni versione nuova si rifanno le foto con `strumenti/foto_marketing.py`. Da questa data il tono è da box (regola in `CLAUDE.md`, carattere di ogni agente nel suo file): gli scambi riusciti vanno in `04-conversazioni/battute.md`.
 - **Versione 7, prova buche** (ramo `claude/prova-buche`, 3 commit solo sul Mac). `python3 avvia.py 8023` da `.claude/worktrees/prova-buche`. Contiene la 6, le due auto nuove (Dieta Integrale, Orecchietta con sezione «Aerodinamica»), buche che tolgono presa (voce 42), ruote con peso proprio e gomma che si schiaccia (voce 4; cursore «Ruote con peso proprio» a 0 = fisica di prima), ammortizzatori in estensione (`ammEst` 2; a 1 identico al bit), scocca nel registratore.
   Lorenzo l'ha guidata: «decisamente sulla buona strada». Guido: auto più ferme dopo buche e salti; la Porchetta senza aiuti perde il retro togliendo il gas il doppio delle volte (44% contro 22%). Restano: velocità consigliata troppo prudente sulle conche dei Dossi; Porchetta e Corta in Parabolica e Catorcham al 100% sull'Originale escono col pilota simulato. Dettagli nel `PASSAGGIO.md` del ramo.
   La copia `two-cars-adjustable-aerodynamics-d497a0` ha ancora modifiche non salvate: a un controllo a campione sono tutte dentro questo ramo. Da cancellare solo col sì di Lorenzo.

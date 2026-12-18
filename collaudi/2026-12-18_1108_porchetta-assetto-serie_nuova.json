@@ -1,0 +1,911 @@
+{
+ "nome": "porchetta-assetto-serie_nuova",
+ "quando": "2026-12-18 11:08",
+ "protocollo": 2,
+ "versione": {
+  "commit": "75cc672",
+  "modifiche_non_salvate": false,
+  "impronta_js": "e8e6a282a3"
+ },
+ "modificati": {
+  "muF": 1.21,
+  "muR": 1.452,
+  "loadSens": 0.15,
+  "tGrip": 1.18,
+  "tPeak": 7,
+  "tSlide": 0.93,
+  "tDrop": 25,
+  "springF": 44000,
+  "springR": 54000,
+  "arbF": 40000,
+  "arbR": 44000,
+  "dampF": 4000,
+  "dampR": 4700,
+  "ammEst": 2,
+  "convF": 0,
+  "convR": 0.05,
+  "ack": 0.6,
+  "camF": -2.4,
+  "camR": -2.2,
+  "recF": 0.7,
+  "recR": 0.7,
+  "camS": 1,
+  "mass": 1550,
+  "wf": 0.39,
+  "cgH": 0.46,
+  "alaF": 0,
+  "alaR": 0,
+  "aeroE": 4,
+  "ruoteV": 1,
+  "mRuota": 42,
+  "kPneu": 270000,
+  "bsIst": 0.5,
+  "aria": 0.41,
+  "rotola": 3,
+  "cMax": 450,
+  "cGiri": 4500,
+  "cBassi": 0.3,
+  "cAlti": 0.55,
+  "rpmMax": 6800,
+  "fMot": 0.22,
+  "nM": 5,
+  "r1": 3.15,
+  "r2": 1.79,
+  "r3": 1.27,
+  "r4": 0.97,
+  "r5": 0.76,
+  "r6": 0.87,
+  "r7": 0.72,
+  "r8": 0.62,
+  "rFin": 3.45,
+  "rRuota": 0.315,
+  "rend": 0.9,
+  "cambT": 0.4,
+  "frizG": 2200,
+  "jMot": 0.15,
+  "jRuo": 1.2,
+  "diffL": 0.4,
+  "bias": 0.55,
+  "brkP": 1.7,
+  "lockG": 0.75,
+  "lockT": 0.07,
+  "absL": 0.85,
+  "absHz": 8,
+  "handG": 0.85,
+  "spinG": 0.85,
+  "drive": "rwd",
+  "awdF": 0.4,
+  "abs": 1,
+  "surface": 1,
+  "car": "porchetta",
+  "wb": 2.25,
+  "tr": 1.46,
+  "clr": 0.2,
+  "travF": 0.2,
+  "travR": 0.2,
+  "bsLF": 0.06,
+  "bsLR": 0.06,
+  "bsKF": 110000,
+  "bsKR": 140000,
+  "esc": 0,
+  "tc": 0.6,
+  "tcCurva": 1,
+  "steerRate": 2.2,
+  "csAssist": 0.6,
+  "steerFade": 30,
+  "wtScale": 1,
+  "spinGuard": 1,
+  "spinAngle": 32,
+  "sterzoLim": 0,
+  "frenoSb": 0,
+  "sbVel": 100,
+  "teMu": 0.68,
+  "tePk": 2,
+  "teSl": 0.98
+ },
+ "parametri": {
+  "muF": 1.21,
+  "muR": 1.452,
+  "loadSens": 0.15,
+  "tGrip": 1.18,
+  "tPeak": 7,
+  "tSlide": 0.93,
+  "tDrop": 25,
+  "springF": 44000,
+  "springR": 54000,
+  "arbF": 40000,
+  "arbR": 44000,
+  "dampF": 4000,
+  "dampR": 4700,
+  "ammEst": 2,
+  "convF": 0,
+  "convR": 0.05,
+  "ack": 0.6,
+  "camF": -2.4,
+  "camR": -2.2,
+  "recF": 0.7,
+  "recR": 0.7,
+  "camS": 1,
+  "mass": 1550,
+  "wf": 0.39,
+  "cgH": 0.46,
+  "alaF": 0,
+  "alaR": 0,
+  "aeroE": 4,
+  "ruoteV": 1,
+  "mRuota": 42,
+  "kPneu": 270000,
+  "bsIst": 0.5,
+  "aria": 0.41,
+  "rotola": 3,
+  "cMax": 450,
+  "cGiri": 4500,
+  "cBassi": 0.3,
+  "cAlti": 0.55,
+  "rpmMax": 6800,
+  "fMot": 0.22,
+  "nM": 5,
+  "r1": 3.15,
+  "r2": 1.79,
+  "r3": 1.27,
+  "r4": 0.97,
+  "r5": 0.76,
+  "r6": 0.87,
+  "r7": 0.72,
+  "r8": 0.62,
+  "rFin": 3.45,
+  "rRuota": 0.315,
+  "rend": 0.9,
+  "cambT": 0.4,
+  "frizG": 2200,
+  "jMot": 0.15,
+  "jRuo": 1.2,
+  "diffL": 0.4,
+  "bias": 0.55,
+  "brkP": 1.7,
+  "lockG": 0.75,
+  "lockT": 0.07,
+  "absL": 0.85,
+  "absHz": 8,
+  "handG": 0.85,
+  "spinG": 0.85,
+  "drive": "rwd",
+  "awdF": 0.4,
+  "abs": 1,
+  "surface": 1,
+  "car": "porchetta",
+  "wb": 2.25,
+  "tr": 1.46,
+  "clr": 0.2,
+  "travF": 0.2,
+  "travR": 0.2,
+  "bsLF": 0.06,
+  "bsLR": 0.06,
+  "bsKF": 110000,
+  "bsKR": 140000,
+  "esc": 0,
+  "tc": 0.6,
+  "tcCurva": 1,
+  "steerRate": 2.2,
+  "csAssist": 0.6,
+  "steerFade": 30,
+  "wtScale": 1,
+  "spinGuard": 1,
+  "spinAngle": 32,
+  "sterzoLim": 0,
+  "frenoSb": 0,
+  "sbVel": 100,
+  "teMu": 0.68,
+  "tePk": 2,
+  "teSl": 0.98
+ },
+ "prove": {
+  "giri · originale, ritmo 90%": {
+   "miglior_giro": 34.91,
+   "giri_validi": 3,
+   "giri_non_validi": 0,
+   "traverso_max": 10.9,
+   "dove_traverso": 60,
+   "secondi_fuori": 0,
+   "colpi_muro": 0,
+   "correzioni_al_minuto": 16.9,
+   "vmax": 128,
+   "quota_TC": 9.8,
+   "secondi_volo": 3.31
+  },
+  "giri · originale, al limite": {
+   "miglior_giro": null,
+   "giri_validi": 0,
+   "giri_non_validi": 2,
+   "traverso_max": 46.5,
+   "dove_traverso": 470,
+   "secondi_fuori": 17.19,
+   "colpi_muro": 0,
+   "correzioni_al_minuto": 22.4,
+   "vmax": 126,
+   "quota_TC": 30.1,
+   "secondi_volo": 2.42
+  },
+  "giri · originale, oltre il limite (110%)": {
+   "miglior_giro": null,
+   "giri_validi": 0,
+   "giri_non_validi": 2,
+   "traverso_max": 44.4,
+   "dove_traverso": 437,
+   "secondi_fuori": 24.79,
+   "colpi_muro": 0.05,
+   "correzioni_al_minuto": 23.5,
+   "vmax": 129,
+   "quota_TC": 47.6,
+   "secondi_volo": 2.6
+  },
+  "giri · dossi e terra, ritmo 90%": {
+   "miglior_giro": 42.77,
+   "giri_validi": 3,
+   "giri_non_validi": 0,
+   "traverso_max": 7.7,
+   "dove_traverso": 689,
+   "secondi_fuori": 0,
+   "colpi_muro": 0,
+   "correzioni_al_minuto": 21.6,
+   "vmax": 156,
+   "quota_TC": 10.3,
+   "secondi_volo": 4.91
+  },
+  "giri · parabolica, ritmo 90%": {
+   "miglior_giro": null,
+   "giri_validi": 0,
+   "giri_non_validi": 3,
+   "traverso_max": 122.7,
+   "dove_traverso": 3852,
+   "secondi_fuori": 18.31,
+   "colpi_muro": 0.11,
+   "correzioni_al_minuto": 29.4,
+   "vmax": 225,
+   "quota_TC": 12,
+   "secondi_volo": 0.73
+  },
+  "frenate · 50 km/h": {
+   "metri": 8.6,
+   "g_media": 1.14,
+   "traverso_max": 0,
+   "affondo_muso": 2.56,
+   "secondi_bloccate_davanti": 0,
+   "secondi_bloccate_dietro": 0,
+   "quota_ABS": 77
+  },
+  "frenate · 100 km/h": {
+   "metri": 33.1,
+   "g_media": 1.18,
+   "traverso_max": 0,
+   "affondo_muso": 2.58,
+   "secondi_bloccate_davanti": 0,
+   "secondi_bloccate_dietro": 0,
+   "quota_ABS": 87
+  },
+  "frenate · 150 km/h": {
+   "metri": 72.8,
+   "g_media": 1.2,
+   "traverso_max": 0,
+   "affondo_muso": 2.62,
+   "secondi_bloccate_davanti": 0,
+   "secondi_bloccate_dietro": 0,
+   "quota_ABS": 91
+  },
+  "frenate · 100 km/h senza ABS": {
+   "metri": 36.1,
+   "g_media": 1.08,
+   "traverso_max": 0,
+   "affondo_muso": 2.4,
+   "secondi_bloccate_davanti": 2.06,
+   "secondi_bloccate_dietro": 2.03,
+   "quota_ABS": 0
+  },
+  "frenate · 80 km/h in curva": {
+   "metri": 21,
+   "g_media": 1.16,
+   "traverso_max": 2.9,
+   "affondo_muso": 2.58,
+   "secondi_bloccate_davanti": 0,
+   "secondi_bloccate_dietro": 0,
+   "quota_ABS": 88
+  },
+  "frenate · 80 km/h in curva senza ABS": {
+   "metri": 23.1,
+   "g_media": 1.05,
+   "traverso_max": 10.6,
+   "affondo_muso": 2.42,
+   "secondi_bloccate_davanti": 1.63,
+   "secondi_bloccate_dietro": 1.58,
+   "quota_ABS": 0
+  },
+  "frenate · 100 km/h sul bagnato (grip 70%)": {
+   "metri": 44.3,
+   "g_media": 0.88,
+   "traverso_max": 0,
+   "affondo_muso": 1.92,
+   "secondi_bloccate_davanti": 0,
+   "secondi_bloccate_dietro": 0,
+   "quota_ABS": 91
+  },
+  "accelerazioni · da fermo, di serie": {
+   "da_0_a_50": 1.97,
+   "da_0_a_100": 4.79,
+   "da_0_a_150": 9.3,
+   "vel_dopo_30s": 245,
+   "traverso_max": 0,
+   "alza_muso": 1.73
+  },
+  "accelerazioni · da fermo senza TC": {
+   "da_0_a_50": 1.97,
+   "da_0_a_100": 4.79,
+   "da_0_a_150": 9.3,
+   "vel_dopo_30s": 245,
+   "traverso_max": 0,
+   "alza_muso": 1.73
+  },
+  "accelerazioni · da fermo 250 kW senza TC": {
+   "da_0_a_50": 1.86,
+   "da_0_a_100": 4.55,
+   "da_0_a_150": 8.82,
+   "vel_dopo_30s": 251,
+   "traverso_max": 0,
+   "alza_muso": 1.82
+  },
+  "accelerazioni · gas a fondo in curva, 40 km/h": {
+   "traverso_max": 3,
+   "testacoda_dopo": null,
+   "kmh_finali": 61
+  },
+  "accelerazioni · gas a fondo in curva, 40 km/h, senza aiuti": {
+   "traverso_max": 39.4,
+   "testacoda_dopo": null,
+   "kmh_finali": 40
+  },
+  "accelerazioni · gas a fondo in curva, 60 km/h, 250 kW senza TC": {
+   "traverso_max": 18.9,
+   "testacoda_dopo": null,
+   "kmh_finali": 79
+  },
+  "sterzo · tenuta a 60 km/h": {
+   "g_laterali": 1.247,
+   "sterzo_al_limite": 44,
+   "sottosterzo_al_limite": 3,
+   "traverso_max": 1.9,
+   "rollio_max": 3.53
+  },
+  "sterzo · tenuta a 100 km/h": {
+   "g_laterali": 1.26,
+   "sterzo_al_limite": 32,
+   "sottosterzo_al_limite": 2.8,
+   "traverso_max": 3.5,
+   "rollio_max": 3.57
+  },
+  "sterzo · colpo di sterzo a 50 km/h": {
+   "gradi_al_secondo": 46.5,
+   "tempo_di_risposta": 0.24,
+   "oltre_il_regime": 2,
+   "traverso_max": 0.9
+  },
+  "sterzo · colpo di sterzo a 90 km/h": {
+   "gradi_al_secondo": 29.5,
+   "tempo_di_risposta": 0.14,
+   "oltre_il_regime": 28,
+   "traverso_max": 4.7
+  },
+  "sterzo · colpo di sterzo a 140 km/h": {
+   "gradi_al_secondo": 16.6,
+   "tempo_di_risposta": 0.14,
+   "oltre_il_regime": 36,
+   "traverso_max": 3.8
+  },
+  "sterzo · via il gas in curva a 80 km/h": {
+   "g_prima_del_rilascio": 1.07,
+   "traverso_prima": 2.2,
+   "chiude_la_curva": 25,
+   "traverso_in_piu": 0.8
+  },
+  "sterzo · via il gas con sempre più volante, 80 km/h": {
+   "parte_con_sterzo": null,
+   "salto_di_traverso": 0,
+   "g_in_quel_momento": 0
+  },
+  "sterzo · via il gas con sempre più volante, 80 km/h, senza aiuti": {
+   "parte_con_sterzo": null,
+   "salto_di_traverso": 0,
+   "g_in_quel_momento": 0
+  },
+  "sterzo · volante a fondo a 12 km/h": {
+   "raggio": 3.53,
+   "gas_per_non_fermarsi": 10,
+   "striscia_interna": 1.1,
+   "striscia_esterna": 3.5
+  },
+  "sterzo · slalom a 70 km/h": {
+   "ritardo_auto_su_volante": 0.1,
+   "traverso_max": 4.7,
+   "g_max": 1.35
+  },
+  "sterzo · scarto improvviso a 60 km/h": {
+   "errore_corsia": 0.6,
+   "errore_al_rientro": 0.06,
+   "traverso_max": 2.5,
+   "rollio_max": 3.09,
+   "testacoda": false
+  },
+  "sterzo · scarto improvviso a 80 km/h": {
+   "errore_corsia": 0.54,
+   "errore_al_rientro": 0.07,
+   "traverso_max": 4.6,
+   "rollio_max": 3.51,
+   "testacoda": false
+  },
+  "sterzo · scarto improvviso a 80 km/h, senza aiuti": {
+   "errore_corsia": 0.77,
+   "errore_al_rientro": 0.23,
+   "traverso_max": 5.1,
+   "rollio_max": 3.73,
+   "testacoda": false
+  },
+  "drift · di serie": {
+   "secondi_tenuto": 2.71,
+   "peggiore": 0.4,
+   "migliore": 7.1,
+   "testacoda_su_9": 0,
+   "traverso_max_medio": 31,
+   "gas_medio": 85
+  },
+  "drift · senza TC": {
+   "secondi_tenuto": 3.01,
+   "peggiore": 1.2,
+   "migliore": 6.3,
+   "testacoda_su_9": 0,
+   "traverso_max_medio": 30,
+   "gas_medio": 83
+  },
+  "drift · senza TC, riflessi perfetti": {
+   "secondi_tenuto": 2.72,
+   "peggiore": 0.7,
+   "migliore": 6.2,
+   "testacoda_su_9": 0,
+   "traverso_max_medio": 30,
+   "gas_medio": 84
+  },
+  "drift · 250 kW senza TC": {
+   "secondi_tenuto": 3.63,
+   "peggiore": 1.3,
+   "migliore": 7.8,
+   "testacoda_su_9": 0,
+   "traverso_max_medio": 30,
+   "gas_medio": 83
+  },
+  "drift · 250 kW senza nessun aiuto": {
+   "secondi_tenuto": 2.83,
+   "peggiore": 1,
+   "migliore": 5.7,
+   "testacoda_su_9": 0,
+   "traverso_max_medio": 31,
+   "gas_medio": 82
+  },
+  "drift · 250 kW senza nessun aiuto, riflessi perfetti": {
+   "secondi_tenuto": 2.17,
+   "peggiore": 0.4,
+   "migliore": 5.1,
+   "testacoda_su_9": 0,
+   "traverso_max_medio": 30,
+   "gas_medio": 83
+  },
+  "drift · sulla terra, 3 s, senza TC": {
+   "secondi_tenuto": 1.76,
+   "peggiore": 1.4,
+   "migliore": 2,
+   "testacoda_su_9": 1,
+   "traverso_max_medio": 48,
+   "gas_medio": 61
+  },
+  "controllo · riprenderla, aiuti di serie": {
+   "parte_su_100": 51,
+   "testacoda_su_100": 0,
+   "traverso_medio_se_parte": 24,
+   "secondi_per_raddrizzarla": 1
+  },
+  "controllo · riprenderla senza nessun aiuto": {
+   "parte_su_100": 60,
+   "testacoda_su_100": 20,
+   "traverso_medio_se_parte": 35,
+   "secondi_per_raddrizzarla": 1.3
+  },
+  "controllo · giro al limite senza nessun aiuto": {
+   "miglior_giro": null,
+   "giri_validi": 0,
+   "giri_non_validi": 2,
+   "traverso_max": 139.5,
+   "dove_traverso": 456,
+   "secondi_fuori": 29.28,
+   "colpi_muro": 0.09,
+   "correzioni_al_minuto": 33.3,
+   "vmax": 129,
+   "quota_TC": 0,
+   "secondi_volo": 2.47
+  },
+  "asperita · dosso a 80 km/h": {
+   "altezza_volo": 0.24,
+   "secondi_volo": 0.61,
+   "atterraggio": 2,
+   "colpo_fine_corsa": 1.1,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 14,
+   "tempo_al_tetto_di_carico": 1,
+   "quanto_balla_il_carico": 63,
+   "traverso_max": 0,
+   "scostamento_dalla_linea": 0,
+   "kmh_finali": 80
+  },
+  "asperita · dosso a 120 km/h": {
+   "altezza_volo": 1.23,
+   "secondi_volo": 1.02,
+   "atterraggio": 5.5,
+   "colpo_fine_corsa": 2.6,
+   "colpo_pancia": 5,
+   "tempo_ruota_scarica": 41,
+   "tempo_al_tetto_di_carico": 2,
+   "quanto_balla_il_carico": 93,
+   "traverso_max": 0,
+   "scostamento_dalla_linea": 0,
+   "kmh_finali": 118
+  },
+  "asperita · cunette a 60 km/h": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0.6,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 65,
+   "tempo_al_tetto_di_carico": 13,
+   "quanto_balla_il_carico": 115,
+   "traverso_max": 2.6,
+   "scostamento_dalla_linea": 0.4,
+   "kmh_finali": 59
+  },
+  "asperita · buche a 60 km/h": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 17,
+   "tempo_al_tetto_di_carico": 0,
+   "quanto_balla_il_carico": 55,
+   "traverso_max": 1.1,
+   "scostamento_dalla_linea": 0.5,
+   "kmh_finali": 59
+  },
+  "asperita · tre conche a 70 km/h": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 1.8,
+   "colpo_pancia": 1,
+   "tempo_ruota_scarica": 62,
+   "tempo_al_tetto_di_carico": 3,
+   "quanto_balla_il_carico": 115,
+   "traverso_max": 1,
+   "scostamento_dalla_linea": 0.1,
+   "kmh_finali": 69
+  },
+  "asperita · due crepe in fila a 160 km/h": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 12,
+   "tempo_al_tetto_di_carico": 0,
+   "quanto_balla_il_carico": 49,
+   "traverso_max": 0.4,
+   "scostamento_dalla_linea": 0.2,
+   "kmh_finali": 159
+  },
+  "asperita · conca di lato a 160 km/h": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 0,
+   "tempo_al_tetto_di_carico": 0,
+   "quanto_balla_il_carico": 21,
+   "traverso_max": 0,
+   "scostamento_dalla_linea": 0,
+   "kmh_finali": 159
+  },
+  "asperita · scollino a 180 km/h": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 0,
+   "tempo_al_tetto_di_carico": 0,
+   "quanto_balla_il_carico": 36,
+   "traverso_max": 1.5,
+   "scostamento_dalla_linea": 0.2,
+   "kmh_finali": 179
+  },
+  "asperita · staccata sulla crepa da 150 km/h": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 1,
+   "tempo_al_tetto_di_carico": 0,
+   "quanto_balla_il_carico": 30,
+   "traverso_max": 0.1,
+   "scostamento_dalla_linea": 0,
+   "kmh_finali": 5
+  },
+  "asperita · parabolica a 180 km/h (250 kW)": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 1,
+   "tempo_al_tetto_di_carico": 0,
+   "quanto_balla_il_carico": 114,
+   "traverso_max": 3.2,
+   "scostamento_dalla_linea": 1.3,
+   "kmh_finali": 178
+  },
+  "asperita · parabolica a 190 km/h (250 kW)": {
+   "altezza_volo": 0,
+   "secondi_volo": 0,
+   "atterraggio": 0,
+   "colpo_fine_corsa": 0,
+   "colpo_pancia": 0,
+   "tempo_ruota_scarica": 7,
+   "tempo_al_tetto_di_carico": 3,
+   "quanto_balla_il_carico": 128,
+   "traverso_max": 5,
+   "scostamento_dalla_linea": 1.2,
+   "kmh_finali": 188
+  },
+  "asperita · molleggio dopo una spinta": {
+   "secondi_per_fermarsi": 0.51,
+   "oscillazioni": 0
+  },
+  "base · ferma in piano senza comandi": {
+   "centimetri_in_5s": 0
+  },
+  "base · ferma in salita col freno a mano": {
+   "centimetri_in_5s": 3.1
+  },
+  "base · via il gas a 100 km/h": {
+   "kmh_persi_in_5s": 21.3,
+   "traverso_max": 0
+  }
+ },
+ "margini": {
+  "giri · originale, ritmo 90%": {
+   "miglior_giro": 0.015,
+   "correzioni_al_minuto": 1.65,
+   "quota_TC": 0.05,
+   "secondi_volo": 0.005
+  },
+  "giri · originale, al limite": {
+   "traverso_max": 0.1,
+   "secondi_fuori": 0.5,
+   "correzioni_al_minuto": 1.6,
+   "vmax": 2.0,
+   "quota_TC": 1.0
+  },
+  "giri · originale, oltre il limite (110%)": {
+   "traverso_max": 0.3,
+   "secondi_fuori": 0.25,
+   "colpi_muro": 0.01,
+   "correzioni_al_minuto": 0.5,
+   "vmax": 0.5,
+   "quota_TC": 0.7,
+   "secondi_volo": 0.035
+  },
+  "giri · dossi e terra, ritmo 90%": {
+   "miglior_giro": 0.055,
+   "traverso_max": 0.1,
+   "correzioni_al_minuto": 2.0,
+   "quota_TC": 0.4,
+   "secondi_volo": 0.005
+  },
+  "giri · parabolica, ritmo 90%": {
+   "traverso_max": 28.25,
+   "secondi_fuori": 1.065,
+   "colpi_muro": 0.05,
+   "correzioni_al_minuto": 1.0,
+   "quota_TC": 1.4,
+   "secondi_volo": 0.8
+  },
+  "frenate · 50 km/h": {
+   "affondo_muso": 0.01
+  },
+  "frenate · 100 km/h": {
+   "affondo_muso": 0.005,
+   "quota_ABS": 0.5
+  },
+  "frenate · 150 km/h": {
+   "metri": 0.05,
+   "affondo_muso": 0.005
+  },
+  "frenate · 100 km/h senza ABS": {
+   "affondo_muso": 0.005,
+   "secondi_bloccate_davanti": 0.005
+  },
+  "frenate · 80 km/h in curva": {
+   "affondo_muso": 0.005
+  },
+  "frenate · 80 km/h in curva senza ABS": {
+   "affondo_muso": 0.01
+  },
+  "frenate · 100 km/h sul bagnato (grip 70%)": {
+   "metri": 0.05,
+   "affondo_muso": 0.005
+  },
+  "accelerazioni · da fermo, di serie": {
+   "da_0_a_50": 0.005,
+   "da_0_a_100": 0.01,
+   "da_0_a_150": 0.015
+  },
+  "accelerazioni · da fermo senza TC": {
+   "da_0_a_50": 0.005,
+   "da_0_a_100": 0.01,
+   "da_0_a_150": 0.015
+  },
+  "accelerazioni · da fermo 250 kW senza TC": {
+   "da_0_a_50": 0.005,
+   "da_0_a_100": 0.005,
+   "da_0_a_150": 0.015
+  },
+  "accelerazioni · gas a fondo in curva, 40 km/h": {
+   "traverso_max": 0.05,
+   "kmh_finali": 1.0
+  },
+  "accelerazioni · gas a fondo in curva, 40 km/h, senza aiuti": {
+   "traverso_max": 2.95,
+   "kmh_finali": 1.5
+  },
+  "accelerazioni · gas a fondo in curva, 60 km/h, 250 kW senza TC": {
+   "traverso_max": 0.55
+  },
+  "sterzo · tenuta a 60 km/h": {
+   "g_laterali": 0.001,
+   "traverso_max": 0.05,
+   "rollio_max": 0.01
+  },
+  "sterzo · tenuta a 100 km/h": {
+   "g_laterali": 0.001,
+   "sottosterzo_al_limite": 0.05,
+   "rollio_max": 0.01
+  },
+  "sterzo · colpo di sterzo a 50 km/h": {
+   "gradi_al_secondo": 0.1
+  },
+  "sterzo · colpo di sterzo a 90 km/h": {
+   "gradi_al_secondo": 0.05,
+   "traverso_max": 0.1
+  },
+  "sterzo · colpo di sterzo a 140 km/h": {
+   "gradi_al_secondo": 0.05,
+   "oltre_il_regime": 0.5,
+   "traverso_max": 0.05
+  },
+  "sterzo · via il gas in curva a 80 km/h": {
+   "g_prima_del_rilascio": 0.005,
+   "traverso_prima": 0.05
+  },
+  "sterzo · via il gas con sempre più volante, 80 km/h": {},
+  "sterzo · via il gas con sempre più volante, 80 km/h, senza aiuti": {},
+  "sterzo · volante a fondo a 12 km/h": {},
+  "sterzo · slalom a 70 km/h": {
+   "traverso_max": 0.2
+  },
+  "sterzo · scarto improvviso a 60 km/h": {
+   "rollio_max": 0.005
+  },
+  "sterzo · scarto improvviso a 80 km/h": {
+   "errore_al_rientro": 0.005,
+   "traverso_max": 0.05,
+   "rollio_max": 0.005
+  },
+  "sterzo · scarto improvviso a 80 km/h, senza aiuti": {
+   "traverso_max": 0.05,
+   "rollio_max": 0.01
+  },
+  "drift · di serie": {
+   "secondi_tenuto": 0.025,
+   "migliore": 0.05
+  },
+  "drift · senza TC": {
+   "secondi_tenuto": 0.185,
+   "peggiore": 0.35,
+   "migliore": 0.6,
+   "traverso_max_medio": 0.5
+  },
+  "drift · senza TC, riflessi perfetti": {
+   "secondi_tenuto": 0.025,
+   "migliore": 0.1,
+   "traverso_max_medio": 0.5
+  },
+  "drift · 250 kW senza TC": {
+   "secondi_tenuto": 0.05,
+   "peggiore": 0.15,
+   "traverso_max_medio": 0.5
+  },
+  "drift · 250 kW senza nessun aiuto": {
+   "secondi_tenuto": 0.08,
+   "peggiore": 0.05,
+   "migliore": 0.05,
+   "traverso_max_medio": 0.5,
+   "gas_medio": 0.5
+  },
+  "drift · 250 kW senza nessun aiuto, riflessi perfetti": {
+   "secondi_tenuto": 0.04,
+   "migliore": 0.15,
+   "traverso_max_medio": 0.5
+  },
+  "drift · sulla terra, 3 s, senza TC": {
+   "secondi_tenuto": 0.01,
+   "traverso_max_medio": 0.5,
+   "gas_medio": 0.5
+  },
+  "controllo · riprenderla, aiuti di serie": {
+   "parte_su_100": 4.5,
+   "traverso_medio_se_parte": 2.0,
+   "secondi_per_raddrizzarla": 0.05
+  },
+  "controllo · riprenderla senza nessun aiuto": {
+   "parte_su_100": 3.0,
+   "testacoda_su_100": 1.0,
+   "traverso_medio_se_parte": 2.0
+  },
+  "controllo · giro al limite senza nessun aiuto": {
+   "giri_non_validi": 0.5,
+   "traverso_max": 20.45,
+   "secondi_fuori": 18.555,
+   "colpi_muro": 0.84,
+   "correzioni_al_minuto": 5.7,
+   "vmax": 0.5,
+   "secondi_volo": 0.455
+  },
+  "asperita · dosso a 80 km/h": {},
+  "asperita · dosso a 120 km/h": {},
+  "asperita · cunette a 60 km/h": {
+   "tempo_al_tetto_di_carico": 0.5,
+   "traverso_max": 0.05
+  },
+  "asperita · buche a 60 km/h": {},
+  "asperita · tre conche a 70 km/h": {
+   "tempo_al_tetto_di_carico": 0.5
+  },
+  "asperita · due crepe in fila a 160 km/h": {
+   "tempo_ruota_scarica": 0.5
+  },
+  "asperita · conca di lato a 160 km/h": {},
+  "asperita · scollino a 180 km/h": {},
+  "asperita · staccata sulla crepa da 150 km/h": {},
+  "asperita · parabolica a 180 km/h (250 kW)": {},
+  "asperita · parabolica a 190 km/h (250 kW)": {
+   "tempo_ruota_scarica": 4.5,
+   "tempo_al_tetto_di_carico": 1.0,
+   "quanto_balla_il_carico": 1.0,
+   "traverso_max": 2.95,
+   "kmh_finali": 1.0
+  },
+  "asperita · molleggio dopo una spinta": {},
+  "base · ferma in piano senza comandi": {},
+  "base · ferma in salita col freno a mano": {},
+  "base · via il gas a 100 km/h": {
+   "kmh_persi_in_5s": 0.05
+  }
+ },
+ "errori": [],
+ "nota": "ricostruito dalle righe stampate da tests/collaudo.py (il salvataggio si era fermato su un KeyError nel confronto automatico)"
+}
