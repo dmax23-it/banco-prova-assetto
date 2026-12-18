@@ -293,7 +293,7 @@ export const CARS={
     set:{mRuota:42,kPneu:270000,mass:1550,aria:0.41,rotola:3,wf:0.39,cgH:0.46,cMax:450,cGiri:4500,cBassi:0.30,cAlti:0.55,rpmMax:6800,fMot:0.22,nM:5,r1:3.15,r2:1.79,r3:1.27,r4:0.97,r5:0.76,rFin:3.45,rRuota:0.315,cambT:0.40,frizG:2200,jMot:0.15,jRuo:1.2,diffL:0.40,drive:'rwd'},
     fabbrica:{springF:44000,springR:54000,arbF:40000,arbR:0,dampF:4000,dampR:4700,clr:0.20,travF:0.20,travR:0.20,bsLF:0.06,bsLR:0.06,bsKF:110000,bsKR:140000,tGrip:1.18,tPeak:7,brkP:1.7,bias:0.62,camF:-1.5,camR:-2.2,convR:0.15,teMu:0.68},
     ovF:0.80,ovR:0.92,wid:1.66,col:'#f08ba0',acc:'#8a2f47',roof:'#f08ba0',sh:0.56,cabL:1.9,cabH:0.50,cabX:-0.30,cabW:1.30,style:'porchetta',archi:[{},{fuori:.08,alto:.075}],
-    sopra:[[-1.35,-1.75,-.72,.72,'#16171a'],[-1.42,-1.62,-.62,.62,'#f08ba0'],[1.10,1.04,-.44,-.28,'#8a2f47'],[1.10,1.04,-.08,.08,'#8a2f47'],[1.10,1.04,.28,.44,'#8a2f47'],[1.80,1.62,-.78,-.47,'#fff6d8'],[1.80,1.62,.47,.78,'#fff6d8'],[1.94,1.89,-.62,.62,'#16171a']]},
+    sopra:[[-1.35,-1.75,-.72,.72,'#16171a'],[-1.42,-1.62,-.62,.62,'#f08ba0'],[1.80,1.62,-.78,-.47,'#fff6d8'],[1.80,1.62,.47,.78,'#fff6d8'],[1.94,1.89,-.62,.62,'#16171a']]},
   /* Charger R/T 440 del 1969: V8 da 7,2 litri. Coppia NETTA stimata: i 651 N·m dichiarati allora erano misurati col motore nudo sul banco */
   generale:{name:'Generale Lì',detto:'Sette litri, cinque metri e molle da salto. Le curve si fanno di traverso, i fossi in volo.',L:2.95,T:1.51,
     set:{mRuota:48,kPneu:230000,mass:1790,aria:0.58,rotola:4.5,wf:0.56,cgH:0.54,cMax:570,cGiri:3200,cBassi:0.80,cAlti:0.62,rpmMax:5300,fMot:0.15,nM:4,r1:2.65,r2:1.93,r3:1.39,r4:1.00,rFin:3.25,rRuota:0.335,rend:0.86,cambT:0.50,frizG:2600,jMot:0.40,jRuo:1.8,diffL:0.60,drive:'rwd'},

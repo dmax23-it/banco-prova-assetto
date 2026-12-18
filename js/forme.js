@@ -112,9 +112,13 @@ porchetta(k){ const {ver,opa,vet,far,sto,x0,x1,W,COL,ACC,attr}=k, {guscio,volta,
        in cima due smussi per lato, fuori scendono sulla spalla della fiancata alla stessa quota della scocca dietro, così la linea di cintura prosegue senza gradino.
        Davanti la sezione è grande quanto la cornice del faro; dietro si abbassa e si stringe fino a morire alla base del montante del parabrezza.
        [x, quota della cresta, centro della cresta, mezza larghezza della cresta, piede dentro, lato fuori]; davanti x segue la faccia inclinata del faro */
-    const dorso=([x,yc,zc,w,zi,zo])=>{ const X=y=>x==null?fx(y):x, yh=y=>c.alt(X(y))-.03, q=[[zi,yh(.1)],[zi+.035,yc-.075],[zc-w*.5,yc],[zc+w*.5,yc],[zo-.025,yc-.075],[zo,.13],[zo,-.1]];
+    const dorso=([x,yc,zc,w,zi,zo,ys])=>{ const X=y=>x==null?fx(y):x, yh=y=>c.alt(X(y))-.03, q=[[zi,yh(.1)],[zi+.035,yc-.075],[zc-w*.5,yc],[zc+w*.5,yc],[zo-.025,Math.max(yc-.075,ys+.01)],[zo,ys],[zo,-.1]];
       return q.map(([Z,y])=>[X(y),y,z*Z]); };
-    ver.prisma([[null,.33,.625,.15,.47,.785],[x1-.32,.345,.635,.15,.46,.80],[x1-.72,.36,.65,.14,.47,.81],[cr+.10,.33,.70,.10,.60,.81],[cr-.04,.30,.72,.08,.63,.81],[cr-.20,.27,.74,.05,.66,.81]].map(dorso),COL);
+    /* ys = quota della spalla di fuori: sopra il muso sta alta, se no il passaruota (che cresce con le ruote) buca il dorso e di tre quarti lascia una fessura;
+       verso il parabrezza scende alla spalla della scocca. L'ultima sezione sta tutta sotto la scocca.
+       Il piede di dentro resta largo fino al parabrezza: più stretto, la parete del passaruota lontano spuntava sopra il cofano e da fianco si vedeva un triangolino.
+       Cresta, centro e larghezza cambiano senza strappi da una sezione all'altra: una cresta più alta in mezzo piegava le facce e da fianco restava un triangolino in ombra */
+    ver.prisma([[null,.33,.625,.15,.47,.785,.21],[x1-.32,.345,.635,.15,.46,.80,.23],[x1-.72,.352,.66,.135,.49,.81,.23],[cr+.10,.335,.69,.10,.52,.81,.17],[cr-.04,.29,.72,.08,.58,.81,.14],[cr-.20,.18,.75,.03,.70,.80,.10]].map(dorso),COL);
     /* il faro appoggiato su quella faccia, senza sporgere: cornice nera e vetro a cupola bassa (di fianco si vede la gobbetta, non una lineetta) */
     const su=Math.sin(13*Math.PI/180), av=Math.cos(13*Math.PI/180); faro(opa,fx(fy),fy,zf,.152,-.012,.016,NERO,.152,su,av); faro(far,fx(fy),fy,zf,.140,-.006,.030,FARO,.10,su,av);      // occhioni: la cornice copre quasi tutta la punta, la cupola sporge 3 cm
     /* paraurti: i fanali stanno nella fascia nera, arancione fuori e chiaro dentro; sotto, le prese d'aria */
@@ -135,9 +139,6 @@ porchetta(k){ const {ver,opa,vet,far,sto,x0,x1,W,COL,ACC,attr}=k, {guscio,volta,
   opa.prisma([[xa+.10,.44,.75],[xa-.30,.50,.80],[xa-.38,.55,.78]].map(([x,y,l])=>[[x,y-.05,-l],[x,y+.012,-l],[x,y+.012,l],[x,y-.05,l]]),NERO); ver.prisma([[xa+.02,.465,.62],[xa-.22,.50,.66]].map(([x,y,l])=>[[x,y-.03,-l],[x,y+.018,-l],[x,y+.018,l],[x,y-.03,l]]),COL);
   for(let i=0;i<3;i++) opa.scatola(xa-.03-i*.075,.505+i*.011,0,.03,.07,.9,NERO);                                             // griglia del motore
   sto.scatola(x0+.03,.04,0,.12,.15,W*1.62,BIANCO); opa.scatola(x0+.0,-.17,0,.10,.13,W*1.6,NERO); due(z=>opa.scatola(x0-.04,-.24,z*.42,.12,.08,.14,GRIGIO));
-  /* linee tratteggiate da macellaio: è una porchetta, i tagli vanno segnati */
-  for(const z of [-.34,-.13,.13,.34]) c.nastro(opa,x1-.78,x1-.82,z,.07,ACC,.02); for(let i=0;i<2;i++) c.nastro(opa,x1-.36-i*.15,x1-.45-i*.15,0,.018,ACC,.02);      // la fila davanti ha un vuoto in mezzo: con la linea lunga si leggeva una «T»
-  for(const z of [-.27,-.09,.09,.27]) ver.scatola(cr-.80,.835,z,.035,.012,.10,ACC);
   due(z=>ver.scatola(cr-.12,.40,z*.78,.11,.10,.18,COL,.8,.8)); },      // specchietti, sulla porta subito dietro il montante
 
 /* GENERALE LÌ. Cofano e coda lunghissimi e piatti, muso tutto nero coi fari nascosti, montanti che scendono sulla coda, numero sulle porte e una stella da generale sul tetto */

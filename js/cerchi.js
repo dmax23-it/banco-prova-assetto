@@ -155,7 +155,7 @@ export const CERCHI={
 
 /* IL CERCHIO DI SERIE DI OGNI AUTO. Anche di auto che in questa copia del gioco possono non esserci ancora: qui un nome in più non fa danni.
    Classica, Corta e Lunga non imitano un'auto precisa: la Classica tiene quello di sempre, la Corta ha gli otto petali delle piccole da salita, la Lunga la stella delle granturismo col motore grosso */
-export const DI_SERIE={classica:'razze5',corta:'otto',lunga:'stella',cavilli:'scodella',merenders:'forchettoni',catorcham:'fionda',porchetta:'ciccione',generale:'turbina',dieta:'colapasta',orecchia:'ombrello'};
+export const DI_SERIE={classica:'razze5',corta:'otto',lunga:'stella',cavilli:'scodella',merenders:'forchettoni',catorcham:'fionda',porchetta:'tazzina',generale:'turbina',dieta:'colapasta',orecchia:'ombrello'};
 
 export const cerchioValido=c=>typeof c==='string'&&Object.hasOwn(CERCHI,c);
 export const cerchioSerie=auto=>Object.hasOwn(DI_SERIE,auto)?DI_SERIE[auto]:'razze5';
