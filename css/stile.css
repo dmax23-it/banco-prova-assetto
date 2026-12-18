@@ -353,11 +353,11 @@ body.garageAperto{overflow:hidden}
 }
 
 /* riavvolgimento: tutto fermo finché non premi A, o X sulla tastiera (riavvolgi.js). In alto, così l'auto al centro resta visibile; un tocco qui fa ripartire (telefono) */
-#riavV{position:absolute;left:50%;top:20%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 22px;border-radius:12px;border:1px solid #3fd0ff66;background:rgba(14,15,17,.88);cursor:pointer;user-select:none}
+#riavV{position:absolute;left:50%;top:20%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 22px;border-radius:12px;border:1px solid #3fd0ff66;background:#0e0f11;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;user-select:none}      /* pieno, non trasparente: sul telefono sta sopra telemetria e classifica e la scritta deve restare pulita */
 #riavV[hidden]{display:none}
 #riavV b{font:700 34px/1 "Barlow Condensed",sans-serif;color:#3fd0ff}
 #riavV span{font-size:14px;white-space:nowrap}
-@media (max-width:600px){#riavV{top:14%;padding:8px 16px}#riavV b{font-size:26px}}
+@media (max-width:600px){#riavV{top:14%;z-index:6;padding:8px 16px}#riavV b{font-size:26px}}
 
 /* LA MOVIOLA del riavvolgimento (classe .nastro su #stage, finché il nastro gira): sembra una videocassetta che torna indietro.
    - colori spenti e più contrasto: l'occhio capisce subito che non è «il presente»
@@ -372,7 +372,7 @@ body.garageAperto{overflow:hidden}
   animation:nastroBanda .45s linear infinite}
 @keyframes nastroTrema{0%{transform:translateX(0)}50%{transform:translateX(-2px)}100%{transform:translateX(1px)}}
 @keyframes nastroBanda{from{background-position:0 130%,0 0,0 0}to{background-position:0 -30%,0 0,0 0}}
-#stage.nastro #riavV{background:rgba(0,0,0,.55);border-color:#ffffff55;cursor:default}
+#stage.nastro #riavV{background:#000;border-color:#ffffff55;cursor:default}
 #stage.nastro #riavV b{color:#fff;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px;text-shadow:2px 0 #ff2e63,-2px 0 #3fd0ff}
 #stage.nastro #riavV span{text-transform:uppercase;letter-spacing:3px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
 @media (prefers-reduced-motion:reduce){#stage.nastro #gl,#stage.nastro #cv,#stage.nastro::after{animation:none}}

@@ -182,7 +182,7 @@ let nastroVisto=false, secVisti='';
 export function attesaUI(forza){
   const si=stato.attesa!==null, gira=!!stato.nastro;
   if(si!==attesaVista||gira!==nastroVisto||forza){ attesaVista=si; nastroVisto=gira; $('riavV').hidden=!si; $('stage').classList.toggle('nastro',gira);
-    if(si) $('riavT').textContent=gira?'riavvolgimento':stato.padRef?'A riparti · Y ancora indietro':'X riparti · Q ancora indietro'; }
+    if(si) $('riavT').textContent=gira?'riavvolgimento':stato.padRef?'A riparti · Y ancora indietro':matchMedia('(pointer:coarse)').matches?'Tocca qui per ripartire':'X riparti · Q ancora indietro'; }      // sul telefono X e Q non ci sono: si tocca il riquadro
   if(!si) return;
   const sec=(gira?'◀◀ −':'↺ −')+quantoIndietro().toFixed(1).replace('.',',')+' s';
   if(sec!==secVisti){ secVisti=sec; $('riavQ').textContent=sec; }
