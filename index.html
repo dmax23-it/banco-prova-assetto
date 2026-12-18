@@ -123,10 +123,20 @@
     <div class="seg"><button id="myCopy" type="button">Copia tutti</button><button id="myImp" type="button">Importa</button></div>
     <p class="why" id="myMsg"></p>
   </details>
-  <h2>Assetto di serie</h2>
-  <p class="why" id="serieInfo"></p>
-  <div class="seg"><button id="serieSalva" type="button">Salva come assetto di serie</button><button id="serieTorna" type="button">Torna a quello originale</button></div>
-  <p class="why" id="serieMsg"></p>
+  <h2>Di serie</h2>
+  <p class="why">Quello con cui le auto usciranno nel gioco per i giocatori. Ogni salvataggio resta nella cronologia, con data e nota: si può ricaricare sull'auto per guidarlo o rimettere di serie. Funziona solo col gioco acceso sul Mac (avvia.py); si scrive nel file js/assetti_serie.js, che va messo in un commit.</p>
+  <p class="why titoletto">Assetto di serie di questa auto</p>
+  <p class="why" id="assetInfo"></p>
+  <form id="assetF" class="mysave"><input id="assetNota" type="text" maxlength="120" placeholder="Nota (facoltativa), es. meno sottosterzo" autocomplete="off"><button id="assetSalva" type="submit">Salva come assetto di serie</button></form>
+  <div class="seg"><button id="assetTorna" type="button">Torna a quello originale</button></div>
+  <p class="why" id="assetMsg" role="status"></p>
+  <ul id="assetStoria" class="storia"></ul>
+  <p class="why titoletto">Stile di guida di serie, uguale per tutte le auto</p>
+  <p class="why" id="stileInfo"></p>
+  <form id="stileF" class="mysave"><input id="stileNota" type="text" maxlength="120" placeholder="Nota (facoltativa), es. retro progressivo" autocomplete="off"><button id="stileSalva" type="submit">Salva come stile di guida di serie</button></form>
+  <div class="seg"><button id="stileTorna" type="button">Torna a quello originale</button></div>
+  <p class="why" id="stileMsg" role="status"></p>
+  <ul id="stileStoria" class="storia"></ul>
   <h2>Assetti pronti</h2>
   <p class="why">Partenze utili per vedere la differenza. Poi tocca a te.</p>
   <div class="seg" id="presets"></div>

@@ -102,6 +102,16 @@ aside .why{margin:0 0 8px;color:var(--mute);font-size:13px}
 #myList .ld.on,#carList .ld.on{border-color:var(--acc);color:var(--acc)}
 #myList .del,#carList .del{width:40px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:#292b30;cursor:pointer;color:var(--mute)}
 #myList .empty,#carList .empty{color:var(--mute);font-size:13px}
+.mysave button:disabled{opacity:.4;cursor:default}
+#assetF,#stileF{flex-wrap:wrap}      /* il pulsante ha un nome lungo: nota su una riga, pulsante sotto */
+#assetF input,#stileF input,#assetF button,#stileF button{flex-basis:100%}
+.storia{list-style:none;margin:6px 0 14px;padding:0;max-height:340px;overflow:auto}
+.storia li{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:13px;line-height:1.35}
+.storia li.ora{border-color:var(--acc)}
+.storia .cosa{color:var(--mute)}
+.storia .bt{display:flex;gap:6px;margin-top:4px}
+.storia .bt button{min-height:34px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:#292b30;color:var(--ink);cursor:pointer}
+.storia .vuota{color:var(--mute);border:0;padding:0}
 .myx textarea{width:100%;font:13px ui-monospace,Menlo,monospace;background:#16171a;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
 .myx summary{cursor:pointer;color:var(--mute);font-size:14px;margin:6px 0}
 #motCv,#camCv{display:block;width:100%;height:170px;margin:8px 0 6px;background:#18191c;border-radius:8px} #camCv{height:210px}
