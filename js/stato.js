@@ -15,7 +15,9 @@ export const stato={
   aria:1,                // quanta resistenza dell'aria prende l'auto: 1 = tutta, meno se è nella scia di un'altra (gara.js)
   simT:0,                // tempo della simulazione, in secondi
   pausa:false,           // in pausa il tempo della simulazione non avanza
-  fermoFino:0,           // dopo un riavvolgimento (riavvolgi.js) la fisica resta ferma fino a questo istante (performance.now, in ms)
+  attesa:null,           // dopo un riavvolgimento (riavvolgi.js) tutto resta fermo finché non premi X o riavvolgi ancora. Vale il numero della gara
+                         // in cui è successo: se intanto la gara comincia o finisce, l'attesa decade da sola (main.js)
+  xRiparte:false,        // il tasto X del controller ha appena fatto ripartire dopo un riavvolgimento: il registratore non lo conta come «segna»
   menu:false,            // true mentre è aperto il garage (menuauto.js): il banco si ferma e non disegna, la scheda video lavora per il menu
   // auto
   L:2.5, T:1.5,          // passo e carreggiata: cambiano con l'auto scelta (li imposta applyCar)

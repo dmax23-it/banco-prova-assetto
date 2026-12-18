@@ -12,7 +12,7 @@ import { gara, inGara } from './gara.js';
    Come una telecamera di sorveglianza: ogni 1/60 di secondo si fa una FOTOGRAFIA di tutto quello che la fisica e la gara
    si portano da un passo all'altro, e si tengono le ultime. Premendo il tasto si rimette la fotografia di qualche secondo fa
    e si buttano quelle venute dopo: per il gioco è come se quei secondi non fossero mai esistiti.
-   Poi tutto resta fermo un attimo, per darti il tempo di rimettere le mani a posto.
+   Poi tutto resta FERMO finché non premi X (riparti) o riavvolgi ancora: scegli tu da dove ripartire, con calma.
    Nella foto:
    - la tua auto: posizione, velocità, sospensioni, cambio, ruote bloccate, cronometro e fantasma
    - in gara, anche ogni avversario (la sua auto e la sua TESTA: cosa ricorda di chi ha intorno, che mossa sta facendo, quanto sbaglia),
@@ -22,7 +22,7 @@ import { gara, inGara } from './gara.js';
    quanto la fisica di tutte (misurato: da 22 a 46 ms per secondo di gara con 7 avversari); a 30 si dimezza, e si riparte al massimo 33 millesimi più in là.
    Non cambia la guida: finché non premi il tasto, legge e basta (prova: tests/riavvolgi.py, identico al bit).
    ===================================================================== */
-export const RIAVV={secondi:3, fermo:0.6};      // cursori: di quanti secondi torna indietro (0 = spento) e per quanto resta tutto fermo dopo
+export const RIAVV={secondi:3};                 // cursore: di quanti secondi torna indietro a ogni pressione (0 = spento)
 const OGNI=4, OGNI_GARA=8, TIENI=10;            // una foto ogni 4 passi da 1/240 s (in gara ogni 8); si tengono gli ultimi 10 secondi
 let foto=[], n=0, garaFoto=-1;
 
@@ -89,7 +89,7 @@ export function riavvolgi(s=RIAVV.secondi){
   stato.simT=F.t; stato.trackIdx=F.trackIdx; stato.lastLand=F.lastLand; stato.staccata=F.staccata; stato.aria=F.aria;
   stato.prevW=null;                                 // i segni a terra non devono unire il punto di adesso a quello di prima con una riga lunga
   linea.mira=-1; linea.a=0;                         // l'avviso di frenata si ricalcola da dove sei
-  stato.fermoFino=performance.now()+RIAVV.fermo*1000;
+  stato.attesa=gara.id;                             // fermo: riparte con X (interfaccia.js)
   if(inGara()) TUA.riavv=volte;                     // quante volte hai riavvolto in questa gara: la foto non lo deve rimettere indietro
   return fatto;
 }

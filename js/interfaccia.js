@@ -105,7 +105,7 @@ ganci.giroFinito=renderLaps;
    levetta sinistra = sterzo, RT = gas, LT = freno/retro, A = freno a mano, Y = riavvolgi, B = riparti.
    I grilletti sono analogici: puoi parzializzare gas e freno, che con la tastiera è impossibile. */
 const DZ=0.10;                                   // zona morta della levetta
-let padName='', yWas=false, bWas=false;
+let padName='', yWas=false, bWas=false, xWas=false;
 export function readPad(){
   for(const k in pad) pad[k]=0;
   // nei test automatici (webdriver) il controller vero non esiste: non deve guidare né vibrare. window.__gp = controller finto
@@ -123,6 +123,8 @@ export function readPad(){
   /* Y riavvolge (come nei giochi di corse moderni: il tasto in alto, sotto il pollice destro); B riparte. Contano solo nel momento in cui li premi */
   const y=gp.buttons[3]&&gp.buttons[3].pressed; if(y&&!yWas) riavvolgiOra(); yWas=y;
   const b=gp.buttons[1]&&gp.buttons[1].pressed; if(b&&!bWas) resetCar(); bWas=b;
+  /* X: dopo un riavvolgimento fa ripartire. Altrimenti segna un momento nella registrazione (registratore.js), che qui deve sapere di non farlo */
+  const bx=gp.buttons[2]&&gp.buttons[2].pressed; if(bx&&!xWas&&ripartiOra()) stato.xRiparte=true; xWas=bx;
 }
 function padLabel(){
   const el=document.getElementById('padInfo'); if(!el) return;
@@ -143,6 +145,7 @@ addEventListener('keydown',e=>{
   if(tt==='TEXTAREA' || tg.isContentEditable || (tt==='INPUT' && !['range','checkbox','radio','button'].includes(tg.type))) return;
   if(e.code==='KeyR'){resetCar();return;}
   if(e.code==='KeyQ'&&!e.repeat){riavvolgiOra();return;}
+  if((e.code==='KeyX'||e.code==='Enter')&&!e.repeat&&stato.attesa!==null&&tt!=='BUTTON'){ripartiOra();e.preventDefault();return;}
   if(e.code==='KeyM'){audioToggle();return;}
   if(e.code==='KeyT'){toggleTel();return;}
   if(e.code==='KeyC'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){giraGuida();return;}
@@ -165,9 +168,19 @@ export function riavvolgiOra(){
   if(stato.pausa||stato.menu) return;
   if(!(RIAVV.secondi>0)){ flash('Riavvolgimento spento (pannello Guida)','#ff8a70'); return; }
   const s=riavvolgi(RIAVV.secondi); if(!s){ flash('Niente da riavvolgere','#ff8a70'); return; }
-  centra(); ganci.riavvolto(s); flash('↺ −'+s.toFixed(1).replace('.',',')+' s','#3fd0ff');
+  centra(); ganci.riavvolto(s); indietro=(attesaVista?indietro:0)+s; volumeGenerale(); fermaVibrazione(stato.padRef&&stato.padRef.vibrationActuator||undefined);
+  $('riavQ').textContent='↺ −'+indietro.toFixed(1).replace('.',',')+' s'; attesaUI(true);
 }
+let indietro=0;                                  // secondi riavvolti di fila durante questa attesa
+/* RIPARTI DOPO IL RIAVVOLGIMENTO: X sul controller, X o Invio sulla tastiera, o un tocco sul riquadro (telefono) */
+export function ripartiOra(){ if(stato.attesa===null) return false; stato.attesa=null; indietro=0; volumeGenerale(); attesaUI(); return true; }
+/* il riquadro «Riavvolto»: compare finché si aspetta. I tasti scritti sono quelli che hai in mano: controller o tastiera */
+let attesaVista=false;
+export function attesaUI(forza){ const si=stato.attesa!==null; if(si===attesaVista&&!forza) return; attesaVista=si; $('riavV').hidden=!si;
+  if(si) $('riavT').textContent=stato.padRef?'X riparti · Y ancora indietro':'X riparti · Q ancora indietro'; }
+$('riavV').addEventListener('click',e=>{ e.preventDefault(); ripartiOra(); });
 export function resetCar(){
+  stato.attesa=null; indietro=0; attesaUI();      // riparti: niente più attesa del riavvolgimento
   if(!inGara()) dimentica();      // l'auto va altrove: riavvolgendo non deve tornare dov'era prima. In gara no: «rimetti in pista» si può riavvolgere come il resto
   if(inGara()){ if(stato.mode==='pista'){ if(gara.fase!=='luci') rimetti(TUA); centra(); return; } fermaGara(); }      // in gara "riparti" ti rimette in pista dove sei
   Object.assign(car,{vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0],rdOK:false,air:false,z:0,vz:0,ap:0,apr:0,airT:0,airH:0}); stato.prevW=null; azzeraCambio(); linea.mira=-1; linea.a=0;
@@ -428,9 +441,8 @@ $('viewS').addEventListener('click',e=>{const b=e.target.closest('button'); if(!
 $('wheelS').addEventListener('input',e=>{$('wheelO').textContent='× '+e.target.value;}); $('wheelS').addEventListener('change',e=>e.target.blur());
 $('suspX').addEventListener('input',e=>{$('suspO').textContent='× '+e.target.value;}); $('suspX').addEventListener('change',e=>e.target.blur());
 /* cursori del riavvolgimento (sezione Riavvolgi, macro Guida) */
-export const riavUI=()=>{ $('riavS').value=RIAVV.secondi; $('riavF').value=RIAVV.fermo; const v=x=>x.toFixed(1).replace('.',',')+' s';
-  $('riavO').textContent=RIAVV.secondi?v(RIAVV.secondi):'spento'; $('riavFO').textContent=v(RIAVV.fermo); };
-for(const [id,k] of [['riavS','secondi'],['riavF','fermo']]){ $(id).addEventListener('input',e=>{ RIAVV[k]=+e.target.value; riavUI(); saveLast(); }); $(id).addEventListener('change',e=>e.target.blur()); }
+export const riavUI=()=>{ $('riavS').value=RIAVV.secondi; $('riavO').textContent=RIAVV.secondi?RIAVV.secondi.toFixed(1).replace('.',',')+' s':'spento'; };
+for(const [id,k] of [['riavS','secondi']]){ $(id).addEventListener('input',e=>{ RIAVV[k]=+e.target.value; riavUI(); saveLast(); }); $(id).addEventListener('change',e=>e.target.blur()); }
 export const lineaUI=()=>{ stato.LINEA_T=+$('lineaS').value; $('lineaO').textContent=stato.LINEA_T.toFixed(1)+' s'; };
 $('lineaS').addEventListener('input',()=>{ lineaUI(); saveLast(); }); $('lineaS').addEventListener('change',e=>e.target.blur());
 $('warnS').addEventListener('input',e=>{stato.WARN_T=+e.target.value; $('warnO').textContent=stato.WARN_T.toFixed(1)+' s'; saveLast();});

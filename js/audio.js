@@ -132,7 +132,7 @@ export function inviaAudio(){ if(AU.ctx&&inGara()&&!(AU.rivKO>2)) caricaRivali()
 /* volume finale: zero se l'audio è spento o il gioco è in pausa. Scende in ~0,1 s, non di colpo: un taglio netto farebbe clic */
 let dormi=0;
 export function volumeGenerale(){ if(!AU.ctx) return;
-  const suona=AU.on&&!stato.pausa&&!document.hidden; clearTimeout(dormi);
+  const suona=AU.on&&!stato.pausa&&stato.attesa===null&&!document.hidden;      /* fermo dopo un riavvolgimento: muto come in pausa */ clearTimeout(dormi);
   if(suona) AU.ctx.resume().catch(()=>{}); else dormi=setTimeout(()=>AU.ctx.suspend().catch(()=>{}),500);   // dopo la discesa spengo proprio il motore audio: non consuma più nulla
   AU.master.gain.setTargetAtTime(suona?AU.vol:0,AU.ctx.currentTime,0.05); }
 export async function audioToggle(force){

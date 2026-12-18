@@ -7,7 +7,8 @@ Prova 1, sull'Originale col pilota simulato: guida 8 s e intanto si annota l'imp
   Criterio: dopo il riavvolgimento lo stato è identico al bit a quello annotato in quell'istante, e anche i 3 s rifatti.
   Se manca qualcosa nella foto (una ruota bloccata, il cambio, il cronometro), qui salta fuori.
 Prova 2: più riavvolgimenti di fila arrivano al massimo a 10 s; "riparti" cancella le foto; il cursore a 0 lo spegne;
-  il tasto Q e il pulsante Y del controller (finto) funzionano; il giro rifatto resta segnato.
+  il tasto Q e il pulsante Y del controller (finto) funzionano; dopo il riavvolgimento il gioco resta fermo con la scritta finché X non lo fa ripartire
+  (X del controller riparte e non segna un momento nella registrazione); il giro rifatto resta segnato.
 Prova 3, in gara con 5 avversari (e un pilota simulato al posto tuo): 25 s di corsa annotando a ogni passo l'impronta di tutte le auto,
   delle teste dei piloti e della classifica. Poi riavvolge di 3 s e rifà: tutto deve tornare identico al bit, anche le scelte degli avversari.
 """
@@ -47,10 +48,18 @@ ALTRE = """async()=>{
   r.tre_di_fila=[S.riavvolgi(3),S.riavvolgi(3),S.riavvolgi(3),S.riavvolgi(3)].map(x=>+x.toFixed(2)); r.in_tutto=+(a-S.simT).toFixed(2);
   passi(4); tasto('KeyR'); r.dopo_riparti=S.quanteFoto().n;
   passi(4); S.RIAVV.secondi=0; tasto('KeyQ'); r.spento_resta=S.quanteFoto().n>0; S.RIAVV.secondi=3;
-  const t=S.simT; S.stato.fermoFino=0; tasto('KeyQ'); r.tasto_Q=+(t-S.simT).toFixed(2); r.fermo_dopo_s=+((S.stato.fermoFino-performance.now())/1000).toFixed(1);
-  passi(4); const t2=S.simT; window.__gp=[{connected:true,id:'finto',axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===3,value:i===3?1:0}))}];
-  await new Promise(f=>setTimeout(f,120)); r.tasto_Y=+(t2-S.simT).toFixed(2); window.__gp=[];
-  r.pannello=document.getElementById('riavO').textContent+' / '+document.getElementById('riavFO').textContent;
+  const t=S.simT; tasto('KeyQ'); r.tasto_Q=+(t-S.simT).toFixed(2);
+  /* dopo il riavvolgimento tutto aspetta: il ciclo vero del gioco non deve far avanzare il tempo finché non si preme X */
+  const vede=()=>!document.getElementById('riavV').hidden;
+  window.__freeze=false; await new Promise(f=>setTimeout(f,400)); r.aspetta={fermo:S.simT===t-r.tasto_Q||Math.abs(S.simT-(t-r.tasto_Q))<1e-9, scritta:vede(), testo:document.getElementById('riavV').textContent};
+  tasto('KeyQ'); r.ancora_indietro=document.getElementById('riavQ').textContent;
+  tasto('KeyX'); const t3=S.simT; await new Promise(f=>setTimeout(f,400)); r.dopo_X={riparte:S.simT>t3, scritta:vede()}; window.__freeze=true;
+  passi(4); S.stato.attesa=null; const t2=S.simT; window.__gp=[{connected:true,id:'finto',axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===3,value:i===3?1:0}))}];
+  await new Promise(f=>setTimeout(f,120)); r.tasto_Y=+(t2-S.simT).toFixed(2);
+  /* X sul controller: fa ripartire e NON segna un momento nella registrazione */
+  S.avviaRec(); const prima=S.registra().segni; window.__gp=[{connected:true,id:'finto',axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===2,value:i===2?1:0}))}];
+  await new Promise(f=>setTimeout(f,120)); r.X_pad={riparte:S.stato.attesa===null, segnati:S.registra().segni-prima}; window.__gp=[]; await S.fermaRec();
+  r.pannello=document.getElementById('riavO').textContent;
   return r; }"""
 
 GARA = """()=>{
@@ -96,7 +105,7 @@ async def main():
         await b.close()
     ok = (r1['stato_identico'] and r1['passi_diversi'] == 0 and r1['passi_rifatti'] > 600 and abs(r1['tornato'] - 3) < 0.02 and
           r2['tre_di_fila'][3] < 1.01 and 9.9 <= r2['in_tutto'] <= 10.01 and r1['giro_segnato'] == 1 and r2['dopo_riparti'] == 0 and r2['spento_resta'] and
-          abs(r2['tasto_Q'] - 3) < 0.02 and abs(r2['tasto_Y'] - 3) < 0.02 and r3['stato_identico'] and r3['passi_diversi'] == 0 and r3['passi_rifatti'] > 600 and abs(r3['tornato'] - 3) < 0.04 and r3['contatti'] >= 0 and not errs and
+          abs(r2['tasto_Q'] - 3) < 0.02 and abs(r2['tasto_Y'] - 3) < 0.02 and r2['aspetta']['fermo'] and r2['aspetta']['scritta'] and r2['dopo_X']['riparte'] and not r2['dopo_X']['scritta'] and r2['X_pad'] == {'riparte': True, 'segnati': 0} and r3['stato_identico'] and r3['passi_diversi'] == 0 and r3['passi_rifatti'] > 600 and abs(r3['tornato'] - 3) < 0.04 and r3['contatti'] >= 0 and not errs and
           r4['tornata']['fase'] == 'corsa' and r4['tornata']['fine'] == 0 and r4['secondo'] == r4['primo'])
     print('errori:', errs); print('A POSTO' if ok else 'PROBLEMA'); sys.exit(0 if ok else 1)
 asyncio.run(main())

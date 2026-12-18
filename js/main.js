@@ -13,7 +13,7 @@ import { updateGear, AE, AU, audioToggle, audLabel, audioUpdate, inviaAudio, vib
 import { size, cam, updateCam, toS, BOARDS, SPARKS, PUFF, FUMO, SEGNI, updateFumo, drawOverlay, zoomV, draw, addSkids, tracceRivali, scintilleUrto, updateSparks, showL } from './vista2d.js';
 import { init3D, draw3D, LUCE } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
-import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, scoppiUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, fumoUI, luceUI, ventoUI, lineaUI, riavUI } from './interfaccia.js';
+import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, scoppiUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, fumoUI, luceUI, ventoUI, lineaUI, riavUI, attesaUI } from './interfaccia.js';
 import { garageTest } from './menuauto.js';
 import { fotografa, riavvolgi, quanteFoto, RIAVV } from './riavvolgi.js';
 import { garaUI, garaHUD } from './garaui.js';
@@ -33,7 +33,10 @@ function frame(now){
   if(stato.menu){ last=last0=frame.prev=now; requestAnimationFrame(frame); return; }      // garage aperto: il banco resta fermo dov'era, senza recuperare il tempo passato
   const t0=performance.now();                            // i tempi t0…t4 servono al contatore prestazioni (tasto P)
   acc+=Math.min(0.1,(now-last)/1000); last=now; if(window.__freeze) acc=0;   // __freeze: solo per i test (fotografa un istante)
-  if(stato.pausa||now<stato.fermoFino) acc=0;           // fermo anche per un attimo dopo un riavvolgimento (riavvolgi.js)
+  if(stato.attesa!==null&&stato.attesa!==gara.id) stato.attesa=null;      // la gara è cominciata o finita mentre aspettavi: l'attesa del riavvolgimento non vale più
+  const fermo=stato.pausa||stato.attesa!==null;           // in pausa, o fermo dopo un riavvolgimento in attesa di X
+  if(fermo) acc=0;
+  attesaUI();
   readPad(); leggiStart();
   // tastiera e tasti touch sono tutto-o-niente: gas e freno salgono in ~0,3 s (al rilascio tornano a zero subito)
   const fdt0=Math.min(0.1,(now-last0)/1000); last0=now;
@@ -46,17 +49,17 @@ function frame(now){
     if(stato.mode==='pista' && lap.active && stato.simT-lap.t0>=lap.rec.length*0.05) lap.rec.push([car.x,car.y,car.h,lap.prog]);
   }
   const t1=performance.now();
-  const fdt=stato.pausa?0:Math.min(0.1,(now-(frame.prev||now))/1000); frame.prev=now;
+  const fdt=fermo?0:Math.min(0.1,(now-(frame.prev||now))/1000); frame.prev=now;
   /* TRA UN PASSO E L'ALTRO. La fisica va a passi di 1/240 s, lo schermo no: in un fotogramma capitano 3, 4 o 5 passi e l'auto sembrerebbe avanzare
      a strappi. Avanza quindi del tempo che manca (acc, meno di un passo) solo per disegnare; subito dopo il disegno torna dov'era: la fisica non se ne accorge */
   const tutte=inGara()?gara.auto.map(A=>A.car):[car], ferme=gara.fase==='luci', vere=tutte.map(c=>[c.x,c.y,c.h,c.z]); if(!ferme) for(const c of tutte){ c.x+=c.vx*acc; c.y+=c.vy*acc; c.h+=c.r*acc; if(c.air) c.z+=c.vz*acc; }
   stato.ppm+=(stato.ppmBase*zoomV()-stato.ppm)*0.08;     // zoom fisso (scelto dal cursore), cambia solo in modo morbido
   updateCam(fdt);
-  if(!stato.pausa){ updateGear(fdt); audioUpdate(fdt); updateSparks(fdt); updateFumo(fdt); inviaAudio(); }
+  if(!fermo){ updateGear(fdt); audioUpdate(fdt); updateSparks(fdt); updateFumo(fdt); inviaAudio(); }
   if(stato.mode==='pista') aggiornaLinea(Math.hypot(car.vx,car.vy),stato.trackIdx,fdt,showL.checked);
   aggiornaContagiri(fdt);
   const t2=performance.now();
-  if(!stato.pausa){ addSkids(); tracceRivali(fdt); }
+  if(!fermo){ addSkids(); tracceRivali(fdt); }
   if(stato.view!=='2d' && G3.ok){ gpuInizio(); draw3D(fdt); gpuFine(); drawOverlay(); } else draw();
   riprendi(now);                                         // registratore: copia l'immagine appena disegnata
   const t3=performance.now();
