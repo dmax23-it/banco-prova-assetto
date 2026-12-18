@@ -35,6 +35,7 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 5 | `v5` | la 4 più 19 cerchi intercambiabili, solo estetica. Stessa guida | da provare |
 | 6 | `v6` | la 5 più cordoli, righe, traguardo e barriera nitidi nel 3D. Stessa guida | **online**, da provare |
 | 7 | nessuna | la 6 più Dieta Integrale e Orecchietta, buche che tolgono presa, ruote con peso proprio, ammortizzatori a due vie. **Cambia la fisica.** Ramo `claude/prova-buche`, porta 8023 | non pubblicata: «decisamente sulla buona strada», da riguidare |
+| 9 | nessuna | la 7 più i lavori della notte del 18 dicembre: bordi 3D rifiniti (voci 36-37), avversari che non escono più nelle curve lunghe (voce 27, cursore nuovo nel pannello Gara), Dune senza cielo oltre il bordo e ghiaccio di Vetro Nero grigio acciaio (voce 28). **Stessa fisica della 7, al bit.** Ramo `claude/notte-18`, porta 8025 | non pubblicata: da provare. Riepilogo in `collaudi/2026-12-19_riepilogo-notte.md` |
 | 8 | nessuna | Garage, il menu scelta auto con i sacchi da 100 kg. Ramo `claude/auto-cerchi-specifici-3cea39`, parte dalla 5, senza commit | in costruzione |
 
 Le schede complete di 7 e 8 sono nel diario in fondo a `VERSIONI.md` della cartella principale.
@@ -95,12 +96,13 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
   **Manca:** una prova più lunga e una sull'iPhone vero: le copie del suolo da lontano usano comandi diretti alla scheda video, provati su Chromium e solo brevemente su Safari del Mac. Se sull'iPhone il suolo da lontano si vede sbagliato, la causa è probabilmente `immagineSuolo()` in `js/vista3d.js`.
   Proposte rimaste, non ancora decise: meno memoria sulle piste grandi; prova sull'iPhone e poi qualità graduale (voce 29); terreno oltre il bordo della mappa; meno ordini di disegno per auto (voce 30, solo se l'iPhone ne ha bisogno).
   Ritocchi piccoli segnalati dal giudice: triangolini verdi tra cordolo e sabbia, tacca nella larghezza di un cordolo dell'Originale. C'erano già prima.
-- **Avversari che escono nelle curve lunghe** con Generale Lì, Porchetta e Merenders (voce 27). Proposto, non confermato.
+- **Avversari che escono nelle curve lunghe** (voce 27): **fatto nella Versione 9**. Ogni auto prova la sua tenuta vera sul piazzale prima del via; gli avversari usano l'80% del grip (cursore «Grip che usano gli avversari» nel pannello Gara, 60-100%) e dosano il gas in curva. Uscite in 2 giri: Generale al Muggito da 69,5 a 3,5, Porchetta da 62 a 4; ad Acqua Rossa Generale, Porchetta, Merenders e Dieta escono ancora 10-12 volte (Classica 2). Prezzo: Classica e auto lente 1-3% più lente, Catorcham in Parabolica 7%. Il giocatore non cambia. Numeri in `STORIA.md`.
 - **Posizione e peso del motore** (voce 25): vuole usarla per limare Porchetta e Catorcham.
 - **Cerchi** (17 dicembre, **online con la Versione 5**): 19 disegni in `js/cerchi.js`, uno di serie per ogni auto, tutti intercambiabili dal pannello Auto. Solo estetica. Nomi approvati da Lorenzo. Da guardare in movimento: finora solo foto.
   Dieta Integrale (Colapasta) e Orecchietta (Ombrello) coi loro cerchi ora stanno nella Versione 7, non ancora online.
   Resta: la ruota di scorta della Merenders (in `js/forme.js`) ha ancora il disegno vecchio.
-- **Rifiniture alle piste nuove** (voce 28). Sulle undici piste di Edi manca ancora il suo giudizio.
+- **Rifiniture alle piste nuove** (voce 28): **fatte nella Versione 9** da Edi, due giri del giudice delle foto, promosse. Dune: 111 m di paesaggio oltre la barriera (campo `bordo` in `js/pista.js`), cielo da 41 punti su 171 a 0 anche a zoom minimo, alberi vicini alla pista al loro posto. Vetro Nero: ghiaccio grigio acciaio `#4a6a7c` con venature sfumate, la Due Cavilli stacca (distanza di colore da 12 a 30). Costo: cambio pista Dune da 0,6-0,9 a 1,1-1,2 s. **Porchetta sul bagnato alle Dune: non è la pista**, segue la traiettoria 1-1,7 m più larga: resta aperta per auto e pilota. Sulle undici piste di Edi manca ancora il giudizio di Lorenzo.
+- **Bordi 3D** (voci 36-37): **fatti nella Versione 9** da Tre Dino, promossi dal giudice al secondo giro. Niente triangolini verdi, gomme a passo regolare di 1,25 m anche dove la fila si chiude, niente gradino della riga davanti alla terra. Fisica identica al bit, costo uguale entro il rumore. Resta la tacca del cordolo dell'Originale (metri 612 e 784) perché la sente anche la fisica, e la voce 45 (confine terra-asfalto seghettato).
 
 - **Due auto nuove e aerodinamica** (17 dicembre, ramo `claude/two-cars-adjustable-aerodynamics-d497a0`, **senza commit, non pubblicate**): Dieta Integrale (rally, tipo Delta gruppo A) e Orecchietta (prototipo da pista con ali regolabili), sezione «Aerodinamica» nel pannello.
   Si provano con `python3 avvia.py 8022` da quella copia. Controllo visivo, test e collaudo di Guido fatti; Lorenzo non le ha ancora giudicate. Se le registra da lì, i file finiscono in `registrazioni/` della copia.
@@ -112,6 +114,9 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
   Porchetta: altalena nelle curve lunghe (ruota anteriore interna che si stacca e riatterra), sparisce con barra ant 0 e post 10000: **proposto, non deciso**. Con l'estensione a 2 il retro parte più facilmente togliendo il gas (44% contro 22%).
 
 ### In attesa di una sua decisione
+- **Versione 9** (porta 8025): provarla. Gli avversari all'80% gli sembrano troppo prudenti o ancora spericolati? Va pubblicata insieme alla 7 o dopo?
+- **Varco nella barriera alla Source di Acqua Rossa:** ora c'è un varco di una o due gomme dove due file si incrociano (il giudice lo preferisce). Va bene?
+- **Tacca del cordolo dell'Originale** (metri 612 e 784): due cordoli si toccano e in mezzo il cordolo si stringe di circa 30 cm, anche per la fisica. Si chiede a Edi di unirli o resta così?
 - **Versione 7:** dopo un'altra guida sulla 8023, buche, ruote pesanti e ammortizzatori entrano nel gioco? Cambiano un po' anche l'Originale approvata. Accetta Porchetta e Catorcham con circa il 10% di tenuta in meno (prima era grip finto)? Le conche devono far volare?
 - **Dieta:** resta a 208 km/h o si allunga verso i 236 (`rFin` 4,10 → 3,6)? Già decisi il 17 dicembre: freni all'82% davanti («sì, portala all'82%») e sulla terra «molto facile da controllare». Per questo `teMu` resta 0,92: a 0,80 scivola di più e si controlla peggio.
 - **Orecchietta:** il viola va bene? Può restare un'auto per esperti senza aiuti con la «Versione 3»?
