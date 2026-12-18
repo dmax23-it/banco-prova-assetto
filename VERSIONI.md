@@ -170,3 +170,9 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Obiettivi:** unire su `main` il riavvolgimento (ramo `claude/game-rewind-button-0c7d45`) e le due skill (ramo `claude/gamedev-skills-evaluation-44dcb3`); con quello che è già su `main`: differenziale 0,37 della Porchetta e ruote 1,5× di serie. Test, titolo «Versione 14», etichetta `v14`, push.
 - **Esito:** **pubblicata il 18 dicembre 2026** (`v14`, push su `main`). Unione senza conflitti nel gioco (solo in `PASSAGGIO.md` e `STORIA.md`, tenute entrambe le parti). Giri 33,0 / 33,0 / 33,6 s, nessun NaN, 4,0 g; dipendenze, cerchi e riavvolgimento (4 prove, al bit) a posto. Collaudo nel browser su 4 schermi a posto tranne il suolo scuro dopo la perdita della scheda video (TODO 52, già noto). Il test del controller nella skill premeva ancora Y per ripartire: aggiornato a B.
 - **Giudizio di Lorenzo:** da scrivere dopo la sua prova online.
+
+### Ricerca: le fonti vere contro il nostro codice (18 dicembre 2026, sera; non è una versione del gioco)
+- **Chi:** sessione «gamedev-skills-evaluation», cinque ricercatori in parallelo, solo lettura. Ramo `claude/gamedev-skills-evaluation-44dcb3` (commit `eeae8cd`, non unito a `main`).
+- **Perché:** Lorenzo: «leggerei assolutamente tutto per bene… confronterei con dove siamo noi… e farei un report per capire cosa implementare e cosa no».
+- **Esito:** report in `ricerche/2026-12-18_fonti-e-confronto/` e pagina https://claude.ai/artifact/Vwu32C4LRpVT6GP15BcF1D. Quattro difetti trovati (gomma voce 51, differenziale in rilascio, motore fisico 6-8 cilindri, tampone senza rollio) e un ordine di lavoro: prima le misure, poi i difetti uno alla volta. Gioco non toccato.
+- **Giudizio di Lorenzo:** da scrivere.
