@@ -12,9 +12,9 @@ import { PILOTI, nuovaTesta, profiliAuto, ricorda, guida, distanza, semina, marg
    Un passo di gara = ogni auto fa il SUO passo di fisica (la stessa step() che usi tu), poi si guarda chi si tocca, poi si aggiorna la classifica.
    ===================================================================== */
 /* scelte del pannello */
-export const GARA={avversari:5, giri:3, bravura:1, parto:6, scia:0.3, auto:'uguali', nomi:true, classifica:true};
+export const GARA={avversari:5, giri:3, bravura:1, presa:.8, parto:6, scia:0.3, auto:'uguali', nomi:true, classifica:true};
 /* fase: no → luci → corsa → fine (tu hai finito, gli altri continuano) */
-export const gara={fase:'no', t:0, luci:0, auto:[], ordine:[], bravura:1, giri:3, urti:0, tocchi:[], finiti:0, n:0, id:0, piazzole:[]};
+export const gara={fase:'no', t:0, luci:0, auto:[], ordine:[], bravura:1, presa:1, giri:3, urti:0, tocchi:[], finiti:0, n:0, id:0, piazzole:[]};
 /* id: cambia a ogni gara che comincia o finisce; la vista 3D lo guarda per sapere quando montare e smontare le auto */
 export const inGara=()=>gara.fase!=='no';
 
@@ -33,7 +33,7 @@ function posa(A,metro,lat){ const {i,x,y,h}=luogo(metro,lat);
 
 export function avviaGara(opz={}){
   const G={...GARA,...opz}, n=Math.min(G.avversari,PILOTI.length); semina(opz.seme||Date.now()%100000);
-  Object.assign(gara,{t:0,luci:0,urti:0,tocchi:[],finiti:0,n:0,giri:G.giri,bravura:G.bravura,auto:[TUA]});
+  Object.assign(gara,{t:0,luci:0,urti:0,tocchi:[],finiti:0,n:0,giri:G.giri,bravura:G.bravura,presa:G.presa,auto:[TUA]});
   const modelli=Object.keys(CARS).filter(k=>CARS[k].miste);      // le auto speciali no: una Due Cavilli contro una Catorcham non è una gara
   for(let k=0;k<n;k++){ const ca=PILOTI[k];
     /* auto uguali: il tuo modello con massa, motore e cambio tuoi, ma assetto e aiuti di serie, o di fabbrica se è un'auto speciale (il tuo potrebbe essere da drift). Miste: Classica, Corta e Lunga a turno */
@@ -44,7 +44,7 @@ export function avviaGara(opz={}){
   const altre=gara.auto.slice(1); for(let i=altre.length-1;i>0;i--){ const j=opz.seme?(opz.seme*7+i*3)%(i+1):Math.random()*(i+1)|0; [altre[i],altre[j]]=[altre[j],altre[i]]; }
   const griglia=[...altre]; griglia.splice(Math.min(G.parto-1,altre.length),0,TUA); gara.piazzole=[];
   griglia.forEach((A,k)=>{ A.S=sagoma(A); const q=gara.piazzole[k]=piazzola(k,A.S.av); posa(A,q.metro,q.lat); A.giro=0; A.partita=false; A.prog=q.metro; A.idxP=idxDi(A); A.fine=0; A.parte=k+1; A.pos=k+1; A.errori=0; A.rimessa=0; A.giriT=[]; A.tGiro=0; A.aria=1; A.contatti=0;
-    conAuto(A,()=>{ if(A.testa) A.testa.prof=profiliAuto(); const era=stato.simT; for(let q=0;q<40;q++) step(1/240); if(A===TUA) stato.simT=era; }); });      // qualche passo da ferme: le sospensioni si assestano
+    conAuto(A,()=>{ if(A.testa) A.testa.prof=profiliAuto(G.presa); const era=stato.simT; for(let q=0;q<40;q++) step(1/240); if(A===TUA) stato.simT=era; }); });      // qualche passo da ferme: le sospensioni si assestano
   gara.ordine=griglia; gara.id++; stato.gara=true; lap.active=false; gara.fase='luci'; ganci.gara();
 }
 export function fermaGara(){ if(!inGara()) return; gara.fase='no'; gara.id++; stato.gara=false; gara.auto=[]; gara.ordine=[]; gara.piazzole=[]; stato.aria=1; ganci.gara(); }

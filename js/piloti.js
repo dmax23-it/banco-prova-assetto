@@ -1,8 +1,8 @@
 import { stato } from './stato.js';
 import { P, resistenza } from './parametri.js';
 import { N, CL, TAN, CURV, RCURV, RL, HALF, scivola } from './pista.js';
-import { car, input, idxDi, sterzoPieno } from './fisica.js';
-import { profiloPer } from './assistenza.js';
+import { car, input, idxDi, sterzoPieno, nuovaAuto, conAuto, step } from './fisica.js';
+import { profiloPer, presaCalcolata } from './assistenza.js';
 import { marciaPer, giriA, spintaA } from './motore.js';
 
 /* =====================================================================
@@ -46,10 +46,37 @@ export function dove(A){ const i=idxDi(A), c=A.car, dx=c.x-CL[i][0], dy=c.y-CL[i
 const CORSIE=5; let LATO=null, perPista=null, fatti=[];
 export const margine=()=>HALF-1.25;                            // fin dove può stare il baricentro senza mettere le ruote fuori
 function preparaPista(){ if(perPista===CL) return; perPista=CL; fatti=[]; LATO=RL.map((p,i)=>(p[1]-CL[i][1])*TAN[i][0]-(p[0]-CL[i][0])*TAN[i][1]); }
-export function profiliAuto(){      // da chiamare con l'auto montata (conAuto): usa il suo P
-  preparaPista(); const chiave=JSON.stringify(P); let f=fatti.find(q=>q.chiave===chiave); if(f) return f;
-  f={chiave,linea:profiloPer(),corsie:[]}; const W=margine();
-  for(let c=0;c<CORSIE;c++){ const L=-W+2*W*c/(CORSIE-1), K=new Float64Array(N), D=new Float64Array(N); for(let i=0;i<N;i++){ const q=Math.max(.25,1-CURV[i]*L); K[i]=CURV[i]/q; D[i]=q; } f.corsie.push(profiloPer(K,D,L)); }
+/* TENUTA VERA. Il conto delle velocità (assistenza.js) stima la tenuta in curva con una formula: 0,85 · grip · quello che si perde col peso che passa fuori.
+   La Classica tiene davvero il 17% più della formula, e quel margine la teneva in pista. Per altre auto il margine è molto più piccolo:
+   misurato sul piazzale, la Generale Lì tiene solo il 5% più della formula, la Porchetta il 7% a 100 km/h, l'Orecchietta il 2% (peso dietro, gomme dietro più larghe di quelle davanti,
+   barre e molle che caricano di più un assale: la formula non li vede). Gli avversari seguivano il conto alla lettera ed erano al limite vero: sul Muggito e ad Acqua Rossa uscivano 40-70 volte in due giri.
+   Qui, a inizio gara, ogni auto fa la prova che fa Guido Stig sul piazzale: velocità costante, volante che si chiude piano in RAMPA secondi,
+   e si tiene la forza laterale più alta che regge (media mobile, finché non va di traverso oltre 15°). Due velocità, conta la peggiore.
+   Si fa con un'auto di prova uguale (stesso P) e con il piazzale acceso solo per lei: la pista, le altre auto e te non se ne accorgono.
+   Costa circa un decimo di secondo per modello, una volta sola: il risultato resta da parte finché l'auto non cambia */
+const PROVA=[100,160], RAMPA=10, HZ=240;
+let tenute=[];
+export function tenutaVera(){      // con l'auto montata: usa il suo P. Restituisce le g misurate e il rapporto vero/formula, il più basso tra le velocità
+  const chiave=JSON.stringify(P); let t=tenute.find(q=>q.chiave===chiave); if(t) return t;
+  const g=[], rapporti=[];
+  for(const kmh of PROVA){ const B=nuovaAuto({...P}); let best=0;
+    conAuto(B,()=>{ const era=stato.mode; stato.mode='piazzale';
+      try{ Object.assign(car,{x:0,y:0,h:0,z:0,vz:0,vx:kmh/3.6,vy:0,air:false,rdOK:false,ap:0,apr:0,airT:0,airH:0}); let m=0, gas=0, fr=0;
+        for(let n=0;n<(RAMPA+.5)*HZ;n++){ const sp=Math.hypot(car.vx,car.vy), d=kmh-sp*3.6, rampa=Math.max(0,n/HZ-.5)/RAMPA;
+          /* gas e freno per tenere la velocità, mossi gradualmente come fa un piede (da 0 a fondo in 0,12 s) */
+          gas+=serra((d>0?Math.min(1,d*.15+.1):0)-gas,-1/(.12*HZ),1/(.12*HZ)); fr+=serra((d<-3?Math.min(.5,-d*.05):0)-fr,-1/(.12*HZ),1/(.12*HZ));
+          input.gas=gas; input.brake=fr; input.left=rampa; input.right=0; input.hand=0; step(1/HZ);
+          const beta=sp>2?Math.abs(giro(Math.atan2(car.vy,car.vx)-car.h)):0; m=m*.98+Math.abs(B.tel.ay||0)/9.81*.02;
+          if(rampa>0&&m>best&&beta<15/57.3) best=m; } }
+      finally{ stato.mode=era; } });
+    g.push(+best.toFixed(3)); rapporti.push(best/presaCalcolata(kmh/3.6)); }
+  t={chiave,g,rapporto:Math.min(...rapporti)}; tenute.push(t); if(tenute.length>16) tenute.shift(); return t; }
+
+export function profiliAuto(presa=1){      // da chiamare con l'auto montata (conAuto): usa il suo P. presa = quota della tenuta vera da usare in curva e in frenata (pannello Gara)
+  /* il conto delle velocità si fa con la tenuta vera dell'auto per la quota scelta: per la formula vuol dire moltiplicarla per rapporto × presa */
+  preparaPista(); const ten=tenutaVera(), k=ten.rapporto*presa, chiave=JSON.stringify(P)+'|'+k; let f=fatti.find(q=>q.chiave===chiave); if(f) return f;
+  f={chiave,tenuta:ten,k,veraG:Math.min(...ten.g)*9.81,linea:profiloPer(undefined,undefined,undefined,k),corsie:[]}; const W=margine();
+  for(let c=0;c<CORSIE;c++){ const L=-W+2*W*c/(CORSIE-1), K=new Float64Array(N), D=new Float64Array(N); for(let i=0;i<N;i++){ const q=Math.max(.25,1-CURV[i]*L); K[i]=CURV[i]/q; D[i]=q; } f.corsie.push(profiloPer(K,D,L,k)); }
   /* quanto accelera quest'auto a 0, 2, 4… m/s: spinta del motore nella marcia giusta (al massimo quello che tengono due ruote) meno rotolamento e aria */
   f.ali=(P.alaF+P.alaR)/(P.mass*9.81); f.lat=.85*(P.muF+P.muR)/2*P.tGrip*P.surface*9.81;
   f.acc=Array.from({length:56},(_,k)=>{ const v=2*k, m=marciaPer(v); return (Math.min(spintaA(giriA(v,m),m),P.mass*4.5)-resistenza(v))/P.mass; });
@@ -167,7 +194,8 @@ export function guida(A,auto,t,dt,gara){
   mira=serra(mira,-W-.6,W+.6); T.mira=mira;
   const tx=CL[j][0]-TAN[j][1]*mira-c.x, ty=CL[j][1]+TAN[j][0]*mira-c.y, vh=sp>2?Math.atan2(c.vy,c.vx):c.h, err=giro(Math.atan2(ty,tx)-vh), beta=giro(vh-c.h);
   const st=serra((err+beta)/Math.max(.02,sterzoPieno(err+beta)),-1,1);
-  /* velocità giusta qui, per questa corsia. Il carattere "velocità" la porta dall'86% al 103% del limite calcolato (il calcolo è prudente: misurato in prova, il giro migliore esce a +3%); la bravura generale la sposta per tutti */
+  /* velocità giusta qui, per questa corsia. Il limite è calcolato con la quota «grip usato» della tenuta vera della sua auto (vedi TENUTA VERA, di serie l'80%).
+     Il carattere "velocità" lo porta dall'86% al 103%; la bravura generale lo sposta per tutti */
   const attacca=T.mossa==='interno'||T.mossa==='esterno';
   let vt=limite(T.prof,io.i+3,io.lat)*(.86+.17*ca.velocita)*gara.bravura*T.errore*(attacca?1+.05*ca.aggressivita:T.mossa==='incrocio'&&T.croce&&distanza(io.i,T.croce.j)>0?.96:1);
   if(stringe>0) vt*=1-Math.min(.3,stringe*.25);
@@ -177,6 +205,12 @@ export function guida(A,auto,t,dt,gara){
     const tiene=.9+1.6*(1-ca.aggressivita), v=libero<tiene?o.v-1.5*(tiene-libero):o.v<T.ferme?Math.sqrt(o.v*Math.abs(o.v)+2*(scivola(io.i)?3.2:5.5)*(libero-tiene)):o.v+Math.sqrt(2*(scivola(io.i)?.6:1)*(.4+ca.aggressivita)*(libero-tiene)); if(v<vt){ vt=Math.max(o.v<3&&L!=null&&Math.abs(L-o.lat)>o.lar?2.5:0,v); T.frenato=true; } }      // davanti a un'auto ferma non ci si ferma in coda: la si aggira a passo d'uomo
   const dv=vt-sp; input.left=Math.max(0,st); input.right=Math.max(0,-st); input.hand=0;
   input.gas=dv>0?Math.min(Math.abs(beta)>.12?.25:1,dv*.5):0; input.brake=dv<-.5&&sp>1.5?Math.min(1,-dv*.4):0;
+  /* GAS IN CURVA. La gomma ha un grip solo, da dividere tra tenere l'auto di lato e spingerla avanti (cerchio d'attrito). Con tanta coppia (Generale, Porchetta, Dieta)
+     il gas pieno in curva fa mangiare la tenuta alle ruote motrici e l'auto allarga anche sotto la velocità giusta: misurato sulla rampa di Acqua Rossa, a 100 km/h con 125 consigliati.
+     u = quanta tenuta vera sta già usando di lato (accelerazione laterale / tenuta misurata sul piazzale); r = quanta ne resta per spingere, sempre sul cerchio d'attrito.
+     Il gas non supera r, a meno che le ruote motrici (la quota di peso che portano × tenuta × r) reggano anche di più: allora fino a lì. In rettilineo u = 0 e non cambia niente */
+  { const G=T.prof.veraG, u=Math.min(1,Math.abs(A.tel.ay||0)/G), r=Math.sqrt(1-u*u), motrici=P.drive==='awd'?1:P.drive==='fwd'?P.wf:1-P.wf, pieno=Math.max(.5,T.prof.acc[Math.min(55,sp>>1)]);
+    input.gas=Math.min(input.gas,Math.max(.1,Math.min(1,Math.max(r,r*G*motrici/pieno)))); }
   if(Math.abs(err)>1.3&&sp>4){ input.gas=0; input.brake=.6; }      // girato: prima si ferma, poi riparte
   stato.staccata=!!(T.cu&&T.cu.d<sp*2.5);
 }

@@ -65,7 +65,7 @@ i test e i numeri di riferimento. La lista delle cose da fare è in `TODO.md`
     I piccoli ritocchi a gusto si fanno direttamente in chat con Lorenzo. Prima viene la fluidità, poi l'aspetto; lo stile resta low poly. Ogni modifica al 3D passa da `tests/costo_3d.py`.
 
 16. **Modelli di guida: nessuno è ancora scelto.** Lorenzo vuole molte ore di prova prima di decidere quale rende il gioco più divertente. Restano tutti selezionabili (`GUIDE` in `js/parametri.js`);
-    il gioco nuovo si apre sulla «Versione 3» solo perché da qualcosa deve partire. Non cambiare i valori di un modello che ha già provato: se serve una variante, si aggiunge un modello. Non toglierne e non sceglierne uno al posto suo.
+    il gioco nuovo si apre sulla «Versione 3» solo perché da qualcosa deve partire, oppure sullo «Stile di serie» se Lorenzo ne salva uno col pulsante della sezione «Di serie» (Versione 10): quella è una sua scelta, non nostra. Non cambiare i valori di un modello che ha già provato: se serve una variante, si aggiunge un modello. Non toglierne e non sceglierne uno al posto suo.
 
 17. **Si ragiona sui dati della sua guida.** Quando dice di aver guidato, leggere prima la registrazione (comando in `PASSAGGIO.md`, sezione 3) e poi rispondere: lui porta le impressioni, Claude i numeri, si decide insieme.
     Se i numeri del pilota simulato e le sue impressioni non vanno d'accordo, cercare quale misura manca prima di dargli torto: è già successo, e aveva ragione lui. Le registrazioni non vanno su GitHub, che è pubblico.

@@ -1,5 +1,6 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, DEF, SL, carico, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, chiaveForma, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal } from './parametri.js';
+import { P, DEF, SL, carico, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, chiaveForma, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal, FAB_KEYS, fabbrica, metteSerie, CHIAVI_GUIDA, metteStile, GUIDA_ORIGINALE, NOME_STILE, larghe, conLarghe } from './parametri.js';
+import { ASSETTI_SERIE, STILE_SERIE, CRONOLOGIA } from './assetti_serie.js';
 import { motore, tras, coppiaA, giriA, velA, spintaA, azzeraCambio } from './motore.js';
 import { PISTE } from './piste.js';
 import { TERR, CL, N, TAN, caricaPista } from './pista.js';
@@ -217,7 +218,8 @@ function aeroUI(){ const T=P.alaF+P.alaR, kg=k=>{ const v=k/3.6; return Math.rou
   $('aeroInfo').textContent=!T?'Nessuna ala: l\'aria frena e basta.':`Carico totale: ${kg(100)} kg a 100 km/h, ${kg(200)} a 200 (l'auto ne pesa ${P.mass}). ${pc(P.alaF/T)} % davanti, e il peso è ${pc(P.wf)} % davanti: in velocità ${P.alaF/T>P.wf+.005?'il retro si alleggerisce rispetto al muso, l\'auto diventa nervosa':P.alaF/T<P.wf-.08?'il muso allarga':'l\'equilibrio cambia poco'}. Alle ali si devono ${Math.round(T/P.aeroE*(200/3.6)**2/g)} kg dei ${Math.round((P.aria+T/P.aeroE)*(200/3.6)**2/g)} che l'aria trattiene a 200. Velocità massima circa ${Math.round(massima()*3.6)} km/h. Sotto quel carico le molle cedono ${Math.round(kg(200)*g/(2*(P.springF+P.springR))*1000)} mm a 200 km/h.`; }
 /* ---- MODELLO DI GUIDA: il selettore sopra la pista (valori in parametri.js). Tasto C o croce del controller destra/sinistra: il modello dopo o prima, senza fermarsi ---- */
 function guidaUI(){ const n=guidaAttiva(); $('guidaN').textContent=n||'a mano'; for(const b of $('guidaM').children) b.classList.toggle('on',b.dataset.g===n); }
-$('guidaM').innerHTML=Object.entries(GUIDE).map(([n,g])=>`<button type="button" data-g="${n}"><b>${n}</b><span>${g.detto}</span></button>`).join('');
+function menuGuidaFai(){ $('guidaM').innerHTML=Object.entries(GUIDE).map(([n,g])=>`<button type="button" data-g="${n}"><b>${n}</b><span>${g.detto}</span></button>`).join(''); }
+menuGuidaFai();      // si rifà quando si salva lo stile di guida di serie, che compare in cima
 function menuGuida(v){ $('guidaM').hidden=!v; $('guidaB').classList.toggle('aperto',v); $('guidaB').setAttribute('aria-expanded',v); }
 $('guidaB').addEventListener('click',e=>{ menuGuida($('guidaM').hidden); e.currentTarget.blur(); });
 addEventListener('pointerdown',e=>{ if(!e.target.closest('#barra2')) menuGuida(false); });
@@ -413,7 +415,77 @@ function markCar(n){ stato.carOn=n; renderCars(); }
 export function renderCars(){ const list=readCars(), ul=$('carList'); if(!ul) return;
   if(!list.length){ ul.innerHTML='<li class="empty">Nessuna auto salvata.</li>'; return; }
   ul.innerHTML=list.map((x,i)=>`<li><button class="ld${x.name===stato.carOn?' on':''}" data-i="${i}" type="button">${esc(x.name)}</button><button class="del" data-d="${i}" type="button" aria-label="Elimina ${esc(x.name)}">×</button></li>`).join(''); }
-function syncCarInfo(){ cerchiUI(); const C=CAR(), el=$('carInfo'); if(el) el.textContent=(C.detto?`${C.nome||C.name}. ${C.detto} Assetto ${diFabbrica()?'di fabbrica':'cambiato da te: premi di nuovo il modello per rimettere quello di fabbrica'}. `:`Carrozzeria ${C.name.toLowerCase()} · `)+`${C.detto?'Lunga':'lunga'} ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
+/* DI SERIE: quello con cui le auto usciranno nel gioco per i giocatori. Lorenzo, 18 dicembre 2026: «un pulsante nell'assetto che sia "salva come assetto
+   di serie di questa auto"», poi «una cronologia delle versioni degli assetti di serie» e lo stesso per lo stile di guida, «uguale per tutte le auto».
+   Due cose di serie, stesso meccanismo:
+   - assetto di un'auto speciale: le chiavi FAB_KEYS (molle, barre, ammortizzatori, altezze, tamponi, gomma, freni, camber, convergenza, Ackermann, terra, ali);
+   - stile di guida: i 13 cursori di un modello di guida (CHIAVI_GUIDA). Il grip dietro si salva al netto delle gomme larghe (Catorcham, Porchetta...),
+     così vale uguale per tutte le auto e ognuna ci rimette le sue gomme.
+   Tutto finisce in js/assetti_serie.js attraverso avvia.py: col gioco acceso sul Mac. Ogni salvataggio va nella CRONOLOGIA con un numero di versione */
+const sulMac=['localhost','127.0.0.1'].includes(location.hostname);
+let stileSerie=STILE_SERIE;                                     // l'import non si può riassegnare: la copia che cambia sta qui
+const nomeDi=k=>{ const q=SL.find(q=>q[0]===k); return q?q[1].replace(/\.$/,''):k; };
+const valDi=(k,v)=>{ const q=SL.find(q=>q[0]===k); return q?q[5](v):String(v); };
+const quandoIt=q=>new Date(q).toLocaleString('it-IT',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const r4=v=>Math.round(v*1e4)/1e4;
+const TIPI={
+  asset:{ chi:()=>P.car, ok:()=>!!(CARS[P.car]&&CARS[P.car].fabbrica), chiavi:FAB_KEYS, nome:()=>`l'assetto di serie della ${CARS[P.car].name}`,
+    adesso:()=>Object.fromEntries(FAB_KEYS.map(q=>[q,P[q]])),
+    originale:()=>{ const C=CARS[P.car]; return {...Object.fromEntries(FAB_KEYS.map(q=>[q,DEF[q]])),...(C.fabbricaCodice||C.fabbrica)}; },
+    ora:()=>ASSETTI_SERIE[P.car]||null,
+    metti:v=>{ const k=P.car; if(v) ASSETTI_SERIE[k]=v; else delete ASSETTI_SERIE[k]; metteSerie(k,v&&v.valori); },
+    sullAuto:v=>v },
+  stile:{ chi:()=>'stile', ok:()=>true, chiavi:CHIAVI_GUIDA, nome:()=>'lo stile di guida di serie',
+    adesso:()=>Object.fromEntries(CHIAVI_GUIDA.map(k=>[k,k==='muR'?r4(P.muR/larghe(P.car)):P[k]])),
+    originale:()=>({...GUIDA_ORIGINALE}),
+    ora:()=>stileSerie,
+    metti:v=>{ stileSerie=v; metteStile(v&&v.valori); menuGuidaFai(); guidaUI(); },
+    sullAuto:v=>({...v,muR:conLarghe(v.muR,P.car)}) },
+};
+const tutti=()=>({assetti:{...ASSETTI_SERIE},stile:stileSerie,cronologia:[...CRONOLOGIA]});
+const diSerie=t=>{ const o=TIPI[t].ora(); return o?{...TIPI[t].originale(),...o.valori}:TIPI[t].originale(); };
+const diversi=(t,a,b)=>TIPI[t].chiavi.filter(k=>Math.abs((a[k]??0)-(b[k]??0))>1e-9);
+/* risponde 'ok', 'rifiutato' (il server c'è ma non accetta: di solito una pagina aperta prima di un aggiornamento) o 'muto' (nessun server: sito online o gioco spento) */
+async function mandaSerie(d){ try{ const r=await fetch('serie',{method:'POST',headers:{'X-Banco-Prova':'1','Content-Type':'application/json'},body:JSON.stringify(d)}); return r.ok?'ok':'rifiutato'; }catch(_){ return 'muto'; } }
+/* scrive una voce nuova: cosa = salvato (i valori di adesso), ripreso (una versione vecchia), originale (quello scritto nel codice) */
+async function scriviSerie(t,cosa,valori,da,nota){ const T=TIPI[t], chi=T.chi(), quando=new Date().toISOString();
+  const voce={chi,versione:CRONOLOGIA.filter(r=>r.chi===chi).length+1,quando,cosa,...(da?{da}:{}),valori:valori||null,...(nota?{nota}:{})};
+  const d=tutti(); d.cronologia.push(voce); const nuovo=valori?{quando,valori}:null;
+  if(t==='asset'){ if(nuovo) d.assetti[chi]=nuovo; else delete d.assetti[chi]; } else d.stile=nuovo;
+  const esito=await mandaSerie(d);
+  if(esito!=='ok'){ $(t+'Msg').textContent=esito==='rifiutato'?'NON SALVATO: il server ha rifiutato. Probabilmente la pagina è di prima di un aggiornamento: ricaricala (Cmd+R) e salva di nuovo; le regolazioni restano.':'NON SALVATO: il server del gioco non ha risposto. Va acceso con avvia.py.'; flash('Non salvato','#d8322b'); return false; }
+  CRONOLOGIA.push(voce); T.metti(nuovo); return voce; }
+function serieUI(){ for(const t of ['asset','stile']){ const T=TIPI[t], info=$(t+'Info'); if(!info) continue;
+  if(!T.ok()){ info.textContent=`${CARS[P.car].name} non ha un assetto di serie suo: Classica, Corta e Lunga usano quello di base del gioco, approvato con la Versione 2. Da qui si cambia solo quello delle auto speciali.`;
+    $(t+'Salva').disabled=$(t+'Torna').disabled=true; $(t+'Storia').innerHTML=''; continue; }
+  const chi=T.chi(), ora=T.ora(), vers=CRONOLOGIA.filter(r=>r.chi===chi), cambiati=diversi(t,T.adesso(),diSerie(t));
+  const corrente=ora?[...vers].reverse().find(r=>r.valori&&r.quando===ora.quando):null;
+  const quale=ora?(corrente?`la versione ${corrente.versione}, del ${quandoIt(ora.quando)}`:`quella del ${quandoIt(ora.quando)}`):(t==='stile'?'quello originale, cioè la «Versione 3»':'quello originale');
+  info.textContent=`${T.nome()[0].toUpperCase()+T.nome().slice(1)} è ${quale}. `+(cambiati.length?`Adesso sull'auto hai cambiato ${cambiati.length} valor${cambiati.length>1?'i':'e'}: ${cambiati.map(nomeDi).join(', ')}.`:'I valori di adesso sono già quelli di serie.')+
+    (t==='stile'?' Salva grip, gomma che molla, sterzo, trasferimenti, retro progressivo, ESP, controsterzo e rete anti-testacoda; non TC, ABS né rapidità dello sterzo.':' Salva molle, barre, ammortizzatori, altezze e tamponi, gomma, freni, camber, convergenza, Ackermann, terra e ali; non il modello di guida, il motore né la massa.')+
+    (sulMac?'':' Online non si può salvare: serve il gioco acceso sul Mac.');
+  $(t+'Salva').disabled=!sulMac||!cambiati.length; $(t+'Torna').disabled=!sulMac||!ora;
+  /* cronologia, dalla più recente: cosa è cambiato rispetto alla versione prima */
+  let prima=T.originale(); const righe=vers.map(r=>{ const v=r.valori?{...T.originale(),...r.valori}:T.originale(), d=diversi(t,prima,v);
+      const riga={r,testo:d.length?d.map(k=>`${nomeDi(k)} ${valDi(k,prima[k])} → ${valDi(k,v[k])}`).join('; '):'nessun valore diverso dalla versione prima'}; prima=v; return riga; });
+  $(t+'Storia').innerHTML=righe.length?righe.reverse().map(({r,testo})=>`<li class="${r===corrente||(!ora&&r===vers[vers.length-1]&&r.cosa==='originale')?'ora':''}"><b>Versione ${r.versione}</b> · ${quandoIt(r.quando)} · <span class="cosa">${r.cosa==='salvato'?'salvata':r.cosa==='ripreso'?`ripresa la versione ${r.da}`:'tornato all\'originale'}${r===corrente?', di serie adesso':''}</span>${r.nota?`<br>«${esc(r.nota)}»`:''}<br>${esc(testo)}`+
+      (r.valori?`<div class="bt"><button type="button" data-carica="${r.versione}">Carica sull'auto</button>${r!==corrente&&sulMac?`<button type="button" data-riprendi="${r.versione}">Rimetti di serie</button>`:''}</div>`:'')+'</li>').join('')
+    :'<li class="vuota">Nessun salvataggio: vale quello originale.</li>'; } }
+for(const t of ['asset','stile']){
+  $(t+'F').addEventListener('submit',async e=>{ e.preventDefault(); $(t+'Salva').blur(); const T=TIPI[t]; if(!T.ok()) return;
+    if(!confirm(`Salvare i valori di adesso come ${T.nome()}? Resta nella cronologia; quello originale si può sempre rimettere.`)) return;
+    const v=await scriviSerie(t,'salvato',T.adesso(),0,$(t+'Nota').value.trim()); if(!v) return;
+    $(t+'Nota').value=''; $(t+'Msg').textContent=`Salvata la versione ${v.versione}: ora è ${T.nome()}. Online varrà dopo la prossima pubblicazione.`; syncCarInfo(); });
+  $(t+'Torna').addEventListener('click',async e=>{ e.currentTarget.blur(); const T=TIPI[t];
+    if(!confirm(`Rimettere quello originale come ${T.nome()}? I valori che hai adesso sull'auto non cambiano.`)) return;
+    const v=await scriviSerie(t,'originale',null,0,''); if(!v) return; $(t+'Msg').textContent=`Versione ${v.versione}: rimesso quello originale.`; syncCarInfo(); });
+  $(t+'Storia').addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return; b.blur(); const T=TIPI[t], chi=T.chi();
+    const r=CRONOLOGIA.find(r=>r.chi===chi&&r.versione===+(b.dataset.carica||b.dataset.riprendi)); if(!r||!r.valori) return;
+    if(b.dataset.carica){ Object.assign(P,T.sullAuto({...T.originale(),...r.valori})); syncUI(); markPreset(null); setupChanged(); $(t+'Msg').textContent=`Caricata sull'auto la versione ${r.versione}: la puoi guidare. Di serie non è cambiato niente.`; return; }
+    if(!confirm(`Rimettere di serie la versione ${r.versione}?`)) return;
+    const v=await scriviSerie(t,'ripreso',r.valori,r.versione,''); if(!v) return; $(t+'Msg').textContent=`Versione ${v.versione}: rimessa di serie la versione ${r.versione}.`; syncCarInfo(); });
+}
+function syncCarInfo(){ cerchiUI(); serieUI(); const C=CAR(), el=$('carInfo'); if(el) el.textContent=(C.detto?`${C.nome||C.name}. ${C.detto} Assetto ${diFabbrica()?'di fabbrica':'cambiato da te: premi di nuovo il modello per rimettere quello di fabbrica'}. `:`Carrozzeria ${C.name.toLowerCase()} · `)+`${C.detto?'Lunga':'lunga'} ${(C.L+C.ovF+C.ovR).toFixed(1)} m, larga ${C.wid.toFixed(2)} m · ${(P.mass/(motore().kW*1.3596)).toFixed(1)} kg/CV`;
   document.querySelectorAll('#carS button').forEach(b=>{const t=carPreset(b.dataset.c); b.classList.toggle('on',Object.keys(t).every(k=>typeof t[k]==='string'?P[k]===t[k]:Math.abs(P[k]-t[k])<1e-6));}); }
 
 function markMine(n){ stato.mineOn=n; renderMine(); }

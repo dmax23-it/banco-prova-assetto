@@ -1,0 +1,4775 @@
+{
+ "modello": "Versione 3",
+ "ritmo": 0.9,
+ "quando": "2026-12-18 02:51",
+ "auto": {
+  "classica": {
+   "nome": "classica",
+   "piazzale": {
+    "zero_cento": 6.31,
+    "vmax_60s": 184,
+    "frenata_100": 33.2,
+    "tenuta_60": 1.257,
+    "tenuta_100": 1.289,
+    "riprendi_serie": {
+     "parte_su_100": 26,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 16,
+     "secondi_per_raddrizzarla": 0.9
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 26,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 12,
+     "secondi_per_raddrizzarla": 2.4
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 35.72,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.2,
+     "dove_traverso": 784,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 12,
+     "vmax": 117,
+     "quota_TC": 23.9,
+     "secondi_volo": 2.11,
+     "tutti_i_giri": [
+      [
+       35.72,
+       true
+      ],
+      [
+       36.26,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 44.68,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 8.2,
+     "dove_traverso": 691,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.4,
+     "vmax": 134,
+     "quota_TC": 16.2,
+     "secondi_volo": 3.18,
+     "tutti_i_giri": [
+      [
+       44.68,
+       true
+      ],
+      [
+       46.79,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 94.21,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 5.4,
+     "dove_traverso": 1740,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.9,
+     "vmax": 182,
+     "quota_TC": 6.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       94.22,
+       true
+      ],
+      [
+       94.22,
+       true
+      ],
+      [
+       94.21,
+       true
+      ],
+      [
+       100.25,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 109.46,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 5.9,
+     "dove_traverso": 829,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.9,
+     "vmax": 162,
+     "quota_TC": 3.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       109.46,
+       true
+      ],
+      [
+       109.46,
+       true
+      ],
+      [
+       112.61,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 72.36,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 5.8,
+     "dove_traverso": 827,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.4,
+     "vmax": 153,
+     "quota_TC": 9.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       72.39,
+       true
+      ],
+      [
+       72.36,
+       true
+      ],
+      [
+       74.56,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 156.71,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 5.6,
+     "dove_traverso": 3660,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 10.9,
+     "vmax": 172,
+     "quota_TC": 7.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       156.71,
+       true
+      ],
+      [
+       161.5,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 90.65,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.1,
+     "dove_traverso": 2914,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 11.1,
+     "vmax": 161,
+     "quota_TC": 7.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       90.65,
+       true
+      ],
+      [
+       90.66,
+       true
+      ],
+      [
+       93.57,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 98.83,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 7.8,
+     "dove_traverso": 937,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.3,
+     "vmax": 175,
+     "quota_TC": 16,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       98.83,
+       true
+      ],
+      [
+       98.84,
+       true
+      ],
+      [
+       102.79,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 64.84,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 5.9,
+     "dove_traverso": 590,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.2,
+     "vmax": 162,
+     "quota_TC": 12.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       64.85,
+       true
+      ],
+      [
+       64.84,
+       true
+      ],
+      [
+       67.78,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 71.73,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 5.7,
+     "dove_traverso": 615,
+     "secondi_fuori": 4.72,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 15.2,
+     "vmax": 146,
+     "quota_TC": 7.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       71.73,
+       true
+      ],
+      [
+       71.74,
+       true
+      ],
+      [
+       74.09,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": 85.55,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 9.1,
+     "dove_traverso": 621,
+     "secondi_fuori": 43.18,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.1,
+     "vmax": 150,
+     "quota_TC": 13.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       85.55,
+       true
+      ],
+      [
+       85.55,
+       true
+      ],
+      [
+       87.42,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 61.96,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.5,
+     "dove_traverso": 1859,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 13.7,
+     "vmax": 154,
+     "quota_TC": 11.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       61.96,
+       true
+      ],
+      [
+       61.97,
+       true
+      ],
+      [
+       64.63,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 6,
+     "dove_traverso": 1593,
+     "secondi_fuori": 0.74,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.1,
+     "vmax": 166,
+     "quota_TC": 12.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       135.77,
+       false
+      ],
+      [
+       135.8,
+       false
+      ],
+      [
+       139.17,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 3807,
+       "kmh": 103,
+       "traverso": 2,
+       "oltre_bordo": 0.54,
+       "oltre_traiettoria": 2.34,
+       "lato": "interno"
+      },
+      {
+       "metro": 3772,
+       "kmh": 113,
+       "traverso": 2,
+       "oltre_bordo": 0.52,
+       "oltre_traiettoria": 2.33,
+       "lato": "interno"
+      },
+      {
+       "metro": 3772,
+       "kmh": 113,
+       "traverso": 2,
+       "oltre_bordo": 0.53,
+       "oltre_traiettoria": 2.34,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 199.1,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 9.2,
+     "dove_traverso": 1161,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.3,
+     "vmax": 174,
+     "quota_TC": 6.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       199.1,
+       true
+      ],
+      [
+       201.58,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "corta": {
+   "nome": "corta",
+   "piazzale": {
+    "zero_cento": 6.53,
+    "vmax_60s": 172,
+    "frenata_100": 34.1,
+    "tenuta_60": 1.273,
+    "tenuta_100": 1.282,
+    "riprendi_serie": {
+     "parte_su_100": 22,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 12,
+     "secondi_per_raddrizzarla": 1.5
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 26,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 12,
+     "secondi_per_raddrizzarla": 1.6
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 35.67,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 22,
+     "dove_traverso": 228,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 25.3,
+     "vmax": 115,
+     "quota_TC": 42.7,
+     "secondi_volo": 2.1,
+     "tutti_i_giri": [
+      [
+       35.67,
+       true
+      ],
+      [
+       36.24,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 45.12,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 23.3,
+     "dove_traverso": 952,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 25.1,
+     "vmax": 133,
+     "quota_TC": 31.1,
+     "secondi_volo": 3.17,
+     "tutti_i_giri": [
+      [
+       45.12,
+       true
+      ],
+      [
+       47.19,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 96.93,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 13.1,
+     "dove_traverso": 1569,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 17.9,
+     "vmax": 171,
+     "quota_TC": 6.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       96.95,
+       true
+      ],
+      [
+       96.94,
+       true
+      ],
+      [
+       96.93,
+       true
+      ],
+      [
+       102,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 109.73,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 16.7,
+     "dove_traverso": 1588,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 24.7,
+     "vmax": 159,
+     "quota_TC": 10.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       109.73,
+       true
+      ],
+      [
+       109.75,
+       true
+      ],
+      [
+       112.84,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 72.83,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 15.2,
+     "dove_traverso": 200,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 24.8,
+     "vmax": 151,
+     "quota_TC": 15.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       72.83,
+       true
+      ],
+      [
+       72.92,
+       true
+      ],
+      [
+       75.05,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 156.36,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 19.2,
+     "dove_traverso": 4405,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 25.3,
+     "vmax": 169,
+     "quota_TC": 10.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       156.36,
+       true
+      ],
+      [
+       161.02,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 90.56,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 18.2,
+     "dove_traverso": 633,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 20.3,
+     "vmax": 158,
+     "quota_TC": 12.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       90.56,
+       true
+      ],
+      [
+       90.57,
+       true
+      ],
+      [
+       93.5,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 99.67,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 15.3,
+     "dove_traverso": 1409,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 21,
+     "vmax": 169,
+     "quota_TC": 20.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       99.67,
+       true
+      ],
+      [
+       99.68,
+       true
+      ],
+      [
+       103.52,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 64.83,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 20.6,
+     "dove_traverso": 925,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 27.8,
+     "vmax": 159,
+     "quota_TC": 17.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       64.84,
+       true
+      ],
+      [
+       64.83,
+       true
+      ],
+      [
+       67.77,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 72.59,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 19.1,
+     "dove_traverso": 208,
+     "secondi_fuori": 5.47,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 32.1,
+     "vmax": 144,
+     "quota_TC": 11.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       72.65,
+       true
+      ],
+      [
+       72.59,
+       true
+      ],
+      [
+       74.79,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 17.1,
+     "dove_traverso": 180,
+     "secondi_fuori": 47.17,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 28.7,
+     "vmax": 148,
+     "quota_TC": 17.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       86.62,
+       false
+      ],
+      [
+       86.63,
+       false
+      ],
+      [
+       88.5,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 824,
+       "kmh": 94,
+       "traverso": 2,
+       "oltre_bordo": 0.81,
+       "oltre_traiettoria": 3.05,
+       "lato": "interno"
+      },
+      {
+       "metro": 824,
+       "kmh": 94,
+       "traverso": 2,
+       "oltre_bordo": 0.81,
+       "oltre_traiettoria": 3.06,
+       "lato": "interno"
+      },
+      {
+       "metro": 824,
+       "kmh": 94,
+       "traverso": 2,
+       "oltre_bordo": 0.81,
+       "oltre_traiettoria": 3.05,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 62.05,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 20.5,
+     "dove_traverso": 1067,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 30.7,
+     "vmax": 153,
+     "quota_TC": 19.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       62.05,
+       true
+      ],
+      [
+       62.07,
+       true
+      ],
+      [
+       64.67,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 15.5,
+     "dove_traverso": 1644,
+     "secondi_fuori": 1.64,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 22,
+     "vmax": 161,
+     "quota_TC": 12.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       135.82,
+       false
+      ],
+      [
+       135.82,
+       false
+      ],
+      [
+       139.07,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 3777,
+       "kmh": 108,
+       "traverso": 2,
+       "oltre_bordo": 0.69,
+       "oltre_traiettoria": 2.5,
+       "lato": "interno"
+      },
+      {
+       "metro": 3777,
+       "kmh": 108,
+       "traverso": 2,
+       "oltre_bordo": 0.7,
+       "oltre_traiettoria": 2.51,
+       "lato": "interno"
+      },
+      {
+       "metro": 3775,
+       "kmh": 109,
+       "traverso": 2,
+       "oltre_bordo": 0.68,
+       "oltre_traiettoria": 2.49,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 200.75,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 25.5,
+     "dove_traverso": 1201,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 16.1,
+     "vmax": 170,
+     "quota_TC": 8.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       200.75,
+       true
+      ],
+      [
+       203.2,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "lunga": {
+   "nome": "lunga",
+   "piazzale": {
+    "zero_cento": 4.8,
+    "vmax_60s": 243,
+    "frenata_100": 32.7,
+    "tenuta_60": 1.299,
+    "tenuta_100": 1.342,
+    "riprendi_serie": {
+     "parte_su_100": 33,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 22,
+     "secondi_per_raddrizzarla": 1.1
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 52,
+     "testacoda_su_100": 4,
+     "traverso_medio_se_parte": 22,
+     "secondi_per_raddrizzarla": 2.1
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 34.16,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 8.6,
+     "dove_traverso": 784,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 10.7,
+     "vmax": 128,
+     "quota_TC": 34.3,
+     "secondi_volo": 2.56,
+     "tutti_i_giri": [
+      [
+       34.16,
+       true
+      ],
+      [
+       34.65,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 41.96,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.2,
+     "dove_traverso": 692,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 16.7,
+     "vmax": 154,
+     "quota_TC": 30.7,
+     "secondi_volo": 3.64,
+     "tutti_i_giri": [
+      [
+       41.96,
+       true
+      ],
+      [
+       43.87,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 82.18,
+     "giri_validi": 5,
+     "giri_non_validi": 0,
+     "traverso_max": 5.3,
+     "dove_traverso": 1744,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.7,
+     "vmax": 231,
+     "quota_TC": 11.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       82.19,
+       true
+      ],
+      [
+       82.18,
+       true
+      ],
+      [
+       82.19,
+       true
+      ],
+      [
+       82.18,
+       true
+      ],
+      [
+       87.78,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 98.83,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.2,
+     "dove_traverso": 3567,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.9,
+     "vmax": 194,
+     "quota_TC": 13.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       98.84,
+       true
+      ],
+      [
+       98.83,
+       true
+      ],
+      [
+       101.68,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 66.4,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 4.9,
+     "dove_traverso": 1740,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.4,
+     "vmax": 182,
+     "quota_TC": 18.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       66.4,
+       true
+      ],
+      [
+       66.4,
+       true
+      ],
+      [
+       68.28,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 139.36,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 5.4,
+     "dove_traverso": 2644,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.7,
+     "vmax": 215,
+     "quota_TC": 16.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       139.36,
+       true
+      ],
+      [
+       143.89,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 82.36,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 7.5,
+     "dove_traverso": 2914,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.6,
+     "vmax": 192,
+     "quota_TC": 20,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       82.37,
+       true
+      ],
+      [
+       82.36,
+       true
+      ],
+      [
+       84.91,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 90.48,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.2,
+     "dove_traverso": 936,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.1,
+     "vmax": 216,
+     "quota_TC": 23.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       90.49,
+       true
+      ],
+      [
+       90.48,
+       true
+      ],
+      [
+       93.97,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 59.25,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 5.4,
+     "dove_traverso": 1282,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.8,
+     "vmax": 189,
+     "quota_TC": 24.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       59.25,
+       true
+      ],
+      [
+       59.25,
+       true
+      ],
+      [
+       61.73,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 65.92,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.9,
+     "dove_traverso": 2268,
+     "secondi_fuori": 4.39,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.1,
+     "vmax": 169,
+     "quota_TC": 20.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       65.92,
+       true
+      ],
+      [
+       65.93,
+       true
+      ],
+      [
+       67.89,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": 79,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8,
+     "dove_traverso": 785,
+     "secondi_fuori": 40.75,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.1,
+     "vmax": 173,
+     "quota_TC": 28.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       79.01,
+       true
+      ],
+      [
+       79,
+       true
+      ],
+      [
+       80.67,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 58.09,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 7.7,
+     "dove_traverso": 1859,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.9,
+     "vmax": 176,
+     "quota_TC": 23,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       58.09,
+       true
+      ],
+      [
+       58.09,
+       true
+      ],
+      [
+       60.26,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": 121.4,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 5.2,
+     "dove_traverso": 3761,
+     "secondi_fuori": 0.04,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.9,
+     "vmax": 203,
+     "quota_TC": 21.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       121.4,
+       true
+      ],
+      [
+       121.44,
+       true
+      ],
+      [
+       124.4,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 177.47,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 6.9,
+     "dove_traverso": 1166,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5.6,
+     "vmax": 207,
+     "quota_TC": 12.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       177.47,
+       true
+      ],
+      [
+       179.75,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "cavilli": {
+   "nome": "cavilli",
+   "piazzale": {
+    "zero_cento": 28.69,
+    "vmax_60s": 116,
+    "frenata_100": 49.6,
+    "tenuta_60": 0.914,
+    "tenuta_100": 0.919,
+    "riprendi_serie": {
+     "parte_su_100": 0,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 0,
+     "secondi_per_raddrizzarla": null
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 0,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 0,
+     "secondi_per_raddrizzarla": null
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 45.74,
+     "giri_validi": 1,
+     "giri_non_validi": 0,
+     "traverso_max": 10.1,
+     "dove_traverso": 235,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 11.3,
+     "vmax": 91,
+     "quota_TC": 7.7,
+     "secondi_volo": 0.75,
+     "tutti_i_giri": [
+      [
+       45.74,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 55.9,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 9.5,
+     "dove_traverso": 700,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.9,
+     "vmax": 95,
+     "quota_TC": 5.1,
+     "secondi_volo": 1.2,
+     "tutti_i_giri": [
+      [
+       55.9,
+       true
+      ],
+      [
+       59.7,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 130.87,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 12.7,
+     "dove_traverso": 1157,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 3.4,
+     "vmax": 124,
+     "quota_TC": 1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       130.87,
+       true
+      ],
+      [
+       130.87,
+       true
+      ],
+      [
+       141.89,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 150,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 13.9,
+     "dove_traverso": 530,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 4.7,
+     "vmax": 106,
+     "quota_TC": 0.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       150,
+       true
+      ],
+      [
+       155.35,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 95.77,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.2,
+     "dove_traverso": 206,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5.1,
+     "vmax": 99,
+     "quota_TC": 2.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       95.77,
+       true
+      ],
+      [
+       99.96,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 215.09,
+     "giri_validi": 1,
+     "giri_non_validi": 0,
+     "traverso_max": 11.3,
+     "dove_traverso": 677,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 3.6,
+     "vmax": 108,
+     "quota_TC": 0.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       215.09,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 125.88,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 9.6,
+     "dove_traverso": 2325,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 4.6,
+     "vmax": 119,
+     "quota_TC": 0.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       125.88,
+       true
+      ],
+      [
+       130.77,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 131.49,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.8,
+     "dove_traverso": 714,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 3.8,
+     "vmax": 130,
+     "quota_TC": 2.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       131.49,
+       true
+      ],
+      [
+       139.55,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 89.26,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 10.9,
+     "dove_traverso": 228,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5,
+     "vmax": 117,
+     "quota_TC": 0.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       89.26,
+       true
+      ],
+      [
+       95.28,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 93.19,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.2,
+     "dove_traverso": 956,
+     "secondi_fuori": 3.64,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.4,
+     "vmax": 101,
+     "quota_TC": 1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       93.19,
+       true
+      ],
+      [
+       96.61,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": 114.91,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 8.7,
+     "dove_traverso": 2359,
+     "secondi_fuori": 39.7,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5.8,
+     "vmax": 103,
+     "quota_TC": 1.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       114.91,
+       true
+      ],
+      [
+       118.58,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 77.57,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 5.6,
+     "dove_traverso": 244,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 3.9,
+     "vmax": 105,
+     "quota_TC": 2.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       77.57,
+       true
+      ],
+      [
+       82.45,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": 180.75,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 10.5,
+     "dove_traverso": 2022,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 3.7,
+     "vmax": 111,
+     "quota_TC": 0.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       180.75,
+       true
+      ],
+      [
+       186.8,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 283.4,
+     "giri_validi": 1,
+     "giri_non_validi": 0,
+     "traverso_max": 11.8,
+     "dove_traverso": 3005,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 3.9,
+     "vmax": 126,
+     "quota_TC": 0.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       283.4,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "merenders": {
+   "nome": "merenders",
+   "piazzale": {
+    "zero_cento": 9.67,
+    "vmax_60s": 186,
+    "frenata_100": 46.1,
+    "tenuta_60": 0.84,
+    "tenuta_100": 0.84,
+    "riprendi_serie": {
+     "parte_su_100": 19,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 12,
+     "secondi_per_raddrizzarla": 1.6
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 0,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 0,
+     "secondi_per_raddrizzarla": null
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 42.99,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 6.7,
+     "dove_traverso": 226,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.7,
+     "vmax": 101,
+     "quota_TC": 24.3,
+     "secondi_volo": 1.05,
+     "tutti_i_giri": [
+      [
+       42.99,
+       true
+      ],
+      [
+       43.5,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 49.49,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.4,
+     "dove_traverso": 694,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.4,
+     "vmax": 124,
+     "quota_TC": 20.6,
+     "secondi_volo": 2.83,
+     "tutti_i_giri": [
+      [
+       49.49,
+       true
+      ],
+      [
+       51.8,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 102.57,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.5,
+     "dove_traverso": 1567,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6,
+     "vmax": 183,
+     "quota_TC": 8.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       102.57,
+       true
+      ],
+      [
+       102.57,
+       true
+      ],
+      [
+       111.14,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 125.95,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 6.6,
+     "dove_traverso": 1596,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5.9,
+     "vmax": 148,
+     "quota_TC": 8.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       125.95,
+       true
+      ],
+      [
+       130,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 83.85,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7,
+     "dove_traverso": 826,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.1,
+     "vmax": 138,
+     "quota_TC": 12.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       83.85,
+       true
+      ],
+      [
+       86.52,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 175.4,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 6.5,
+     "dove_traverso": 942,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6,
+     "vmax": 166,
+     "quota_TC": 9.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       175.4,
+       true
+      ],
+      [
+       181.86,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 104.67,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.6,
+     "dove_traverso": 628,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.5,
+     "vmax": 147,
+     "quota_TC": 9.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       104.67,
+       true
+      ],
+      [
+       108.18,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 109.89,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.6,
+     "dove_traverso": 949,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5.5,
+     "vmax": 170,
+     "quota_TC": 12,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       109.89,
+       true
+      ],
+      [
+       109.89,
+       true
+      ],
+      [
+       115.05,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 75.24,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.3,
+     "dove_traverso": 223,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.7,
+     "vmax": 148,
+     "quota_TC": 16.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       75.24,
+       true
+      ],
+      [
+       78.78,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 82.88,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.1,
+     "dove_traverso": 1868,
+     "secondi_fuori": 3.9,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.6,
+     "vmax": 134,
+     "quota_TC": 9.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       82.88,
+       true
+      ],
+      [
+       85.67,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 2,
+     "traverso_max": 10.3,
+     "dove_traverso": 630,
+     "secondi_fuori": 50.55,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6,
+     "vmax": 136,
+     "quota_TC": 5.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       96.89,
+       false
+      ],
+      [
+       99.19,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 830,
+       "kmh": 94,
+       "traverso": 2,
+       "oltre_bordo": 0.65,
+       "oltre_traiettoria": 2.63,
+       "lato": "interno"
+      },
+      {
+       "metro": 830,
+       "kmh": 94,
+       "traverso": 2,
+       "oltre_bordo": 0.65,
+       "oltre_traiettoria": 2.63,
+       "lato": "interno"
+      },
+      {
+       "metro": 830,
+       "kmh": 94,
+       "traverso": 2,
+       "oltre_bordo": 0.65,
+       "oltre_traiettoria": 2.62,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 70.33,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.2,
+     "dove_traverso": 790,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.4,
+     "vmax": 138,
+     "quota_TC": 17,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       70.33,
+       true
+      ],
+      [
+       73.58,
+       true
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 1857,
+       "kmh": 0,
+       "traverso": 0,
+       "oltre_bordo": -9,
+       "oltre_traiettoria": -7.2,
+       "lato": "esterno"
+      }
+     ],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": 151.7,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 6.4,
+     "dove_traverso": 2443,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5.4,
+     "vmax": 163,
+     "quota_TC": 11.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       151.7,
+       true
+      ],
+      [
+       156.15,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 228.87,
+     "giri_validi": 1,
+     "giri_non_validi": 0,
+     "traverso_max": 6.4,
+     "dove_traverso": 6175,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5,
+     "vmax": 165,
+     "quota_TC": 5.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       228.87,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "catorcham": {
+   "nome": "catorcham",
+   "piazzale": {
+    "zero_cento": 2.81,
+    "vmax_60s": 252,
+    "frenata_100": 27.6,
+    "tenuta_60": 1.384,
+    "tenuta_100": 1.408,
+    "riprendi_serie": {
+     "parte_su_100": 0,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 0,
+     "secondi_per_raddrizzarla": null
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 0,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 0,
+     "secondi_per_raddrizzarla": null
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 31.89,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.2,
+     "dove_traverso": 63,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.7,
+     "vmax": 138,
+     "quota_TC": 25.6,
+     "secondi_volo": 3.06,
+     "tutti_i_giri": [
+      [
+       31.89,
+       true
+      ],
+      [
+       32.11,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 40.77,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 8.6,
+     "dove_traverso": 1118,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 24.1,
+     "vmax": 182,
+     "quota_TC": 31.3,
+     "secondi_volo": 4.28,
+     "tutti_i_giri": [
+      [
+       40.77,
+       true
+      ],
+      [
+       42.16,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 77.45,
+     "giri_validi": 5,
+     "giri_non_validi": 0,
+     "traverso_max": 8.9,
+     "dove_traverso": 2192,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 29.9,
+     "vmax": 245,
+     "quota_TC": 16.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       77.48,
+       true
+      ],
+      [
+       77.45,
+       true
+      ],
+      [
+       77.49,
+       true
+      ],
+      [
+       77.48,
+       true
+      ],
+      [
+       80.78,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 88.23,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 14.4,
+     "dove_traverso": 2744,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 29.5,
+     "vmax": 210,
+     "quota_TC": 19.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       88.23,
+       true
+      ],
+      [
+       88.25,
+       true
+      ],
+      [
+       88.24,
+       true
+      ],
+      [
+       90.11,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 59.51,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.7,
+     "dove_traverso": 2081,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 15.5,
+     "vmax": 212,
+     "quota_TC": 21.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       59.51,
+       true
+      ],
+      [
+       59.52,
+       true
+      ],
+      [
+       60.8,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 126.75,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.9,
+     "dove_traverso": 785,
+     "secondi_fuori": 1.01,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 24.6,
+     "vmax": 239,
+     "quota_TC": 24.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       126.75,
+       true
+      ],
+      [
+       126.82,
+       true
+      ],
+      [
+       129.73,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 73.9,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 9.8,
+     "dove_traverso": 2914,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 32.1,
+     "vmax": 223,
+     "quota_TC": 22.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       73.9,
+       true
+      ],
+      [
+       73.9,
+       true
+      ],
+      [
+       73.94,
+       true
+      ],
+      [
+       75.76,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 4,
+     "traverso_max": 9.2,
+     "dove_traverso": 1096,
+     "secondi_fuori": 4.34,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 27.9,
+     "vmax": 238,
+     "quota_TC": 27.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       85.64,
+       false
+      ],
+      [
+       85.63,
+       false
+      ],
+      [
+       85.65,
+       false
+      ],
+      [
+       87.94,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 1249,
+       "kmh": 76,
+       "traverso": 0,
+       "oltre_bordo": 0.87,
+       "oltre_traiettoria": 2.67,
+       "lato": "interno"
+      },
+      {
+       "metro": 1249,
+       "kmh": 76,
+       "traverso": 0,
+       "oltre_bordo": 0.87,
+       "oltre_traiettoria": 2.67,
+       "lato": "interno"
+      },
+      {
+       "metro": 1250,
+       "kmh": 76,
+       "traverso": 0,
+       "oltre_bordo": 0.87,
+       "oltre_traiettoria": 2.67,
+       "lato": "interno"
+      },
+      {
+       "metro": 1250,
+       "kmh": 76,
+       "traverso": 0,
+       "oltre_bordo": 0.87,
+       "oltre_traiettoria": 2.67,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 53.38,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 7.7,
+     "dove_traverso": 1278,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 24.4,
+     "vmax": 216,
+     "quota_TC": 23.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       53.38,
+       true
+      ],
+      [
+       53.38,
+       true
+      ],
+      [
+       55.1,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 59.4,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 9.3,
+     "dove_traverso": 2268,
+     "secondi_fuori": 5.52,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 24.5,
+     "vmax": 197,
+     "quota_TC": 27.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       59.4,
+       true
+      ],
+      [
+       59.4,
+       true
+      ],
+      [
+       59.41,
+       true
+      ],
+      [
+       60.77,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 21.9,
+     "dove_traverso": 828,
+     "secondi_fuori": 48.85,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 20.4,
+     "vmax": 198,
+     "quota_TC": 35,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       73.9,
+       false
+      ],
+      [
+       73.89,
+       false
+      ],
+      [
+       75.06,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 810,
+       "kmh": 98,
+       "traverso": 1,
+       "oltre_bordo": 0.67,
+       "oltre_traiettoria": 4.12,
+       "lato": "interno"
+      },
+      {
+       "metro": 810,
+       "kmh": 98,
+       "traverso": 1,
+       "oltre_bordo": 0.67,
+       "oltre_traiettoria": 4.11,
+       "lato": "interno"
+      },
+      {
+       "metro": 810,
+       "kmh": 98,
+       "traverso": 1,
+       "oltre_bordo": 0.68,
+       "oltre_traiettoria": 4.12,
+       "lato": "interno"
+      },
+      {
+       "metro": 810,
+       "kmh": 98,
+       "traverso": 1,
+       "oltre_bordo": 0.67,
+       "oltre_traiettoria": 4.12,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 53.32,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 10.1,
+     "dove_traverso": 1859,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 24.2,
+     "vmax": 200,
+     "quota_TC": 27.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       53.32,
+       true
+      ],
+      [
+       53.33,
+       true
+      ],
+      [
+       54.86,
+       true
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 1857,
+       "kmh": 0,
+       "traverso": 0,
+       "oltre_bordo": -9,
+       "oltre_traiettoria": -7.2,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": 107.3,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 11,
+     "dove_traverso": 1542,
+     "secondi_fuori": 0.23,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 28.3,
+     "vmax": 234,
+     "quota_TC": 24.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       107.3,
+       true
+      ],
+      [
+       107.4,
+       true
+      ],
+      [
+       110.4,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 158.07,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.5,
+     "dove_traverso": 1161,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 19,
+     "vmax": 234,
+     "quota_TC": 16.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       158.07,
+       true
+      ],
+      [
+       160,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "porchetta": {
+   "nome": "porchetta",
+   "piazzale": {
+    "zero_cento": 4.79,
+    "vmax_60s": 273,
+    "frenata_100": 32.6,
+    "tenuta_60": 1.183,
+    "tenuta_100": 1.25,
+    "riprendi_serie": {
+     "parte_su_100": 22,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 16,
+     "secondi_per_raddrizzarla": 1.3
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 22,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 14,
+     "secondi_per_raddrizzarla": 0.9
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 35.02,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.3,
+     "dove_traverso": 61,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.7,
+     "vmax": 128,
+     "quota_TC": 9.1,
+     "secondi_volo": 2.42,
+     "tutti_i_giri": [
+      [
+       35.02,
+       true
+      ],
+      [
+       35.44,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 42.81,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 6.9,
+     "dove_traverso": 689,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 19.7,
+     "vmax": 156,
+     "quota_TC": 7.5,
+     "secondi_volo": 3.61,
+     "tutti_i_giri": [
+      [
+       42.81,
+       true
+      ],
+      [
+       44.75,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 90.47,
+     "giri_validi": 1,
+     "giri_non_validi": 3,
+     "traverso_max": 119.7,
+     "dove_traverso": 3819,
+     "secondi_fuori": 17.56,
+     "colpi_muro": 0.07,
+     "correzioni_al_minuto": 35.9,
+     "vmax": 225,
+     "quota_TC": 9.8,
+     "secondi_volo": 0.39,
+     "tutti_i_giri": [
+      [
+       90.47,
+       true
+      ],
+      [
+       95.1,
+       false
+      ],
+      [
+       95.15,
+       false
+      ],
+      [
+       98.25,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 3834,
+       "kmh": 83,
+       "traverso": 66,
+       "oltre_bordo": 1.08,
+       "oltre_traiettoria": 12.62,
+       "lato": "esterno"
+      },
+      {
+       "metro": 3791,
+       "kmh": 141,
+       "traverso": 77,
+       "oltre_bordo": 1.06,
+       "oltre_traiettoria": 11.65,
+       "lato": "esterno"
+      },
+      {
+       "metro": 3833,
+       "kmh": 80,
+       "traverso": 63,
+       "oltre_bordo": 1.14,
+       "oltre_traiettoria": 12.73,
+       "lato": "esterno"
+      }
+     ],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 99.55,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.8,
+     "dove_traverso": 2795,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 23.4,
+     "vmax": 198,
+     "quota_TC": 2.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       99.55,
+       true
+      ],
+      [
+       99.59,
+       true
+      ],
+      [
+       102.54,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 67.44,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 4.3,
+     "dove_traverso": 1765,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.5,
+     "vmax": 182,
+     "quota_TC": 2.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       67.45,
+       true
+      ],
+      [
+       67.44,
+       true
+      ],
+      [
+       69.3,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 139.24,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 5.2,
+     "dove_traverso": 1944,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.4,
+     "vmax": 229,
+     "quota_TC": 2.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       139.24,
+       true
+      ],
+      [
+       144.28,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 82.93,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 10.3,
+     "dove_traverso": 462,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 21.4,
+     "vmax": 197,
+     "quota_TC": 1.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       83.09,
+       true
+      ],
+      [
+       82.93,
+       true
+      ],
+      [
+       85.51,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 90.75,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 7.9,
+     "dove_traverso": 1089,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.1,
+     "vmax": 228,
+     "quota_TC": 11.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       90.75,
+       true
+      ],
+      [
+       90.76,
+       true
+      ],
+      [
+       94.42,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 59.89,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6,
+     "dove_traverso": 1480,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 25.3,
+     "vmax": 191,
+     "quota_TC": 5.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       59.89,
+       true
+      ],
+      [
+       59.9,
+       true
+      ],
+      [
+       62.4,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 66.63,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 5.6,
+     "dove_traverso": 2135,
+     "secondi_fuori": 4.47,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 20.8,
+     "vmax": 167,
+     "quota_TC": 6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       66.63,
+       true
+      ],
+      [
+       66.63,
+       true
+      ],
+      [
+       68.62,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 16,
+     "dove_traverso": 837,
+     "secondi_fuori": 45.59,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 16,
+     "vmax": 173,
+     "quota_TC": 8.9,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       79.95,
+       false
+      ],
+      [
+       79.97,
+       false
+      ],
+      [
+       81.63,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 812,
+       "kmh": 105,
+       "traverso": 3,
+       "oltre_bordo": 0.61,
+       "oltre_traiettoria": 3.83,
+       "lato": "interno"
+      },
+      {
+       "metro": 812,
+       "kmh": 104,
+       "traverso": 3,
+       "oltre_bordo": 0.61,
+       "oltre_traiettoria": 3.83,
+       "lato": "interno"
+      },
+      {
+       "metro": 812,
+       "kmh": 104,
+       "traverso": 3,
+       "oltre_bordo": 0.59,
+       "oltre_traiettoria": 3.81,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 58.7,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 9.1,
+     "dove_traverso": 1722,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 20.3,
+     "vmax": 177,
+     "quota_TC": 8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       58.86,
+       true
+      ],
+      [
+       58.7,
+       true
+      ],
+      [
+       61.12,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": 120.15,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 9.4,
+     "dove_traverso": 1578,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 15,
+     "vmax": 217,
+     "quota_TC": 2.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       120.15,
+       true
+      ],
+      [
+       120.4,
+       true
+      ],
+      [
+       123.49,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 177.81,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.8,
+     "dove_traverso": 1163,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 11.3,
+     "vmax": 217,
+     "quota_TC": 3.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       177.81,
+       true
+      ],
+      [
+       180.07,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "generale": {
+   "nome": "generale",
+   "piazzale": {
+    "zero_cento": 6.08,
+    "vmax_60s": 204,
+    "frenata_100": 39.8,
+    "tenuta_60": 1.028,
+    "tenuta_100": 1.043,
+    "riprendi_serie": {
+     "parte_su_100": 30,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 14,
+     "secondi_per_raddrizzarla": 1.8
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 48,
+     "testacoda_su_100": 4,
+     "traverso_medio_se_parte": 22,
+     "secondi_per_raddrizzarla": 1.8
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 37.62,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.1,
+     "dove_traverso": 785,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 10,
+     "vmax": 116,
+     "quota_TC": 31.3,
+     "secondi_volo": 2.12,
+     "tutti_i_giri": [
+      [
+       37.62,
+       true
+      ],
+      [
+       38.09,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 45.45,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 11.2,
+     "dove_traverso": 694,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 10.3,
+     "vmax": 141,
+     "quota_TC": 27.8,
+     "secondi_volo": 3.33,
+     "tutti_i_giri": [
+      [
+       45.45,
+       true
+      ],
+      [
+       47.65,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 89.02,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 6.5,
+     "dove_traverso": 1168,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.3,
+     "vmax": 204,
+     "quota_TC": 13.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       89.02,
+       true
+      ],
+      [
+       89.02,
+       true
+      ],
+      [
+       89.02,
+       true
+      ],
+      [
+       95.03,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 108.92,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.1,
+     "dove_traverso": 820,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.7,
+     "vmax": 180,
+     "quota_TC": 15.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       108.92,
+       true
+      ],
+      [
+       108.92,
+       true
+      ],
+      [
+       112.24,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 73.38,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 8.3,
+     "dove_traverso": 828,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.9,
+     "vmax": 167,
+     "quota_TC": 21.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       73.38,
+       true
+      ],
+      [
+       75.6,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 151.62,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 7.6,
+     "dove_traverso": 1503,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 6.6,
+     "vmax": 204,
+     "quota_TC": 17.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       151.62,
+       true
+      ],
+      [
+       157.27,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 90.77,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8,
+     "dove_traverso": 625,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.4,
+     "vmax": 179,
+     "quota_TC": 19.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       90.77,
+       true
+      ],
+      [
+       90.77,
+       true
+      ],
+      [
+       93.8,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 97.58,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 9.4,
+     "dove_traverso": 948,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7,
+     "vmax": 204,
+     "quota_TC": 22.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       97.58,
+       true
+      ],
+      [
+       97.61,
+       true
+      ],
+      [
+       101.85,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 65.25,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 7.3,
+     "dove_traverso": 218,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 7.2,
+     "vmax": 177,
+     "quota_TC": 24.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       65.25,
+       true
+      ],
+      [
+       65.25,
+       true
+      ],
+      [
+       68.21,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 72.55,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.1,
+     "dove_traverso": 1581,
+     "secondi_fuori": 4.82,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 10,
+     "vmax": 155,
+     "quota_TC": 20.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       72.55,
+       true
+      ],
+      [
+       72.55,
+       true
+      ],
+      [
+       74.86,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 11.1,
+     "dove_traverso": 837,
+     "secondi_fuori": 48.6,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 10,
+     "vmax": 158,
+     "quota_TC": 26.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       86.55,
+       false
+      ],
+      [
+       86.57,
+       false
+      ],
+      [
+       88.5,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 812,
+       "kmh": 97,
+       "traverso": 5,
+       "oltre_bordo": 0.82,
+       "oltre_traiettoria": 4.04,
+       "lato": "interno"
+      },
+      {
+       "metro": 812,
+       "kmh": 97,
+       "traverso": 5,
+       "oltre_bordo": 0.81,
+       "oltre_traiettoria": 4.03,
+       "lato": "interno"
+      },
+      {
+       "metro": 812,
+       "kmh": 97,
+       "traverso": 5,
+       "oltre_bordo": 0.82,
+       "oltre_traiettoria": 4.04,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 62.52,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.5,
+     "dove_traverso": 798,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 10.4,
+     "vmax": 163,
+     "quota_TC": 25.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       62.52,
+       true
+      ],
+      [
+       62.52,
+       true
+      ],
+      [
+       65.14,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": 131.45,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 19.7,
+     "dove_traverso": 1607,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 9.1,
+     "vmax": 199,
+     "quota_TC": 19,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       131.45,
+       true
+      ],
+      [
+       131.45,
+       true
+      ],
+      [
+       135.23,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 193.85,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 8,
+     "dove_traverso": 5155,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 5.9,
+     "vmax": 196,
+     "quota_TC": 12.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       193.85,
+       true
+      ],
+      [
+       196.47,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "dieta": {
+   "nome": "dieta",
+   "piazzale": {
+    "zero_cento": 3.26,
+    "vmax_60s": 208,
+    "frenata_100": 33.4,
+    "tenuta_60": 1.238,
+    "tenuta_100": 1.251,
+    "riprendi_serie": {
+     "parte_su_100": 41,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 15,
+     "secondi_per_raddrizzarla": 1.5
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 52,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 15,
+     "secondi_per_raddrizzarla": 1.5
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 34.53,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 14.3,
+     "dove_traverso": 784,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 19.3,
+     "vmax": 130,
+     "quota_TC": 32.3,
+     "secondi_volo": 2.79,
+     "tutti_i_giri": [
+      [
+       34.53,
+       true
+      ],
+      [
+       34.7,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 40.78,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 12.1,
+     "dove_traverso": 1118,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.2,
+     "vmax": 163,
+     "quota_TC": 32.5,
+     "secondi_volo": 3.77,
+     "tutti_i_giri": [
+      [
+       40.78,
+       true
+      ],
+      [
+       42.26,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 83.62,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 10.1,
+     "dove_traverso": 2195,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 16.9,
+     "vmax": 208,
+     "quota_TC": 12.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       83.62,
+       true
+      ],
+      [
+       83.62,
+       true
+      ],
+      [
+       83.66,
+       true
+      ],
+      [
+       86.78,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 96.85,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 12.3,
+     "dove_traverso": 3567,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 12.7,
+     "vmax": 202,
+     "quota_TC": 16.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       96.85,
+       true
+      ],
+      [
+       96.86,
+       true
+      ],
+      [
+       99.29,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 65.53,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 9.4,
+     "dove_traverso": 2080,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 11.5,
+     "vmax": 194,
+     "quota_TC": 20.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       65.54,
+       true
+      ],
+      [
+       65.53,
+       true
+      ],
+      [
+       67.03,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 136.43,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.2,
+     "dove_traverso": 2632,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.4,
+     "vmax": 208,
+     "quota_TC": 17.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       136.47,
+       true
+      ],
+      [
+       136.43,
+       true
+      ],
+      [
+       139.75,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 80.9,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 13.9,
+     "dove_traverso": 2914,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 14.7,
+     "vmax": 203,
+     "quota_TC": 17.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       80.91,
+       true
+      ],
+      [
+       80.9,
+       true
+      ],
+      [
+       83.09,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 87.53,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.8,
+     "dove_traverso": 1092,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.8,
+     "vmax": 208,
+     "quota_TC": 23.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       87.54,
+       true
+      ],
+      [
+       87.53,
+       true
+      ],
+      [
+       90.21,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 58.72,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 8.5,
+     "dove_traverso": 1995,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 12.2,
+     "vmax": 195,
+     "quota_TC": 22.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       58.72,
+       true
+      ],
+      [
+       58.72,
+       true
+      ],
+      [
+       60.72,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 65.12,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 13,
+     "dove_traverso": 2268,
+     "secondi_fuori": 4.29,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 11.8,
+     "vmax": 179,
+     "quota_TC": 22.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       65.12,
+       true
+      ],
+      [
+       65.12,
+       true
+      ],
+      [
+       66.75,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 25,
+     "dove_traverso": 850,
+     "secondi_fuori": 48.55,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 13.6,
+     "vmax": 181,
+     "quota_TC": 23.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       77.09,
+       false
+      ],
+      [
+       77.08,
+       false
+      ],
+      [
+       78.47,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 818,
+       "kmh": 121,
+       "traverso": 2,
+       "oltre_bordo": 0.82,
+       "oltre_traiettoria": 3.47,
+       "lato": "interno"
+      },
+      {
+       "metro": 818,
+       "kmh": 118,
+       "traverso": 2,
+       "oltre_bordo": 0.78,
+       "oltre_traiettoria": 3.43,
+       "lato": "interno"
+      },
+      {
+       "metro": 818,
+       "kmh": 118,
+       "traverso": 2,
+       "oltre_bordo": 0.76,
+       "oltre_traiettoria": 3.42,
+       "lato": "interno"
+      },
+      {
+       "metro": 818,
+       "kmh": 122,
+       "traverso": 2,
+       "oltre_bordo": 0.86,
+       "oltre_traiettoria": 3.51,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 58.45,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 14.4,
+     "dove_traverso": 1859,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 16.1,
+     "vmax": 159,
+     "quota_TC": 23.6,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       58.45,
+       true
+      ],
+      [
+       58.45,
+       true
+      ],
+      [
+       59.41,
+       true
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 1857,
+       "kmh": 0,
+       "traverso": 0,
+       "oltre_bordo": -9,
+       "oltre_traiettoria": -7.2,
+       "lato": "esterno"
+      }
+     ],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 30.6,
+     "dove_traverso": 1582,
+     "secondi_fuori": 4.82,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 12.9,
+     "vmax": 208,
+     "quota_TC": 18.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       117.97,
+       false
+      ],
+      [
+       117.96,
+       false
+      ],
+      [
+       120.46,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 1541,
+       "kmh": 171,
+       "traverso": 3,
+       "oltre_bordo": 0.73,
+       "oltre_traiettoria": 2.53,
+       "lato": "interno"
+      },
+      {
+       "metro": 1542,
+       "kmh": 170,
+       "traverso": 3,
+       "oltre_bordo": 0.79,
+       "oltre_traiettoria": 2.59,
+       "lato": "interno"
+      },
+      {
+       "metro": 1541,
+       "kmh": 171,
+       "traverso": 3,
+       "oltre_bordo": 0.74,
+       "oltre_traiettoria": 2.54,
+       "lato": "interno"
+      },
+      {
+       "metro": 1541,
+       "kmh": 171,
+       "traverso": 3,
+       "oltre_bordo": 0.72,
+       "oltre_traiettoria": 2.52,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": 172.89,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 6.6,
+     "dove_traverso": 1163,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 8.6,
+     "vmax": 208,
+     "quota_TC": 11.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       172.89,
+       true
+      ],
+      [
+       174.8,
+       true
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 6978,
+       "kmh": 0,
+       "traverso": 0,
+       "oltre_bordo": -6,
+       "oltre_traiettoria": -2.25,
+       "lato": "esterno"
+      }
+     ],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  },
+  "orecchia": {
+   "nome": "orecchia",
+   "piazzale": {
+    "zero_cento": 2.76,
+    "vmax_60s": 310,
+    "frenata_100": 23.4,
+    "tenuta_60": 1.708,
+    "tenuta_100": 1.853,
+    "riprendi_serie": {
+     "parte_su_100": 0,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 0,
+     "secondi_per_raddrizzarla": null
+    },
+    "riprendi_senza_aiuti": {
+     "parte_su_100": 0,
+     "testacoda_su_100": 0,
+     "traverso_medio_se_parte": 0,
+     "secondi_per_raddrizzarla": null
+    }
+   },
+   "piste": {
+    "originale": {
+     "miglior_giro": 28.92,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 12.6,
+     "dove_traverso": 784,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 20,
+     "vmax": 144,
+     "quota_TC": 45.7,
+     "secondi_volo": 2.1,
+     "tutti_i_giri": [
+      [
+       28.92,
+       true
+      ],
+      [
+       28.92,
+       true
+      ],
+      [
+       29.03,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 803,
+     "secondi_guidati": 90
+    },
+    "dossi": {
+     "miglior_giro": 40.45,
+     "giri_validi": 2,
+     "giri_non_validi": 0,
+     "traverso_max": 10.6,
+     "dove_traverso": 1118,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 14.3,
+     "vmax": 211,
+     "quota_TC": 37.6,
+     "secondi_volo": 3.09,
+     "tutti_i_giri": [
+      [
+       40.45,
+       true
+      ],
+      [
+       41.91,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1137,
+     "secondi_guidati": 122
+    },
+    "parabolica": {
+     "miglior_giro": 65.53,
+     "giri_validi": 6,
+     "giri_non_validi": 0,
+     "traverso_max": 8.5,
+     "dove_traverso": 3509,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.7,
+     "vmax": 306,
+     "quota_TC": 12.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       65.55,
+       true
+      ],
+      [
+       65.55,
+       true
+      ],
+      [
+       65.55,
+       true
+      ],
+      [
+       65.55,
+       true
+      ],
+      [
+       65.53,
+       true
+      ],
+      [
+       69.32,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3996,
+     "secondi_guidati": 420
+    },
+    "bacino": {
+     "miglior_giro": 74.43,
+     "giri_validi": 5,
+     "giri_non_validi": 0,
+     "traverso_max": 10.6,
+     "dove_traverso": 3567,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 12.7,
+     "vmax": 266,
+     "quota_TC": 16.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       74.46,
+       true
+      ],
+      [
+       74.44,
+       true
+      ],
+      [
+       74.45,
+       true
+      ],
+      [
+       74.43,
+       true
+      ],
+      [
+       76.53,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3585,
+     "secondi_guidati": 384
+    },
+    "onda": {
+     "miglior_giro": 51.67,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 8.1,
+     "dove_traverso": 2081,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.1,
+     "vmax": 252,
+     "quota_TC": 27.5,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       51.67,
+       true
+      ],
+      [
+       51.7,
+       true
+      ],
+      [
+       51.7,
+       true
+      ],
+      [
+       53.01,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2099,
+     "secondi_guidati": 225
+    },
+    "toscana": {
+     "miglior_giro": 105.66,
+     "giri_validi": 3,
+     "giri_non_validi": 0,
+     "traverso_max": 6.8,
+     "dove_traverso": 3663,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 15.9,
+     "vmax": 296,
+     "quota_TC": 22,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       105.71,
+       true
+      ],
+      [
+       105.66,
+       true
+      ],
+      [
+       108.92,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 5240,
+     "secondi_guidati": 420
+    },
+    "alzate": {
+     "miglior_giro": 62.25,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 12.1,
+     "dove_traverso": 2914,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 14.7,
+     "vmax": 263,
+     "quota_TC": 23.3,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       62.27,
+       true
+      ],
+      [
+       62.26,
+       true
+      ],
+      [
+       62.25,
+       true
+      ],
+      [
+       64.29,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2931,
+     "secondi_guidati": 314
+    },
+    "torture": {
+     "miglior_giro": 75.87,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 16.4,
+     "dove_traverso": 832,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18.4,
+     "vmax": 291,
+     "quota_TC": 35.2,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       76,
+       true
+      ],
+      [
+       75.87,
+       true
+      ],
+      [
+       75.94,
+       true
+      ],
+      [
+       78.21,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 3254,
+     "secondi_guidati": 349
+    },
+    "scala": {
+     "miglior_giro": 45.12,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 7.4,
+     "dove_traverso": 1996,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 17.8,
+     "vmax": 257,
+     "quota_TC": 24.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       45.12,
+       true
+      ],
+      [
+       45.14,
+       true
+      ],
+      [
+       45.14,
+       true
+      ],
+      [
+       46.95,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2013,
+     "secondi_guidati": 216
+    },
+    "vetro": {
+     "miglior_giro": 49.82,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 11.3,
+     "dove_traverso": 2268,
+     "secondi_fuori": 4.66,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 17.9,
+     "vmax": 233,
+     "quota_TC": 27.7,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       49.84,
+       true
+      ],
+      [
+       49.82,
+       true
+      ],
+      [
+       49.86,
+       true
+      ],
+      [
+       51.35,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 2286,
+     "secondi_guidati": 245
+    },
+    "guadi": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 4,
+     "traverso_max": 9.9,
+     "dove_traverso": 2504,
+     "secondi_fuori": 46.7,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 18,
+     "vmax": 237,
+     "quota_TC": 32.4,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       63.67,
+       false
+      ],
+      [
+       63.68,
+       false
+      ],
+      [
+       63.66,
+       false
+      ],
+      [
+       64.93,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 811,
+       "kmh": 105,
+       "traverso": 3,
+       "oltre_bordo": 0.82,
+       "oltre_traiettoria": 4.15,
+       "lato": "interno"
+      },
+      {
+       "metro": 811,
+       "kmh": 105,
+       "traverso": 3,
+       "oltre_bordo": 0.82,
+       "oltre_traiettoria": 4.15,
+       "lato": "interno"
+      },
+      {
+       "metro": 811,
+       "kmh": 105,
+       "traverso": 3,
+       "oltre_bordo": 0.81,
+       "oltre_traiettoria": 4.15,
+       "lato": "interno"
+      },
+      {
+       "metro": 811,
+       "kmh": 105,
+       "traverso": 3,
+       "oltre_bordo": 0.82,
+       "oltre_traiettoria": 4.15,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 2522,
+     "secondi_guidati": 270
+    },
+    "serpente": {
+     "miglior_giro": 45.85,
+     "giri_validi": 4,
+     "giri_non_validi": 0,
+     "traverso_max": 12.4,
+     "dove_traverso": 1859,
+     "secondi_fuori": 0,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 16.7,
+     "vmax": 243,
+     "quota_TC": 32.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       45.85,
+       true
+      ],
+      [
+       45.85,
+       true
+      ],
+      [
+       45.85,
+       true
+      ],
+      [
+       47.53,
+       true
+      ]
+     ],
+     "annullati": [],
+     "metri_pista": 1877,
+     "secondi_guidati": 201
+    },
+    "dune": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 4,
+     "traverso_max": 7.2,
+     "dove_traverso": 3727,
+     "secondi_fuori": 1.51,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 20.9,
+     "vmax": 273,
+     "quota_TC": 23.8,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       92.75,
+       false
+      ],
+      [
+       92.82,
+       false
+      ],
+      [
+       92.77,
+       false
+      ],
+      [
+       95,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 3806,
+       "kmh": 163,
+       "traverso": 5,
+       "oltre_bordo": 0.73,
+       "oltre_traiettoria": 2.53,
+       "lato": "interno"
+      },
+      {
+       "metro": 3807,
+       "kmh": 163,
+       "traverso": 5,
+       "oltre_bordo": 0.65,
+       "oltre_traiettoria": 2.45,
+       "lato": "interno"
+      },
+      {
+       "metro": 3807,
+       "kmh": 162,
+       "traverso": 5,
+       "oltre_bordo": 0.68,
+       "oltre_traiettoria": 2.48,
+       "lato": "interno"
+      },
+      {
+       "metro": 3807,
+       "kmh": 162,
+       "traverso": 5,
+       "oltre_bordo": 0.71,
+       "oltre_traiettoria": 2.51,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 4254,
+     "secondi_guidati": 420
+    },
+    "acquarossa": {
+     "miglior_giro": null,
+     "giri_validi": 0,
+     "giri_non_validi": 3,
+     "traverso_max": 7.8,
+     "dove_traverso": 6355,
+     "secondi_fuori": 2.53,
+     "colpi_muro": 0,
+     "correzioni_al_minuto": 13,
+     "vmax": 289,
+     "quota_TC": 20.1,
+     "secondi_volo": 0,
+     "tutti_i_giri": [
+      [
+       134.8,
+       false
+      ],
+      [
+       134.88,
+       false
+      ],
+      [
+       136.72,
+       false
+      ]
+     ],
+     "annullati": [
+      {
+       "metro": 6322,
+       "kmh": 215,
+       "traverso": 1,
+       "oltre_bordo": 0.71,
+       "oltre_traiettoria": 2.52,
+       "lato": "interno"
+      },
+      {
+       "metro": 6325,
+       "kmh": 215,
+       "traverso": 1,
+       "oltre_bordo": 0.76,
+       "oltre_traiettoria": 2.56,
+       "lato": "interno"
+      },
+      {
+       "metro": 6325,
+       "kmh": 216,
+       "traverso": 1,
+       "oltre_bordo": 0.72,
+       "oltre_traiettoria": 2.53,
+       "lato": "interno"
+      }
+     ],
+     "metri_pista": 6998,
+     "secondi_guidati": 420
+    }
+   }
+  }
+ },
+ "impostazioni": {
+  "tc": 0.6,
+  "tcCurva": 1,
+  "esc": 0,
+  "abs": 1,
+  "csAssist": 0.6,
+  "spinGuard": 1,
+  "spinAngle": 32,
+  "frenoSb": 0,
+  "sbVel": 100,
+  "sterzoLim": 0,
+  "steerRate": 2.2,
+  "steerFade": 30,
+  "ruoteV": 1,
+  "ammEst": 2,
+  "surface": 1
+ },
+ "errori": []
+}

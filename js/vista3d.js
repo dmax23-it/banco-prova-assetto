@@ -12,7 +12,7 @@ import { cerchioDi } from './cerchi.js';
 import { SUOLO, vestiSuolo } from './suolo.js';
 import { stendiBordi, postiGomme } from './bordi.js';
 import { aZone, piantaBosco, casa } from './alberi.js';
-import { cones, cam, tile, speck, makePAT, AMB, BOARDS, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
+import { cones, cam, tile, speck, makePAT, AMB, BOARDS, CARTELLO, drawTrack, SPARKS, PUFF, MAXPUFF, aspetto, batuffolo, zoomV, showG, showA, neroSegno, PIAZZ, dipingiPiazzola, targhetta, scalaNomi} from './vista2d.js';
 
 /* =====================================================================
    VISTA 3D (Three.js)
@@ -163,16 +163,22 @@ function montaScena(R){
   const ty=aZone(new T.CylinderGeometry(0.5,0.5,0.9,10),new T.MeshLambertMaterial({color:0xffffff}),tyres,(t,m,c)=>{ m.makeTranslation(t[0],HmR(t[0],t[1])+0.45,-t[1]); c.set(t[2]?0xe8e4dc:0x1b1b1e); });
 
   // ---- alberi fuori pista (posizioni casuali ma sempre uguali)
-  const r2=rnd(42), trees=[];
-  for(let k=0;k<9000 && trees.length<PISTA.alberi;k++){
-    const x=minX+r2()*bw, y=minY+r2()*bh; if(tmapAt(x,y)!==WALL) continue;
+  /* BORDO LARGO (PISTA.bordo): gli alberi della mappa normale restano dove erano, stessi dadi e stesso riquadro; la fascia in più ne riceve altri, coi suoi dadi,
+     una volta e mezzo più fitti, perché lontano dalla pista e allo zoom minimo la sabbia vuota sembra un buco */
+  const e=(PISTA.bordo||15)-15, trees=[];
+  const pianta=(seme,quanti,x0,y0,x1,y1,fuori)=>{ const r2=rnd(seme), w=x1-x0, h=y1-y0;
+  for(let k=0,n=0;k<9000*Math.max(1,quanti/PISTA.alberi) && n<quanti;k++){
+    const x=x0+r2()*w, y=y0+r2()*h; if(tmapAt(x,y)!==WALL) continue;
+    if(fuori&&x>minX+e&&x<maxX-e&&y>minY+e&&y<maxY-e) continue;      // nella fascia nuova soltanto
     let ok=true; for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]) if(tmapAt(x+dx,y+dy)!==WALL) ok=false;
     if(!ok) continue; const s=1.0+r2()*1.1, c=r2(), q=8, dx=x-CL[q][0], dy=y-CL[q][1], lungo=dx*TAN[q][0]+dy*TAN[q][1], lato=Math.abs(dy*TAN[q][0]-dx*TAN[q][1])-HALF-KERBW-GRASSW;
     /* niente alberi dentro la tribuna (accanto al traguardo), con la chioma nel vuoto oltre il bordo, o uno dentro l'altro */
-    if(Math.abs(lungo)<17&&lato>0&&lato<19||Math.min(x-minX,maxX-x,y-minY,maxY-y)<2.3*s||trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<1.5*(t[2]+s))) continue;
+    if(Math.abs(lungo)<17&&lato>0&&lato<19||Math.min(x-x0,x1-x,y-y0,y1-y)<2.3*s||trees.some(t=>Math.hypot(t[0]-x,t[1]-y)<1.5*(t[2]+s))) continue;
     if(FONDI.some(f=>f.asse&&f.asse.some(p=>Math.hypot(p[0]-x,p[1]-y)<p[2]/2+2.3*s))||CASE.some(p=>Math.hypot(p[0]-x,p[1]-y)<p[3]/2+2.6*s)) continue;      // niente alberi nel fiume o dentro le case
-    trees.push([x,y,s,c]);
-  }
+    trees.push([x,y,s,c]); n++;
+  } };
+  pianta(42,PISTA.alberi,minX+e,minY+e,maxX-e,maxY-e,false);
+  if(e>0){ const den=PISTA.alberi/((bw-2*e)*(bh-2*e)), fascia=bw*bh-(bw-2*e)*(bh-2*e); pianta(43,Math.round(1.5*den*fascia),minX,minY,maxX,maxY,true); }
   const bosco=piantaBosco(trees,PISTA.ambiente), q=new T.Quaternion(), sv=new T.Vector3(), pv=new T.Vector3();
 
   // ---- tutto l'arredo della pista sta in un gruppo, così sul piazzale si nasconde con un interruttore
@@ -206,12 +212,15 @@ function montaScena(R){
 
   // ---- cartelli di frenata (sempre rivolti verso la telecamera)
   for(const b of BOARDS){
-    const c=document.createElement('canvas'); const LG=b.giallo?Math.max(220,b.t.length*22+36):128; c.width=LG; c.height=72; const x=c.getContext('2d');
+    /* disegnato a risoluzione doppia (Q=2): ingrandito, il cartello resta nitido. Grandezza in vista2d.js (CARTELLO) */
+    const Q=2, c=document.createElement('canvas'); const LG=b.giallo?Math.max(220,b.t.length*22+36):128; c.width=LG*Q; c.height=72*Q; const x=c.getContext('2d'); x.scale(Q,Q);
     const scrivi=()=>{ x.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; x.fillRect(0,0,LG,72); x.strokeStyle=b.giallo?'#111':'#d8322b'; x.lineWidth=8; x.strokeRect(4,4,LG-8,64);
     x.fillStyle='#111'; x.font='700 44px Barlow Condensed, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.t,LG/2,39); }; scrivi();
     const tx=new T.CanvasTexture(c); tx.colorSpace=T.SRGBColorSpace;
     document.fonts.load('700 44px "Barlow Condensed"').then(()=>{ scrivi(); tx.needsUpdate=true; }).catch(()=>{});   // il carattere arriva da internet dopo l'avvio: quando c'è, si riscrive
-    const sp=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false})); sp.scale.set(3.4*LG/128,1.9,1); sp.position.set(b.x,HmR(b.x,b.y)+1.6,-b.y); decor.add(sp);
+    const K=CARTELLO, alto=1.9*K, fuori=(K-1)*2.2;                                    // più grande: più alto da terra e un po' più lontano dalla pista, per non coprirla
+    const px=b.x+(b.ox||0)*fuori, py=b.y+(b.oy||0)*fuori;
+    const sp=new T.Sprite(new T.SpriteMaterial({map:tx,toneMapped:false})); sp.scale.set(3.4*LG/128*K,alto,1); sp.position.set(px,HmR(px,py)+0.7+alto/2,-py); decor.add(sp);
   }
 
   // ---- piazzale: fondo d'asfalto scuro con griglia ogni 5 m, skidpad e coni (come la vista 2D)

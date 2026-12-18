@@ -614,6 +614,10 @@ export const PISTE={
     cartelli:[[765,'INCLINATA'],[1480,'CIECA IN DISCESA'],[3560,'INCLINATA 17°']],
     erba:8, prato:18.4,                                          // due tratti passano a 37 m l'uno dall'altro: prato di 8 m per lato invece di 10, e raccordo corto ("prato stretto" in terreno.js)
     frenate:[150,100,50], alberi:420, ppm:7, maglia:1.25,
+    /* bordo: 111 m di paesaggio oltre la barriera invece di 15. L'ultima curva, la Tarzan e il rettilineo corrono lungo i bordi della mappa, e la vista 3D
+       guarda avanti e verso nord: con 15 m si vedeva il cielo oltre la sabbia (41 punti su 171 allo zoom 100%). Gli alberi vicino alla pista restano quelli di prima;
+       nella fascia nuova ne nascono altri (vista3d.js) */
+    bordo:111,
   },
   acquarossa:{
     nome:'Acqua Rossa', nota:'7 km, larga 12 m, più di 100 m di dislivello, nella foresta, in senso orario. Il tornante, la compressione e la rampa cieca al 15%, due chilometri in pieno e una discesa lunga come una montagna. Tracciato: © OpenStreetMap. Quote: SPW, CC BY 4.0.',

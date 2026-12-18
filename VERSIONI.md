@@ -11,6 +11,7 @@ Lorenzo prova la versione online e dice se è approvata. Si riparte sempre dall'
 | 4 | 17 dicembre 2026 | La Versione 3 più il selettore dei modelli di guida (sette, tra cui «Retro progressivo») e il registratore di video e telemetria. La guida di serie è ancora quella della 3 | nessun giudizio definitivo: vuole ancora molte ore di prova prima di scegliere il modello di guida. Su «Retro progressivo»: «un buon compromesso, divertente» |
 | 5 | 17 dicembre 2026 | La Versione 4 più i cerchi: 19 disegni, uno di serie per ogni auto, intercambiabili dal pannello Auto. Solo estetica: guida e assetto uguali alla 4 | da provare |
 | 6 | 17 dicembre 2026 | La Versione 5 più cordoli, righe bianche, traguardo e tacche dei settori nitidi nel 3D (forme vere invece che dipinte), barriera di sole gomme più fitte. Solo grafica: guida e assetto uguali alla 5 | da provare; prima della pubblicazione, dopo una prova breve su Safari del Mac: «direi che va tutto bene. Al limite lo correggiamo dopo» |
+| 10 | 18 dicembre 2026 | La Versione 9 (la 7 più i lavori della notte) più cartelli grandi il doppio nel 3D e nel 2D e il pulsante «Salva come assetto di serie» per le auto speciali. Stessa guida della 9 | da provare. La 9 l'ha approvata il 18 dicembre: «approvo tutto quello che è stato fatto» |
 
 ## Diario delle versioni: aperte, in corso, chiuse
 
@@ -38,6 +39,7 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Obiettivi:** buche che tolgono presa davvero (voce 42) insieme a ruote con peso proprio e gomma che si schiaccia (voce 4), con un cursore che a zero rimette la fisica di prima; ammortizzatori a due vie (`ammEst`, di serie 2; a 1 fisica identica al bit); registratore con altezza, beccheggio e rollio della scocca.
 - **Stato al 18 dicembre, 00:43:** tre commit su `claude/prova-buche` (`a12f6d8`, `468bfb2`, `5211af2`), solo sul Mac, niente push. Collaudo di Guido sugli ammortizzatori: `collaudi/2026-12-18_0021_estensione.md` nel ramo. Titolo nel gioco: «PROVA: Versione 6 + auto nuove, buche, ammortizzatori».
 - **Da sapere per le altre sessioni:** cambia la fisica, anche sull'Originale approvata (Porchetta e Catorcham con circa il 10% di tenuta in meno). Con `ammEst` 2 la Porchetta senza aiuti perde il retro togliendo il gas il doppio delle volte (44% contro 22%). La copia `two-cars-adjustable-aerodynamics-d497a0` ha ancora le sue modifiche non salvate, ma a un controllo a campione risultano tutte dentro questo ramo.
+- **18 dicembre, notte:** su richiesta di Lorenzo («prepara unione e collaudo») la sessione di riordino unisce `claude/prova-buche` nel suo ramo `claude/remaining-tasks-56f18c` (copia `.claude/worktrees/remaining-tasks-56f18c`), mette il numero 7, rifà i test e fa collaudare a Guido. `main` non si tocca e non si fa push finché Lorenzo non dice sì.
 - **Esito:** aperto. Si pubblica solo col sì di Lorenzo, dopo un'altra guida.
 
 ### Versione 8: Garage, il menu scelta auto (in corso, senza commit)

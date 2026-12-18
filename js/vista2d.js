@@ -93,6 +93,10 @@ let PAT=makePAT(ctx), patDi=PISTA.ambiente;
 
 /* Cartelli di frenata: 100, 50 e 25 m prima di ogni curva stretta, sul lato esterno */
 export const BOARDS=[];
+/* Grandezza dei cartelli rispetto a quella di prima (1 = 3,4 × 1,9 m). Lorenzo, 18 dicembre 2026: in corsa non si leggevano. A 160 km/h la telecamera
+   sale a 112 m e un cartello di 1,9 m diventava di 21 punti sullo schermo, con lettere di 13 punti che scorrono di 8 punti a ogni immagine:
+   l'occhio le impasta. Raddoppiando, le lettere arrivano a circa 26 punti, quanto un titolo. Vale per il 3D e per il 2D */
+export const CARTELLO=2;
 export function nuovaPista2D(){                               // quando si cambia pista: cartelli nuovi, ombreggiatura da rifare
   BOARDS.length=0; SHADE=null; if(patDi!==PISTA.ambiente){ patDi=PISTA.ambiente; PAT=makePAT(ctx); }
   const hot=CURV.map(k=>Math.abs(k)>1/(5*HALF));
@@ -105,10 +109,10 @@ export function nuovaPista2D(){                               // quando si cambi
       for(let j=1;j<dist;j++) if(hot[(e-j+N)%N]){clear=false;break;}
       if(!clear) continue;
       const nx=TAN[i][1]*side, ny=-TAN[i][0]*side, off=HALF+KERBW+3;
-      BOARDS.push({x:CL[i][0]+nx*off,y:CL[i][1]+ny*off,t:String(dist)});
+      BOARDS.push({x:CL[i][0]+nx*off,y:CL[i][1]+ny*off,t:String(dist),ox:nx,oy:ny});      // ox, oy: verso l'esterno della pista, per allontanarli se sono grandi
     }
   }
-  for(const [i,t] of PISTA.cartelli||[]){ const off=HALF+KERBW+3; for(const l of [off,-off]) BOARDS.push({x:CL[i][0]-TAN[i][1]*l,y:CL[i][1]+TAN[i][0]*l,t,giallo:true}); }   // avvisi: gialli, su tutti e due i lati
+  for(const [i,t] of PISTA.cartelli||[]){ const off=HALF+KERBW+3; for(const l of [off,-off]) BOARDS.push({x:CL[i][0]-TAN[i][1]*l,y:CL[i][1]+TAN[i][0]*l,t,giallo:true,ox:-TAN[i][1]*Math.sign(l),oy:TAN[i][0]*Math.sign(l)}); }   // avvisi: gialli, su tutti e due i lati
 }
 let SHADE=null;                                               // ombreggiatura 2D, disegnata una volta per pista (drawShade)
 nuovaPista2D();
@@ -162,10 +166,18 @@ function fascia(c,s0,s1,l0,l1){ const q=(s,l)=>{ const i=(s+N)%N; return [CL[i][
 function sfumaLungo(c,i,e,r,a0,a1){ const g=c.createLinearGradient(CL[i][0],CL[i][1],CL[e%N][0],CL[e%N][1]); g.addColorStop(0,`rgba(${r},${a0.toFixed(3)})`); g.addColorStop(1,`rgba(${r},${a1.toFixed(3)})`); return g; }
 const vicino=(p,z)=>Math.abs(p[0]-z[0])<=z[2]&&Math.abs(p[1]-z[1])<=z[2];
 /* scarpate di terra dietro le barriere: larghe in proporzione all'inclinazione. Si disegnano prima di erba e ghiaia, che restano sopra */
-function scarpate(c,zona){ const FR=HALF+KERBW+GRASSW, largo=i=>Math.min(10,Math.max(0,(Math.abs(INCL[i%N])-0.06)*45));
+/* SOLO NEL 3D (dyn = false): dove la barriera di questa curva incontra quella di un altro tratto (dentro la Source di Acqua Rossa) tra le due file di gomme resta un cuneo di scarpata
+   largo pochi decimetri, color terra, che le gomme del 2D coprono e quelle del 3D no. Lì la scarpata non si dipinge. Per la fisica è barriera comunque: cambia solo il colore */
+let VICINI=null;
+function altroTratto(x,y,i,d){
+  if(!VICINI||VICINI.CL!==CL){ VICINI={CL,m:new Map()}; CL.forEach((p,j)=>{ const k=Math.floor(p[0]/20)+'|'+Math.floor(p[1]/20); if(!VICINI.m.has(k)) VICINI.m.set(k,[]); VICINI.m.get(k).push(j); }); }      // punti della linea centrale in quadrati di 20 m
+  const r=Math.ceil(d/20); for(let a=-r;a<=r;a++) for(let b=-r;b<=r;b++) for(const j of VICINI.m.get((Math.floor(x/20)+a)+'|'+(Math.floor(y/20)+b))||[]){ const s=Math.abs(j-i)%N; if(Math.min(s,N-s)>60&&Math.hypot(CL[j][0]-x,CL[j][1]-y)<d) return true; }
+  return false; }
+function scarpate(c,zona,dyn){ const FR=HALF+KERBW+GRASSW, largo=i=>Math.min(10,Math.max(0,(Math.abs(INCL[i%N])-0.06)*45));
   for(let i=0;i<N;i+=3){ if(!vicino(CL[i],zona)) continue; const e=Math.min(N,i+3), w0=largo(i), w1=largo(e); if(w0+w1<=0) continue;
     const q=(s,l)=>[CL[s%N][0]-TAN[s%N][1]*l,CL[s%N][1]+TAN[s%N][0]*l], f=Math.min(1,w0/8);
-    for(const l of [1,-1]){ c.fillStyle=AMB().scarpa; c.beginPath(); c.moveTo(...q(i,l*FR)); c.lineTo(...q(e,l*FR)); c.lineTo(...q(e,l*(FR+1+w1))); c.lineTo(...q(i,l*(FR+1+w0))); c.fill();
+    for(const l of [1,-1]){ if(!dyn&&[i,i+1.5,e].some(s=>altroTratto(...q(Math.floor(s),l*FR),i,FR+3))) continue;
+      c.fillStyle=AMB().scarpa; c.beginPath(); c.moveTo(...q(i,l*FR)); c.lineTo(...q(e,l*FR)); c.lineTo(...q(e,l*(FR+1+w1))); c.lineTo(...q(i,l*(FR+1+w0))); c.fill();
       c.fillStyle=`rgba(70,54,34,${(0.45*f).toFixed(3)})`; striscia(c,i,i+0.5,l*(FR+1),l*(FR+1+w0)); } }
 }
 /* cordoli delle piste a tratti: blocchi da 2 m disegnati uno per uno. Il tratteggio di una linea larga 30 m in curva si spezza */
@@ -199,8 +211,14 @@ function gommata(c){ c.strokeStyle='rgba(10,10,12,.11)'; c.lineCap='round'; for(
 const dado=q=>{ const v=Math.sin(q)*43758.5; return v-Math.floor(v); };
 function disegnaFondi(c,zona,dyn){
   for(const f of FONDI){ const m=(f.da+f.a)>>1; if(!(f.asse||CL.slice(f.da,f.a+1)).some(p=>vicino(p,zona))) continue; c.save();
-    if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(232,243,250,.55)'; c.lineWidth=1.1; c.stroke(f.path); c.fillStyle='#a9cfe4'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
-      for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(236,247,252,.34)':'rgba(96,150,182,.22)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi e zone più scure dove è sottile
+    /* GHIACCIO NERO: la lastra è grigio acciaio con un filo di blu, come il ghiaccio vero sull'asfalto, con la brina bianca sul bordo. Prima era azzurro chiaro e la Due Cavilli, azzurra anche lei, ci spariva sopra;
+       un blu più acceso sembrava acqua. Più scura delle auto chiare, più fredda dell'asfalto grigio: il bordo bianco e le crepe dicono da lontano dove comincia */
+    if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(236,246,252,.85)'; c.lineWidth=1.3; c.stroke(f.path); c.fillStyle='#4a6a7c'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
+      /* nell'immagine del suolo 3D (7-8 punti per metro) le venature a spigolo vivo diventavano blocchetti: lì si sfumano di 20 cm. Si dipinge una volta sola, quando nasce la piastrella;
+         nel 2D, ridisegnato a ogni immagine e già nitido allo schermo, niente sfumatura */
+      if(!dyn) c.filter=`blur(${(0.2*Math.hypot(c.getTransform().a,c.getTransform().b)).toFixed(2)}px)`;
+      for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(222,234,242,.24)':'rgba(22,34,44,.28)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi del cielo e zone più scure dove è sottile
+      c.filter='none';
       c.strokeStyle='rgba(246,252,255,.85)'; c.lineWidth=0.13; c.lineCap='butt'; for(let k=0;k<(f.a-f.da)/5;k++){ let s=f.da+dado(k*4.7+m)*(f.a-f.da), l=f.l0+dado(k*8.3+m)*(f.l1-f.l0); c.beginPath(); for(let n=0;n<5;n++){ const i=Math.max(0,Math.min(N-1,Math.floor(s))); c.lineTo(CL[i][0]-TAN[i][1]*l,CL[i][1]+TAN[i][0]*l); s+=(dado(k*11+n)-.35)*4; l+=(dado(k*13+n)-.5)*3.4; } c.stroke(); } }      // incrinature
     if(f.tipo==='acqua'&&f.asse.length){ const vic=f.asse.filter(p=>vicino(p,zona)); c.lineJoin='round'; c.lineCap='round'; c.strokeStyle='rgba(84,62,40,.30)'; c.lineWidth=5; c.stroke(f.path); c.strokeStyle='rgba(84,62,40,.55)'; c.lineWidth=2.2; c.stroke(f.path); c.fillStyle='#4f8ba0'; c.fill(f.path); c.clip(f.path);      // fango sulle rive, poi l'acqua
       c.fillStyle='rgba(22,62,84,.030)'; for(const u of [.36,.27,.18]) for(const [x,y,w] of vic){ c.beginPath(); c.arc(x,y,w*u,0,7); c.fill(); }      // più scura in mezzo, dove è fonda
@@ -259,16 +277,25 @@ export function dipingiPiazzola(c,n,h){
   c.fillStyle='#f4f1ea'; c.fillRect(-.2,-1.95,.2,3.9); for(const y of [-1.95,1.75]) c.fillRect(-2.4,y,2.4,.2);
   c.save(); c.translate(1.5,0); c.rotate(-Math.round(h/(Math.PI/2))*Math.PI/2); c.scale(.02,-.02); c.font='700 112px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(n,0,6); c.restore(); }
 const piazzole2D=(c,zona)=>gara.piazzole.forEach((q,k)=>{ if(!vicino([q.x,q.y],zona)) return; const d=q.av+PIAZZ.stacco; c.save(); c.translate(q.x+Math.cos(q.h)*d,q.y+Math.sin(q.h)*d); c.rotate(q.h); dipingiPiazzola(c,k+1,q.h); c.restore(); });
+/* SABBIA FINO AL CORDOLO, solo nell'immagine del suolo del 3D. La ghiaia della fisica è una fila di cerchi (pathGravel in pista.js): fuori dalla curva i centri si allargano
+   e tra un cerchio e l'altro restavano triangolini d'erba accanto al cordolo, larghi fino a 40 cm. Il cordolo nitido di bordi.js li faceva notare.
+   Qui riempio di ghiaia la fascia tra il cordolo e i centri dei cerchi, solo tra due cerchi vicini dalla stessa parte e solo dove c'è cordolo: cambia soltanto quei triangolini,
+   più piccoli di un punto della mappa del terreno (50 cm). La fisica e il disegno 2D non cambiano. Stessa regola di pathGravel: se cambia là, va cambiata qui */
+function sabbiaAlCordolo(c){
+  const passo=PISTA.erba?2:4, off=HALF+KERBW+(PISTA.erba?GRASSW-4:6.5), soglia=1/(55/9*HALF), cordolo=i=>{ const j=(i+N)%N; return CORDOLI[j]&&!inTerra(j-3)&&!inTerra(j+3); };
+  for(let i=0;i+passo<N;i+=passo){ const a=CURV[i], b=CURV[i+passo]; if(Math.abs(a)<soglia||Math.abs(b)<soglia||a*b<0||!cordolo(i)||!cordolo(i+passo)) continue;
+    const v=a>0?-1:1; fascia(c,i,i+passo,v*(HALF+KERBW-0.3),v*off); }      // lato: + = sinistra. Stesso verso dei centri di pathGravel: con CURV > 0 stanno a destra
+}
 /* dyn = false: è l'immagine del suolo per la vista 3D. Lì barriera, cordoli, righe bianche, traguardo e tacche dei settori NON si dipingono: sono forme vere (bordi.js), nitide a ogni zoom.
    bordi = true con dyn = false: le copie rimpicciolite di quell'immagine, usate solo da lontano. Lì una forma larga 25 cm è più stretta di un pixel e si spezzerebbe: meglio dipinta, così sfuma */
 export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null,bordi=dyn){   // zona = [x, y, raggio] da dipingere, se non è quello che vede la telecamera
   setT(c); c.lineJoin='round'; c.lineCap='round';
-  const zn=zona||[cam.x,cam.y,Math.hypot(stato.W,stato.H)/stato.ppm+HALF+30]; if(INCL) scarpate(c,zn);
+  const zn=zona||[cam.x,cam.y,Math.hypot(stato.W,stato.H)/stato.ppm+HALF+30]; if(INCL) scarpate(c,zn,dyn);
   // barriera di gomme al bordo dell'erba
   if(dyn){ c.strokeStyle='#0e0e10'; c.lineWidth=2*(HALF+KERBW+GRASSW)+1.4; c.stroke(pathAll);
   c.setLineDash([1.1,1.1]); c.strokeStyle='#d9d6cf'; c.lineCap='butt'; c.stroke(pathAll); c.setLineDash([]); c.lineCap='round'; }
   c.strokeStyle=P.grass; c.lineWidth=2*(HALF+KERBW+GRASSW); c.stroke(pathAll);
-  c.fillStyle=P.gravel; c.fill(pathGravel);
+  c.fillStyle=P.gravel; c.fill(pathGravel); if(!dyn) sabbiaAlCordolo(c);
   if(bordi){ if(QUOTA) cordoli(c,zn); else {
   c.strokeStyle='#d8322b'; c.lineWidth=2*(HALF+KERBW); c.stroke(pathKerb);
   c.setLineDash([2,2]); c.strokeStyle='#f2efe8'; c.lineCap='butt'; c.stroke(pathKerb); c.setLineDash([]); c.lineCap='round'; } }
@@ -334,10 +361,11 @@ export function drawOverlay(){ const n=performance.now(); if(n-ovT<48&&!window._
 export function zoomV(){const z=document.getElementById('zoomS'); return z?+z.value:1;}
 function drawBoards(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const bw0=Math.max(26,2.6*stato.ppm), bh=Math.max(16,1.5*stato.ppm);
+  const bw0=CARTELLO*Math.max(26,2.6*stato.ppm), bh=CARTELLO*Math.max(16,1.5*stato.ppm), fuori=(CARTELLO-1)*bh*0.6;      // più grandi: un po' più lontani dalla pista
   ctx.font=`700 ${Math.round(bh*0.72)}px "Barlow Condensed",sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
   for(const b of BOARDS){
-    const [sx,sy]=toS(b.x,b.y); if(sx<-40||sy<-40||sx>stato.W+40||sy>stato.H+40) continue;
+    const [px,py]=toS(b.x,b.y), [qx,qy]=toS(b.x+(b.ox||0),b.y+(b.oy||0)), lo=Math.hypot(qx-px,qy-py)||1, sx=px+(qx-px)/lo*fuori, sy=py+(qy-py)/lo*fuori;
+    if(sx<-40-bw0||sy<-40-bh||sx>stato.W+40+bw0||sy>stato.H+40+bh) continue;
     const bw=b.giallo?Math.max(bw0*1.7,ctx.measureText(b.t).width+bh*.7):bw0;
     ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(sx-bw/2+3,sy-bh/2+3,bw,bh);
     ctx.fillStyle=b.giallo?'#ffd23f':'#f4f1ea'; ctx.fillRect(sx-bw/2,sy-bh/2,bw,bh);
@@ -439,15 +467,17 @@ function nomi2D(){
 const mapW=()=>[0,0.68,1,1.55][stato.mapSize]*Math.min(170,stato.W*(stato.W<600?0.27:0.34));   // nascosta, piccola, media, grande
 function drawMinimap(){
   const bw=mapW(); if(!bw) return; const bh=bw*0.8, x0=stato.W-bw-10, y0=10;
-  const sc=Math.min(bw/(maxX-minX),bh/(maxY-minY));
+  /* la mappa piccola inquadra la pista col bordo normale: il paesaggio in più di PISTA.bordo serve alla vista 3D, qui la farebbe solo più piccola */
+  const e=(PISTA.bordo||15)-15, mx0=minX+e, mx1=maxX-e, my0=minY+e, my1=maxY-e;
+  const sc=Math.min(bw/(mx1-mx0),bh/(my1-my0));
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle='rgba(14,15,17,.94)'; roundRect(x0,y0,bw,bh,10); ctx.fill();
-  const ox=x0+(bw-(maxX-minX)*sc)/2, oy=y0+(bh-(maxY-minY)*sc)/2;
-  ctx.setTransform(DPR*sc,0,0,-DPR*sc,DPR*(ox-minX*sc),DPR*(oy+maxY*sc));
+  const ox=x0+(bw-(mx1-mx0)*sc)/2, oy=y0+(bh-(my1-my0)*sc)/2;
+  ctx.setTransform(DPR*sc,0,0,-DPR*sc,DPR*(ox-mx0*sc),DPR*(oy+my1*sc));
   ctx.strokeStyle='#6b6e75'; ctx.lineWidth=2*HALF+2; ctx.lineJoin='round'; ctx.stroke(pathAll); if(PISTA.terra){ ctx.strokeStyle='#b0744a'; ctx.lineCap='butt'; ctx.stroke(pathTerra); }
   for(const f of FONDI){ ctx.fillStyle=f.tipo==='ghiaccio'?'#a9dcf5':f.tipo==='acqua'?'#3f9fc4':'#a89c8a'; ctx.fill(f.path); }
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const mp=(x,y)=>[ox+(x-minX)*sc, oy+(maxY-y)*sc];
+  const mp=(x,y)=>[ox+(x-mx0)*sc, oy+(my1-y)*sc];
   const [fx,fy]=mp(CL[0][0],CL[0][1]); ctx.fillStyle='#fff'; ctx.fillRect(fx-1,fy-5,2,10);
   if(stato.best&&lap.active&&showG.checked&&!stato.gara){const gi=Math.floor((stato.simT-lap.t0)/0.05); const gp=stato.best.ghost[gi]; if(gp){const [gx,gy]=mp(gp[0],gp[1]); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(gx,gy,3.5,0,7); ctx.fill();}}
   if(inGara()) for(const A of gara.auto) if(A!==TUA){ const [x,y]=mp(A.car.x,A.car.y); ctx.fillStyle=A.col; ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fill(); }

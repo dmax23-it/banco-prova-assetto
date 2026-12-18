@@ -1,3 +1,4 @@
+import { ASSETTI_SERIE, STILE_SERIE } from './assetti_serie.js';
 /* =====================================================================
    PARAMETRI REGOLABILI
    Unità SI: metri, chili, newton, secondi, radianti.
@@ -33,6 +34,10 @@ export let P = {
   sterzoLim:0, frenoSb:0, sbVel:100,   // spenti di serie, si provano dal selettore dei modelli di guida: sterzo a fondo = il massimo che le gomme davanti reggono; freno alla sbandata, graduale dal picco della gomma in su; sbVel = quanti gradi al secondo può cambiare il traverso (100 = libero)
   teMu:0.72, tePk:2, teSl:0.98         // terra battuta: grip rispetto all'asfalto, quanto si sposta il picco, aderenza in strisciamento
 };
+/* STILE DI GUIDA DI SERIE: i 13 cursori che scrive un modello di guida (gli stessi di BASE_GUIDA, più sotto), uguali per tutte le auto.
+   Se Lorenzo ne ha salvato uno col pulsante «Salva come stile di guida di serie» (assetti_serie.js), il gioco parte da quello invece che dalla «Versione 3» */
+export const CHIAVI_GUIDA=['muF','muR','tSlide','tDrop','steerFade','wtScale','sterzoLim','frenoSb','sbVel','esc','csAssist','spinGuard','spinAngle'];
+if(STILE_SERIE&&STILE_SERIE.valori) for(const k of CHIAVI_GUIDA) if(Number.isFinite(STILE_SERIE.valori[k])) P[k]=STILE_SERIE.valori[k];
 export const DEF = {...P};
 /* RESISTENZE, in newton: quanto rotolamento e aria spingono indietro. Il rotolamento cresce con la velocità, l'aria col suo quadrato: a 200 all'ora frena quattro volte che a 100.
    È quella che decide la velocità massima: si smette di accelerare quando il motore spinge quanto l'aria trattiene. La usano la fisica (step) e il grafico del cambio.
@@ -198,6 +203,13 @@ export const GUIDE={
   'Pulita e aiuti': {...BASE_GUIDA, sterzoLim:1, muR:1.26, frenoSb:0.8, csAssist:1, detto:'Controsterzo e freno alla sbandata più forti: pensata per i tasti'},
   'Versione 3 + ESP':{...BASE_GUIDA, esc:0.3, detto:'La 3 col controllo stabilità al 30%'},
 };
+/* lo stile di guida di serie: cambia i valori di partenza (DEF, quelli di «Di serie» e degli avversari) e compare in cima ai modelli di guida.
+   I modelli già esistenti non si toccano (regola 16): «Stile di serie» è un modello in più. v = null: torna la «Versione 3» */
+export const NOME_STILE='Stile di serie', GUIDA_ORIGINALE={...BASE_GUIDA};      // la «Versione 3»: lo stile di serie finché Lorenzo non ne salva uno
+export function metteStile(v){ for(const k of CHIAVI_GUIDA) DEF[k]=v&&Number.isFinite(v[k])?v[k]:BASE_GUIDA[k];
+  const resto=Object.fromEntries(Object.entries(GUIDE).filter(([n])=>n!==NOME_STILE)); for(const n in GUIDE) delete GUIDE[n];
+  if(v) GUIDE[NOME_STILE]={...Object.fromEntries(CHIAVI_GUIDA.map(k=>[k,DEF[k]])),detto:'Quello salvato come stile di guida di serie'}; Object.assign(GUIDE,resto); }
+if(STILE_SERIE) metteStile(STILE_SERIE.valori);
 export const STYLES={ // preimpostazioni dello stile di guida: valori espliciti, niente di nascosto
   'Arcade':     {muF:1.21,muR:1.21,loadSens:0.15,tSlide:0.93,tDrop:25,steerFade:30,wtScale:1,spinGuard:1,spinAngle:32,sterzoLim:0,frenoSb:0,sbVel:100},
   'Simulazione':{muF:0.88,muR:0.88,loadSens:0.15,tSlide:0.70,tDrop:12,steerFade:12,wtScale:1,spinGuard:0,spinAngle:32,sterzoLim:0,frenoSb:0,sbVel:100},
@@ -306,6 +318,10 @@ export const stile=n=>({...STYLES[n],muR:conLarghe(STYLES[n].muR,P.car)});
 export const guidaVal=n=>{ const {detto,...v}=GUIDE[n]; return {...v,muR:conLarghe(v.muR,P.car)}; };
 export const guidaAttiva=()=>Object.keys(GUIDE).find(n=>{ const v=guidaVal(n); return Object.keys(v).every(k=>Math.abs(P[k]-v[k])<1e-6); })||null;
 export const FAB_KEYS=['springF','springR','arbF','arbR','dampF','dampR','clr','travF','travR','bsLF','bsLR','bsKF','bsKR','tGrip','tPeak','brkP','bias','camF','camR','recF','recR','convF','convR','ack','teMu','tePk','alaF','alaR'];
+/* l'assetto di serie che Lorenzo ha salvato dal gioco (assetti_serie.js) prende il posto di quello scritto qui sopra; quello scritto resta in fabbricaCodice */
+export function metteSerie(k,valori){ const C=CARS[k]; if(!C||!C.fabbrica) return; C.fabbricaCodice=C.fabbricaCodice||{...C.fabbrica};
+  C.fabbrica=valori?{...C.fabbricaCodice,...Object.fromEntries(FAB_KEYS.filter(q=>Number.isFinite(valori[q])).map(q=>[q,valori[q]]))}:{...C.fabbricaCodice}; }
+for(const [k,v] of Object.entries(ASSETTI_SERIE)) metteSerie(k,v&&v.valori);
 export function fabbrica(k,muF=DEF.muF){ const C=CARS[k]; if(!C||!C.fabbrica) return null; const s=Object.values(STYLES).find(s=>Math.abs(s.muF-muF)<1e-6);
   return {...Object.fromEntries(FAB_KEYS.map(q=>[q,DEF[q]])), ...C.fabbrica, ...(s?{muF:s.muF,muR:conLarghe(s.muR,k),tSlide:s.tSlide,tDrop:s.tDrop}:{})}; }
 
