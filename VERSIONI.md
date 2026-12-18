@@ -162,3 +162,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Obiettivi:** due skill solo nel progetto (`.claude/skills/collaudo-browser`, `.claude/skills/audio-mix`), scritte sui nostri test Python e su `window.__sim`; gli script delle skill provati qui. **Il gioco non si tocca:** fisica, audio e interfaccia identici; le correzioni che le skill trovano (es. volume generale lineare) diventano voci del TODO, da fare col sì di Lorenzo.
 - **Esito (18 dicembre 2026, sera):** fatte nel ramo `claude/gamedev-skills-evaluation-44dcb3`, **non unite a `main`**, gioco non toccato. Collaudo: guida ok su 4 schermi, zero errori; **suolo nero dopo la perdita della scheda video** (TODO 52). Audio al 100%: −22,2 LUFS motore fisico, −21,5 a campioni, picco vero −2,3 dBTP, nessun taglio (TODO 53 cursore Volume, 54 volume generale).
 - **Giudizio di Lorenzo:** da scrivere.
+
+### Versione 14: tutto quello che c'è in giro (aperta il 18 dicembre 2026, sera)
+- **Chi:** la sessione principale di Claude, su `main` nella cartella principale.
+- **Perché:** Lorenzo: «pubblica tutto e pusha, così almeno la prossima versione che provo ha tutto quello che abbiamo cambiato».
+- **Obiettivi:** unire su `main` il riavvolgimento (ramo `claude/game-rewind-button-0c7d45`) e le due skill (ramo `claude/gamedev-skills-evaluation-44dcb3`); con quello che è già su `main`: differenziale 0,37 della Porchetta e ruote 1,5× di serie. Test, titolo «Versione 14», etichetta `v14`, push.
