@@ -12,6 +12,7 @@ Lorenzo prova la versione online e dice se è approvata. Si riparte sempre dall'
 | 5 | 17 dicembre 2026 | La Versione 4 più i cerchi: 19 disegni, uno di serie per ogni auto, intercambiabili dal pannello Auto. Solo estetica: guida e assetto uguali alla 4 | da provare |
 | 6 | 17 dicembre 2026 | La Versione 5 più cordoli, righe bianche, traguardo e tacche dei settori nitidi nel 3D (forme vere invece che dipinte), barriera di sole gomme più fitte. Solo grafica: guida e assetto uguali alla 5 | da provare; prima della pubblicazione, dopo una prova breve su Safari del Mac: «direi che va tutto bene. Al limite lo correggiamo dopo» |
 | 10 | 18 dicembre 2026 | La Versione 9 (la 7 più i lavori della notte) più cartelli grandi il doppio nel 3D e nel 2D e il pulsante «Salva come assetto di serie» per le auto speciali. Stessa guida della 9 | da provare. La 9 l'ha approvata il 18 dicembre: «approvo tutto quello che è stato fatto» |
+| 11 | 18 dicembre 2026 | La prima pubblicata dopo la 6: unisce la 7 (Dieta Integrale e Orecchietta, buche che tolgono presa, ruote con peso proprio, ammortizzatori a due vie: **cambia la fisica**), la 8 (Garage: menu scelta auto con sacchi da 100 kg e bilance; molle che cedono sotto carico, con l'altezza vera accanto al cursore), la 9 (bordi 3D, avversari, piste) e la 10 (cartelli grandi, «Salva come assetto di serie»). Guida identica al bit alla 10 | da provare online; pubblicata col suo «salva e pubblica» e la scelta «9 + 10 + Garage» |
 
 ## Diario delle versioni: aperte, in corso, chiuse
 

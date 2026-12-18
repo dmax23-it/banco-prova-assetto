@@ -33,11 +33,12 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 3 | `v3` | aiuti graduali con le spie, cinque auto speciali, undici piste nuove | **non approvata**: auto instabili, difficile fare una curva pulita |
 | 4 | `v4` | la 3 più il selettore dei sette modelli di guida e il registratore | in prova: nessun giudizio definitivo |
 | 5 | `v5` | la 4 più 19 cerchi intercambiabili, solo estetica. Stessa guida | da provare |
-| 6 | `v6` | la 5 più cordoli, righe, traguardo e barriera nitidi nel 3D. Stessa guida | **online**, da provare |
+| 6 | `v6` | la 5 più cordoli, righe, traguardo e barriera nitidi nel 3D. Stessa guida | era online fino alla 11 |
 | 7 | nessuna | la 6 più Dieta Integrale e Orecchietta, buche che tolgono presa, ruote con peso proprio, ammortizzatori a due vie. **Cambia la fisica.** Ramo `claude/prova-buche`, porta 8023 | non pubblicata: «decisamente sulla buona strada», da riguidare |
 | 8 | nessuna | Garage, il menu scelta auto con i sacchi da 100 kg. Ramo `claude/auto-cerchi-specifici-3cea39`, già unita alla 7 (contiene 5, 6, 7), più il cedimento delle molle sotto carico | da provare |
 | 9 | nessuna | la 7 più i lavori della notte del 18 dicembre: bordi 3D rifiniti (voci 36-37), avversari che non escono più nelle curve lunghe (voce 27, cursore nuovo nel pannello Gara), Dune senza cielo oltre il bordo e ghiaccio di Vetro Nero grigio acciaio (voce 28). **Stessa fisica della 7, al bit.** Ramo `claude/notte-18`, porta 8025 | non pubblicata: da provare. Riepilogo in `collaudi/2026-12-19_riepilogo-notte.md` |
 | 10 | nessuna | la 9 più cartelli grandi il doppio (3D e 2D) e la sezione «Di serie»: assetto di serie per auto speciale e stile di guida di serie per tutte, con cronologia delle versioni (solo solo col gioco acceso sul Mac: scrive `js/assetti_serie.js`). Ramo `claude/v10`, porta 8026. Guida identica al bit alla 9 | da provare. **La 9 è approvata** (18 dicembre: «approvo tutto quello che è stato fatto») |
+| 11 | `v11` | 7 + 8 (Garage, cedimento sotto carico) + 9 + 10 insieme. Guida identica al bit alla 10 | **online** dal 18 dicembre, da provare |
 
 Le schede complete di 7 e 8 sono nel diario in fondo a `VERSIONI.md` della cartella principale.
 
