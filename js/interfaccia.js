@@ -12,7 +12,7 @@ import { VPROF, computeProfile, speedState, linea } from './assistenza.js';
 import { AE, AU, buildModel, audioToggle, volumeGenerale, SERIE, caricaSerie, apriSerie, recLabel, VIB, fermaVibrazione } from './audio.js';
 import { FUMO, SEGNI, size, cam, layoutView, camOff, hudOff, showA, nuovaPista2D } from './vista2d.js';
 import { apriMenuAuto } from './menuauto.js';
-import { RIAVV, riavvolgi, dimentica } from './riavvolgi.js';
+import { RIAVV, avviaNastro, finisciNastro, dimentica, quantoIndietro } from './riavvolgi.js';
 import { CERCHI, cerchioDi, cerchioSerie, cerchioValido, sceltaLetta } from './cerchi.js';
 import { iconaCerchio } from './carrozzeria.js';
 import { init3D, ricostruisci3D, LUCE, luceUI3D } from './vista3d.js';
@@ -102,15 +102,15 @@ export function renderLaps(){
 ganci.giroFinito=renderLaps;
 
 /* Controller (Gamepad API, mappatura standard Xbox):
-   levetta sinistra = sterzo, RT = gas, LT = freno/retro, A = freno a mano, Y = riavvolgi, B = riparti.
+   levetta sinistra = sterzo, RT = gas, LT = freno/retro, A = freno a mano (e «riparti» dopo un riavvolgimento), Y = riavvolgi, B = riparti.
    I grilletti sono analogici: puoi parzializzare gas e freno, che con la tastiera è impossibile. */
 const DZ=0.10;                                   // zona morta della levetta
-let padName='', yWas=false, bWas=false, xWas=false;
+let padName='', yWas=false, bWas=false, aWas=false, aMuta=false;
 export function readPad(){
   for(const k in pad) pad[k]=0;
   // nei test automatici (webdriver) il controller vero non esiste: non deve guidare né vibrare. window.__gp = controller finto
   const gp=[...(navigator.webdriver?window.__gp||[]:navigator.getGamepads?navigator.getGamepads():[])].find(p=>p&&p.connected);
-  if(!gp){ stato.padRef=null; if(padName){padName=''; padLabel();} return; }
+  if(!gp){ stato.padRef=null; aWas=aMuta=false; if(padName){padName=''; padLabel();} return; }
   stato.padRef=gp;
   if(gp.id!==padName){padName=gp.id; padLabel();}
   let x=gp.axes[0]||0;
@@ -119,17 +119,19 @@ export function readPad(){
   pad.left=Math.max(0,-x); pad.right=Math.max(0,x);
   const trig=b=>{const v=b?b.value:0; return v<0.04?0:v;};
   pad.gas=trig(gp.buttons[7]); pad.brake=trig(gp.buttons[6]);
-  pad.hand=gp.buttons[0]&&gp.buttons[0].pressed?1:0;
+  /* A: freno a mano. Dopo un riavvolgimento fa ripartire, e finché non la lasci non frena: se no ripartiresti col freno tirato */
+  const a=!!(gp.buttons[0]&&gp.buttons[0].pressed);
+  if(a&&!aWas&&stato.attesa!==null&&ripartiOra()) aMuta=true;
+  if(!a) aMuta=false; aWas=a;
+  pad.hand=a&&!aMuta&&stato.attesa===null?1:0;
   /* Y riavvolge (come nei giochi di corse moderni: il tasto in alto, sotto il pollice destro); B riparte. Contano solo nel momento in cui li premi */
   const y=gp.buttons[3]&&gp.buttons[3].pressed; if(y&&!yWas) riavvolgiOra(); yWas=y;
   const b=gp.buttons[1]&&gp.buttons[1].pressed; if(b&&!bWas) resetCar(); bWas=b;
-  /* X: dopo un riavvolgimento fa ripartire. Altrimenti segna un momento nella registrazione (registratore.js), che qui deve sapere di non farlo */
-  const bx=gp.buttons[2]&&gp.buttons[2].pressed; if(bx&&!xWas&&ripartiOra()) stato.xRiparte=true; xWas=bx;
 }
 function padLabel(){
   const el=document.getElementById('padInfo'); if(!el) return;
   /* \u00a0 = spazio che non va a capo: il tasto resta attaccato a quello che fa */
-  el.textContent=padName?['Controller: levetta sterza','RT gas','LT freno','A freno a mano','Y riavvolgi','B riparti','croce modello di guida','Vista registra','X segna','tre lineette pausa'].map(t=>t.replace(/ /g,'\u00a0')).join(' · '):'Controller: premi un tasto per collegarlo';
+  el.textContent=padName?['Controller: levetta sterza','RT gas','LT freno','A freno a mano (e riparti dopo Y)','Y riavvolgi','B riparti','croce modello di guida','Vista registra','X segna','tre lineette pausa'].map(t=>t.replace(/ /g,'\u00a0')).join(' · '):'Controller: premi un tasto per collegarlo';
   el.style.color=padName?'#6be38b':'';
 }
 addEventListener('gamepadconnected',padLabel); addEventListener('gamepaddisconnected',()=>{padName='';padLabel();});
@@ -167,20 +169,27 @@ export function centra(){ cam.x=car.x; cam.y=car.y; camOff.x=camOff.y=hudOff.x=h
 export function riavvolgiOra(){
   if(stato.pausa||stato.menu) return;
   if(!(RIAVV.secondi>0)){ flash('Riavvolgimento spento (pannello Guida)','#ff8a70'); return; }
-  const s=riavvolgi(RIAVV.secondi); if(!s){ flash('Niente da riavvolgere','#ff8a70'); return; }
-  centra(); ganci.riavvolto(s); indietro=(attesaVista?indietro:0)+s; volumeGenerale(); fermaVibrazione(stato.padRef&&stato.padRef.vibrationActuator||undefined);
-  $('riavQ').textContent='↺ −'+indietro.toFixed(1).replace('.',',')+' s'; attesaUI(true);
+  const s=avviaNastro(RIAVV.secondi); if(!s){ flash('Niente da riavvolgere','#ff8a70'); return; }
+  ganci.riavvolto(s); volumeGenerale(); fermaVibrazione(stato.padRef&&stato.padRef.vibrationActuator||undefined); attesaUI(true);
 }
-let indietro=0;                                  // secondi riavvolti di fila durante questa attesa
 /* RIPARTI DOPO IL RIAVVOLGIMENTO: X sul controller, X o Invio sulla tastiera, o un tocco sul riquadro (telefono) */
-export function ripartiOra(){ if(stato.attesa===null) return false; stato.attesa=null; indietro=0; volumeGenerale(); attesaUI(); return true; }
+export function ripartiOra(){ if(stato.attesa===null||stato.nastro) return false; stato.attesa=null; volumeGenerale(); attesaUI(); return true; }      // mentre il nastro gira no: prima finisce
 /* il riquadro «Riavvolto»: compare finché si aspetta. I tasti scritti sono quelli che hai in mano: controller o tastiera */
 let attesaVista=false;
-export function attesaUI(forza){ const si=stato.attesa!==null; if(si===attesaVista&&!forza) return; attesaVista=si; $('riavV').hidden=!si;
-  if(si) $('riavT').textContent=stato.padRef?'X riparti · Y ancora indietro':'X riparti · Q ancora indietro'; }
+/* Due facce: mentre il nastro gira «◀◀» e i secondi che scorrono all'indietro, con l'effetto video sullo schermo (classe .nastro, stile.css);
+   fermo, «↺ −3,0 s» e i tasti per ripartire */
+let nastroVisto=false, secVisti='';
+export function attesaUI(forza){
+  const si=stato.attesa!==null, gira=!!stato.nastro;
+  if(si!==attesaVista||gira!==nastroVisto||forza){ attesaVista=si; nastroVisto=gira; $('riavV').hidden=!si; $('stage').classList.toggle('nastro',gira);
+    if(si) $('riavT').textContent=gira?'riavvolgimento':stato.padRef?'A riparti · Y ancora indietro':'X riparti · Q ancora indietro'; }
+  if(!si) return;
+  const sec=(gira?'◀◀ −':'↺ −')+quantoIndietro().toFixed(1).replace('.',',')+' s';
+  if(sec!==secVisti){ secVisti=sec; $('riavQ').textContent=sec; }
+}
 $('riavV').addEventListener('click',e=>{ e.preventDefault(); ripartiOra(); });
 export function resetCar(){
-  stato.attesa=null; indietro=0; attesaUI();      // riparti: niente più attesa del riavvolgimento
+  finisciNastro(); stato.attesa=null; attesaUI();      // riparti: niente più moviola né attesa del riavvolgimento
   if(!inGara()) dimentica();      // l'auto va altrove: riavvolgendo non deve tornare dov'era prima. In gara no: «rimetti in pista» si può riavvolgere come il resto
   if(inGara()){ if(stato.mode==='pista'){ if(gara.fase!=='luci') rimetti(TUA); centra(); return; } fermaGara(); }      // in gara "riparti" ti rimette in pista dove sei
   Object.assign(car,{vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0],rdOK:false,air:false,z:0,vz:0,ap:0,apr:0,airT:0,airH:0}); stato.prevW=null; azzeraCambio(); linea.mira=-1; linea.a=0;

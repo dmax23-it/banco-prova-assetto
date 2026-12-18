@@ -15,7 +15,7 @@ import { init3D, draw3D, LUCE } from './vista3d.js';
 import { loadLast } from './salvataggi.js';
 import { showTel, renderLaps, readPad, resetCar, montaPista, cambiaPista, syncUI, markPreset, engUI, scoppiUI, viewUI, renderCars, renderMine, mapUI, hintUI, vibUI, fumoUI, luceUI, ventoUI, lineaUI, riavUI, attesaUI } from './interfaccia.js';
 import { garageTest } from './menuauto.js';
-import { fotografa, riavvolgi, quanteFoto, RIAVV } from './riavvolgi.js';
+import { fotografa, riavvolgi, quanteFoto, RIAVV, avviaNastro, passoNastro } from './riavvolgi.js';
 import { garaUI, garaHUD } from './garaui.js';
 import { leggiStart, schermoUI, sezUI, giraTelefono } from './schermo.js';
 import { aggiornaContagiri } from './contagiri.js';
@@ -36,6 +36,9 @@ function frame(now){
   if(stato.attesa!==null&&stato.attesa!==gara.id) stato.attesa=null;      // la gara è cominciata o finita mentre aspettavi: l'attesa del riavvolgimento non vale più
   const fermo=stato.pausa||stato.attesa!==null;           // in pausa, o fermo dopo un riavvolgimento in attesa di X
   if(fermo) acc=0;
+  /* la moviola del riavvolgimento: a ogni fotogramma rimette una foto un po' più vecchia. Va col tempo vero, non con la fisica (che è ferma) */
+  const vero=Math.min(0.1,(now-(frame.prev||now))/1000);
+  if(stato.nastro) passoNastro(vero);
   attesaUI();
   readPad(); leggiStart();
   // tastiera e tasti touch sono tutto-o-niente: gas e freno salgono in ~0,3 s (al rilascio tornano a zero subito)
@@ -54,7 +57,7 @@ function frame(now){
      a strappi. Avanza quindi del tempo che manca (acc, meno di un passo) solo per disegnare; subito dopo il disegno torna dov'era: la fisica non se ne accorge */
   const tutte=inGara()?gara.auto.map(A=>A.car):[car], ferme=gara.fase==='luci', vere=tutte.map(c=>[c.x,c.y,c.h,c.z]); if(!ferme) for(const c of tutte){ c.x+=c.vx*acc; c.y+=c.vy*acc; c.h+=c.r*acc; if(c.air) c.z+=c.vz*acc; }
   stato.ppm+=(stato.ppmBase*zoomV()-stato.ppm)*0.08;     // zoom fisso (scelto dal cursore), cambia solo in modo morbido
-  updateCam(fdt);
+  updateCam(stato.nastro?vero:fdt);                     // durante la moviola la telecamera insegue l'auto che torna indietro
   if(!fermo){ updateGear(fdt); audioUpdate(fdt); updateSparks(fdt); updateFumo(fdt); inviaAudio(); }
   if(stato.mode==='pista') aggiornaLinea(Math.hypot(car.vx,car.vy),stato.trackIdx,fdt,showL.checked);
   aggiornaContagiri(fdt);
@@ -84,4 +87,4 @@ renderMine(); renderCars(); renderLaps(); requestAnimationFrame(frame);
 window.__sim={registra,avviaRec,fermaRec,segna,inviaAudio,sterzoPieno,get HALF(){return HALF},gara,GARA,PILOTI,URTO,inGara,passoGara,avviaGara,fermaGara,rimetti,distacco,luciAccese,motore,tras,coppiaA,giriA,velA,spintaA,marciaPer,mettiPotenza,misure,qual,scegliQualita,controllaQualita,DEF,PUFF,FUMO,SEGNI,LUCE,updateFumo:dt=>updateFumo(dt),aggiornaContagiri,linea,aggiornaLinea,G3,stato,skids,addSkids,setView:v=>{stato.view=v;viewUI();},get VPROF(){return VPROF},get RL(){return RL},RL_W,get JMP(){return JMP},Hm,Hall,cambiaPista,get pista(){return stato.pista},SPARKS,EV,vibStato,VIB,updateSparks:dt=>updateSparks(dt),audioFrame:dt=>{updateGear(dt);audioUpdate(dt);},updateCam:dt=>updateCam(dt),speedStateTest:(a,b,c)=>speedState(a,b,c),get trackIdx(){return stato.trackIdx},AE,TYRES,AU,BOARDS,cam,toS:(x,y)=>toS(x,y),get HUD(){return stato.HUD},audioToggle,get gear(){return stato.gear},get rpm(){return stato.rpm},aidT,car,P,input,kb,tel,step,lap,laps,get best(){return stato.best},get CL(){return CL},get TAN(){return TAN},get N(){return N},terrainAt,setMode:m=>{stato.mode=m;resetCar();syncUI();},get simT(){return stato.simT}}; // per i test
 
 window.__sim.garage=garageTest;      // il garage (menuauto.js): per i test
-window.__sim.riavvolgi=riavvolgi; window.__sim.fotografa=fotografa; window.__sim.quanteFoto=quanteFoto; window.__sim.RIAVV=RIAVV;      // il riavvolgimento: per i test
+window.__sim.riavvolgi=riavvolgi; window.__sim.fotografa=fotografa; window.__sim.quanteFoto=quanteFoto; window.__sim.RIAVV=RIAVV; window.__sim.avviaNastro=avviaNastro; window.__sim.passoNastro=passoNastro; window.__sim.pad=pad;      // il riavvolgimento: per i test
