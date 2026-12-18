@@ -78,9 +78,14 @@ function margineDosso(giu,ks){ const d=new Float32Array(N), f=new Float32Array(N
   for(let i=0;i<N;i++){ d[i]=gradino(.07,.11,-giu[i]*VPROF[i]*VPROF[i]/g)*gradino(1/130,1/100,ks[i]); if(d[i]>0) c=1; } if(!c) return;
   for(let i=0;i<N;i++) if(d[i]>0) for(let j=-15;j<=50;j++){ const q=(i+j+N)%N; if(d[i]>f[q]) f[q]=d[i]; }
   for(let i=0;i<N;i++){ let m=0; for(let j=-5;j<=5;j++) m+=f[(i+j+N)%N]; VPROF[i]*=1-MARG*m/11; } }
+/* PRESA: per quanto si moltiplica il grip delle gomme nel conto. Per te è sempre 1: il consiglio a schermo è il conto di sempre.
+   Gli avversari passano la loro (vedi "TENUTA VERA" in piloti.js): quanto la loro auto tiene davvero rispetto alla formula, per la quota scelta nel pannello Gara.
+   Vale per la curva e per la frenata, perché tutte e due vengono dallo stesso grip: chi tiene margine in curva lo tiene anche sui freni.
+   Il peso che passa fuori in curva, le buche e i salti restano come sono */
+let PRESA=1;
 /* il grip sulle buche dipende dalla velocità e la velocità dal grip: prima si calcola come se fosse liscio, poi si corregge due volte */
-export function computeProfile(K=RCURV,DS=RL_DS,corsia=null){      // corsia: metri di lato se non è la traiettoria
-  SCONNESSO=LIM=null; profilo(K,DS,corsia); for(let n=0;n<2;n++){ const s=sconnesso(corsia); if(!s) break; SCONNESSO=SCONNESSO?s.map((x,i)=>(x+SCONNESSO[i])/2):s; profilo(K,DS,corsia); }
+export function computeProfile(K=RCURV,DS=RL_DS,corsia=null,presa=1){      // corsia: metri di lato se non è la traiettoria
+  PRESA=presa; SCONNESSO=LIM=null; profilo(K,DS,corsia); for(let n=0;n<2;n++){ const s=sconnesso(corsia); if(!s) break; SCONNESSO=SCONNESSO?s.map((x,i)=>(x+SCONNESSO[i])/2):s; profilo(K,DS,corsia); }
   LIM=voli(corsia); if(LIM) profilo(K,DS,corsia); }
 /* RUOTA INTERNA PER ARIA. Il peso che passa di lato non si divide a metà: ne prende di più l'assale più rigido (molle e barra). Se su un assale ne passa più di quanto ce n'è, la ruota interna si alza:
    quell'assale lavora con una gomma sola, sovraccarica, ed è lui a decidere quanto si tiene in curva. Restituisce quanto siamo vicini: 0 = nessuna ruota si alza, 1 = una è per aria e il resto passa all'altro assale */
@@ -91,7 +96,7 @@ function profilo(K,DS,corsia){
   const mu=(P.muF+P.muR)/2*P.tGrip*P.surface;
   /* QUANTO GRIP SI PERDE IN CURVA. Il peso passa sulle ruote esterne (t = quota spostata) e la gomma carica il doppio non tiene il doppio:
      tra interna che perde peso ed esterna che ne prende, l'assale cala di sensibilità·t². Se la strada schiaccia l'auto (peso = quante volte il suo) cala ancora */
-  let t=Math.min(1,2*P.wtScale*0.85*mu*P.cgH/P.tr); if(P.ruoteV) t=Math.max(t,alzata(mu)); const resta=peso=>Math.max(0.4,1-P.loadSens*(t*t+Math.max(0,peso-1))), aLat=0.85*mu*resta(1)*g; A_BRK=0.75*mu*g*(P.abs?1:0.85); ALI=(P.alaF+P.alaR)/(P.mass*g);
+  let t=Math.min(1,2*P.wtScale*0.85*mu*P.cgH/P.tr); if(P.ruoteV) t=Math.max(t,alzata(mu)); const resta=peso=>Math.max(0.4,1-P.loadSens*(t*t+Math.max(0,peso-1))), aLat=0.85*mu*resta(1)*g*PRESA; A_BRK=0.75*mu*g*(P.abs?1:0.85)*PRESA; ALI=(P.alaF+P.alaR)/(P.mass*g);
   for(let i=0;i<N;i++){ let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(K[(i+j+N)%N]); k/=13;
     /* serve v²·curvatura, la gomma dà μ·(g + v²·calo): da qui v. Con calo = 0 è la formula di sempre */
     if(giu) ks[i]=k;
@@ -101,7 +106,7 @@ function profilo(K,DS,corsia){
               v²·curvatura = e·g + μ·(g + v²·(e·curvatura + z)), e da qui si ricava v */
       const e=(INCL[i]-(CANALA?2*CANALA[i]*(corsia??dellaLinea(i))/(HALF*HALF):0))*Math.sign(K[i]), q=j=>QUOTA[(i+j+N)%N], z=(q(5)-2*q(0)+q(-5))/25+ALI*g;      // le ali schiacciano come una conca che non finisce mai
       /* il peso in curva dipende dalla velocità e la velocità dal grip: si parte dal peso normale e si corregge, bastano pochi giri */
-      let peso=1; for(let n=0;n<6;n++){ const m=0.85*mu*grip(i)*resta(peso); VPROF[i]=Math.min(110,Math.sqrt(g*Math.max(0.1,m+e)/Math.max(k-m*(e*k+z),1e-4))); peso=(peso+Math.min(4,Math.max(0,1+VPROF[i]*VPROF[i]*(e*k+z)/g)))/2; } } }
+      let peso=1; for(let n=0;n<6;n++){ const m=0.85*mu*grip(i)*resta(peso)*PRESA; VPROF[i]=Math.min(110,Math.sqrt(g*Math.max(0.1,m+e)/Math.max(k-m*(e*k+z),1e-4))); peso=(peso+Math.min(4,Math.max(0,1+VPROF[i]*VPROF[i]*(e*k+z)/g)))/2; } } }
   if(ALI&&!QUOTA) for(let i=0;i<N;i++){ /* CON LE ALI la velocità dipende dal grip e il grip dalla velocità: si parte da quella senza ali e si corregge, fermandosi a metà strada ogni volta */
     let k=0; for(let j=-6;j<=6;j++) k+=Math.abs(K[(i+j+N)%N]); k/=13; const dosso=giu?giu[i]*inCurva(k):0; let v=VPROF[i];
     for(let n=0;n<16;n++){ const m=aLat*grip(i)*Math.max(0.4,1-P.loadSens*ALI*v*v)/g; v=(v+Math.min(75,Math.sqrt(m*g/Math.max(k-m*(dosso+ALI*g),1e-4))))/2; } VPROF[i]=v; }
@@ -110,7 +115,11 @@ function profilo(K,DS,corsia){
   for(let k=2*N-1;k>=0;k--){ const i=k%N, j=(i+1)%N; VPROF[i]=Math.min(VPROF[i],Math.sqrt(VPROF[j]*VPROF[j]+2*frenata(grip(i),VPROF[j])*DS[i])); }
 }
 /* lo stesso conto per un'altra auto (quella montata adesso) o per un'altra corsia, senza toccare il tuo profilo */
-export function profiloPer(K,DS,corsia){ const era=VPROF, fr=A_BRK, fo=FONDO, al=ALI, sc=SCONNESSO, li=LIM; VPROF=null; computeProfile(K,DS,corsia); const v=VPROF; VPROF=era; A_BRK=fr; FONDO=fo; ALI=al; SCONNESSO=sc; LIM=li; return v; }
+export function profiloPer(K,DS,corsia,presa=1){ const era=VPROF, fr=A_BRK, fo=FONDO, al=ALI, sc=SCONNESSO, li=LIM, pr=PRESA; VPROF=null; computeProfile(K,DS,corsia,presa); const v=VPROF; VPROF=era; A_BRK=fr; FONDO=fo; ALI=al; SCONNESSO=sc; LIM=li; PRESA=pr; return v; }
+/* la tenuta in curva che questo conto dà all'auto montata, in g, a v m/s, su asfalto piano, liscio e senza pendenze: è la stessa formula di profilo(), punto per punto.
+   Serve a confrontarla con quella misurata sul piazzale (piloti.js) */
+export function presaCalcolata(v){ const mu=(P.muF+P.muR)/2*P.tGrip*P.surface; let t=Math.min(1,2*P.wtScale*0.85*mu*P.cgH/P.tr); if(P.ruoteV) t=Math.max(t,alzata(mu));
+  const q=(P.alaF+P.alaR)/(P.mass*g)*v*v; return 0.85*mu*Math.max(0.4,1-P.loadSens*(t*t+q))*(1+q); }
 /* stato di un punto davanti, a k metri: ci arrivi alla velocità giusta frenando da adesso?
    margine = metri che restano dopo la frenata necessaria. 0 verde, 1 giallo (frena adesso), 2 rosso (non ci arrivi) */
 /* m = metri di rettilineo che ti restano prima di DOVER frenare.
