@@ -241,7 +241,9 @@ export function syncUI(){ segniUI(); guidaUI();
 }
 // ogni modifica all'assetto crea un nuovo numero di assetto (una volta per gesto)
 let dirty=false;
-function setupChanged(){ computeProfile(); freniUI(); aeroUI(); syncCarInfo(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
+function setupChanged(){
+  /* l'altezza vera dipende da massa, molle e peso davanti: la riscriviamo a ogni cambio */
+  $('o_clr').textContent=SL.find(q=>q[0]==='clr')[5](P.clr); computeProfile(); freniUI(); aeroUI(); syncCarInfo(); markMine(null); saveLast(); if(dirty) return; dirty=true; stato.setupN++; $('setupN').textContent='assetto '+stato.setupN; if(lap.active) lap.mixed=true; setTimeout(()=>dirty=false,600); }
 for(const s of SL){
   const el=$('s_'+s[0]);
   el.addEventListener('input',()=>{const era=P[s[0]]; P[s[0]]=+el.value;

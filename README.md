@@ -128,6 +128,7 @@ tre gradi di libertà della scocca: **rollio** `phi`, **beccheggio** `th`, **scu
    **Cedimento** (`cedimento()` in `parametri.js`): l'altezza da terra `clr` vale con massa e peso davanti **di serie** del modello. Il carico in più su un assale
    schiaccia le sue molle di peso/(2·rigidezza) (negativo se più leggero): fondo più vicino all'asfalto, tampone prima, scocca disegnata più bassa e inclinata.
    Di serie vale zero e i conti sono quelli di prima. Lo sentono il cursore Massa, il peso davanti e gli stili che lo cambiano.
+   Quando non è zero, accanto al cursore «Altezza da terra» compare l'altezza vera davanti e dietro (`altezzaVera` in `parametri.js`).
    **Pianale**: contatto duro per assale quando la compressione supera l'altezza da terra → spinge su la
    scocca, frena (attrito 0,45), toglie carico alle gomme. Carico per gomma limitato a 4× quello statico.
 4. **Gomme.** Curva personalizzata (`tyre()`): sale a quarto di seno fino al picco (`tPeak` gradi di deriva),

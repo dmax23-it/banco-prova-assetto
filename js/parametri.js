@@ -61,6 +61,11 @@ export const inizioTampone=s=>Math.max(0,P['trav'+s]-P['bsL'+s]);          // co
 const primo=s=>{ const t=inizioTampone(s); return t<P.clr?'tampone dopo '+Math.round(t*1000)+' mm':'prima tocca la pancia'; };
 
 const virg=(v,n)=>v.toFixed(n).replace('.',','), mila=v=>String(v).replace(/(\d)(\d{3})$/,'$1.$2');
+/* Il cursore dice l'altezza dell'auto di serie. Se massa, peso davanti o molle sono cambiati, le molle cedono
+   (vedi cedimento) e l'auto sta più bassa: lo scriviamo accanto, così niente cambia di nascosto. */
+const altezzaVera=v=>{ const [f,r]=cedimento(), base=Math.round(v*100)+' cm';
+  if(Math.abs(f)<0.001&&Math.abs(r)<0.001) return base;
+  return base+' · carica: davanti '+virg((v-f)*100,1)+', dietro '+virg((v-r)*100,1); };
 const gradi=(v,n)=>(v>0?'+':v<0?'−':'')+virg(Math.abs(v),n)+'°', verso=v=>gradi(v,2)+(v>0.001?' · chiusa':v<-0.001?' · aperta':' · dritte');
 const ala=v=>v?virg(v,2)+' · a 100 km/h '+Math.round(v*(100/3.6)**2/9.81)+' kg, a 200 '+Math.round(v*(200/3.6)**2/9.81)+' kg':'nessuno';
 export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, passo, formato, gruppo]
@@ -94,7 +99,7 @@ export const SL = [ // definizione dei cursori: [chiave, etichetta, min, max, pa
   ['mRuota','Massa di ogni ruota',12,80,1,v=>v+' kg',13],
   ['kPneu','Rigidezza verticale della gomma',100000,450000,5000,v=>Math.round(v/1000)+' N/mm',13],
   ['bsIst','Botta persa a fine corsa',0,0.9,0.05,v=>Math.round(v*100)+' %',13],
-  ['clr','Altezza da terra',0.05,0.35,0.01,v=>Math.round(v*100)+' cm',1],
+  ['clr','Altezza da terra',0.05,0.35,0.01,altezzaVera,1],
   ['travF','Corsa ant.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('F'),8],
   ['travR','Corsa post.',0.03,0.35,0.005,v=>Math.round(v*1000)+' mm · '+primo('R'),8],
   ['bsLF','Lunghezza tampone ant.',0.01,0.12,0.005,v=>Math.round(v*1000)+' mm',8],
