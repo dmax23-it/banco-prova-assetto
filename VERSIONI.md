@@ -17,6 +17,7 @@ Lorenzo prova la versione online e dice se è approvata. Si riparte sempre dall'
 | 13 | 18 dicembre 2026 | La Versione 12 più la Porchetta nuova: muso con fari tondi dritti e paraurti pieno, nervature dei parafanghi raccordate, parabrezza da 43° a 59°, via i tagli da macellaio; cerchio nuovo «Tazzina» a canale (20 cerchi), di serie sulla Porchetta. Solo forma: guida identica al bit alla 12 | da provare. Pubblicata col suo «pubblica tutto nella nuova versione» |
 | 14 | 18 dicembre 2026 | La Versione 13 più: riavvolgimento (Y sul controller, Q sulla tastiera: 3 s indietro, fino a 10 s; poi tutto fermo finché non premi X; anche in gara), «riparti» passa su B; differenziale della Porchetta 0,40 → 0,37 (**cambia la guida della Porchetta**, collaudata da Guido); ruote 1,5× di serie nel 3D; skill nostre `collaudo-browser` e `audio-mix` (solo strumenti) | «il motore fisico di guida è divertente, ora le macchine si guidano, quasi tutte bene, si sente la differenza tra un'auto e l'altra» (regolazioni non provate). Pubblicata col suo «pubblica tutto e pusha» |
 | 15 | 18 dicembre 2026 | La Versione 14 più la correzione del riavvolgimento: riavvolgendo da dopo il traguardo a prima, il giro annullato sparisce (elenco, record, fantasma, registrazione) e non viene più contato due volte. Guida identica al bit alla 14 | da provare. Pubblicata col suo «pubblica» |
+| 16 | 18 dicembre 2026 | La Versione 15 più la moviola del riavvolgimento: premendo Y/Q il nastro torna indietro a vista (4×, 3 s in 0,75 s) con effetto videocassetta e suono di nastro (cursore «Suono del nastro»), poi tutto fermo; si riparte con A sul controller (X o Invio sulla tastiera, tocco sul telefono). Guida identica al bit alla 15. |
 
 ## Diario delle versioni: aperte, in corso, chiuse
 
@@ -194,7 +195,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Esito:** **pubblicata il 18 dicembre 2026** (`v15`, push su `main`). Giri 33,0 / 33,0 / 33,6 s, nessun NaN, 4,0 g; riavvolgimento 5 prove a posto; guida identica al bit alla 14.
 - **Giudizio di Lorenzo:** da scrivere.
 
-### Versione 16: campionato (aperta il 18 dicembre 2026, notte; non pubblicata)
+### Versione 16 → 17: campionato (aperta il 18 dicembre 2026, notte; non pubblicata)
+- **Nota del 18 dicembre, notte:** il numero 16 è andato alla moviola del riavvolgimento, pubblicata prima col sì di Lorenzo («Pubblica»). Il campionato uscirà come **Versione 17**: nel suo ramo il titolo va portato a 17 e va unito sopra la 16.
 - **Chi:** sessione «campionato-gare-configurabili», copia `.claude/worktrees/campionato-gare-configurabili-7f71a9` (ramo `claude/campionato-gare-configurabili-7f71a9`), partita da `main` con la 15.
 - **Perché:** Lorenzo: «costruire una piccola forma di campionato che proverò a fare io da solo. Si può scegliere il numero delle gare… il punteggio a primo, secondo e terzo… scegli te quelli migliori… che piste utilizzare o piste random, e anche le auto, o auto fissa o auto random, e anche le auto contro quali si corre».
 - **Obiettivi:** sezione «Campionato» nel pannello (macro Guida): numero di gare, punteggi visibili (scala scelta, nessun numero nascosto), piste scelte o a caso, la tua auto fissa o a caso, auto degli avversari (come la tua, miste, una scelta, a caso). Dopo ogni gara classifica con i punti presi, alla fine classifica finale e campione. Avversari, giri e piloti restano quelli della sezione Gara. **Fisica e gara identiche al bit** (il campionato sceglie solo pista, auto e opzioni prima del via). Prova nel browser e foto.
@@ -207,9 +209,9 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Giudizio di Lorenzo:** da scrivere dopo la sua prova.
 - **18 dicembre, notte:** punti a chi è ancora in pista quando arrivi, per la posizione di quel momento: Lorenzo «vanno bene». Sta provando sulla 8028.
 
-### Moviola del riavvolgimento e A per ripartire (18 dicembre 2026, notte; non ancora una versione)
+### Versione 16: moviola del riavvolgimento, suono del nastro e A per ripartire (18 dicembre 2026, notte)
 - **Chi:** sessione del riavvolgimento, ramo `claude/game-rewind-button-0c7d45` (con dentro la 15). Voce scritta a lavoro avviato, non prima: dimenticanza del muretto.
 - **Perché:** Lorenzo: «fai in modo che durante il riavvolgimento si veda davvero tornare indietro veloce con effetto tipo riavvolgimento davvero»; poi «al posto di X mettiamo A per ripartire».
 - **Obiettivi:** il nastro che torna indietro a vista (4×) con effetto videocassetta, poi fermo; A sul controller per ripartire senza tirare il freno a mano; stato finale identico al bit al salto di colpo; guida identica alla 15.
-- **Esito:** fatto nel ramo, **non pubblicato**, prova sulla porta 8027. `tests/riavvolgi.py` 6 prove a posto, fisica identica al bit alla 15, giri 33,0 / 33,0 / 33,5.
+- **Esito:** **pubblicata il 18 dicembre 2026** (`v16`, push su `main`) col sì di Lorenzo («Pubblica»; poi «metti anche l'audio del riavvolgimento», aggiunto prima del push). `tests/riavvolgi.py` 6 prove a posto, `tests/riavvolgi_suono.py` a posto, `audio_clic.py` 1 clic, fisica identica al bit alla 15, giri 33,0 / 33,0 / 33,5. Il campionato passa a 17.
 - **Giudizio di Lorenzo:** da scrivere dopo la prova.
