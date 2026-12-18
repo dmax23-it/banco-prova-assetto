@@ -524,3 +524,8 @@ Copia `notte-piste`, sopra la Versione 7. Nessun tracciato cambiato.
 - **Cosa:** Lorenzo ha chiesto di pubblicare la 8 (Garage). La 8 non conteneva la 9 approvata né la 10: gli è stato chiesto e ha scelto «9 + 10 + Garage». Unito `claude/v10` nel ramo del Garage, titolo «Versione 11», etichetta `v11`, push.
 - **Numeri:** guida identica al bit alla 10 in 27 prove; giri 33,0 / 33,0 / 33,6 s, 4,0 g; test di garage, assetto di serie e dipendenze a posto. Online controllato: si apre senza errori, il Garage si apre.
 - **Lezione:** prima di pubblicare un ramo, leggere il diario: altre sessioni possono aver fatto e fatto approvare versioni più nuove mentre si lavorava.
+
+## Marketing e tono da box (18 dicembre 2026)
+- **Cosa:** Lorenzo: «bisogna cominciare a lavorare già da adesso sul marketing». Raccolto il materiale in `/Users/lorenzo/Documents/Giochino Auto/Marketing/`, **fuori dal repository** perché GitHub è pubblico. Poi, su sua richiesta, tono scherzoso da petrolhead per Claude e un carattere per ogni agente (Guido «Mah.», Edi permaloso, Pininfecoladipatate vanitoso, Tre Dino tirchio di millisecondi), scritto in `CLAUDE.md` e nei file degli agenti.
+- **Numeri:** 40 foto della 11 a 2880×1800 (14 piste in gara e dall'alto, griglia, Garage, formati 9:16 e 4:5), evoluzione su 8 versioni, 50 citazioni verificate parola per parola sulle trascrizioni; 4 giorni, 12 conversazioni, 213 messaggi di Lorenzo, 111 commit.
+- **Trappole:** la prima versione in git (15 dicembre) è già 3D: la nascita su claude.ai non è in git. Le foto da script mostrano ancora il cruscotto della telemetria. Le registrazioni di guida restano private finché Lorenzo non sceglie cosa mostrare.
