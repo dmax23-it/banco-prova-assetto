@@ -140,3 +140,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Chi:** Pininfecoladipatate (agente `progettista-auto`) nella copia `.claude/worktrees/porchetta-diff` (ramo `claude/porchetta-diff`, partito da `main` con la 13); poi la sessione principale lo unisce su `main` per la porta 8026 e lo fa collaudare a Guido.
 - **Perché:** Lorenzo, dopo il collaudo dello 0,35: «Metti 0.37 poi provo». È la via di mezzo di Guido: senza TC, gas a fondo in curva lenta 20° di traverso invece di 35°, ma resta un po' della curva chiusa col gas.
 - **Obiettivi:** cambiare solo `diffL` della Porchetta (dato dell'auto, non dell'assetto di serie); nient'altro identico al bit; Lorenzo la prova sulla 8026.
+
+### Riavvolgimento: tasto Y torna indietro di 3 secondi (aperto il 18 dicembre 2026, sera; non ancora una versione numerata)
+- **Chi:** sessione «game-rewind-button», copia `.claude/worktrees/game-rewind-button-0c7d45` (ramo `claude/game-rewind-button-0c7d45`), partita da `main` (13 più differenziale 0,37 della Porchetta).
+- **Perché:** Lorenzo: «poter riavvolgere la partita… un pulsante facilmente raggiungibile anche dal controller, magari la Y, che riavvolge di tipo 3 secondi… vediamo quanto rende più divertente la partita, meno stressante soprattutto». Come decidere nel gioco finale, dopo.
+- **Obiettivi:** fotografia dello stato dell'auto ogni 1/60 s per gli ultimi 10 s; Y sul controller (e un tasto sulla tastiera) rimette l'auto com'era 3 s prima, cronometro compreso; cursori visibili per quanti secondi e quanto resta ferma dopo (regola 1); «riparti» che oggi sta sulla Y va su un altro tasto. Prima solo nelle prove, non in gara. Fisica identica al bit finché non si riavvolge.
