@@ -84,3 +84,5 @@ Il terreno pesa molto sulla fisica, ma la fisica pesa pochissimo: al massimo lo 
 2. Mappa completa, solo se la prima non basta.
 
 La voce 4 (gomma e massa della ruota) non deve aspettarla; la 5 (camber) è già fatta.
+
+**Profondità dei cerchi (Lorenzo, 18 dicembre 2026):** dare il canale (razze incassate dentro il labbro, come la Tazzina) ai cerchi che ce l'hanno nel vero, **uno per uno, confrontando ciascuno col suo cerchio vero**: alcuni devono restare piatti (per esempio quelli da rally). Oggi piatti: Cinque razze, Ciccione, Forchettoni, Turbina, Colapasta, Margherita, Bronzi, Venti stecche, Telefono a disco, Treppiede. Costo quasi zero triangoli. Non cominciare senza il suo via.
