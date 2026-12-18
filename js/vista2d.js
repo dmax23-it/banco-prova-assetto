@@ -162,10 +162,18 @@ function fascia(c,s0,s1,l0,l1){ const q=(s,l)=>{ const i=(s+N)%N; return [CL[i][
 function sfumaLungo(c,i,e,r,a0,a1){ const g=c.createLinearGradient(CL[i][0],CL[i][1],CL[e%N][0],CL[e%N][1]); g.addColorStop(0,`rgba(${r},${a0.toFixed(3)})`); g.addColorStop(1,`rgba(${r},${a1.toFixed(3)})`); return g; }
 const vicino=(p,z)=>Math.abs(p[0]-z[0])<=z[2]&&Math.abs(p[1]-z[1])<=z[2];
 /* scarpate di terra dietro le barriere: larghe in proporzione all'inclinazione. Si disegnano prima di erba e ghiaia, che restano sopra */
-function scarpate(c,zona){ const FR=HALF+KERBW+GRASSW, largo=i=>Math.min(10,Math.max(0,(Math.abs(INCL[i%N])-0.06)*45));
+/* SOLO NEL 3D (dyn = false): dove la barriera di questa curva incontra quella di un altro tratto (dentro la Source di Acqua Rossa) tra le due file di gomme resta un cuneo di scarpata
+   largo pochi decimetri, color terra, che le gomme del 2D coprono e quelle del 3D no. Lì la scarpata non si dipinge. Per la fisica è barriera comunque: cambia solo il colore */
+let VICINI=null;
+function altroTratto(x,y,i,d){
+  if(!VICINI||VICINI.CL!==CL){ VICINI={CL,m:new Map()}; CL.forEach((p,j)=>{ const k=Math.floor(p[0]/20)+'|'+Math.floor(p[1]/20); if(!VICINI.m.has(k)) VICINI.m.set(k,[]); VICINI.m.get(k).push(j); }); }      // punti della linea centrale in quadrati di 20 m
+  const r=Math.ceil(d/20); for(let a=-r;a<=r;a++) for(let b=-r;b<=r;b++) for(const j of VICINI.m.get((Math.floor(x/20)+a)+'|'+(Math.floor(y/20)+b))||[]){ const s=Math.abs(j-i)%N; if(Math.min(s,N-s)>60&&Math.hypot(CL[j][0]-x,CL[j][1]-y)<d) return true; }
+  return false; }
+function scarpate(c,zona,dyn){ const FR=HALF+KERBW+GRASSW, largo=i=>Math.min(10,Math.max(0,(Math.abs(INCL[i%N])-0.06)*45));
   for(let i=0;i<N;i+=3){ if(!vicino(CL[i],zona)) continue; const e=Math.min(N,i+3), w0=largo(i), w1=largo(e); if(w0+w1<=0) continue;
     const q=(s,l)=>[CL[s%N][0]-TAN[s%N][1]*l,CL[s%N][1]+TAN[s%N][0]*l], f=Math.min(1,w0/8);
-    for(const l of [1,-1]){ c.fillStyle=AMB().scarpa; c.beginPath(); c.moveTo(...q(i,l*FR)); c.lineTo(...q(e,l*FR)); c.lineTo(...q(e,l*(FR+1+w1))); c.lineTo(...q(i,l*(FR+1+w0))); c.fill();
+    for(const l of [1,-1]){ if(!dyn&&[i,i+1.5,e].some(s=>altroTratto(...q(Math.floor(s),l*FR),i,FR+3))) continue;
+      c.fillStyle=AMB().scarpa; c.beginPath(); c.moveTo(...q(i,l*FR)); c.lineTo(...q(e,l*FR)); c.lineTo(...q(e,l*(FR+1+w1))); c.lineTo(...q(i,l*(FR+1+w0))); c.fill();
       c.fillStyle=`rgba(70,54,34,${(0.45*f).toFixed(3)})`; striscia(c,i,i+0.5,l*(FR+1),l*(FR+1+w0)); } }
 }
 /* cordoli delle piste a tratti: blocchi da 2 m disegnati uno per uno. Il tratteggio di una linea larga 30 m in curva si spezza */
@@ -259,16 +267,25 @@ export function dipingiPiazzola(c,n,h){
   c.fillStyle='#f4f1ea'; c.fillRect(-.2,-1.95,.2,3.9); for(const y of [-1.95,1.75]) c.fillRect(-2.4,y,2.4,.2);
   c.save(); c.translate(1.5,0); c.rotate(-Math.round(h/(Math.PI/2))*Math.PI/2); c.scale(.02,-.02); c.font='700 112px "Barlow Condensed",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(n,0,6); c.restore(); }
 const piazzole2D=(c,zona)=>gara.piazzole.forEach((q,k)=>{ if(!vicino([q.x,q.y],zona)) return; const d=q.av+PIAZZ.stacco; c.save(); c.translate(q.x+Math.cos(q.h)*d,q.y+Math.sin(q.h)*d); c.rotate(q.h); dipingiPiazzola(c,k+1,q.h); c.restore(); });
+/* SABBIA FINO AL CORDOLO, solo nell'immagine del suolo del 3D. La ghiaia della fisica è una fila di cerchi (pathGravel in pista.js): fuori dalla curva i centri si allargano
+   e tra un cerchio e l'altro restavano triangolini d'erba accanto al cordolo, larghi fino a 40 cm. Il cordolo nitido di bordi.js li faceva notare.
+   Qui riempio di ghiaia la fascia tra il cordolo e i centri dei cerchi, solo tra due cerchi vicini dalla stessa parte e solo dove c'è cordolo: cambia soltanto quei triangolini,
+   più piccoli di un punto della mappa del terreno (50 cm). La fisica e il disegno 2D non cambiano. Stessa regola di pathGravel: se cambia là, va cambiata qui */
+function sabbiaAlCordolo(c){
+  const passo=PISTA.erba?2:4, off=HALF+KERBW+(PISTA.erba?GRASSW-4:6.5), soglia=1/(55/9*HALF), cordolo=i=>{ const j=(i+N)%N; return CORDOLI[j]&&!inTerra(j-3)&&!inTerra(j+3); };
+  for(let i=0;i+passo<N;i+=passo){ const a=CURV[i], b=CURV[i+passo]; if(Math.abs(a)<soglia||Math.abs(b)<soglia||a*b<0||!cordolo(i)||!cordolo(i+passo)) continue;
+    const v=a>0?-1:1; fascia(c,i,i+passo,v*(HALF+KERBW-0.3),v*off); }      // lato: + = sinistra. Stesso verso dei centri di pathGravel: con CURV > 0 stanno a destra
+}
 /* dyn = false: è l'immagine del suolo per la vista 3D. Lì barriera, cordoli, righe bianche, traguardo e tacche dei settori NON si dipingono: sono forme vere (bordi.js), nitide a ogni zoom.
    bordi = true con dyn = false: le copie rimpicciolite di quell'immagine, usate solo da lontano. Lì una forma larga 25 cm è più stretta di un pixel e si spezzerebbe: meglio dipinta, così sfuma */
 export function drawTrack(c=ctx,P=PAT,setT=worldT,dyn=true,zona=null,bordi=dyn){   // zona = [x, y, raggio] da dipingere, se non è quello che vede la telecamera
   setT(c); c.lineJoin='round'; c.lineCap='round';
-  const zn=zona||[cam.x,cam.y,Math.hypot(stato.W,stato.H)/stato.ppm+HALF+30]; if(INCL) scarpate(c,zn);
+  const zn=zona||[cam.x,cam.y,Math.hypot(stato.W,stato.H)/stato.ppm+HALF+30]; if(INCL) scarpate(c,zn,dyn);
   // barriera di gomme al bordo dell'erba
   if(dyn){ c.strokeStyle='#0e0e10'; c.lineWidth=2*(HALF+KERBW+GRASSW)+1.4; c.stroke(pathAll);
   c.setLineDash([1.1,1.1]); c.strokeStyle='#d9d6cf'; c.lineCap='butt'; c.stroke(pathAll); c.setLineDash([]); c.lineCap='round'; }
   c.strokeStyle=P.grass; c.lineWidth=2*(HALF+KERBW+GRASSW); c.stroke(pathAll);
-  c.fillStyle=P.gravel; c.fill(pathGravel);
+  c.fillStyle=P.gravel; c.fill(pathGravel); if(!dyn) sabbiaAlCordolo(c);
   if(bordi){ if(QUOTA) cordoli(c,zn); else {
   c.strokeStyle='#d8322b'; c.lineWidth=2*(HALF+KERBW); c.stroke(pathKerb);
   c.setLineDash([2,2]); c.strokeStyle='#f2efe8'; c.lineCap='butt'; c.stroke(pathKerb); c.setLineDash([]); c.lineCap='round'; } }

@@ -14,7 +14,7 @@ import { soloGrana } from './suolo.js';
 
    I cordoli seguono le regole di pathKerb (pista.js): dove li vedi la gomma li sente, e viceversa. Lo controlla tests/bordi_3d.py
    ===================================================================== */
-const SOTTO=.15;      // m: di quanto il cordolo si accavalla a terra e pavé dove non c'è la riga. Il loro bordo è dipinto, quindi sfocato: combaciando al millimetro spuntava un filo d'erba
+const SOTTO=.15;      // m: di quanto la coda del cordolo entra nella terra battuta. Il bordo della terra è dipinto, quindi sfocato: combaciando al millimetro spuntava un filo d'asfalto
 const RIGA=.25, BLOCCO=2, ZONA=240;      // m: larghezza della riga bianca, lunghezza di un blocco di cordolo, lato dei quadrati (quelli fuori schermo non si disegnano)
 const ROSSO=new T.Color(0xd8322b), BIANCO=new T.Color(0xf2efe8), RIGHE=new T.Color(0xe9e6df), GIALLO=new T.Color(0xffd23f), NERO=new T.Color(0x111111), PANNA=new T.Color(0xffffff), FANGO=new T.Color(0x543e28).convertLinearToSRGB();
 
@@ -108,7 +108,8 @@ export function stendiBordi(M){
       posa([[s0,HALF-RIGA],[s0,HALF],[s1,HALF-RIGA],[s1,HALF]],RIGHE,cop.riga);      // resta intera anche accanto a una lastra di ghiaccio che la morde: seguirne il bordo la faceva strozzare a spigoli
       while(k<blocchi.length&&m>blocchi[k].tagli.at(-1)){ k++; b=0; } if(k===blocchi.length||m<blocchi[k].tagli[0]) continue;
       const Q=blocchi[k]; while(m>Q.tagli[b+1]) b++; const fuori=s=>Math.max(...Q.pezzi.map(([a,b])=>s>=a&&s<=b?R:s>a-8&&s<b+8?bordoCoda(s,s<a?a:b):HALF));
-      const e=nude.some(([p,q])=>m>p&&m<q)?HALF-SOTTO:HALF, orlo=s=>Math.max(e,fuori(s));
+      /* dove manca la riga (terra, pavé e ghiaccio su tutta la strada) il cordolo scende sulla strada quanto lei: con 15 cm, dove la riga finiva, il bordo interno faceva un gradino di 10 cm */
+      const e=nude.some(([p,q])=>m>p&&m<q)?HALF-RIGA:HALF, orlo=s=>Math.max(e,fuori(s));
       posa([[s0,e],[s0,orlo(s0)],[s1,e],[s1,orlo(s1)]],b%2?BIANCO:ROSSO,cop.tutto); }
     for(const i of SECT) if(!inTerra(i)) A.stendi([[i-.25,HALF-1.2],[i+.25,HALF-1.2],[i+.25,HALF],[i-.25,HALF]].map(([s,l])=>[...punto(s,v*l),GIALLO.r,GIALLO.g,GIALLO.b]));      // tacca del settore
   }
@@ -119,13 +120,24 @@ export function stendiBordi(M){
 }
 
 /* BARRIERA DI GOMME: [x, y, colore] ogni "passo" metri lungo il bordo vero, dove l'erba finisce. Contati sul bordo e non sulla linea centrale: fuori da un tornante resterebbero radi e dentro
-   si accavallerebbero. Due gomme non si toccano mai: le facce di sopra sono alla stessa altezza e sfarfallerebbero. muro(x,y) = per la fisica lì c'è la barriera? */
+   si accavallerebbero. muro(x,y) = per la fisica lì c'è la barriera?
+   PASSO COSTANTE. Prima si metteva una gomma appena la distanza dall'ultima superava il passo, provando ogni 12,5 cm di linea centrale: sulle piste coi punti radi le gomme finivano
+   a 1,37 m invece di 1,25, e dove il giro si chiude l'ultima restava a 1,1-2,3 m dalla prima. Ora misuro tutto il giro del bordo e lo divido in un numero intero di passi uguali.
+   DUE FILE CHE SI INCONTRANO (dentro un tornante il bordo si ripiega su quello del rettilineo accanto): una gomma di un'altra fila deve stare ad almeno 1,2 m, cioè 20 cm d'aria.
+   A 1,05 sembravano toccarsi; sovrapposte sfarfallerebbero, perché le facce di sopra sono alla stessa altezza */
 export function postiGomme(lato,passo,muro){
-  const r=[], vicine=new Map(), chiave=(x,y)=>Math.floor(x/2)+'|'+Math.floor(y/2);
-  const entro=(x,y,d)=>{ let n=0; for(const a of [-2,0,2]) for(const b of [-2,0,2]) for(const q of vicine.get(chiave(x+a,y+b))||[]) if(Math.hypot(q[0]-x,q[1]-y)<d) n++; return n; };      // quante gomme ci sono a meno di d metri (d fino a 2)
-  for(const v of [1,-1]){ let P=null, n=0;
-    for(let s=0;s<N;s+=.125){ const Q=punto(s,v*lato); if(P&&Math.hypot(Q[0]-P[0],Q[1]-P[1])<passo) continue; if(!muro(...Q)||muro(...punto(s,v*(lato-1.7)))||entro(...Q,Math.min(passo,1.05))) continue;
-      const g=[...Q,n++%2]; r.push(g); P=Q; const k=chiave(...Q); if(!vicine.has(k)) vicine.set(k,[]); vicine.get(k).push(g); } }
+  const r=[], vicine=new Map(), chiave=(x,y)=>Math.floor(x/2)+'|'+Math.floor(y/2), FINE=.125;
+  const entro=(x,y,d,tranne)=>{ let n=0; for(const a of [-2,0,2]) for(const b of [-2,0,2]) for(const q of vicine.get(chiave(x+a,y+b))||[]) if(q!==tranne&&Math.hypot(q[0]-x,q[1]-y)<d) n++; return n; };      // quante gomme ci sono a meno di d metri (d fino a 2)
+  for(const v of [1,-1]){
+    const M=Math.round(N/FINE), lun=new Float64Array(M+1); let P=punto(0,v*lato);
+    for(let k=1;k<=M;k++){ const Q=punto(k*FINE,v*lato); lun[k]=lun[k-1]+Math.hypot(Q[0]-P[0],Q[1]-P[1]); P=Q; }      // metri di bordo percorsi fino al punto k
+    const quante=Math.max(2,2*Math.round(lun[M]/passo/2)), d=lun[M]/quante; let k=0, ultima=null;      // in numero pari: sul giro chiuso bianche e nere si alternano anche tra l'ultima e la prima
+    for(let q=0;q<quante;q++){ const m=q*d; while(lun[k+1]<m) k++; const s=(k+(m-lun[k])/(lun[k+1]-lun[k]||1))*FINE, Q=punto(s,v*lato);
+      if(!muro(...Q)||muro(...punto(s,v*(lato-1.7)))){ ultima=null; continue; }
+      if(entro(...Q,1.2,ultima)||ultima&&Math.hypot(ultima[0]-Q[0],ultima[1]-Q[1])<.9*d) continue;      // la precedente della stessa fila sta a un passo: lei non conta, se il bordo non si ripiega
+      const g=[...Q,q%2]; r.push(g);      /* colore dal posto sul giro e non dal conteggio: una gomma saltata altrove non scambia più bianche e nere dove il giro si chiude */
+      ultima=g; const c=chiave(...Q); if(!vicine.has(c)) vicine.set(c,[]); vicine.get(c).push(g); }
+  }
   /* dove due file si incontrano a punta può restarne una da sola, fuori allineamento: via */
   return r.filter(([x,y])=>entro(x,y,1.2*passo)>1);      // una è lei stessa
 }
