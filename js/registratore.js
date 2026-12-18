@@ -1,4 +1,4 @@
-import { stato, $ } from './stato.js';
+import { stato, $, ganci } from './stato.js';
 import { P, SL, CAR_KEYS, guidaAttiva } from './parametri.js';
 import { car, tel, input, kb, tch, aidT, sterzoPieno } from './fisica.js';
 import { tras } from './motore.js';
@@ -104,3 +104,5 @@ addEventListener('keydown',e=>{ const t=e.target; if(e.repeat||e.metaKey||e.ctrl
 const FAI={2:segna,8:()=>rec?ferma():avvia(),14:()=>giraGuida(-1),15:()=>giraGuida(1)}, giu={};
 function leggiTasti(){ const g=stato.padRef; for(const b in FAI){ const ora=!!(g&&g.buttons[b]&&g.buttons[b].pressed); if(ora&&!giu[b]) FAI[b](); giu[b]=ora; } }
 addEventListener('pagehide',()=>{ if(rec) spedisciRighe(); });
+/* riavvolgimento (tasto Y o Q): il tempo della simulazione torna indietro di s secondi. Nella telemetria la colonna del tempo salta all'indietro proprio qui */
+{ const prima=ganci.riavvolto; ganci.riavvolto=s=>{ prima(s); if(rec) evento('riavvolto',{secondi:r2(s)}); }; }

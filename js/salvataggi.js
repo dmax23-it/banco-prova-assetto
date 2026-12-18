@@ -2,6 +2,7 @@ import { stato, $ } from './stato.js';
 import { P, DEF, MOT_KEYS, RES_KEYS, CARS, FAB_KEYS, fabbrica, larghe, guidaAttiva, guidaVal } from './parametri.js';
 import { PISTE } from './piste.js';
 import { GARA } from './gara.js';
+import { RIAVV } from './riavvolgi.js';
 import { URTO } from './urti.js';
 import { PILOTI, TRATTI } from './piloti.js';
 import { SERIE } from './campioni.js';
@@ -55,7 +56,7 @@ export const diFabbrica=()=>{ const f=fabbrica(P.car,P.muF); return f&&FAB_KEYS.
 // ultime regolazioni: salvate a ogni modifica (al massimo una volta al secondo) e ricaricate all'apertura
 let lastT=0, lastTimer=0;
 function snapshot(){ return {P:{...P},assettiAuto:stato.assetti,cerchio:stato.cerchio,ui:{pista:stato.pista,view:stato.view,zoom:$('zoomS').value,warn:$('warnS').value,susp:$('suspX').value,wheels:$('wheelS').value,
-  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,rivali:AU.rivali,doppler:AU.doppler,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},gara:{...GARA},urto:{...URTO},piloti:Object.fromEntries(PILOTI.map(p=>[p.nome,Object.fromEntries(Object.keys(TRATTI).map(k=>[k,p[k]]))])),fumo:{...FUMO},segni:{...SEGNI},luce:{...LUCE},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
+  showF:showF.checked,showV:showV.checked,showG:showG.checked,showA:showA.checked,showL:showL.checked,showM:$('showM').checked,giriOff:$('giri').classList.contains('off'),lineaT:$('lineaS').value,vol:AU.vol,vento:AU.vento,rivali:AU.rivali,doppler:AU.doppler,vib:$('vib').checked,vibF:VIB.forza,vibra:{...VIB},gara:{...GARA},urto:{...URTO},piloti:Object.fromEntries(PILOTI.map(p=>[p.nome,Object.fromEntries(Object.keys(TRATTI).map(k=>[k,p[k]]))])),fumo:{...FUMO},riavv:{...RIAVV},segni:{...SEGNI},luce:{...LUCE},qual:stato.qualita,sez:stato.sez,engine:AE.engine,serie:AU.scelta,scoppi:{scoppiV:AE.scoppiV,scoppiQ:AE.scoppiQ,limHz:AE.limHz,crepeV:AE.crepeV},cyl:AE.cyl,pipe:AE.pipe,mine:stato.mineOn,carOn:stato.carOn,telMini:$('tel').classList.contains('mini'),map:stato.mapSize,hint:$('showH').checked,telOff:$('tel').classList.contains('off'),solo:document.body.classList.contains('solo')}}; }
 export function saveLast(){ clearTimeout(lastTimer); lastTimer=setTimeout(()=>{ try{ localStorage.setItem(KL,JSON.stringify(snapshot())); }catch(_){} },700); }
 export function loadLast(){
   let v; try{ v=JSON.parse(localStorage.getItem(KL)||'null'); }catch(_){ v=null; } if(!v) return false;
@@ -72,6 +73,7 @@ export function loadLast(){
   if(typeof u.vib==='boolean') $('vib').checked=u.vib; if(typeof u.vibF==='number') VIB.forza=u.vibF;
   if(Array.isArray(u.sez)) stato.sez=u.sez.filter(x=>typeof x==='string');
   if(typeof u.qual==='string') stato.qualita=u.qual;
+  if(u.riavv) for(const k in RIAVV) if(typeof u.riavv[k]==='number') RIAVV[k]=u.riavv[k];
   if(u.fumo) for(const k in FUMO) if(k!=='max'&&typeof u.fumo[k]==='number') FUMO[k]=u.fumo[k];
   if(u.segni) for(const k in SEGNI) if(typeof u.segni[k]==='number') SEGNI[k]=u.segni[k];
   if(u.luce) for(const k in LUCE) if(typeof u.luce[k]==='number') LUCE[k]=u.luce[k];

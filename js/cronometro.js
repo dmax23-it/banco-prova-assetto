@@ -6,7 +6,7 @@ import { N } from './pista.js';
    Il "progresso" è quanti metri di linea centrale hai percorso in avanti.
    Il giro vale solo se ne hai fatti quasi tutti: niente scorciatoie avanti-indietro sul traguardo.
    ===================================================================== */
-export const lap={active:false,t0:0,prog:0,valid:true,splits:[],setup:1,mixed:false,rec:[]};
+export const lap={active:false,t0:0,prog:0,valid:true,splits:[],setup:1,mixed:false,rec:[]};      // in più, solo se serve, riavv = quante volte hai riavvolto in questo giro (riavvolgi.js)
 
 export const laps=[];
 
@@ -27,11 +27,11 @@ export function lapProgress(prev,now){
     if(lap.splits.length===k && lap.prog>=SECT[k]){ lap.splits.push(stato.simT-lap.t0); showSplit(k); }
   }
 }
-function startLap(now){ Object.assign(lap,{active:true,t0:stato.simT,prog:now,valid:true,splits:[],setup:stato.setupN,mixed:false,rec:[]}); }
+function startLap(now){ Object.assign(lap,{active:true,t0:stato.simT,prog:now,valid:true,splits:[],setup:stato.setupN,mixed:false,rec:[]}); delete lap.riavv; }
 function finishLap(){
   const time=stato.simT-lap.t0;
   if(stato.gara) return flash(fmt(time),'#eceae4');
-  const rec={n:laps.length+1,time,valid:lap.valid,setup:lap.setup,mixed:lap.mixed};
+  const rec={n:laps.length+1,time,valid:lap.valid,setup:lap.setup,mixed:lap.mixed,riavv:lap.riavv||0};
   const isBest=lap.valid && (!stato.best || time<stato.best.time);
   if(isBest) stato.best={time,splits:[...lap.splits],ghost:lap.rec};
   laps.unshift(rec); if(laps.length>40) laps.pop();
