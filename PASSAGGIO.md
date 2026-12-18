@@ -111,6 +111,8 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Rifiniture alle piste nuove** (voce 28): **fatte nella Versione 9** da Edi, due giri del giudice delle foto, promosse. Dune: 111 m di paesaggio oltre la barriera (campo `bordo` in `js/pista.js`), cielo da 41 punti su 171 a 0 anche a zoom minimo, alberi vicini alla pista al loro posto. Vetro Nero: ghiaccio grigio acciaio `#4a6a7c` con venature sfumate, la Due Cavilli stacca (distanza di colore da 12 a 30). Costo: cambio pista Dune da 0,6-0,9 a 1,1-1,2 s. **Porchetta sul bagnato alle Dune: non è la pista**, segue la traiettoria 1-1,7 m più larga: resta aperta per auto e pilota. Sulle undici piste di Edi manca ancora il giudizio di Lorenzo.
 - **Bordi 3D** (voci 36-37): **fatti nella Versione 9** da Tre Dino, promossi dal giudice al secondo giro. Niente triangolini verdi, gomme a passo regolare di 1,25 m anche dove la fila si chiude, niente gradino della riga davanti alla terra. Fisica identica al bit, costo uguale entro il rumore. Resta la tacca del cordolo dell'Originale (metri 612 e 784) perché la sente anche la fisica, e la voce 45 (confine terra-asfalto seghettato).
 
+- **Skill nostre `collaudo-browser` e `audio-mix`** (18 dicembre 2026, sera, ramo `claude/gamedev-skills-evaluation-44dcb3`): valutata la raccolta pubblica `gamedev-skills/awesome-gamedev-agent-skills`, niente installato; adattate solo queste due (README, «Skill nostre»). Hanno già trovato: suolo nero dopo la perdita della scheda video (voce 52), cursore Volume lineare (voce 53), gioco più piano del riferimento per telefoni (voce 54). Il gioco non è stato toccato.
+
 ### In attesa di una sua decisione
 - **Versione 9** (porta 8025): provarla. Gli avversari all'80% gli sembrano troppo prudenti o ancora spericolati? Va pubblicata insieme alla 7 o dopo?
 - **Varco nella barriera alla Source di Acqua Rossa:** ora c'è un varco di una o due gomme dove due file si incrociano (il giudice lo preferisce). Va bene?
@@ -125,6 +127,7 @@ All'ultima curva dell'Originale con la Lunga esce se arriva a 128 km/h o più (5
 - **Drift:** con un modello a parte o dentro quello di serie?
 - **Bagnato senza aiuti:** deve perdonare o va bene che sia per esperti?
 - **Assetto pronto «Asperità»:** ammortizzatori più frenati e molle più morbide aiutano sulle buche. Idea, da misurare.
+- **Voci 52-54** (suolo nero dopo la perdita della scheda video, cursore Volume, volume generale): da fare o no?
 - **Lista online** (https://claude.ai/artifact/DAP4j2RFsKiqsS1axhZ8o9): allineata a `TODO.md` il 18 dicembre 2026, voci 0-44, col suo sì. `TODO.md` resta quella che fa fede; la lista online si aggiorna solo col suo sì.
 
 **Limiti noti:** frenare a cavallo del ghiaccio gira l'auto; Catorcham 0-100 in 2,9 s (la vera 4,5); manca il ritardo del turbo; col «Retro progressivo» sopra i 120 km/h il muso è un po' più lento, contro-colpo di sterzo e freno a mano rendono meno.
