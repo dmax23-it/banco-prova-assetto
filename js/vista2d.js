@@ -207,8 +207,10 @@ function gommata(c){ c.strokeStyle='rgba(10,10,12,.11)'; c.lineCap='round'; for(
 const dado=q=>{ const v=Math.sin(q)*43758.5; return v-Math.floor(v); };
 function disegnaFondi(c,zona,dyn){
   for(const f of FONDI){ const m=(f.da+f.a)>>1; if(!(f.asse||CL.slice(f.da,f.a+1)).some(p=>vicino(p,zona))) continue; c.save();
-    if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(232,243,250,.55)'; c.lineWidth=1.1; c.stroke(f.path); c.fillStyle='#a9cfe4'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
-      for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(236,247,252,.34)':'rgba(96,150,182,.22)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi e zone più scure dove è sottile
+    /* GHIACCIO NERO: la lastra è blu acciaio scuro, come il ghiaccio vero sull'asfalto, con la brina bianca sul bordo. Prima era azzurro chiaro e la Due Cavilli, azzurra anche lei, ci spariva sopra.
+       Più scura delle auto chiare, più blu e più lucida dell'asfalto grigio: il bordo bianco e le crepe dicono da lontano dove comincia */
+    if(f.tipo==='ghiaccio'){ c.lineJoin='round'; c.strokeStyle='rgba(236,246,252,.85)'; c.lineWidth=1.3; c.stroke(f.path); c.fillStyle='#41708f'; c.fill(f.path); c.clip(f.path);      // brina sul bordo, poi la lastra
+      for(let k=0;k<(f.a-f.da)*1.1;k++){ const s=f.da+dado(k*3.1+m)*(f.a-f.da), l=f.l0+dado(k*7.7+m)*(f.l1-f.l0), d=1.5+3*dado(k*5.3); c.fillStyle=k%3?'rgba(214,236,248,.24)':'rgba(18,38,56,.28)'; striscia(c,s,s+d,l,l+0.25+0.9*dado(k*9.1)); }      // riflessi del cielo e zone più scure dove è sottile
       c.strokeStyle='rgba(246,252,255,.85)'; c.lineWidth=0.13; c.lineCap='butt'; for(let k=0;k<(f.a-f.da)/5;k++){ let s=f.da+dado(k*4.7+m)*(f.a-f.da), l=f.l0+dado(k*8.3+m)*(f.l1-f.l0); c.beginPath(); for(let n=0;n<5;n++){ const i=Math.max(0,Math.min(N-1,Math.floor(s))); c.lineTo(CL[i][0]-TAN[i][1]*l,CL[i][1]+TAN[i][0]*l); s+=(dado(k*11+n)-.35)*4; l+=(dado(k*13+n)-.5)*3.4; } c.stroke(); } }      // incrinature
     if(f.tipo==='acqua'&&f.asse.length){ const vic=f.asse.filter(p=>vicino(p,zona)); c.lineJoin='round'; c.lineCap='round'; c.strokeStyle='rgba(84,62,40,.30)'; c.lineWidth=5; c.stroke(f.path); c.strokeStyle='rgba(84,62,40,.55)'; c.lineWidth=2.2; c.stroke(f.path); c.fillStyle='#4f8ba0'; c.fill(f.path); c.clip(f.path);      // fango sulle rive, poi l'acqua
       c.fillStyle='rgba(22,62,84,.030)'; for(const u of [.36,.27,.18]) for(const [x,y,w] of vic){ c.beginPath(); c.arc(x,y,w*u,0,7); c.fill(); }      // più scura in mezzo, dove è fonda
@@ -456,15 +458,17 @@ function nomi2D(){
 const mapW=()=>[0,0.68,1,1.55][stato.mapSize]*Math.min(170,stato.W*(stato.W<600?0.27:0.34));   // nascosta, piccola, media, grande
 function drawMinimap(){
   const bw=mapW(); if(!bw) return; const bh=bw*0.8, x0=stato.W-bw-10, y0=10;
-  const sc=Math.min(bw/(maxX-minX),bh/(maxY-minY));
+  /* la mappa piccola inquadra la pista col bordo normale: il paesaggio in più di PISTA.bordo serve alla vista 3D, qui la farebbe solo più piccola */
+  const e=(PISTA.bordo||15)-15, mx0=minX+e, mx1=maxX-e, my0=minY+e, my1=maxY-e;
+  const sc=Math.min(bw/(mx1-mx0),bh/(my1-my0));
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle='rgba(14,15,17,.94)'; roundRect(x0,y0,bw,bh,10); ctx.fill();
-  const ox=x0+(bw-(maxX-minX)*sc)/2, oy=y0+(bh-(maxY-minY)*sc)/2;
-  ctx.setTransform(DPR*sc,0,0,-DPR*sc,DPR*(ox-minX*sc),DPR*(oy+maxY*sc));
+  const ox=x0+(bw-(mx1-mx0)*sc)/2, oy=y0+(bh-(my1-my0)*sc)/2;
+  ctx.setTransform(DPR*sc,0,0,-DPR*sc,DPR*(ox-mx0*sc),DPR*(oy+my1*sc));
   ctx.strokeStyle='#6b6e75'; ctx.lineWidth=2*HALF+2; ctx.lineJoin='round'; ctx.stroke(pathAll); if(PISTA.terra){ ctx.strokeStyle='#b0744a'; ctx.lineCap='butt'; ctx.stroke(pathTerra); }
   for(const f of FONDI){ ctx.fillStyle=f.tipo==='ghiaccio'?'#a9dcf5':f.tipo==='acqua'?'#3f9fc4':'#a89c8a'; ctx.fill(f.path); }
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const mp=(x,y)=>[ox+(x-minX)*sc, oy+(maxY-y)*sc];
+  const mp=(x,y)=>[ox+(x-mx0)*sc, oy+(my1-y)*sc];
   const [fx,fy]=mp(CL[0][0],CL[0][1]); ctx.fillStyle='#fff'; ctx.fillRect(fx-1,fy-5,2,10);
   if(stato.best&&lap.active&&showG.checked&&!stato.gara){const gi=Math.floor((stato.simT-lap.t0)/0.05); const gp=stato.best.ghost[gi]; if(gp){const [gx,gy]=mp(gp[0],gp[1]); ctx.fillStyle='rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(gx,gy,3.5,0,7); ctx.fill();}}
   if(inGara()) for(const A of gara.auto) if(A!==TUA){ const [x,y]=mp(A.car.x,A.car.y); ctx.fillStyle=A.col; ctx.beginPath(); ctx.arc(x,y,3.5,0,7); ctx.fill(); }

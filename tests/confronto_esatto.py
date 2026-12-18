@@ -1,6 +1,7 @@
 """Due versioni del gioco hanno la STESSA fisica, bit per bit? Per le riscritture che non devono cambiare nulla.
 
 Uso:  .venv/bin/python tests/confronto_esatto.py <cartella versione A> [<cartella versione B>]     (B: questo progetto)
+      con BANCO_PISTA=dune (o un'altra) le prove di guida si fanno su quella pista
 
 Il caso è reso ripetibile SOLO dentro step(), cioè nella fisica (i colpi dei cordoli): durante ogni passo Math.random
 parte da un seme fisso, fuori torna quello vero. Audio, scintille e disegno restano casuali come nel gioco: li giudicano
@@ -13,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _comune import servi, ROOT
 import asyncio, json
 from playwright.async_api import async_playwright
+PISTA = os.environ.get('BANCO_PISTA')                                   # facoltativo: confronta su un'altra pista invece dell'Originale (es. BANCO_PISTA=dune)
 
 AIUTI = """()=>{
   /* impronta dei bit: raccoglie tutti i numeri (in ordine) e ne fa un riassunto a 2x32 bit */
@@ -50,6 +52,7 @@ async def prova(b, url, cartella):
     pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
     await pg.goto(url + 'index.html'); await pg.wait_for_function('()=>!!window.__sim'); await pg.evaluate(AIUTI)
     await pg.evaluate("()=>__sim.setView('2d')")
+    if PISTA: await pg.evaluate("p=>__sim.cambiaPista(p)", PISTA)
     out['avvio'] = await pg.evaluate("""()=>{ const S=__sim; return {P:S.P, simT:S.simT, porta:Object.keys(S).sort(),
         pista:new __Impronta().metti([S.CL,S.TAN,S.RL,S.VPROF,S.JMP,S.BOARDS]).testo, pannello:document.getElementById('panel').innerHTML}; }""")
     for car in ['classica', 'corta', 'lunga']:

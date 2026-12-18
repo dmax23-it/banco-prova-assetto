@@ -172,7 +172,10 @@ export function traMetri(a,s){ const i=Math.floor(s), t=s-i, A=a[(i-1+N)%N], B=a
 
 export function caricaPista(id){
 PISTA=PISTE[id]; HALF=(PISTA.larga||18)/2; GRASSW=PISTA.erba||10; RL_W=HALF-0.9-0.9; QUOTA=INCL=CANALA=null; FONDI=[]; [TERR[GRASS].name,TERR[GRAVEL].name]=FUORI[PISTA.ambiente]||['erba','ghiaia']; CL=PISTA.tratti?daTratti(PISTA.tratti):buildCenterline(PISTA.ctrl); N=CL.length;
-const MARGIN=HALF+KERBW+GRASSW+15;                      // bordo attorno alla pista
+/* BORDO ATTORNO ALLA PISTA: 15 m di paesaggio oltre la barriera, o quanto dice PISTA.bordo. La vista 3D guarda avanti e inclinata verso nord: dove la pista corre vicino
+   al bordo della mappa, oltre il paesaggio si vedrebbe il cielo. Il di più va in multipli di 12 m, così le griglie del terreno (4 e 6 m) e la mappa dei fondi (mezzo metro)
+   restano allineate a quelle di prima e la fisica non cambia di un bit */
+const MARGIN=HALF+KERBW+GRASSW+(PISTA.bordo||15);
 TAN=CL.map((p,i)=>{const a=CL[(i-2+N)%N],b=CL[(i+2)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[0]-a[0])/l,(b[1]-a[1])/l];});
 // curvatura con segno (positiva = curva a sinistra)
 CURV=TAN.map((t,i)=>{const a=TAN[(i-3+N)%N],b=TAN[(i+3)%N];return (a[0]*b[1]-a[1]*b[0])/6;});
