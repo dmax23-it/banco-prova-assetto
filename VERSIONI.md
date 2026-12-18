@@ -39,7 +39,13 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Stato al 18 dicembre, 00:43:** tre commit su `claude/prova-buche` (`a12f6d8`, `468bfb2`, `5211af2`), solo sul Mac, niente push. Collaudo di Guido sugli ammortizzatori: `collaudi/2026-12-18_0021_estensione.md` nel ramo. Titolo nel gioco: «PROVA: Versione 6 + auto nuove, buche, ammortizzatori».
 - **Da sapere per le altre sessioni:** cambia la fisica, anche sull'Originale approvata (Porchetta e Catorcham con circa il 10% di tenuta in meno). Con `ammEst` 2 la Porchetta senza aiuti perde il retro togliendo il gas il doppio delle volte (44% contro 22%). La copia `two-cars-adjustable-aerodynamics-d497a0` ha ancora le sue modifiche non salvate, ma a un controllo a campione risultano tutte dentro questo ramo.
 - **18 dicembre, notte:** su richiesta di Lorenzo («prepara unione e collaudo») la sessione di riordino unisce `claude/prova-buche` nel suo ramo `claude/remaining-tasks-56f18c` (copia `.claude/worktrees/remaining-tasks-56f18c`), mette il numero 7, rifà i test e fa collaudare a Guido. `main` non si tocca e non si fa push finché Lorenzo non dice sì.
-- **Esito:** aperto. Si pubblica solo col sì di Lorenzo, dopo un'altra guida.
+- **18 dicembre, 01:03-01:22, collaudo di Guido sulla 7 unita** (`collaudi/2026-12-18_0103_versione-7.md` nel ramo `claude/remaining-tasks-56f18c`): tecnicamente pubblicabile, fisica identica al bit alla copia della 8023, giri 33,0 / 33,0 / 33,6 s. Ma **cambia la guida di tutte le auto, Classica di serie compresa**:
+  - togliendo il gas in curva il retro della Classica parte nel 47% delle prove contro il 24% della 6; senza aiuti, Lunga in testacoda nel 24% contro l'11%;
+  - Porchetta da 1,43 a 1,25 g di tenuta, Catorcham da 1,57 a 1,41: la Catorcham al limite sull'Originale fa 0 giri validi su 9 (erano 8), la Porchetta in Parabolica all'85% 0 su 6 (erano 8 su 8);
+  - Corta ora passa la Parabolica; dopo una spinta la Classica si ferma subito invece di oscillare due volte; sull'Originale tempi entro 0,7 s;
+  - ai Dossi le conche si prendono a 69-93 km/h invece di 139-194; i giri all'85% sono 3-6 s più lenti.
+  - **Via d'uscita verificata:** «Ruote con peso proprio» 0 e «Ammortizzatori in estensione» 1 riportano la Classica identica alla 6, con le due auto nuove.
+- **Esito:** aperto. Si pubblica solo col sì di Lorenzo, dopo un'altra guida: la base «da non toccare» del 16 dicembre cambia.
 
 ### Versione 8: Garage, il menu scelta auto (in corso, senza commit)
 - **Aperta:** 18 dicembre 2026, notte, sessione «Cerchi auto specifici e intercambiabili». Copia `.claude/worktrees/auto-cerchi-specifici-3cea39`, ramo `claude/auto-cerchi-specifici-3cea39`. Parte dalla 5 (non contiene la 6 né la 7). **Scheda scritta a posteriori** dalla sessione di riordino mentre la sessione è ancora al lavoro: il numero è provvisorio, la sessione lo confermi o lo corregga qui.
