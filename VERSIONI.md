@@ -176,3 +176,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Perché:** Lorenzo: «leggerei assolutamente tutto per bene… confronterei con dove siamo noi… e farei un report per capire cosa implementare e cosa no».
 - **Esito:** report in `ricerche/2026-12-18_fonti-e-confronto/` e pagina https://claude.ai/artifact/Vwu32C4LRpVT6GP15BcF1D. Quattro difetti trovati (gomma voce 51, differenziale in rilascio, motore fisico 6-8 cilindri, tampone senza rollio) e un ordine di lavoro: prima le misure, poi i difetti uno alla volta. Gioco non toccato.
 - **Giudizio di Lorenzo:** da scrivere.
+
+### Gradino A della ricerca: misure e strumenti (aperto il 18 dicembre 2026, sera; non è una versione del gioco)
+- **Chi:** sessione «gamedev-skills-evaluation», ramo `claude/gamedev-skills-evaluation-44dcb3`.
+- **Perché:** Lorenzo: «Sì, gradino A». Prima di correggere gomma, differenziale e tamponi servono numeri, non stime.
+- **Obiettivi:** test nuovi che non cambiano la guida: banco prova della gomma, equilibrio davanti/dietro e gradiente di sottosterzo, differenziale in rilascio; in `strumenti/leggi_guida.py` giri sovrapposti col distacco, tabella per curva, diagramma g-g; giro teorico; numeri da ingegnere accanto ai cursori delle sospensioni e testo dei tamponi corretto. Fisica identica al bit (`confronto_esatto.py`).
