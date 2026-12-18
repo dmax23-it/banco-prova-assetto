@@ -183,3 +183,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Obiettivi:** test nuovi che non cambiano la guida: banco prova della gomma, equilibrio davanti/dietro e gradiente di sottosterzo, differenziale in rilascio; in `strumenti/leggi_guida.py` giri sovrapposti col distacco, tabella per curva, diagramma g-g; giro teorico; numeri da ingegnere accanto ai cursori delle sospensioni e testo dei tamponi corretto. Fisica identica al bit (`confronto_esatto.py`).
 - **Porchetta, giudizio di Lorenzo (18 dicembre):** dopo la guida sulla 14, col 58% di muso largo misurato: «La porchetta bene, ora dai, è credibile».
 - **Correzione dopo la 14, non pubblicata (18 dicembre):** Lorenzo: «Sì, correggi il giro doppio». Riavvolgendo da dopo il traguardo a prima, il giro chiuso nei secondi annullati ora sparisce dall'elenco e il record torna quello di prima; ripassando il traguardo si conta una volta sola, e la registrazione non lo annota due volte. Nuova prova 5 in `tests/riavvolgi.py` (col codice vecchio 3 giri invece di 2: lo vede). Guida identica al bit alla 14; dipendenze e registratore a posto. Su `main` senza push: parte con la prossima versione.
+
+### Versione 15: niente più giro contato due volte (18 dicembre 2026)
+- **Chi:** la sessione principale di Claude, su `main` nella cartella principale.
+- **Perché:** Lorenzo: «pubblica», dopo la correzione del giro doppio trovata nella sua guida sulla 14.
+- **Obiettivi:** la 14 più la correzione del riavvolgimento oltre il traguardo. Guida identica al bit alla 14. Titolo «Versione 15», etichetta `v15`, push.
