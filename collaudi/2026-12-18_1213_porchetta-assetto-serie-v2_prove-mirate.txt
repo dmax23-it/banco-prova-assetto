@@ -1,0 +1,672 @@
+PORCHETTA, ASSETTO DI SERIE: ORIGINALE (O), VERSIONE 1 (V1, arbR 44000), VERSIONE 2 (V2, arbR 22000). 18 dicembre 2026, Guido Stig, commit e1b1a2a.
+Modello «Versione 3», asciutto. Base = parametri completi della V2 (--par da collaudi/2026-12-18_1213_porchetta-assetto-serie-v2.json, campo 'modificati'); O = V2 + {arbR:0,bias:.62,camF:-1.5,convR:.15}; V1 = V2 + {arbR:44000}.
+Aiuti di serie: tc 0.6, tcCurva 1, abs 1, esc 0, csAssist 0.6, spinGuard 1, spinAngle 32, steerRate 2.2. '_senza' = {tc:0,csAssist:0,spinGuard:0,esc:0,frenoSb:0,sbVel:100}. '_tc0' = solo tc 0.
+Prove singole (--extra), senza margine ±. Gli script sono in fondo al file.
+
+=== Prove mirate (staccate, rilasci, gas in curva, riprendi, curvone 190)
+## staccata_80_st25
+   metri                    O 20.8  V1 20.9  V2 20.9
+   trav_prima               O 2.2  V1 2.7  V2 2.5
+   trav_max                 O 3.1  V1 3  V2 3.1
+   rot_prima                O 31  V1 30.8  V2 31.2
+   rot_max                  O 31  V1 30.7  V2 31.1
+   blocco_dav               O None  V1 None  V2 None
+   blocco_die               O None  V1 None  V2 None
+   abs_pct                  O 92  V1 95  V2 95
+   testacoda                O False  V1 False  V2 False
+## staccata_80_st25_senzaABS
+   metri                    O 22.9  V1 23.1  V2 23
+   trav_prima               O 2.2  V1 2.7  V2 2.5
+   trav_max                 O 6.8  V1 10.3  V2 8.4
+   rot_prima                O 31  V1 30.7  V2 31.1
+   rot_max                  O 31  V1 30.7  V2 31.1
+   blocco_dav               O 0.08  V1 0.07  V2 0.06
+   blocco_die               O 0.14  V1 0.12  V2 0.12
+   abs_pct                  O 0  V1 0  V2 0
+   testacoda                O False  V1 False  V2 False
+## staccata_80_st35
+   metri                    O 20.6  V1 20.6  V2 20.6
+   trav_prima               O 2.6  V1 2.5  V2 2
+   trav_max                 O 4.1  V1 4.1  V2 4.1
+   rot_prima                O 41.7  V1 35.2  V2 34.9
+   rot_max                  O 41.7  V1 35.2  V2 35.5
+   blocco_dav               O None  V1 None  V2 None
+   blocco_die               O None  V1 None  V2 None
+   abs_pct                  O 93  V1 95  V2 95
+   testacoda                O False  V1 False  V2 False
+## staccata_80_st35_senzaABS
+   metri                    O 22.9  V1 22.9  V2 22.9
+   trav_prima               O 2.6  V1 2.6  V2 2.1
+   trav_max                 O 7.7  V1 9.6  V2 9.2
+   rot_prima                O 41.8  V1 35.3  V2 35
+   rot_max                  O 41.9  V1 35.3  V2 35.4
+   blocco_dav               O 0.15  V1 0.06  V2 0.07
+   blocco_die               O 0.11  V1 0.11  V2 0.12
+   abs_pct                  O 0  V1 0  V2 0
+   testacoda                O False  V1 False  V2 False
+## staccata_100_st10
+   metri                    O 32.2  V1 32.7  V2 32.7
+   trav_prima               O 1.6  V1 1.7  V2 1.7
+   trav_max                 O 2.2  V1 2.1  V2 2.2
+   rot_prima                O 14.9  V1 15.7  V2 15.7
+   rot_max                  O 14.9  V1 15.7  V2 15.7
+   blocco_dav               O None  V1 None  V2 None
+   blocco_die               O None  V1 None  V2 None
+   abs_pct                  O 95  V1 95  V2 96
+   testacoda                O False  V1 False  V2 False
+## staccata_100_st10_senzaABS
+   metri                    O 35.5  V1 36  V2 35.9
+   trav_prima               O 1.6  V1 1.7  V2 1.7
+   trav_max                 O 5.6  V1 6.6  V2 6.4
+   rot_prima                O 14.9  V1 15.7  V2 15.7
+   rot_max                  O 14.9  V1 15.7  V2 15.7
+   blocco_dav               O 0.08  V1 0.09  V2 0.09
+   blocco_die               O 0.17  V1 0.14  V2 0.15
+   abs_pct                  O 0  V1 0  V2 0
+   testacoda                O False  V1 False  V2 False
+## staccata_100_st20
+   metri                    O 32  V1 32.4  V2 32.4
+   trav_prima               O 2.7  V1 2.9  V2 2.9
+   trav_max                 O 3.1  V1 3.1  V2 3.1
+   rot_prima                O 25.5  V1 24.1  V2 24.5
+   rot_max                  O 25.5  V1 24.1  V2 24.4
+   blocco_dav               O None  V1 None  V2 None
+   blocco_die               O None  V1 None  V2 None
+   abs_pct                  O 94  V1 96  V2 96
+   testacoda                O False  V1 False  V2 False
+## staccata_100_st20_senzaABS
+   metri                    O 35.4  V1 35.8  V2 35.8
+   trav_prima               O 2.7  V1 2.9  V2 2.9
+   trav_max                 O 11.7  V1 12.6  V2 13.3
+   rot_prima                O 25.5  V1 24.1  V2 24.5
+   rot_max                  O 25.5  V1 24.1  V2 24.4
+   blocco_dav               O 0.09  V1 0.07  V2 0.06
+   blocco_die               O 0.14  V1 0.12  V2 0.13
+   abs_pct                  O 0  V1 0  V2 0
+   testacoda                O False  V1 False  V2 False
+## staccata_120_st10
+   metri                    O 45.6  V1 46.3  V2 46.3
+   trav_prima               O 2  V1 2.1  V2 2.1
+   trav_max                 O 2.4  V1 2.3  V2 2.4
+   rot_prima                O 13.8  V1 14.6  V2 14.5
+   rot_max                  O 13.8  V1 14.6  V2 14.5
+   blocco_dav               O None  V1 None  V2 None
+   blocco_die               O None  V1 None  V2 None
+   abs_pct                  O 97  V1 97  V2 96
+   testacoda                O False  V1 False  V2 False
+## staccata_120_st10_senzaABS
+   metri                    O 50.3  V1 51  V2 50.9
+   trav_prima               O 2  V1 2.1  V2 2.1
+   trav_max                 O 5.2  V1 5.8  V2 6.1
+   rot_prima                O 13.8  V1 14.6  V2 14.5
+   rot_max                  O 13.8  V1 14.6  V2 14.5
+   blocco_dav               O 0.07  V1 0.08  V2 0.08
+   blocco_die               O 0.17  V1 0.14  V2 0.14
+   abs_pct                  O 0  V1 0  V2 0
+   testacoda                O False  V1 False  V2 False
+## staccata_120_st15
+   metri                    O 45.4  V1 46.1  V2 46.1
+   trav_prima               O 2.6  V1 2.8  V2 2.7
+   trav_max                 O 2.9  V1 2.9  V2 2.9
+   rot_prima                O 17.4  V1 18.5  V2 18.2
+   rot_max                  O 17.4  V1 18.4  V2 18.2
+   blocco_dav               O None  V1 None  V2 None
+   blocco_die               O None  V1 None  V2 None
+   abs_pct                  O 97  V1 97  V2 97
+   testacoda                O False  V1 False  V2 False
+## staccata_120_st15_senzaABS
+   metri                    O 50.3  V1 50.9  V2 50.8
+   trav_prima               O 2.6  V1 2.8  V2 2.7
+   trav_max                 O 8.3  V1 9.1  V2 9.9
+   rot_prima                O 17.5  V1 18.5  V2 18.2
+   rot_max                  O 17.4  V1 18.4  V2 18.2
+   blocco_dav               O 0.06  V1 0.07  V2 0.07
+   blocco_die               O 0.15  V1 0.13  V2 0.13
+   abs_pct                  O 0  V1 0  V2 0
+   testacoda                O False  V1 False  V2 False
+## staccata_140_st8
+   metri                    O 62  V1 63.1  V2 63.1
+   trav_prima               O 1.9  V1 2  V2 2
+   trav_max                 O 2.1  V1 2.1  V2 2.1
+   rot_prima                O 11  V1 11.6  V2 11.5
+   rot_max                  O 11  V1 11.6  V2 11.5
+   blocco_dav               O None  V1 None  V2 None
+   blocco_die               O None  V1 None  V2 None
+   abs_pct                  O 97  V1 97  V2 97
+   testacoda                O False  V1 False  V2 False
+## staccata_140_st8_senzaABS
+   metri                    O 68.4  V1 69.4  V2 69.3
+   trav_prima               O 1.9  V1 2  V2 2
+   trav_max                 O 3.4  V1 4  V2 4
+   rot_prima                O 11  V1 11.6  V2 11.5
+   rot_max                  O 11  V1 11.6  V2 11.5
+   blocco_dav               O 0.08  V1 0.09  V2 0.08
+   blocco_die               O 0.17  V1 0.14  V2 0.15
+   abs_pct                  O 0  V1 0  V2 0
+   testacoda                O False  V1 False  V2 False
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 3  V1 3.1  V2 3.1
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 3  V1 3.1  V2 3.1
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 3.8  V1 4  V2 3.9
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 3.8  V1 4  V2 3.9
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 3.5  V1 3.7  V2 3.6
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 3.5  V1 3.7  V2 3.6
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 167.5  V1 167.5  V2 167.5
+   kmh_fine                 O 11  V1 11  V2 11
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 167.5  V1 167.5  V2 167.5
+   kmh_fine                 O 11  V1 11  V2 11
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 167.6  V1 167.6  V2 167.6
+   kmh_fine                 O 19  V1 19  V2 19
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 167.6  V1 167.6  V2 167.6
+   kmh_fine                 O 19  V1 19  V2 19
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 2.5  V1 2.6  V2 2.5
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 2.5  V1 2.6  V2 2.5
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 4.3  V1 4.4  V2 4.3
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 4.3  V1 4.4  V2 4.3
+   kmh_fine                 O 0  V1 0  V2 0
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 12.2  V1 12.2  V2 12.2
+   kmh_fine                 O 35  V1 35  V2 35
+   ruote_05                 O 0  V1 0  V2 0
+   trav_max                 O 12.2  V1 12.2  V2 12.2
+   kmh_fine                 O 35  V1 35  V2 35
+## tenuta_100
+   g_laterali               O 1.25  V1 1.26  V2 1.25
+   sterzo_al_limite         O 83  V1 32  V2 33
+   sottosterzo_al_limite    O 10.8  V1 2.8  V2 2.9
+   traverso_max             O 4.7  V1 3.5  V2 3.5
+   rollio_max               O 5.87  V1 3.57  V2 4.22
+## tenuta_100_senza
+   g_laterali               O 1.236  V1 1.26  V2 1.249
+   sterzo_al_limite         O 76  V1 30  V2 32
+   sottosterzo_al_limite    O 10.8  V1 2.8  V2 3.1
+   traverso_max             O 5.1  V1 3.5  V2 3.5
+   rollio_max               O 5.78  V1 3.57  V2 4.22
+## rilascio_60_st30
+   g_prima_del_rilascio     O 1.04  V1 1.1  V2 1.08
+   traverso_prima           O 1.2  V1 1.5  V2 1.4
+   chiude_la_curva          O 33  V1 56  V2 40
+   traverso_in_piu          O 1  V1 1.7  V2 1.2
+## rilascio_60_st30_senza
+   g_prima_del_rilascio     O 1.04  V1 1.1  V2 1.08
+   traverso_prima           O 1.2  V1 1.5  V2 1.4
+   chiude_la_curva          O 33  V1 46  V2 37
+   traverso_in_piu          O 1  V1 1.5  V2 1.2
+## rilascio_80_st20
+   g_prima_del_rilascio     O 1  V1 1.07  V2 1.05
+   traverso_prima           O 2  V1 2.2  V2 2.2
+   chiude_la_curva          O 22  V1 25  V2 24
+   traverso_in_piu          O 0.6  V1 0.8  V2 0.7
+## rilascio_80_st20_senza
+   g_prima_del_rilascio     O 1  V1 1.07  V2 1.05
+   traverso_prima           O 2  V1 2.3  V2 2.2
+   chiude_la_curva          O 23  V1 28  V2 25
+   traverso_in_piu          O 0.6  V1 0.9  V2 0.7
+## rilascio_80_st30
+   g_prima_del_rilascio     O 1.23  V1 1.25  V2 1.27
+   traverso_prima           O 3.5  V1 2.9  V2 3.3
+   chiude_la_curva          O 57  V1 38  V2 35
+   traverso_in_piu          O 1.3  V1 2.5  V2 1.6
+## rilascio_80_st30_senza
+   g_prima_del_rilascio     O 1.24  V1 1.25  V2 1.27
+   traverso_prima           O 3.6  V1 2.9  V2 3.3
+   chiude_la_curva          O 52  V1 39  V2 37
+   traverso_in_piu          O 1.2  V1 2.5  V2 1.6
+## rilascio_100_st15
+   g_prima_del_rilascio     O 0.95  V1 1.01  V2 1
+   traverso_prima           O 2.2  V1 2.4  V2 2.4
+   chiude_la_curva          O 31  V1 34  V2 33
+   traverso_in_piu          O 0.8  V1 1.1  V2 1
+## rilascio_100_st15_senza
+   g_prima_del_rilascio     O 0.96  V1 1.04  V2 1.02
+   traverso_prima           O 2.2  V1 2.5  V2 2.5
+   chiude_la_curva          O 35  V1 50  V2 39
+   traverso_in_piu          O 1  V1 1.9  V2 1.4
+## rilascio_100_st25
+   g_prima_del_rilascio     O 1.21  V1 1.23  V2 1.26
+   traverso_prima           O 4.1  V1 3.3  V2 3.8
+   chiude_la_curva          O 107  V1 65  V2 45
+   traverso_in_piu          O 3.9  V1 8.9  V2 3.9
+## rilascio_100_st25_senza
+   g_prima_del_rilascio     O 1.26  V1 1.26  V2 1.29
+   traverso_prima           O 4.7  V1 3.5  V2 4.1
+   chiude_la_curva          O 81  V1 63  V2 41
+   traverso_in_piu          O 3.5  V1 8.4  V2 3.4
+## rilascio_100_st30
+   g_prima_del_rilascio     O 1.35  V1 1.27  V2 1.19
+   traverso_prima           O 5  V1 3.5  V2 2.4
+   chiude_la_curva          O -0.0  V1 61  V2 92
+   traverso_in_piu          O 2  V1 12  V2 17.7
+## rilascio_100_st30_senza
+   g_prima_del_rilascio     O 1.28  V1 1.26  V2 1.31
+   traverso_prima           O 6.1  V1 3.6  V2 4.8
+   chiude_la_curva          O 140  V1 75  V2 66
+   traverso_in_piu          O 4.8  V1 8.2  V2 3.6
+## rilascio_120_st20
+   g_prima_del_rilascio     O 1.1  V1 1.18  V2 1.16
+   traverso_prima           O 3.3  V1 3.3  V2 3.3
+   chiude_la_curva          O 133  V1 71  V2 68
+   traverso_in_piu          O 4  V1 10.1  V2 4.5
+## rilascio_120_st20_senza
+   g_prima_del_rilascio     O 1.27  V1 1.23  V2 1.26
+   traverso_prima           O 4.4  V1 3.6  V2 3.7
+   chiude_la_curva          O 37  V1 119  V2 67
+   traverso_in_piu          O 2.6  V1 20  V2 12.4
+## scalino_100
+   parte_con_sterzo         O 33  V1 25  V2 29
+   salto_di_traverso        O 3  V1 1.8  V2 5
+   g_in_quel_momento        O 1.31  V1 1.23  V2 1.21
+## scalino_100_senza
+   parte_con_sterzo         O None  V1 22  V2 None
+   salto_di_traverso        O 0  V1 0.4  V2 0
+   g_in_quel_momento        O 0  V1 1.22  V2 0
+## gas_40_st60
+   traverso_max             O 4.1  V1 3  V2 3.2
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 71  V1 61  V2 64
+## gas_40_st60_tc0
+   traverso_max             O 16.5  V1 38.2  V2 35.2
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 70  V1 47  V2 48
+## gas_40_st60_senza
+   traverso_max             O 15.3  V1 39.4  V2 28
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 70  V1 40  V2 51
+## gas_40_st100
+   traverso_max             O 4.1  V1 2.9  V2 2.8
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 69  V1 69  V2 71
+## gas_40_st100_tc0
+   traverso_max             O 10.8  V1 28.8  V2 20.3
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 71  V1 48  V2 61
+## gas_40_st100_senza
+   traverso_max             O 10.5  V1 21.9  V2 17.7
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 72  V1 61  V2 70
+## gas_60_st30
+   traverso_max             O 5.2  V1 4.6  V2 4.6
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 88  V1 76  V2 80
+## gas_60_st30_tc0
+   traverso_max             O 8.4  V1 14  V2 11.3
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 96  V1 84  V2 87
+## gas_60_st30_senza
+   traverso_max             O 8.2  V1 9.8  V2 9
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 95  V1 85  V2 87
+## gas_60_st50
+   traverso_max             O 7.5  V1 4.9  V2 5.6
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 82  V1 71  V2 73
+## gas_60_st50_tc0
+   traverso_max             O 13.4  V1 15.4  V2 15.7
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 89  V1 80  V2 80
+## gas_60_st50_senza
+   traverso_max             O 12.8  V1 11.4  V2 12
+   testacoda_dopo           O None  V1 None  V2 None
+   kmh_finali               O 89  V1 80  V2 81
+## riprendi
+   parte_su_100             O 44  V1 51  V2 38
+   testacoda_su_100         O 0  V1 0  V2 0
+   traverso_medio_se_parte  O 21  V1 24  V2 25
+   secondi_per_raddrizzarla O 0.9  V1 0.9  V2 1
+## riprendi_tc0
+   parte_su_100             O 44  V1 49  V2 49
+   testacoda_su_100         O 0  V1 0  V2 0
+   traverso_medio_se_parte  O 35  V1 14  V2 20
+   secondi_per_raddrizzarla O 0.9  V1 1.3  V2 1.5
+## riprendi_senza
+   parte_su_100             O 49  V1 60  V2 56
+   testacoda_su_100         O 18  V1 20  V2 18
+   traverso_medio_se_parte  O 46  V1 35  V2 36
+   secondi_per_raddrizzarla O 1.5  V1 1.3  V2 1.5
+## curvone190
+   altezza_volo             O 0  V1 0  V2 0
+   secondi_volo             O 0  V1 0  V2 0
+   atterraggio              O 0  V1 0  V2 0
+   colpo_fine_corsa         O 0  V1 0  V2 0
+   colpo_pancia             O 0  V1 0  V2 0
+   tempo_ruota_scarica      O 42  V1 7  V2 4
+   tempo_al_tetto_di_carico O 3  V1 3  V2 0
+   quanto_balla_il_carico   O 98  V1 128  V2 126
+   traverso_max             O 128.1  V1 5  V2 3.6
+   scostamento_dalla_linea  O 21.9  V1 1.2  V2 1.1
+   kmh_finali               O 96  V1 188  V2 188
+
+=== Muso: ingresso a scatto, sterzo (e gas/freno) a colpo e tenuti 2,5 s. muso_03/05 = gradi di rotazione dopo 0,3/0,5 s; ruote_05 = angolo delle ruote a 0,5 s
+## muso_100_st30
+   muso_03                  O 8.1  V1 8.2  V2 8.2
+   muso_05                  O 17.1  V1 17.4  V2 17.3
+   ruote_05                 O 2.9  V1 2.5  V2 2.7
+   trav_max                 O 17.4  V1 37.5  V2 36.3
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 67  V1 54  V2 55
+## muso_100_st30_senza
+   muso_03                  O 8.1  V1 8.2  V2 8.2
+   muso_05                  O 17.1  V1 17.4  V2 17.4
+   ruote_05                 O 5  V1 5  V2 5
+   trav_max                 O 13.7  V1 23.6  V2 19.1
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 71  V1 55  V2 61
+## muso_100_st50
+   muso_03                  O 9.6  V1 9.7  V2 9.6
+   muso_05                  O 19.8  V1 20.1  V2 19.9
+   ruote_05                 O 5  V1 4.8  V2 5
+   trav_max                 O 21.8  V1 37.9  V2 36.1
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 61  V1 48  V2 50
+## muso_100_st50_senza
+   muso_03                  O 9.6  V1 9.7  V2 9.6
+   muso_05                  O 19.7  V1 20  V2 19.8
+   ruote_05                 O 8.4  V1 8.4  V2 8.4
+   trav_max                 O 15.9  V1 25.6  V2 19.1
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 67  V1 51  V2 61
+## muso_100_st100
+   muso_03                  O 9.2  V1 9.3  V2 9.2
+   muso_05                  O 18  V1 18.9  V2 18.3
+   ruote_05                 O 14.2  V1 13.8  V2 14
+   trav_max                 O 9.7  V1 16.6  V2 10.6
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 68  V1 60  V2 67
+## muso_100_st100_senza
+   muso_03                  O 9.2  V1 9.3  V2 9.2
+   muso_05                  O 17.9  V1 18.8  V2 18.3
+   ruote_05                 O 16.9  V1 17  V2 16.9
+   trav_max                 O 8.8  V1 13.2  V2 9.3
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 68  V1 63  V2 67
+## muso_100_st100_freno50
+   muso_03                  O 6.4  V1 6.6  V2 6.7
+   muso_05                  O 12.9  V1 12.8  V2 13.1
+   ruote_05                 O 16.7  V1 16.8  V2 16.6
+   trav_max                 O 9.2  V1 7.7  V2 8.1
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 12  V1 14  V2 14
+## muso_100_st100_freno50_senza
+   muso_03                  O 6.4  V1 6.6  V2 6.7
+   muso_05                  O 12.8  V1 12.7  V2 13
+   ruote_05                 O 17.9  V1 17.9  V2 17.9
+   trav_max                 O 10  V1 9  V2 9.3
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 13  V1 14  V2 14
+## muso_100_st100_freno100
+   muso_03                  O 2.6  V1 2.3  V2 2.3
+   muso_05                  O 4.2  V1 3.6  V2 3.7
+   ruote_05                 O 18.5  V1 18.4  V2 18.4
+   trav_max                 O 1.9  V1 1.6  V2 1.6
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 2  V1 1  V2 1
+## muso_100_st100_freno100_senza
+   muso_03                  O 2.6  V1 2.3  V2 2.3
+   muso_05                  O 4.2  V1 3.6  V2 3.7
+   ruote_05                 O 18.5  V1 18.4  V2 18.4
+   trav_max                 O 1.9  V1 1.6  V2 1.6
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 2  V1 1  V2 1
+## muso_80_st100
+   muso_03                  O 9.2  V1 9.3  V2 9.2
+   muso_05                  O 18.2  V1 19  V2 18.6
+   ruote_05                 O 18.1  V1 17.7  V2 17.9
+   trav_max                 O 5  V1 6.6  V2 5.4
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 53  V1 51  V2 52
+## muso_80_st100_senza
+   muso_03                  O 9.2  V1 9.3  V2 9.2
+   muso_05                  O 18.2  V1 19  V2 18.6
+   ruote_05                 O 18.7  V1 18.7  V2 18.7
+   trav_max                 O 4.9  V1 6.5  V2 5.4
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 53  V1 51  V2 52
+## muso_110_st50
+   muso_03                  O 9.6  V1 9.7  V2 9.6
+   muso_05                  O 19.9  V1 20.2  V2 20
+   ruote_05                 O 3.9  V1 3.7  V2 3.8
+   trav_max                 O 33.1  V1 41.3  V2 40.3
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 60  V1 55  V2 56
+## muso_110_st50_senza
+   muso_03                  O 9.6  V1 9.7  V2 9.6
+   muso_05                  O 19.8  V1 20.1  V2 19.8
+   ruote_05                 O 8.1  V1 8.1  V2 8.1
+   trav_max                 O 20.7  V1 36.7  V2 26.1
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 69  V1 49  V2 59
+## muso_60_st100_gas
+   muso_03                  O 6.1  V1 6.2  V2 6.2
+   muso_05                  O 11.9  V1 12.3  V2 12
+   ruote_05                 O 19.1  V1 19.1  V2 19.1
+   trav_max                 O 3.8  V1 3.8  V2 3.8
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 81  V1 79  V2 80
+## muso_60_st100_gas_senza
+   muso_03                  O 6  V1 6  V2 6
+   muso_05                  O 11.4  V1 11.6  V2 11.4
+   ruote_05                 O 19.1  V1 19.1  V2 19.1
+   trav_max                 O 5.2  V1 5.4  V2 4.9
+   testacoda_s              O None  V1 None  V2 None
+   kmh_fine                 O 85  V1 85  V2 85
+
+=== Giri (pilota simulato), tc 0.6 e tc 0
+## bacino_100
+   miglior_giro             O None  V1 95.86  V2 95.5
+   giri_validi              O 0  V1 2  V2 2
+   giri_non_validi          O 2  V1 0  V2 0
+   traverso_max             O 15.3  V1 18  V2 9.7
+   dove_traverso            O 2817  V1 2625  V2 2810
+   secondi_fuori            O 0.57  V1 0  V2 0
+   colpi_muro               O 0  V1 0  V2 0
+   correzioni_al_minuto     O 24.5  V1 15.3  V2 18.3
+   vmax                     O 202  V1 202  V2 202
+   quota_TC                 O 9.3  V1 7  V2 7
+   secondi_volo             O 0  V1 0  V2 0
+## bacino_100_tc0
+   miglior_giro             O None  V1 None  V2 None
+   giri_validi              O 0  V1 0  V2 0
+   giri_non_validi          O 2  V1 2  V2 2
+   traverso_max             O 25.8  V1 14.3  V2 14.8
+   dove_traverso            O 708  V1 2621  V2 2624
+   secondi_fuori            O 5.45  V1 1.04  V2 1.37
+   colpi_muro               O 0  V1 0  V2 0
+   correzioni_al_minuto     O 32.7  V1 15.8  V2 18.8
+   vmax                     O 202  V1 202  V2 202
+   quota_TC                 O 0  V1 0  V2 0
+   secondi_volo             O 0  V1 0  V2 0
+## bacino_90
+   miglior_giro             O 99.56  V1 99.42  V2 99.42
+   giri_validi              O 2  V1 2  V2 2
+   giri_non_validi          O 0  V1 0  V2 0
+   traverso_max             O 6.8  V1 5.5  V2 5.6
+   dove_traverso            O 2795  V1 2793  V2 809
+   secondi_fuori            O 0  V1 0  V2 0
+   colpi_muro               O 0  V1 0  V2 0
+   correzioni_al_minuto     O 23  V1 17.2  V2 19.3
+   vmax                     O 198  V1 198  V2 198
+   quota_TC                 O 2.1  V1 2.6  V2 1.7
+   secondi_volo             O 0  V1 0  V2 0
+## bacino_90_tc0
+   miglior_giro             O 99.52  V1 99.39  V2 99.41
+   giri_validi              O 2  V1 2  V2 2
+   giri_non_validi          O 0  V1 0  V2 0
+   traverso_max             O 6.8  V1 5.5  V2 5.6
+   dove_traverso            O 2795  V1 2793  V2 809
+   secondi_fuori            O 0  V1 0  V2 0
+   colpi_muro               O 0  V1 0  V2 0
+   correzioni_al_minuto     O 22.7  V1 14.6  V2 17.7
+   vmax                     O 198  V1 198  V2 198
+   quota_TC                 O 0  V1 0  V2 0
+   secondi_volo             O 0  V1 0  V2 0
+## originale_90
+   miglior_giro             O 35.01  V1 34.93  V2 34.94
+   giri_validi              O 3  V1 3  V2 3
+   giri_non_validi          O 0  V1 0  V2 0
+   traverso_max             O 11.3  V1 10.9  V2 10.8
+   dove_traverso            O 61  V1 60  V2 60
+   secondi_fuori            O 0  V1 0  V2 0
+   colpi_muro               O 0  V1 0  V2 0
+   correzioni_al_minuto     O 18.5  V1 16.9  V2 19.1
+   vmax                     O 128  V1 128  V2 128
+   quota_TC                 O 9.4  V1 9.7  V2 9.5
+   secondi_volo             O 3.32  V1 3.3  V2 3.3
+## originale_90_tc0
+   miglior_giro             O 34.99  V1 34.9  V2 34.91
+   giri_validi              O 3  V1 3  V2 3
+   giri_non_validi          O 0  V1 0  V2 0
+   traverso_max             O 15  V1 14  V2 13.8
+   dove_traverso            O 62  V1 61  V2 61
+   secondi_fuori            O 0  V1 0  V2 0
+   colpi_muro               O 0  V1 0  V2 0
+   correzioni_al_minuto     O 20.7  V1 24.5  V2 21.3
+   vmax                     O 131  V1 131  V2 131
+   quota_TC                 O 0  V1 0  V2 0
+   secondi_volo             O 3.33  V1 3.31  V2 3.31
+## originale_100
+   miglior_giro             O None  V1 None  V2 None
+   giri_validi              O 0  V1 0  V2 0
+   giri_non_validi          O 2  V1 2  V2 2
+   traverso_max             O 42  V1 46.8  V2 46.4
+   dove_traverso            O 301  V1 471  V2 462
+   secondi_fuori            O 20.56  V1 18.33  V2 19.25
+   colpi_muro               O 0  V1 0  V2 0
+   correzioni_al_minuto     O 23.5  V1 25.6  V2 22.4
+   vmax                     O 131  V1 122  V2 122
+   quota_TC                 O 31.6  V1 31.7  V2 31.9
+   secondi_volo             O 2.44  V1 2.42  V2 2.43
+## originale_100_tc0
+   miglior_giro             O None  V1 None  V2 None
+   giri_validi              O 0  V1 0  V2 0
+   giri_non_validi          O 2  V1 2  V2 2
+   traverso_max             O 52.4  V1 53.8  V2 52.6
+   dove_traverso            O 301  V1 301  V2 302
+   secondi_fuori            O 24.15  V1 21.48  V2 23.41
+   colpi_muro               O 0  V1 0  V2 0.1
+   correzioni_al_minuto     O 30  V1 32.7  V2 32.2
+   vmax                     O 132  V1 126  V2 127
+   quota_TC                 O 0  V1 0  V2 0
+   secondi_volo             O 2.45  V1 2.44  V2 2.45
+
+=== Via il gas di colpo, sterzo dal 20 al 36% (un passo per ogni 1%): traverso in più in gradi
+{
+ "100_serie_O": "1.6 1.9 2.2 2.7 3.3 3.9 3.4 2.2 2.1 2 2 3.1 5.5 8.5 11.5 14.7 17.4",
+ "100_serie_V1": "2.3 2.7 3.3 4.4 7.1 8.9 10.2 10.8 11.2 11.5 12 13.2 14.4 15.2 15.6 15.4 14.8",
+ "100_serie_V2": "2 2.4 2.8 3.3 3.7 3.9 3.2 3.6 7.8 12.8 17.7 20 20.1 18.9 17 14.8 12.6",
+ "100_senza_O": "2 1.8 1.7 1.8 2.5 3.5 4.2 4.7 5 5.1 4.8 4.4 4.7 5 5.3 5.5 5.7",
+ "100_senza_V1": "7 7.7 8.1 8.4 8.5 8.4 8.3 8.2 8.2 8.2 8.2 8.1 7.9 7.8 7.6 7.5 7.3",
+ "100_senza_V2": "5 5.2 5 4.3 3.7 3.4 3.4 3.6 3.7 3.7 3.6 3.4 3.1 2.8 2.6 2.4 2.2",
+ "120_serie_O": "4 5.3 8 7.4 4.5 1.9 1.6 7.3 21 30.8 36.4 37.4 35.9 32.4 28.2 24.3 20.8",
+ "120_serie_V1": "10.1 13.9 16.7 18.9 20.4 21.9 24.3 27.2 21 28.7 27.5 6.9 5.6 7.1 6.3 6.2 6.3",
+ "120_serie_V2": "4.5 8.5 9.9 9.4 10 17.8 27.7 26.3 15.3 5.9 11.1 22.3 30.2 36.4 37.8 37.4 36.2",
+ "120_senza_O": "2.6 2.9 4.1 5.1 5 3.9 3.7 3.8 3.9 4.1 4.4 4.8 5.2 5.5 5.7 5.7 5.3",
+ "120_senza_V1": "20 20 19.7 19.1 18.2 17.2 16.3 15.6 15 14.4 13.8 13.2 12.7 12.3 11.9 11.6 11.3",
+ "120_senza_V2": "12.4 10.7 8.6 6.7 5.2 4 3 2.1 1.8 2.1 2.8 3.6 4.4 5 5.6 6.1 6.3"
+}
+
+=== V2, rilascio a 100 km/h, sterzo 26/28/30/32/34%: quale aiuto ingrandisce il traverso
+ tutti: 3.2 7.8 17.7 20.1 17 | nessuno: 3.4 3.7 3.6 3.1 2.6 | solo TC: 3.7 5.2 7.5 10.3 11.9 | solo controsterzo: 5.8 5.5 3.9 1.8 1.4 | solo rete: 3.4 3.7 3.6 3.1 2.6
+
+=== Slalom a varie velocità e barra dietro (aiuti di serie | senza)
+ sl60  O rit 0.092 trav 2.9 | V1 0.092 2.6 | V2 0.092 2.6       (senza: uguali)
+ sl65  O 0.108 4.8 | V1 0.100 3.3 | V2 0.100 4.0               senza: O 4.4 V1 3.3 V2 3.9
+ sl70  O 0.167 14.1 | V1 0.100 4.7 | V2 0.158 14.8             senza: O 6.6 V1 4.5 V2 7.3
+ sl75  O 0.200 17.7 | V1 0.183 16.4 | V2 0.200 16.8            senza: O 9.5 V1 9.5 V2 10.9
+ sl80  O 0.217 20.1 | V1 0.208 20.0 | V2 0.217 20.1            senza: O 13.7 V1 12.1 V2 15.3
+ slalom 70 con arbR 22000/26000/30000/34000/38000/44000: traverso 14.8/14.9/14.8/10.5/6.1/4.7, ritardo 0.158/0.150/0.133/0.117/0.108/0.100 s
+
+=== Ritocchi provati sulla V2 (una prova ciascuno)
+ V2:          sottost100 2.9 | gas40 st60 tc0 35.2° 48 km/h, senza aiuti 28°, volante a fondo tc0 20.3° | rilascio100 3.9 (senza 3.4) | slalom70 0.158 s 14.8° | riprendi senza parte 56 gira 18 | drift tc0 2.69 s
+ arbR 30000:  sottost100 3.1 | gas40 tc0 36.5°, senza 31.4°, fondo 24° | rilascio100 5.9 (4.7) | slalom70 0.133 s 14.8° | riprendi senza 53/20 | drift tc0 2.66 s
+ diffL 0.2:   gas40 tc0 3.8° 70 km/h, senza 3.8°, fondo 5.1° | drift tc0 2.2 s | resto identico alla V2
+ diffL 0.25:  gas40 tc0 5.4° 71 km/h, senza 5.5° | gas60 250kW tc0 10.9° | uscita 60 st30 tc0 7.2° | drift tc0 2.22 s trav 31
+ diffL 0.3:   gas40 tc0 8.1° 70 km/h, senza 8.0° | gas60 250kW tc0 12.4° | uscita 60 st30 tc0 7.6° | drift tc0 2.28 s
+ diffL 0.35:  gas40 tc0 14.4° 70 km/h, senza 13.6°, fondo 7.9° | gas60 250kW tc0 15.4° | uscita 60 st30 tc0 8.5° 88 km/h | drift tc0 2.37 s | riprendi senza 56/18
+ diffL 0.4 (attuale): gas40 tc0 35.2° | gas60 250kW tc0 20.9° (protocollo) | uscita 60 st30 tc0 11.3° 87 km/h | drift tc0 2.69 s
+ diffL 0.6:   gas40 tc0 49.9°, senza 172.7° (testacoda) | drift tc0 3.77 s | riprendi senza gira 20
+ diffL 0.8:   gas40 tc0 46.2°, senza 137.7° | drift tc0 4.3 s | riprendi senza gira 24
+ (diffL non cambia sottosterzo, rilascio, slalom: identici alla V2)
+
+--- script mirate.js
+()=>{ const C=__c, S=C.S, c=C.c, HZ=C.HZ, RAD=C.RAD, arr=C.arr;
+const CF={O:{arbR:0,bias:.62,camF:-1.5,convR:.15}, V1:{arbR:44000}, V2:{}};
+const NA={tc:0,csAssist:0,spinGuard:0,esc:0,frenoSb:0,sbVel:100};
+const R={}; const fai=(nome,f)=>{ R[nome]={}; for(const k in CF) R[nome][k]=f(CF[k]); };
+/* staccata: curva tenuta 1,5 s, poi freno a fondo con lo sterzo fermo */
+const stacc=(kmh,st,q)=>{ C.prepara('piazzale',q); C.lancia(kmh); for(let i=0;i<1.5*HZ;i++){ C.tieni(kmh,st); C.passo(); } const b0=Math.abs(C.beta()), r0=Math.abs(c.r)*RAD; let m=0,b=0,rm=0,bA=null,bP=null,abs=0,t=0,gir=false;
+  for(;t<8*HZ&&C.kmh()>3;t++){ C.comandi(st,0,1); C.passo(); m+=C.kmh()/3.6/HZ; b=Math.max(b,Math.abs(C.beta())); rm=Math.max(rm,Math.abs(c.r)*RAD); const o=S.tel.out; if(C.kmh()>15){ if(bA===null&&(o[0].blocco>.9||o[1].blocco>.9)) bA=t/HZ; if(bP===null&&(o[2].blocco>.9||o[3].blocco>.9)) bP=t/HZ; } if(S.stato.simT-S.aidT.abs<.005) abs++; if(Math.abs(C.beta())>60) gir=true; }
+  C.zero(); return {metri:arr(m,1),trav_prima:arr(b0,1),trav_max:arr(b,1),rot_prima:arr(r0,1),rot_max:arr(rm,1),blocco_dav:arr(bA),blocco_die:arr(bP),abs_pct:arr(abs/t*100,0),testacoda:gir}; };
+for(const [v,s] of [[80,.25],[80,.35],[100,.1],[100,.2],[120,.1],[120,.15],[140,.08]]){ fai(`staccata_${v}_st${s*100|0}`,q=>stacc(v,s,q)); fai(`staccata_${v}_st${s*100|0}_senzaABS`,q=>stacc(v,s,{...q,abs:0})); }
+/* muso: ingresso a scatto, gradi di muso a 0,3 e 0,5 s, angolo ruote, traverso */
+const ingr=(kmh,st,gas,fr,q)=>{ C.prepara('piazzale',q); C.lancia(kmh); const h0=c.h; let m3=null,m5=null,ru=null,b=0; for(let n=0;n<2.5*HZ;n++){ C.comandi(st,gas,fr,0,true); C.passo(); if(n===Math.round(.3*HZ)) m3=Math.abs(C.giro(c.h-h0))*RAD; if(n===Math.round(.5*HZ)){ m5=Math.abs(C.giro(c.h-h0))*RAD; ru=Math.abs(c.delta)*RAD; } b=Math.max(b,Math.abs(C.beta())); }
+  const k=C.kmh(); C.zero(); return {muso_03:arr(m3,1),muso_05:arr(m5,1),ruote_05:arr(ru,1),trav_max:arr(b,1),kmh_fine:arr(k,0)}; };
+for(const [v,s,g,f] of [[100,.3,0,0],[100,.5,0,0],[100,1,0,0],[100,1,0,.5],[100,1,0,1],[80,1,0,0],[110,.5,0,0],[60,1,1,0]]){ const nm=`muso_${v}_st${s*100}${g?'_gas':''}${f?'_freno'+f*100:''}`; fai(nm,q=>ingr(v,s,g,f,q)); fai(nm+'_senza',q=>ingr(v,s,g,f,{...q,...NA})); }
+/* tenuta e rilasci */
+fai('tenuta_100',q=>C.tenuta(100,q)); fai('tenuta_100_senza',q=>C.tenuta(100,{...q,...NA}));
+for(const [v,s] of [[60,.3],[80,.2],[80,.3],[100,.15],[100,.25],[100,.3],[120,.2]]){ fai(`rilascio_${v}_st${s*100}`,q=>C.rilascio(v,s,q)); fai(`rilascio_${v}_st${s*100}_senza`,q=>C.rilascio(v,s,{...q,...NA})); }
+fai('scalino_100',q=>C.scalino(100,q)); fai('scalino_100_senza',q=>C.scalino(100,{...q,...NA}));
+/* gas in curva */
+for(const [v,s] of [[40,.6],[40,1],[60,.3],[60,.5]]){ fai(`gas_${v}_st${s*100}`,q=>C.gasInCurva(v,s,q)); fai(`gas_${v}_st${s*100}_tc0`,q=>C.gasInCurva(v,s,{...q,tc:0})); fai(`gas_${v}_st${s*100}_senza`,q=>C.gasInCurva(v,s,{...q,...NA})); }
+fai('riprendi',q=>C.riprendi(undefined,q)); fai('riprendi_tc0',q=>C.riprendi(undefined,{...q,tc:0})); fai('riprendi_senza',q=>C.riprendi(undefined,{...q,...NA}));
+fai('curvone190',q=>C.passa('parabolica',3260,3880,190,0,{...q,kW:250}));
+return R; }
+
+--- script muso.js
+()=>{ const C=__c, S=C.S, c=C.c, HZ=C.HZ, RAD=C.RAD, arr=C.arr, gi=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const CF={O:{arbR:0,bias:.62,camF:-1.5,convR:.15}, V1:{arbR:44000}, V2:{}};
+const NA={tc:0,csAssist:0,spinGuard:0,esc:0,frenoSb:0,sbVel:100};
+const R={}; const fai=(nome,f)=>{ R[nome]={}; for(const k in CF) R[nome][k]=f(CF[k]); };
+const ingr=(kmh,st,gas,fr,q)=>{ C.prepara('piazzale',q); C.lancia(kmh); const h0=c.h; let m3=null,m5=null,ru=null,b=0,tc=null; for(let n=0;n<2.5*HZ;n++){ C.comandi(st,gas,fr,0,true); C.passo(); if(n===Math.round(.3*HZ)) m3=Math.abs(gi(c.h-h0))*RAD; if(n===Math.round(.5*HZ)){ m5=Math.abs(gi(c.h-h0))*RAD; ru=Math.abs(c.delta)*RAD; } b=Math.max(b,Math.abs(C.beta())); if(tc===null&&Math.abs(C.beta())>60) tc=n/HZ; }
+  const k=C.kmh(); C.zero(); return {muso_03:arr(m3,1),muso_05:arr(m5,1),ruote_05:arr(ru,1),trav_max:arr(b,1),testacoda_s:tc,kmh_fine:arr(k,0)}; };
+for(const [v,s,g,f] of [[100,.3,0,0],[100,.5,0,0],[100,1,0,0],[100,1,0,.5],[100,1,0,1],[80,1,0,0],[110,.5,0,0],[60,1,1,0]]){ const nm=`muso_${v}_st${s*100}${g?'_gas':''}${f?'_freno'+f*100:''}`; fai(nm,q=>ingr(v,s,g,f,q)); fai(nm+'_senza',q=>ingr(v,s,g,f,{...q,...NA})); }
+return R; }
+
+--- script giri.js
+()=>{ const C=__c; const CF={O:{arbR:0,bias:.62,camF:-1.5,convR:.15}, V1:{arbR:44000}, V2:{}}; const R={};
+for(const [nm,p,r,s] of [['bacino_100','bacino',1,220],['bacino_90','bacino',.9,230],['originale_90','originale',.9,110],['originale_100','originale',1,110]]) for(const tc of [.6,0]){ const k=nm+(tc?'':'_tc0'); R[k]={}; for(const c in CF) R[k][c]=C.giro(p,r,s,{...CF[c],tc}); }
+return R; }
+
+--- script sweep_r.js
+()=>{ const C=__c; const CF={O:{arbR:0,bias:.62,camF:-1.5,convR:.15}, V1:{arbR:44000}, V2:{}}; const NA={tc:0,csAssist:0,spinGuard:0,esc:0,frenoSb:0,sbVel:100}; const R={};
+for(const v of [100,120]) for(const [an,a] of [['serie',{}],['senza',NA]]) for(const k in CF){ const L=[]; for(let s=20;s<=36;s++){ L.push(C.rilascio(v,s/100,{...CF[k],...a}).traverso_in_piu); } R[`${v}_${an}_${k}`]=L.join(' '); }
+return R; }
+
+--- script aiuti.js
+()=>{ const C=__c; const R={}; const base={tc:0,csAssist:0,spinGuard:0}; 
+for(const [n,q] of [['tutti',{}],['nessuno',base],['solo_tc',{...base,tc:.6}],['solo_cs',{...base,csAssist:.6}],['solo_rete',{...base,spinGuard:1}]]){ const L=[]; for(const s of [.26,.28,.30,.32,.34]) L.push(C.rilascio(100,s,q).traverso_in_piu); R[n]=L.join(' '); }
+return R; }
+
+--- script slalom.js
+()=>{ const C=__c; const CF={O:{arbR:0,bias:.62,camF:-1.5,convR:.15}, V1:{arbR:44000}, V2:{}}; const NA={tc:0,csAssist:0,spinGuard:0,esc:0,frenoSb:0,sbVel:100}; const R={};
+for(const v of [60,65,70,75,80]) for(const k in CF){ const a=C.slalom(v,CF[k]), b=C.slalom(v,{...CF[k],...NA}); R[`sl${v}_${k}`]=`serie rit ${a.ritardo_auto_su_volante} trav ${a.traverso_max} g ${a.g_max} | senza rit ${b.ritardo_auto_su_volante} trav ${b.traverso_max} g ${b.g_max}`; }
+for(const ar of [22000,26000,30000,34000,38000,44000]){ const a=C.slalom(70,{arbR:ar}); R['arbR_'+ar]=`rit ${a.ritardo_auto_su_volante} trav ${a.traverso_max}`; }
+return R; }
+
+--- script ritocchi.js
+()=>{ const C=__c; const NA={tc:0,csAssist:0,spinGuard:0,esc:0,frenoSb:0,sbVel:100}; const R={};
+for(const [n,q] of [['diffL0.3',{diffL:.3}],['diffL0.35',{diffL:.35}],['diffL0.25',{diffL:.25}]]){
+ const t=C.tenuta(100,q), g=C.gasInCurva(40,.6,{...q,tc:0}), g2=C.gasInCurva(40,.6,{...q,...NA}), g3=C.gasInCurva(40,1,{...q,tc:0}), r=C.rilascio(100,.25,q), r2=C.rilascio(100,.25,{...q,...NA}), s=C.slalom(70,q), rp=C.riprendi(undefined,{...q,...NA}), d=C.driftMedio({...q,tc:0});
+ R[n]=`sottost100 ${t.sottosterzo_al_limite} st ${t.sterzo_al_limite} | gas40 tc0 ${g.traverso_max}° ${g.kmh_finali}kmh, senza ${g2.traverso_max}°, volante fondo tc0 ${g3.traverso_max}° | rilascio100 ${r.traverso_in_piu} senza ${r2.traverso_in_piu} | slalom70 ${s.ritardo_auto_su_volante}s ${s.traverso_max}° | riprendi senza parte ${rp.parte_su_100} gira ${rp.testacoda_su_100} | drift tc0 ${d.secondi_tenuto}s trav ${d.traverso_max_medio} | gas60 250kW tc0 ${C.gasInCurva(60,.5,{...q,tc:0,kW:250}).traverso_max}° | uscita col gas 60 st30 tc0 ${JSON.stringify(C.gasInCurva(60,.3,{...q,tc:0}))}`; }
+return R; }
