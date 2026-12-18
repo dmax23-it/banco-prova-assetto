@@ -30,9 +30,9 @@ DIR = os.path.join(OUT, 'collaudo_browser'); os.makedirs(DIR, exist_ok=True)
 # cosa si legge (mai si scrive) dalla porta dei test: velocità, direzione, tempo della simulazione, scritta del tachimetro
 LEGGI = """()=>{const S=__sim,c=S.car; return {v:Math.hypot(c.vx,c.vy)*3.6, h:c.h, t:S.stato.simT,
   hud:parseFloat(document.getElementById('spd').textContent)||0, vista:S.stato.view, tre:!!(S.G3&&S.G3.ok)};}"""
-# controller finto (stessa porta che usano gli altri test: window.__gp). Asse 0 = sterzo, tasto 7 = gas, tasto 3 (Y) = riparti
+# controller finto (stessa porta che usano gli altri test: window.__gp). Asse 0 = sterzo, tasto 7 = gas, tasto 1 (B) = riparti (dalla Versione 14 la Y riavvolge)
 PAD = """([sterzo,gas,y])=>{window.__gp=[{id:'collaudo',connected:true,axes:[sterzo,0,0,0],
-  buttons:Array.from({length:17},(_,i)=>({pressed:(i===7&&gas>0)||(i===3&&y),value:i===7?gas:(i===3&&y?1:0)}))}];}"""
+  buttons:Array.from({length:17},(_,i)=>({pressed:(i===7&&gas>0)||(i===1&&y),value:i===7?gas:(i===1&&y?1:0)}))}];}"""
 
 
 def luce(png):
