@@ -54,3 +54,12 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 ### Riordino dei documenti (18 dicembre 2026, non è una versione)
 - Sessione «remaining-tasks», ramo `claude/remaining-tasks-56f18c`. Su richiesta di Lorenzo: rilette versioni, rami e copie di lavoro, scritte le schede 7 e 8 che mancavano, aggiornati `PASSAGGIO.md`, `TODO.md` e `STORIA.md`. Nessun codice toccato, niente push.
 - **Controllato:** online c'è ancora la 6 (`main` uguale a `origin/main`, ultima etichetta `v6`); nessuna sessione ha pubblicato dopo.
+
+### Versione 9: lavori della notte del 18 dicembre (in corso)
+- **Aperta:** 18 dicembre 2026, circa 01:15, sessione «remaining-tasks» (riordino), mentre Lorenzo dorme. Parte dalla **7 unita** (ramo `claude/remaining-tasks-56f18c`, non pubblicata): se Lorenzo boccia la 7, i pezzi grafici si riportano sulla 6, gli avversari vanno rifatti. Ogni pezzo nella sua copia di lavoro, poi tutto unito nel ramo `claude/notte-18`, da provare con `python3 avvia.py 8025` dalla copia `.claude/worktrees/notte-18`.
+- **Perché:** Lorenzo: «dobbiamo decidere i compiti da portare a termine stanotte mentre io dormirò… devi essere autonomo, poi domattina rivedo ed eventualmente provo». Ha scelto: chiudere la 7, rifiniture dei bordi 3D, avversari nelle curve lunghe, rifiniture alle piste, rapporto sulle registrazioni.
+- **Obiettivi:**
+  - Bordi 3D (Tre Dino, voci 36 e 37): via i triangolini verdi tra cordolo e sabbia, la tacca nel cordolo dell'Originale, le gomme che si toccano agli incroci, il gradino della riga davanti alla terra, le gomme rade dove la barriera chiude il giro. Fisica identica al bit, costo 3D non peggiore, foto giudicate da un agente separato.
+  - Avversari (voce 27): Generale Lì, Porchetta e Merenders su Il Muggito e Acqua Rossa da 43-69 uscite in 2 giri a poche, senza cambiare l'auto del giocatore né i modelli di guida. Misura di Guido prima e dopo.
+  - Piste (Edi Lizio, voce 28): bordo della mappa alle Dune, Porchetta sul bagnato alle Dune, Due Cavilli che si confonde col ghiaccio di Vetro Nero. Solo correzioni, nessun tracciato nuovo.
+  - Niente push, nessun modello di guida toccato, voce 20 non applicata.
