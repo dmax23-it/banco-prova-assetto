@@ -439,13 +439,15 @@ const TIPI={
 const tutti=()=>({assetti:{...ASSETTI_SERIE},stile:stileSerie,cronologia:[...CRONOLOGIA]});
 const diSerie=t=>{ const o=TIPI[t].ora(); return o?{...TIPI[t].originale(),...o.valori}:TIPI[t].originale(); };
 const diversi=(t,a,b)=>TIPI[t].chiavi.filter(k=>Math.abs((a[k]??0)-(b[k]??0))>1e-9);
-async function mandaSerie(d){ try{ const r=await fetch('serie',{method:'POST',headers:{'X-Banco-Prova':'1','Content-Type':'application/json'},body:JSON.stringify(d)}); return r.ok; }catch(_){ return false; } }
+/* risponde 'ok', 'rifiutato' (il server c'è ma non accetta: di solito una pagina aperta prima di un aggiornamento) o 'muto' (nessun server: sito online o gioco spento) */
+async function mandaSerie(d){ try{ const r=await fetch('serie',{method:'POST',headers:{'X-Banco-Prova':'1','Content-Type':'application/json'},body:JSON.stringify(d)}); return r.ok?'ok':'rifiutato'; }catch(_){ return 'muto'; } }
 /* scrive una voce nuova: cosa = salvato (i valori di adesso), ripreso (una versione vecchia), originale (quello scritto nel codice) */
 async function scriviSerie(t,cosa,valori,da,nota){ const T=TIPI[t], chi=T.chi(), quando=new Date().toISOString();
   const voce={chi,versione:CRONOLOGIA.filter(r=>r.chi===chi).length+1,quando,cosa,...(da?{da}:{}),valori:valori||null,...(nota?{nota}:{})};
   const d=tutti(); d.cronologia.push(voce); const nuovo=valori?{quando,valori}:null;
   if(t==='asset'){ if(nuovo) d.assetti[chi]=nuovo; else delete d.assetti[chi]; } else d.stile=nuovo;
-  if(!await mandaSerie(d)){ $(t+'Msg').textContent='Non salvato: il server del gioco non ha risposto. Va acceso con avvia.py.'; return false; }
+  const esito=await mandaSerie(d);
+  if(esito!=='ok'){ $(t+'Msg').textContent=esito==='rifiutato'?'NON SALVATO: il server ha rifiutato. Probabilmente la pagina è di prima di un aggiornamento: ricaricala (Cmd+R) e salva di nuovo; le regolazioni restano.':'NON SALVATO: il server del gioco non ha risposto. Va acceso con avvia.py.'; flash('Non salvato','#d8322b'); return false; }
   CRONOLOGIA.push(voce); T.metti(nuovo); return voce; }
 function serieUI(){ for(const t of ['asset','stile']){ const T=TIPI[t], info=$(t+'Info'); if(!info) continue;
   if(!T.ok()){ info.textContent=`${CARS[P.car].name} non ha un assetto di serie suo: Classica, Corta e Lunga usano quello di base del gioco, approvato con la Versione 2. Da qui si cambia solo quello delle auto speciali.`;
