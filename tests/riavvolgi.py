@@ -7,7 +7,9 @@ Prova 1, sull'Originale col pilota simulato: guida 8 s e intanto si annota l'imp
   Criterio: dopo il riavvolgimento lo stato è identico al bit a quello annotato in quell'istante, e anche i 3 s rifatti.
   Se manca qualcosa nella foto (una ruota bloccata, il cambio, il cronometro), qui salta fuori.
 Prova 2: più riavvolgimenti di fila arrivano al massimo a 10 s; "riparti" cancella le foto; il cursore a 0 lo spegne;
-  in gara non riavvolge; il tasto Q e il pulsante Y del controller (finto) funzionano; il giro rifatto resta segnato.
+  il tasto Q e il pulsante Y del controller (finto) funzionano; il giro rifatto resta segnato.
+Prova 3, in gara con 5 avversari (e un pilota simulato al posto tuo): 25 s di corsa annotando a ogni passo l'impronta di tutte le auto,
+  delle teste dei piloti e della classifica. Poi riavvolge di 3 s e rifà: tutto deve tornare identico al bit, anche le scelte degli avversari.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,9 +50,39 @@ ALTRE = """async()=>{
   const t=S.simT; S.stato.fermoFino=0; tasto('KeyQ'); r.tasto_Q=+(t-S.simT).toFixed(2); r.fermo_dopo_s=+((S.stato.fermoFino-performance.now())/1000).toFixed(1);
   passi(4); const t2=S.simT; window.__gp=[{connected:true,id:'finto',axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===3,value:i===3?1:0}))}];
   await new Promise(f=>setTimeout(f,120)); r.tasto_Y=+(t2-S.simT).toFixed(2); window.__gp=[];
-  S.avviaGara({avversari:1}); passi(2); r.in_gara=S.riavvolgi(3); S.fermaGara();
   r.pannello=document.getElementById('riavO').textContent+' / '+document.getElementById('riavFO').textContent;
   return r; }"""
+
+GARA = """()=>{
+  const S=__sim, G=S.gara;
+  const piatto=(x,o)=>{ if(typeof x==='number') o.push(x); else if(typeof x==='boolean') o.push(x?1:0); else if(typeof x==='string') o.push(x.length,x.charCodeAt(0)||0); else if(Array.isArray(x)) for(const v of x) piatto(v,o); else if(x&&typeof x==='object') for(const k of Object.keys(x).sort()) if(k!=='B') piatto(x[k],o); return o; };
+  const testa=T=>T&&[T.mossa,T.errore,T.m,T.L,T.lato,T.mira,T.T,T.curva,T.onda,T.chiusa,T.rit,T.libera,T.frenato,T.coda,T.da,T.punti,T.stima,T.vic,T.croce,T.ferme];
+  const impronta=()=>{ const v=piatto([S.simT,G.t,G.n,G.fase,G.urti,G.finiti,G.ordine.map(A=>A.nome),...G.auto.map(A=>[A.car,A.tel,A.input,A.prog,A.giro,A.pos,A.fermo,A.mem,A.giriT,A.rimessa,A.inScia,testa(A.testa)])],[]);
+    const u=new Uint32Array(new Float64Array(v).buffer); let a=2166136261; for(const w of u) a=Math.imul(a^w,16777619); return (a>>>0).toString(16); };
+  const vero=Math.random;
+  const passo=()=>{ let s=1+Math.round(S.simT*240)%2147483646; Math.random=()=>{ s=s*16807%2147483647; return (s-1)/2147483646; }; try{ S.passoGara(1/240); } finally{ Math.random=vero; } S.fotografa(); };
+  S.setMode('pista'); S.avviaGara({avversari:5,seme:4242,anchIo:S.PILOTI[6]});
+  const visto={}, chiave=()=>G.fase+(G.fase==='luci'?G.t:S.simT).toFixed(6);
+  const corri=t=>{ let k=0; while((G.fase==='luci'||S.simT<t)&&k++<240*60){ passo(); visto[chiave()]=impronta(); } };
+  corri(S.simT+5); const t0=S.simT; corri(t0+25);
+  const prima=G.urti, tornato=S.riavvolgi(3), uguale=visto[chiave()]===impronta(), dopo=S.simT, ri={...visto};
+  for(const k in visto) delete visto[k];
+  corri(dopo+3); let diversi=0, contati=0; for(const k in visto) if(ri[k]){ contati++; if(ri[k]!==visto[k]) diversi++; }
+  const r={tornato:+tornato.toFixed(4), stato_identico:uguale, passi_rifatti:contati, passi_diversi:diversi, contatti:prima, fase:G.fase, ordine:G.ordine.map(A=>A.nome).join(' '), volte:S.gara.auto[0].riavv};
+  S.fermaGara(); return r;
+}"""
+
+ARRIVO = """()=>{
+  /* un giro solo: al traguardo la gara passa ad «arrivato». Riavvolgendo deve tornare in corsa, e al secondo arrivo la classifica deve contare giusto */
+  const S=__sim, G=S.gara, passo=()=>{ S.passoGara(1/240); S.fotografa(); };
+  S.setMode('pista'); S.avviaGara({avversari:3,giri:1,seme:77,anchIo:S.PILOTI[6]}); let k=0;
+  while(G.fase!=='fine'&&k++<240*120) passo();
+  const T=S.gara.auto[0], primo={fase:G.fase,arrivo:T.arrivo,finiti:G.finiti,tempo:+T.fine.toFixed(2)};
+  S.riavvolgi(3); const tornata={fase:G.fase,fine:T.fine,finiti:G.finiti};
+  k=0; while(G.fase!=='fine'&&k++<240*20) passo();
+  const secondo={fase:G.fase,arrivo:T.arrivo,finiti:G.finiti,tempo:+T.fine.toFixed(2)};
+  S.fermaGara(); return {primo,tornata,secondo};
+}"""
 
 async def main():
     async with async_playwright() as p:
@@ -59,9 +91,12 @@ async def main():
         await pg.goto(PAGE); await pg.wait_for_function('()=>!!window.__sim'); await pg.evaluate("()=>__sim.setView('2d')")
         r1 = await pg.evaluate(PROVA); print('prova 1:', json.dumps(r1))
         r2 = await pg.evaluate(ALTRE); print('prova 2:', json.dumps(r2, ensure_ascii=False))
+        r3 = await pg.evaluate(GARA); print('prova 3 (gara):', json.dumps(r3, ensure_ascii=False))
+        r4 = await pg.evaluate(ARRIVO); print('prova 4 (arrivo):', json.dumps(r4, ensure_ascii=False))
         await b.close()
     ok = (r1['stato_identico'] and r1['passi_diversi'] == 0 and r1['passi_rifatti'] > 600 and abs(r1['tornato'] - 3) < 0.02 and
           r2['tre_di_fila'][3] < 1.01 and 9.9 <= r2['in_tutto'] <= 10.01 and r1['giro_segnato'] == 1 and r2['dopo_riparti'] == 0 and r2['spento_resta'] and
-          abs(r2['tasto_Q'] - 3) < 0.02 and abs(r2['tasto_Y'] - 3) < 0.02 and r2['in_gara'] == 0 and not errs)
+          abs(r2['tasto_Q'] - 3) < 0.02 and abs(r2['tasto_Y'] - 3) < 0.02 and r3['stato_identico'] and r3['passi_diversi'] == 0 and r3['passi_rifatti'] > 600 and abs(r3['tornato'] - 3) < 0.04 and r3['contatti'] >= 0 and not errs and
+          r4['tornata']['fase'] == 'corsa' and r4['tornata']['fine'] == 0 and r4['secondo'] == r4['primo'])
     print('errori:', errs); print('A POSTO' if ok else 'PROBLEMA'); sys.exit(0 if ok else 1)
 asyncio.run(main())

@@ -160,16 +160,15 @@ for(const btn of document.querySelectorAll('#pad button')){
 // partenza: in pista 20 m prima del traguardo, sulla linea centrale; sul piazzale tra coni e skidpad
 /* telecamera di colpo sull'auto, senza farla scivolare da dove guardava prima */
 export function centra(){ cam.x=car.x; cam.y=car.y; camOff.x=camOff.y=hudOff.x=hudOff.y=0; }
-/* RIAVVOLGI: Y sul controller, Q sulla tastiera. Il lavoro vero lo fa riavvolgi.js; qui solo telecamera e messaggio */
+/* RIAVVOLGI: Y sul controller, Q sulla tastiera, nelle prove e in gara. Il lavoro vero lo fa riavvolgi.js; qui solo telecamera e messaggio */
 export function riavvolgiOra(){
   if(stato.pausa||stato.menu) return;
-  if(inGara()){ flash('Riavvolgere: per ora solo nelle prove','#ff8a70'); return; }
   if(!(RIAVV.secondi>0)){ flash('Riavvolgimento spento (pannello Guida)','#ff8a70'); return; }
   const s=riavvolgi(RIAVV.secondi); if(!s){ flash('Niente da riavvolgere','#ff8a70'); return; }
   centra(); ganci.riavvolto(s); flash('↺ −'+s.toFixed(1).replace('.',',')+' s','#3fd0ff');
 }
 export function resetCar(){
-  dimentica();      // l'auto va altrove: riavvolgendo non deve tornare dov'era prima
+  if(!inGara()) dimentica();      // l'auto va altrove: riavvolgendo non deve tornare dov'era prima. In gara no: «rimetti in pista» si può riavvolgere come il resto
   if(inGara()){ if(stato.mode==='pista'){ if(gara.fase!=='luci') rimetti(TUA); centra(); return; } fermaGara(); }      // in gara "riparti" ti rimette in pista dove sei
   Object.assign(car,{vx:0,vy:0,r:0,phi:0,dphi:0,th:0,dth:0,delta:0,zb:0,dzb:0,rd:[0,0,0,0],rdOK:false,air:false,z:0,vz:0,ap:0,apr:0,airT:0,airH:0}); stato.prevW=null; azzeraCambio(); linea.mira=-1; linea.a=0;
   if(stato.mode==='pista'){ const i=N-20; car.x=CL[i][0]; car.y=CL[i][1]; car.h=Math.atan2(TAN[i][1],TAN[i][0]); stato.trackIdx=i; }

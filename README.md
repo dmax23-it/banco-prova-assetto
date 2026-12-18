@@ -56,7 +56,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `assistenza.js` | `computeProfile` → `VPROF` (velocità massima per punto), `speedState`, `aggiornaLinea` (quando mostrare la linea sulla pista) |
 | `urti.js` | urti tra auto: rettangoli orientati, spinta e attrito con massa e rotazione vere (`urta`), due cursori (`URTO`) |
 | `piloti.js` | **i piloti virtuali**: `PILOTI` (caratteri), cosa vedono (in ritardo), `decidi` (punteggi delle mosse, 10 volte al secondo), `guida` (sterzo, gas, freno). Vedi sezione «Gara» |
-| `riavvolgi.js` | riavvolgimento (Y sul controller, Q sulla tastiera): una foto dello stato della tua auto ogni 1/60 s per gli ultimi 10 s, e `riavvolgi(s)` la rimette. Solo nelle prove. Cursori in `RIAVV`, sezione «Riavvolgi». Test: `tests/riavvolgi.py` |
+| `riavvolgi.js` | riavvolgimento (Y sul controller, Q sulla tastiera): una foto dello stato della tua auto ogni 1/60 s per gli ultimi 10 s, e `riavvolgi(s)` la rimette. Anche in gara: avversari, teste dei piloti, classifica e caso (foto 30 al secondo) Cursori in `RIAVV`, sezione «Riavvolgi». Test: `tests/riavvolgi.py` |
 | `gara.js` | griglia, semaforo, `passoGara(dt)` (al posto di `step` quando si gareggia), scia, classifica, rimessa in pista; `GARA` sono le scelte del pannello |
 | `motore.js` | **motore e cambio veri**: curva di coppia come elenco di punti (`curva`), rapporti, punti di cambiata, cambio automatico, frizione, freno motore, limitatore (`trasmissione`, chiamata da `step`), `marciaPer` |
 | `audio.js` | giri e marcia da mostrare e suonare (quelli veri di `motore.js`), motore registrato (`snd/`), `audioInit`, `audioUpdate`, `inviaAudio` (spedisce i valori al filo dell'audio), vibrazione |
