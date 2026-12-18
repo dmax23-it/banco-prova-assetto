@@ -6,6 +6,10 @@
                   null = vale la «Versione 3».
    CRONOLOGIA     ogni salvataggio, dal primo: chi (auto o «stile»), versione, quando, cosa (salvato, ripreso una versione vecchia, tornato all'originale),
                   valori e nota. Serve a sapere da dove viene quello che c'è adesso e a riprendere una versione vecchia. */
-export const ASSETTI_SERIE = {};
+export const ASSETTI_SERIE = {
+  porchetta: {"quando": "2026-12-18T09:54:00.328Z", "valori": {"springF": 44000, "springR": 54000, "arbF": 40000, "arbR": 44000, "dampF": 4000, "dampR": 4700, "clr": 0.2, "travF": 0.2, "travR": 0.2, "bsLF": 0.06, "bsLR": 0.06, "bsKF": 110000, "bsKR": 140000, "tGrip": 1.18, "tPeak": 7, "brkP": 1.7, "bias": 0.55, "camF": -2.4, "camR": -2.2, "recF": 0.7, "recR": 0.7, "convF": 0, "convR": 0.05, "ack": 0.6, "teMu": 0.68, "tePk": 2, "alaF": 0, "alaR": 0}}
+};
 export const STILE_SERIE = null;
-export const CRONOLOGIA = [];
+export const CRONOLOGIA = [
+  {"chi": "porchetta", "versione": 1, "quando": "2026-12-18T09:54:00.328Z", "cosa": "salvato", "valori": {"springF": 44000, "springR": 54000, "arbF": 40000, "arbR": 44000, "dampF": 4000, "dampR": 4700, "clr": 0.2, "travF": 0.2, "travR": 0.2, "bsLF": 0.06, "bsLR": 0.06, "bsKF": 110000, "bsKR": 140000, "tGrip": 1.18, "tPeak": 7, "brkP": 1.7, "bias": 0.55, "camF": -2.4, "camR": -2.2, "recF": 0.7, "recR": 0.7, "convF": 0, "convR": 0.05, "ack": 0.6, "teMu": 0.68, "tePk": 2, "alaF": 0, "alaR": 0}, "nota": "buon equilibrio, guidabile anche da tastiera"}
+];
