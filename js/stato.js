@@ -15,6 +15,9 @@ export const stato={
   aria:1,                // quanta resistenza dell'aria prende l'auto: 1 = tutta, meno se è nella scia di un'altra (gara.js)
   simT:0,                // tempo della simulazione, in secondi
   pausa:false,           // in pausa il tempo della simulazione non avanza
+  attesa:null,           // dopo un riavvolgimento (riavvolgi.js) tutto resta fermo finché non premi X o riavvolgi ancora. Vale il numero della gara
+                         // in cui è successo: se intanto la gara comincia o finisce, l'attesa decade da sola (main.js)
+  xRiparte:false,        // il tasto X del controller ha appena fatto ripartire dopo un riavvolgimento: il registratore non lo conta come «segna»
   menu:false,            // true mentre è aperto il garage (menuauto.js): il banco si ferma e non disegna, la scheda video lavora per il menu
   // auto
   L:2.5, T:1.5,          // passo e carreggiata: cambiano con l'auto scelta (li imposta applyCar)
@@ -55,6 +58,7 @@ export const ganci={
   gara(){},              // dalla gara: è cambiata la fase (griglia, via, arrivo, fine) → interfaccia e vista 3D
   giroFinito(){},        // dal cronometro → interfaccia: aggiorna l'elenco dei giri
   ridimensiona(){},      // dalla vista 2D, quando cambia la finestra → vista 3D
+  riavvolto(s){},        // dall'interfaccia: sei tornato indietro di s secondi → registratore (lo annota)
 };
 
 export const G3={ok:false,tried:false};              // la scena 3D: la riempie vista3d.js, gli altri guardano se c'è

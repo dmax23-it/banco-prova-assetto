@@ -69,7 +69,7 @@ for(const h of $('panel').querySelectorAll('h2')){
    «Solo sviluppatore» prende tutto quello che sta in #groupsDev (vedi interfaccia.js) più la sezione «Di serie»:
    è ciò che Lorenzo regola in fase di test e il cliente finale non vedrà. Una sezione non elencata finisce lì, così non si perde. ---- */
 const MACRO=[
-  ['guida','Guida','pista, gara, tempi e fondo',['dove','gara','tempi','condizioni']],
+  ['guida','Guida','pista, gara, tempi e fondo',['dove','riavvolgi','gara','tempi','condizioni']],
   ['auto','Auto','scegli l\'auto, guarda il motore',['auto','motore']],
   ['assetto','Assetto','tutto quello che si regola sull\'auto',['assetti pronti','i miei assetti','gomme','sospensioni','camber e convergenza','fine corsa e tamponi','freni','aerodinamica','cambio']],
   ['aiuti','Aiuti e stile di guida','ABS, ESP, trazione, sterzo e aiuti sullo schermo',['aiuti alla guida','stile di guida']],

@@ -351,3 +351,10 @@ body.garageAperto{overflow:hidden}
   .gFr{top:45vh}
   .gScorri{position:absolute;top:calc(100vh - 84px);left:0;right:0;margin:0;text-shadow:0 1px 3px #000}
 }
+
+/* riavvolgimento: tutto fermo finché non premi X (riavvolgi.js). In alto, così l'auto al centro resta visibile; un tocco qui fa ripartire (telefono) */
+#riavV{position:absolute;left:50%;top:20%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 22px;border-radius:12px;border:1px solid #3fd0ff66;background:rgba(14,15,17,.88);cursor:pointer;user-select:none}
+#riavV[hidden]{display:none}
+#riavV b{font:700 34px/1 "Barlow Condensed",sans-serif;color:#3fd0ff}
+#riavV span{font-size:14px;white-space:nowrap}
+@media (max-width:600px){#riavV{top:14%;padding:8px 16px}#riavV b{font-size:26px}}

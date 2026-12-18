@@ -63,10 +63,11 @@ addEventListener('keydown',e=>{ const t=e.target; if(e.code!=='KeyG'||e.repeat||
 
 /* ---- semaforo e risultato: cambiano con la fase della gara ---- */
 let viaA=-9;
-ganci.gara=()=>{ if(gara.fase==='corsa') viaA=performance.now(); $('garaF').hidden=gara.fase!=='fine'; document.body.classList.toggle('garaFine',gara.fase==='fine'); document.body.classList.toggle('garaLuci',gara.fase==='luci'); if(gara.fase==='fine') risultato(); garaUI(); garaHUD(); layoutView(); };
+ganci.gara=()=>{ if(gara.fase==='corsa'&&gara.t<1) viaA=performance.now();      /* solo al via vero: riavvolgendo da «arrivato» si torna in corsa, ma il semaforo verde non va riacceso */
+  $('garaF').hidden=gara.fase!=='fine'; document.body.classList.toggle('garaFine',gara.fase==='fine'); document.body.classList.toggle('garaLuci',gara.fase==='luci'); if(gara.fase==='fine') risultato(); garaUI(); garaHUD(); layoutView(); };
 const riga=(A,k,destra,vic)=>`<li class="${A===TUA?'io':vic?'vic':''}"><b>${k+1}</b><i style="background:${A===TUA?'#ffd23f':A.col}"></i><span>${A.nome}</span><em>${destra}</em></li>`;
 function risultato(){ const o=gara.ordine, primo=o[0], mio=o.indexOf(TUA)+1, meglio=TUA.giriT.length?Math.min(...TUA.giriT):0;
-  $('garaF').innerHTML=`<b>${mio===1?'Hai vinto':mio+'° al traguardo'}</b><p>Partivi ${TUA.parte}°. Giro migliore ${fmt(meglio)}.</p><ul>${o.map((A,k)=>riga(A,k,A.fine?k?'+'+(A.fine-primo.fine).toFixed(1)+' s':fmt(A.fine):'in pista')).join('')}</ul><div class="seg"><button type="button" class="on" data-r="1">Rifai la gara</button><button type="button" data-r="0">Torna alle prove</button></div>`; }
+  $('garaF').innerHTML=`<b>${mio===1?'Hai vinto':mio+'° al traguardo'}</b><p>Partivi ${TUA.parte}°. Giro migliore ${fmt(meglio)}.${TUA.riavv?` Riavvolto ${TUA.riavv} ${TUA.riavv>1?'volte':'volta'}.`:''}</p><ul>${o.map((A,k)=>riga(A,k,A.fine?k?'+'+(A.fine-primo.fine).toFixed(1)+' s':fmt(A.fine):'in pista')).join('')}</ul><div class="seg"><button type="button" class="on" data-r="1">Rifai la gara</button><button type="button" data-r="0">Torna alle prove</button></div>`; }
 $('garaF').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b) return; b.blur(); b.dataset.r==='1'?parti():smetti(); });
 
 /* ---- classifica: 12 volte al secondo basta. Distacchi da chi ti sta davanti e dietro, in secondi ---- */

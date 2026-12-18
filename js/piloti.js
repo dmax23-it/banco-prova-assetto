@@ -89,6 +89,7 @@ function resta(prof,i,lat,v){ const w=Math.min(1,Math.abs(lat-LATO[i])/2.5), k=R
 
 let seme=12345; const caso=()=>{ seme=seme*16807%2147483647; return seme/2147483647; };      // casuale ma ripetibile: la stessa gara si può rifare uguale
 export const semina=s=>{ seme=1+Math.abs(Math.round(s))%2147483646; };
+export const semeOra=()=>seme, rimettiSeme=s=>{ seme=s; };      // per il riavvolgimento: il caso dei piloti torna dov'era, così rifanno le stesse scelte
 
 /* la testa di un pilota: cosa ha in mente adesso */
 export const nuovaTesta=ca=>({ca,mossa:'linea',da:-9,punti:{},m:0,L:0,lato:0,mira:0,T:caso()*.1,errore:1,curva:-1,onda:caso()*6,vic:[],chiusa:-1,stima:{},croce:null,rit:0,ferme:-99,libera:0,frenato:false,coda:0,prof:null});

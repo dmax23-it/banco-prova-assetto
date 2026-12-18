@@ -134,6 +134,11 @@ function monta(A){ car=A.car; tel=A.tel; input=A.input; aidT=A.aidT; EV=A.EV; dr
   stato.L=A.L; stato.T=A.T; stato.trackIdx=A.idx; stato.staccata=A.staccata; stato.aria=A.aria; stato.prevW=A.prevW; sopra=A; stato.altra=A!==TUA; }
 export function conAuto(A,fn){ if(A===sopra) return fn(); const B=sopra; smonta(B); monta(A); try{ return fn(); } finally{ smonta(A); monta(B); } }
 export const idxDi=A=>A===sopra?stato.trackIdx:A.idx;      // a che metro della pista è un'auto
+/* MEMORIA DEL PASSO, per il riavvolgimento (riavvolgi.js). Oltre a car e tel, la fisica ricorda poche cose da un passo all'altro:
+   velocità delle sospensioni, pianale che già tocca, ruote bloccate. Senza rimetterle, l'auto riavvolta partirebbe con le ruote
+   "bloccate" di 3 secondi dopo. Vale solo per la tua auto e fuori dalla gara, dove nessuno smonta e rimonta le auto. */
+export const memoriaPasso=()=>({drdP:[...drdP],toccaF,toccaR,bloccata:[...bloccata]});
+export function rimettiPasso(m){ drdP=[...m.drdP]; bloccata=[...m.bloccata]; toccaF=m.toccaF; toccaR=m.toccaR; }
 
 /* STERZO ENTRO IL LIMITE DELLE GOMME. Quanto girano le ruote davanti (radianti) con il comando a fondo da quella parte (verso: + = sinistra).
    Una gomma tiene di lato in base alla DERIVA: l'angolo tra dove punta e dove sta andando davvero. Cresce fino al picco (circa 7°), poi scivola e non dà niente in più.
