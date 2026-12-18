@@ -218,6 +218,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `camber_convergenza.py` | tenuta, frenata, resistenza e equilibrio con 23 regolazioni di camber e convergenza | `A POSTO`; di serie −2% di tenuta rispetto a ruote che non sentono il camber |
 | `ackermann.py` | angoli delle ruote davanti, risposta allo sterzo e tenuta con sei valori di Ackermann | `A POSTO`; tenuta 1,414 g con tutti i valori |
 | `collaudo.py` (manovre in `collaudo.js`) | il collaudo completo: una cinquantina di manovre fisse, ognuna tre volte, confronto con l'ultimo salvato in `collaudi/` (vedi sotto) | si legge il briefing |
+| `tutte_auto_piste.py [modello=…] [ritmo=0.9] [auto=…] [piste=…]` | le 10 auto sulle 14 piste col pilota del collaudo: piazzale (0-100, frenata, tenuta, «riprenderla» con e senza aiuti) e per ogni pista giro migliore, giri validi e annullati (dove, da che lato, di quanto), traverso, correzioni. Pochi minuti. «Secondi fuori» conta anche acqua e ghiaccio | 19 dic, Versione 9, «Versione 3»: 254 combinazioni su 280 con giri validi tra i due modelli; rapporto `collaudi/2026-12-19_tutte-auto-piste.md` |
 | `screenshot_camber.py` | foto delle ruote in 3D e 2D e del pannello | da guardare |
 | `tamponi.py` | forza dei tamponi, effetto di corsa, lunghezza, rigidezza, assetti vecchi | `A POSTO` |
 | `telefono.py [indirizzo]` | 4 misure di telefono, orizzontale e verticale (Chrome, non Safari) | `A POSTO` |

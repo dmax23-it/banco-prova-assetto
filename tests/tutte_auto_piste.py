@@ -33,6 +33,14 @@ PER_AUTO = """()=>{ const C=__c, senza={tc:0,csAssist:0,spinGuard:0,frenoSb:0,sb
           riprendi_serie:C.riprendi([60,80,100]), riprendi_senza_aiuti:C.riprendi([60,80,100],senza)}; }"""
 
 # secondi di guida per ogni pista: circa tre giri a 28 m/s di media, mai meno di 90 s né più di 420
+# Spia sul giro: quando il gioco annulla un giro (quattro ruote fuori da asfalto e cordoli) annota dove, a che velocità, di quanto e da che parte della curva.
+# Serve a distinguere un'auto che esce sbandando da un pilota simulato che taglia la curva all'interno.
+SPIA = """()=>{ const C=__c,S=__sim, p0=C._passo0||C.passo; C._passo0=p0; let v=true; C._ev=[];
+  C.passo=(...a)=>{ const r=p0(...a), ok=S.lap.valid; if(v&&!ok&&C._ev.length<20){ const i=S.trackIdx,c=S.CL[i],t=S.TAN[i],lat=-(S.car.x-c[0])*t[1]+(S.car.y-c[1])*t[0],
+      rl=-(S.RL[i][0]-c[0])*t[1]+(S.RL[i][1]-c[1])*t[0], t2=S.TAN[(i+15)%S.N], cur=Math.sign(t[0]*t2[1]-t[1]*t2[0]);
+      C._ev.push({metro:i,kmh:Math.round(C.kmh()),traverso:Math.round(Math.abs(C.beta())),oltre_bordo:+(Math.abs(lat)-S.HALF).toFixed(2),oltre_traiettoria:+(Math.abs(lat)-Math.abs(rl)).toFixed(2),lato:Math.sign(lat)===cur?'interno':'esterno'}); }
+    v=ok; return r; }; }"""
+
 DURATA = """(pista)=>{ const S=__sim; if(S.pista!==pista) S.cambiaPista(pista); const CL=S.CL; let L=0; for(let i=0;i<CL.length;i++){ const a=CL[i], b=CL[(i+1)%CL.length]; L+=Math.hypot(b[0]-a[0],b[1]-a[1]); }
   return {metri:Math.round(L), sec:Math.max(90,Math.min(420,Math.round(3*L/28)))}; }"""
 
@@ -57,11 +65,13 @@ async def main():
             for pi in PISTE:
                 t0 = time.time(); d = await g.evaluate(DURATA, pi)
                 try:
-                    x = await g.evaluate(f"()=>__c.giro('{pi}',{RITMO},{d['sec']})")
+                    await g.evaluate(SPIA)
+                    x = await g.evaluate(f"()=>{{ const x=__c.giro('{pi}',{RITMO},{d['sec']}); x.tutti_i_giri=__sim.laps.map(l=>[+l.time.toFixed(2),l.valid]); x.annullati=__c._ev; return x; }}")
                 except Exception as e:
                     x = {'errore': str(e)[:200]}
                 x['metri_pista'] = d['metri']; x['secondi_guidati'] = d['sec']; r['piste'][pi] = x
-                print(f'  {a:10s} {pi:11s} {x.get("miglior_giro")} s  validi {x.get("giri_validi")}  fuori {x.get("secondi_fuori")} s  muro {x.get("colpi_muro")}  traverso {x.get("traverso_max")}°  ({time.time()-t0:.0f} s)', flush=True)
+                nv = [t for t, ok in x.get('tutti_i_giri', []) if not ok]; an = x.get('annullati') or [{}]
+                print(f'  {a:10s} {pi:11s} {x.get("miglior_giro")} s  non validi {len(nv)} (migliore {min(nv) if nv else "-"} s, metro {an[0].get("metro","-")} {an[0].get("lato","")})  validi {x.get("giri_validi")}  fuori {x.get("secondi_fuori")} s  muro {x.get("colpi_muro")}  traverso {x.get("traverso_max")}°  ({time.time()-t0:.0f} s)', flush=True)
             tutto['auto'][a] = r
             await g.context.close()
             json.dump(tutto, open(USCITA + '.json', 'w'), ensure_ascii=False, indent=1)   # salva dopo ogni auto: se si ferma, il lavoro fatto resta
