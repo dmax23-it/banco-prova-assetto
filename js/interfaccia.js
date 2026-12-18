@@ -1,5 +1,5 @@
 import { stato, G3, $, ganci } from './stato.js';
-import { P, DEF, SL, carico, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, chiaveForma, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal, FAB_KEYS, fabbrica, metteSerie, CHIAVI_GUIDA, metteStile, GUIDA_ORIGINALE, NOME_STILE, larghe, conLarghe } from './parametri.js';
+import { P, DEF, SL, carico, GROUPS, CAR_KEYS, RES_KEYS, resistenza, STYLES, stile, PRESETS, SURF, g, CARS, CAR, chiaveForma, carPreset, bloccaggio, D2R, tyre, TYRES, GUIDE, guidaAttiva, guidaVal, FAB_KEYS, SOLO_SVILUPPO, SPIEGA_SVILUPPO, fabbrica, metteSerie, CHIAVI_GUIDA, metteStile, GUIDA_ORIGINALE, NOME_STILE, larghe, conLarghe } from './parametri.js';
 import { ASSETTI_SERIE, STILE_SERIE, CRONOLOGIA } from './assetti_serie.js';
 import { motore, tras, coppiaA, giriA, velA, spintaA, azzeraCambio } from './motore.js';
 import { PISTE } from './piste.js';
@@ -187,7 +187,7 @@ $('clrLaps').onclick=()=>{laps.length=0; stato.best=null; renderLaps();};
 
 /* ---- pannello regolazioni ---- */
 const groupsEl=$('groups');
-groupsEl.innerHTML=[6,9,10,12,5,0,7,1,13,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2>${gr[0]}</h2><p class="why">${gr[1]}</p>`+
+groupsEl.innerHTML=[6,9,10,12,5,0,7,1,13,11,8,3,4].map(gi=>[GROUPS[gi],gi]).map(([gr,gi])=>`<h2 data-g="${gi}">${gr[0]}</h2><p class="why">${gr[1]}</p>`+
   (gi===6?`<button type="button" class="garageB" id="garageA">Apri il garage: guarda le auto e provale da ferme</button><div class="seg" id="carS">${Object.entries(CARS).map(([k,c])=>`<button data-c="${k}">${c.name}</button>`).join('')}</div><p class="why" id="carInfo"></p>`:'')+
   (gi===5?`<div class="seg" id="styleS">${Object.keys(STYLES).map(n=>`<button data-st="${n}">${n}</button>`).join('')}</div>`:'')+
   SL.filter(s=>s[6]===gi).map(s=>`<div class="row"><label for="s_${s[0]}">${s[1]}</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[2]}" max="${s[3]}" step="${s[4]}"></div>`).join('')+
@@ -207,6 +207,32 @@ $('s_nM').closest('.row').before($('camCv'),$('camAvv'),$('camInfo')); $('s_cMax
 $('drv').after($('s_awdF').closest('.row'));                     // il cursore dell'integrale sta sotto il pulsante che lo accende
 /* ordine dei freni: prima i freni e cosa ne viene fuori, poi la scelta dell'ABS con i suoi cursori, in fondo il freno a mano */
 { const riga=k=>$('s_'+k).closest('.row'), testo=$('absS').previousElementSibling; riga('lockT').after($('brkInfo'),testo,$('absS'),riga('absL'),riga('handG')); }
+/* ---- SOLO SVILUPPATORE. I cursori che il cliente non potrà toccare (SOLO_SVILUPPO in parametri.js) lasciano la loro sezione e vanno
+   in una gemella «… · sviluppo» dentro #groupsDev; schermo.js poi la mette nella macro categoria «Solo sviluppatore».
+   Li sposto qui, dopo i riordini qui sopra, così grafici e pulsanti restano dove il cliente li vede.
+   Una sezione che resta senza niente da toccare (Terra battuta, Ruote e buche) ci va intera, col suo titolo e la sua spiegazione. ---- */
+{ const dev=$('groupsDev'), tocca='.row,.seg,canvas,form,ul,label.chk';
+  const blocco=h=>{ const out=[]; for(let n=h.nextElementSibling; n&&n.tagName!=='H2'; n=n.nextElementSibling) out.push(n); return out; };
+  const sposta=(titolo,spiega,cose)=>{ if(!cose.length) return; const h=document.createElement('h2'); h.textContent=titolo;
+    const p=document.createElement('p'); p.className='why'; p.textContent=spiega; dev.append(h,p,...cose); };
+  for(const h of [...groupsEl.querySelectorAll('h2[data-g]')]){
+    const gi=+h.dataset.g, righe=SL.filter(s=>s[6]===gi&&SOLO_SVILUPPO.has(s[0])).map(s=>$('s_'+s[0]).closest('.row'));
+    if(!righe.length) continue;
+    const resta=blocco(h).filter(n=>!righe.includes(n)&&(n.matches(tocca)||n.querySelector(tocca)));
+    if(!resta.length){ dev.append(h,...blocco(h)); continue; }                       // tutta da sviluppatore: va intera
+    sposta(h.textContent+' · sviluppo',SPIEGA_SVILUPPO[gi]||'Solo per i test: il cliente non li potrà cambiare.',righe);
+  }
+  /* audio e vista: i pezzi da laboratorio (scelta del motore sonoro, scoppi, vibrazioni fini, luce, suolo, alberi, fumo, segni, frecce delle forze) */
+  const tratto=(da,a)=>{ const out=[]; for(let n=$(da).closest('.row,.seg,label.chk')||$(da); n; n=n.nextElementSibling){ out.push(n); if(n.contains($(a))||n.id===a) break; } return out; };
+  const dopo=id=>{ const r=$(id).closest('.row'), w=r.nextElementSibling; return w&&w.matches('p.why')?[r,w]:[r]; };
+  /* linea verde/gialla/rossa, marcia consigliata e linea in staccata sono aiuti alla guida, anche se si vedono sullo schermo */
+  { const h=groupsEl.querySelector('h2[data-g="4"]'), coda=blocco(h).at(-1), p=document.createElement('p'); p.className='why titoletto'; p.textContent='Aiuti sullo schermo';
+    coda.after(p,...tratto('showA','warnS'),...dopo('warnS').slice(1)); }
+  sposta('Audio · sviluppo','Solo per i test: come nasce il suono del motore e i suoi dettagli.',
+    [...tratto('engS','engNote'),...['sc_scoppiV','sc_scoppiQ','sc_limHz','sc_crepeV','dopplerS'].map(k=>$(k).closest('.row')),...tratto('vib_limite','vib_fondo'),...dopo('vib_fondo').slice(1)]);
+  sposta('Vista · sviluppo','Solo per i test: strumenti per vedere le forze e ritocchi di luce, suolo, alberi, fumo e segni.',
+    [...tratto('showF','segni_soglia'),...dopo('segni_soglia').slice(1),$('suspX').closest('.row'),$('wheelS').closest('.row')]);
+}
 /* abbassando (o alzando) l'auto, corsa e tamponi seguono in proporzione: si vedono muovere, e poi si possono correggere a mano */
 const ribassa=r=>{ for(const k of ['travF','travR','bsLF','bsLR']) P[k]*=r; };
 /* spiega a parole cosa fanno potenza e ripartizione dei freni con l'auto di adesso */

@@ -39,6 +39,7 @@ Agenti: Guido Stig (collaudatore), Edi Lizio (piste), Pininfecoladipatate (auto)
 | 9 | nessuna | la 7 più i lavori della notte del 18 dicembre: bordi 3D rifiniti (voci 36-37), avversari che non escono più nelle curve lunghe (voce 27, cursore nuovo nel pannello Gara), Dune senza cielo oltre il bordo e ghiaccio di Vetro Nero grigio acciaio (voce 28). **Stessa fisica della 7, al bit.** Ramo `claude/notte-18`, porta 8025 | non pubblicata: da provare. Riepilogo in `collaudi/2026-12-19_riepilogo-notte.md` |
 | 10 | nessuna | la 9 più cartelli grandi il doppio (3D e 2D) e la sezione «Di serie»: assetto di serie per auto speciale e stile di guida di serie per tutte, con cronologia delle versioni (solo solo col gioco acceso sul Mac: scrive `js/assetti_serie.js`). Ramo `claude/v10`, porta 8026. Guida identica al bit alla 9 | da provare. **La 9 è approvata** (18 dicembre: «approvo tutto quello che è stato fatto») |
 | 11 | `v11` | 7 + 8 (Garage, cedimento sotto carico) + 9 + 10 insieme. Guida identica al bit alla 10 | **online** dal 18 dicembre, da provare |
+| 12 | nessuna | la 11 più il pannello in sei macro categorie, con «Solo sviluppatore» (cursori che il cliente non potrà toccare). Stessa guida. Ramo `claude/auto-cerchi-specifici-3cea39`, porta 8024 | da provare |
 
 Le schede complete di 7 e 8 sono nel diario in fondo a `VERSIONI.md` della cartella principale.
 
