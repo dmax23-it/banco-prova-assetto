@@ -16,6 +16,7 @@ Lorenzo prova la versione online e dice se è approvata. Si riparte sempre dall'
 | 12 | 18 dicembre 2026 | La Versione 11 più il pannello a destra in sei macro categorie (Guida, Auto, Assetto, Aiuti e stile di guida, Schermo e suono, Solo sviluppatore) e l'assetto di serie della Porchetta scelto da Lorenzo (versione 2: barra dietro 22000, freni 55% davanti, camber davanti −2,4°, convergenza dietro 0,05). Guida identica al bit alla 11 con l'assetto nuovo della Porchetta | sulla divisione dei cursori tra cliente e sviluppatore: «va bene così» |
 | 13 | 18 dicembre 2026 | La Versione 12 più la Porchetta nuova: muso con fari tondi dritti e paraurti pieno, nervature dei parafanghi raccordate, parabrezza da 43° a 59°, via i tagli da macellaio; cerchio nuovo «Tazzina» a canale (20 cerchi), di serie sulla Porchetta. Solo forma: guida identica al bit alla 12 | da provare. Pubblicata col suo «pubblica tutto nella nuova versione» |
 | 14 | 18 dicembre 2026 | La Versione 13 più: riavvolgimento (Y sul controller, Q sulla tastiera: 3 s indietro, fino a 10 s; poi tutto fermo finché non premi X; anche in gara), «riparti» passa su B; differenziale della Porchetta 0,40 → 0,37 (**cambia la guida della Porchetta**, collaudata da Guido); ruote 1,5× di serie nel 3D; skill nostre `collaudo-browser` e `audio-mix` (solo strumenti) | «il motore fisico di guida è divertente, ora le macchine si guidano, quasi tutte bene, si sente la differenza tra un'auto e l'altra» (regolazioni non provate). Pubblicata col suo «pubblica tutto e pusha» |
+| 15 | 18 dicembre 2026 | La Versione 14 più la correzione del riavvolgimento: riavvolgendo da dopo il traguardo a prima, il giro annullato sparisce (elenco, record, fantasma, registrazione) e non viene più contato due volte. Guida identica al bit alla 14 | da provare. Pubblicata col suo «pubblica» |
 
 ## Diario delle versioni: aperte, in corso, chiuse
 
@@ -188,3 +189,5 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Chi:** la sessione principale di Claude, su `main` nella cartella principale.
 - **Perché:** Lorenzo: «pubblica», dopo la correzione del giro doppio trovata nella sua guida sulla 14.
 - **Obiettivi:** la 14 più la correzione del riavvolgimento oltre il traguardo. Guida identica al bit alla 14. Titolo «Versione 15», etichetta `v15`, push.
+- **Esito:** **pubblicata il 18 dicembre 2026** (`v15`, push su `main`). Giri 33,0 / 33,0 / 33,6 s, nessun NaN, 4,0 g; riavvolgimento 5 prove a posto; guida identica al bit alla 14.
+- **Giudizio di Lorenzo:** da scrivere.
