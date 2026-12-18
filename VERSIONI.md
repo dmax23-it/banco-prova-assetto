@@ -109,7 +109,8 @@ Regola di Lorenzo (18 dicembre 2026). **Chiunque apra una nuova versione** (sess
 - **Giudizio di Lorenzo:** sulle bozze del carattere, «Salva tutto».
 - **Note:** schermate vere delle chat da fare a mano; la nascita del gioco su claude.ai non è in git; foto ancora col cruscotto visibile.
 - **Esito (18 dicembre):** fatta nel ramo `claude/auto-cerchi-specifici-3cea39`, con commit, **non pubblicata**; si prova sulla **porta 8024** (server già acceso dalla copia). Sei macro: Guida, Auto, Assetto, Aiuti e stile di guida, Schermo e suono, Solo sviluppatore (arancione, cursori in `SOLO_SVILUPPO`). Fisica identica al bit alla 11; test delle sezioni, confronto, garage, cerchi, dipendenze a posto. Revisore delle foto: chiarezza 8, pulizia 7, promosso, ritocchi fatti. La scelta di quali cursori sono «solo sviluppatore» l'ho fatta io: Lorenzo la deve confermare.
-- **Giudizio di Lorenzo:** da scrivere dopo la sua prova.
+- **Giudizio di Lorenzo:** sulla divisione dei cursori tra cliente e sviluppatore: «va bene così, salva e pubblica».
+- **Pubblicata il 18 dicembre 2026** (`v12`, commit `18832e6`, push su `main`). Contiene anche l'assetto di serie della Porchetta versione 2 (barra dietro 22000), che era già su `main`; **non** contiene il muso nuovo della Porchetta (ramo `claude/porchetta-muso`, aspetta Lorenzo). Fisica identica al bit a `main` prima dell'unione; giri 33,0 / 33,0 / 33,6 s; online si apre senza errori con le sei macro.
 
 ### Porchetta: ritocco della carrozzeria, soprattutto il muso (aperto il 18 dicembre 2026, non è ancora una versione)
 - **Chi:** Pininfecoladipatate (agente `progettista-auto`), nella copia `.claude/worktrees/porchetta-muso` (ramo `claude/porchetta-muso`), partita da `main` (la 11 pubblicata). Foto giudicate da un agente separato (regola 3).
