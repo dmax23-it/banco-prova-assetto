@@ -62,7 +62,7 @@ async def prova(b, url, cartella):
                 out[f'fisica {car} {stile} {nome}'] = await pg.evaluate("([fr,lato])=>__prova('pista',80,()=>__pilota(fr,lato))", [fr, lato])
             out[f'fisica {car} {stile} piazzale'] = await pg.evaluate("""()=>__prova('piazzale',20,t=>{ const I=__sim.input; I.gas=t%5<4?1:0; I.brake=t%5>4.2?1:0;
                 I.left=Math.max(0,Math.sin(t)); I.right=Math.max(0,-Math.sin(t)); I.hand=t%7>6.5?1:0; })""")
-    out['cursori'] = await pg.evaluate("""()=>[...document.querySelectorAll('#groups input[type=range]')].map(e=>{ e.value=+e.min+(e.max-e.min)*0.37;
+    out['cursori'] = await pg.evaluate("""()=>[...document.querySelectorAll('input[type=range][id^="s_"]')].sort((a,b)=>a.id<b.id?-1:1).map(e=>{ e.value=+e.min+(e.max-e.min)*0.37;
         e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change',{bubbles:true})); return [e.id,e.value,document.getElementById('o_'+e.id.slice(2)).textContent,JSON.stringify(__sim.P),new __Impronta().metti(__sim.VPROF).testo]; })""")
     out['tasti'] = await pg.evaluate("""()=>{ const S=__sim,r=[], tasto=(t,c)=>document.body.dispatchEvent(new KeyboardEvent(t,{code:c,bubbles:true,cancelable:true}));
         for(const c of ['ArrowUp','KeyW','ArrowDown','KeyS','ArrowLeft','KeyA','ArrowRight','KeyD','Space']){ tasto('keydown',c); r.push([c,{...S.kb}]); tasto('keyup',c); }

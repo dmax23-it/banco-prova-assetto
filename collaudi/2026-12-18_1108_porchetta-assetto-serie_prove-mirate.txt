@@ -1,0 +1,381 @@
+PORCHETTA, ASSETTO DI SERIE: ORIGINALE (O) CONTRO NUOVA (N). O0/N0 = stesse con tc 0. Modello «Versione 3», asciutto, aiuti di serie (tc 0.6 tcCurva 1, abs 1, esc 0, csAssist 0.6, spinGuard 1, spinAngle 32, steerRate 2.2).
+Prove singole (--extra), senza margine ±. Script in questo file non salvati: manovre descritte nel briefing.
+
+=== Prove mirate (appoggio con presa per ruota, uscita col gas, rilasci, riprendi, staccate, giri Bacino)
+## appoggio_60
+   g                          O 1.183  N 1.247  O0 1.183  N0 1.247
+   sterzo                     O 44  N 44  O0 44  N0 44
+   presaF                     O 50  N 100  O0 50  N0 100
+   presaR                     O 75  N 82  O0 75  N0 82
+   derivaF                    O 7.1  N 7.2  O0 7.1  N0 7.2
+   derivaR                    O 3.7  N 4.1  O0 3.7  N0 4.1
+   interna_dav_kg             O 0  N 10  O0 0  N0 10
+   interna_die_kg             O 196  N 156  O0 196  N0 156
+## appoggio_90
+   g                          O 1.194  N 1.259  O0 1.194  N0 1.259
+   sterzo                     O 38  N 33  O0 38  N0 33
+   presaF                     O 50  N 100  O0 50  N0 100
+   presaR                     O 77  N 83  O0 77  N0 83
+   derivaF                    O 7.7  N 7  O0 7.7  N0 7
+   derivaR                    O 3.8  N 4.2  O0 3.8  N0 4.2
+   interna_dav_kg             O 0  N 2  O0 0  N0 2
+   interna_die_kg             O 189  N 158  O0 189  N0 158
+## appoggio_120
+   g                          O 1.305  N 1.263  O0 1.264  N0 1.263
+   sterzo                     O 73  N 32  O0 63  N0 32
+   presaF                     O 49  N 50  O0 49  N0 50
+   presaR                     O 98  N 84  O0 99  N0 84
+   derivaF                    O 13.9  N 6.9  O0 12.2  N0 6.9
+   derivaR                    O 6.2  N 4.2  O0 6.1  N0 4.2
+   interna_dav_kg             O 0  N 0  O0 0  N0 0
+   interna_die_kg             O 135  N 158  O0 136  N0 158
+   muso_03                    O nan  N nan  O0 nan  N0 nan
+   muso_05                    O nan  N nan  O0 nan  N0 nan
+   derivaF_05                 O 0  N 0  O0 0  N0 0
+   derivaR_05                 O 0  N 0  O0 0  N0 0
+   traverso_max               O 2.7  N 2.8  O0 2.7  N0 2.8
+   ruote_gradi                O 15.8  N 15.8  O0 15.8  N0 15.8
+   kmh_fine                   O 0  N 0  O0 0  N0 0
+   muso_03                    O nan  N nan  O0 nan  N0 nan
+   muso_05                    O nan  N nan  O0 nan  N0 nan
+   derivaF_05                 O 0  N 0  O0 0  N0 0
+   derivaR_05                 O 0  N 0  O0 0  N0 0
+   traverso_max               O 2.5  N 2.6  O0 2.5  N0 2.6
+   ruote_gradi                O 31.5  N 31.5  O0 31.5  N0 31.5
+   kmh_fine                   O 0  N 0  O0 0  N0 0
+   muso_03                    O nan  N nan  O0 nan  N0 nan
+   muso_05                    O nan  N nan  O0 nan  N0 nan
+   derivaF_05                 O 0  N 0  O0 0  N0 0
+   derivaR_05                 O 0  N 0  O0 0  N0 0
+   traverso_max               O 3.5  N 3.7  O0 3.5  N0 3.7
+   ruote_gradi                O 31.5  N 31.5  O0 31.5  N0 31.5
+   kmh_fine                   O 0  N 0  O0 0  N0 0
+   muso_03                    O nan  N nan  O0 nan  N0 nan
+   muso_05                    O nan  N nan  O0 nan  N0 nan
+   derivaF_05                 O 3.2  N 3.2  O0 3.2  N0 3.2
+   derivaR_05                 O 0  N 0  O0 0  N0 0
+   traverso_max               O 12.2  N 12.2  O0 12.2  N0 12.2
+   ruote_gradi                O 34.4  N 34.4  O0 34.4  N0 34.4
+   kmh_fine                   O 20  N 20  O0 20  N0 20
+## uscita_60_st30_gas100
+   raggio_prima               O 26.4  N 24.9  O0 26.4  N0 24.9
+   raggio_max_se_dritta       O 70  N 37.2  O0 141.8  N0 42.4
+   allarga_pct                O 165  N 49  O0 436  N0 70
+   traverso_max               O 5.2  N 4.6  O0 8.4  N0 11.1
+   testacoda_dopo             O None  N None  O0 None  N0 None
+   kmh_fine                   O 82  N 73  O0 88  N0 81
+## uscita_60_st30_gas50
+   raggio_prima               O 26.4  N 24.9  O0 26.4  N0 24.9
+   raggio_max_se_dritta       O 37.7  N 34.4  O0 37.7  N0 34.4
+   allarga_pct                O 43  N 38  O0 43  N0 38
+   traverso_max               O 2.7  N 2.8  O0 2.7  N0 2.8
+   testacoda_dopo             O None  N None  O0 None  N0 None
+   kmh_fine                   O 71  N 71  O0 71  N0 71
+## uscita_90_st20_gas100
+   raggio_prima               O 60.7  N 54.9  O0 60.7  N0 54.9
+   raggio_max_se_dritta       O 145.4  N 111.1  O0 146  N0 112
+   allarga_pct                O 140  N 102  O0 141  N0 104
+   traverso_max               O 2.6  N 3.1  O0 2.7  N0 3.2
+   testacoda_dopo             O None  N None  O0 None  N0 None
+   kmh_fine                   O 122  N 121  O0 122  N0 121
+## rilascio_60_st30
+   g_prima_del_rilascio       O 1.04  N 1.1  O0 1.04  N0 1.1
+   traverso_prima             O 1.2  N 1.5  O0 1.2  N0 1.5
+   chiude_la_curva            O 33  N 56  O0 33  N0 56
+   traverso_in_piu            O 1  N 1.7  O0 1  N0 1.7
+## rilascio_80_st20
+   g_prima_del_rilascio       O 1  N 1.07  O0 1  N0 1.07
+   traverso_prima             O 2  N 2.2  O0 2  N0 2.2
+   chiude_la_curva            O 22  N 25  O0 22  N0 25
+   traverso_in_piu            O 0.6  N 0.8  O0 0.6  N0 0.8
+## rilascio_80_st30
+   g_prima_del_rilascio       O 1.23  N 1.25  O0 1.23  N0 1.25
+   traverso_prima             O 3.5  N 2.9  O0 3.5  N0 2.9
+   chiude_la_curva            O 57  N 38  O0 57  N0 38
+   traverso_in_piu            O 1.3  N 2.5  O0 1.3  N0 2.5
+## rilascio_100_st15
+   g_prima_del_rilascio       O 0.95  N 1.01  O0 0.95  N0 1.01
+   traverso_prima             O 2.2  N 2.4  O0 2.2  N0 2.4
+   chiude_la_curva            O 31  N 34  O0 31  N0 34
+   traverso_in_piu            O 0.8  N 1.1  O0 0.8  N0 1.1
+## rilascio_100_st25
+   g_prima_del_rilascio       O 1.21  N 1.23  O0 1.2  N0 1.23
+   traverso_prima             O 4.1  N 3.3  O0 4  N0 3.3
+   chiude_la_curva            O 107  N 65  O0 115  N0 65
+   traverso_in_piu            O 3.9  N 8.9  O0 4.1  N0 9
+## riprendi
+   parte_su_100               O 44  N 51  O0 44  N0 49
+   testacoda_su_100           O 0  N 0  O0 0  N0 0
+   traverso_medio_se_parte    O 21  N 24  O0 35  N0 14
+   secondi_per_raddrizzarla   O 0.9  N 0.9  O0 0.9  N0 1.3
+## riprendi_senza_aiuti
+   parte_su_100               O 49  N 60  O0 49  N0 60
+   testacoda_su_100           O 18  N 20  O0 18  N0 20
+   traverso_medio_se_parte    O 46  N 35  O0 46  N0 35
+   secondi_per_raddrizzarla   O 1.5  N 1.3  O0 1.5  N0 1.3
+## staccata_100_st0
+   metri                      O 32.3  N 32.9  O0 32.3  N0 32.9
+   traverso_prima             O 0  N 0  O0 0  N0 0
+   traverso_max               O 0  N 0  O0 0  N0 0
+   rotazione_prima            O 0  N 0  O0 0  N0 0
+   rotazione_max              O 0  N 0  O0 0  N0 0
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 97  N 97  O0 97  N0 97
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_100_st10
+   metri                      O 32.2  N 32.7  O0 32.2  N0 32.7
+   traverso_prima             O 1.6  N 1.8  O0 1.6  N0 1.8
+   traverso_max               O 2.2  N 2.1  O0 2.2  N0 2.1
+   rotazione_prima            O 15  N 15.8  O0 15  N0 15.8
+   rotazione_max              O 15  N 15.8  O0 15  N0 15.8
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 99  N 99  O0 99  N0 99
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_100_st20
+   metri                      O 31.9  N 32.3  O0 31.9  N0 32.3
+   traverso_prima             O 2.6  N 3  O0 2.6  N0 3
+   traverso_max               O 3  N 3  O0 3  N0 3
+   rotazione_prima            O 17.9  N 22.1  O0 17.9  N0 22.1
+   rotazione_max              O 17.8  N 22.1  O0 17.8  N0 22.1
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 96  N 100  O0 96  N0 100
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_120_st10
+   metri                      O 45.5  N 46.3  O0 45.5  N0 46.3
+   traverso_prima             O 2  N 2.2  O0 2  N0 2.2
+   traverso_max               O 2.4  N 2.3  O0 2.4  N0 2.3
+   rotazione_prima            O 13.6  N 14.5  O0 13.6  N0 14.5
+   rotazione_max              O 13.6  N 14.5  O0 13.6  N0 14.5
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 100  N 99  O0 100  N0 99
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_120_st15
+   metri                      O 45.2  N 46  O0 45.2  N0 46
+   traverso_prima             O 2.5  N 2.9  O0 2.5  N0 2.9
+   traverso_max               O 3  N 2.9  O0 3  N0 2.9
+   rotazione_prima            O 14.4  N 16.9  O0 14.4  N0 16.9
+   rotazione_max              O 14.4  N 16.8  O0 14.4  N0 16.8
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 98  N 100  O0 98  N0 100
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_80_st25
+   metri                      O 20.7  N 20.8  O0 20.7  N0 20.8
+   traverso_prima             O 2.5  N 2.8  O0 2.5  N0 2.8
+   traverso_max               O 2.6  N 2.9  O0 2.6  N0 2.9
+   rotazione_prima            O 25.3  N 29.7  O0 25.3  N0 29.7
+   rotazione_max              O 25.2  N 29.6  O0 25.2  N0 29.6
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 96  N 100  O0 96  N0 100
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_80_st35
+   metri                      O 20.3  N 20.3  O0 20.4  N0 20.4
+   traverso_prima             O 2.9  N 3.9  O0 2.4  N0 3.1
+   traverso_max               O 4.1  N 4.1  O0 4  N0 4.1
+   rotazione_prima            O 18  N 28.3  O0 16.8  N0 24
+   rotazione_max              O 22.1  N 28.2  O0 23.2  N0 23.9
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 96  N 97  O0 95  N0 97
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_140_st8
+   metri                      O 62  N 63.1  O0 62  N0 63.1
+   traverso_prima             O 2  N 2.2  O0 2  N0 2.2
+   traverso_max               O 2.1  N 2.2  O0 2.1  N0 2.2
+   rotazione_prima            O 10.7  N 11.5  O0 10.7  N0 11.5
+   rotazione_max              O 10.7  N 11.5  O0 10.7  N0 11.5
+   primo_blocco_davanti_s     O None  N None  O0 None  N0 None
+   primo_blocco_dietro_s      O None  N None  O0 None  N0 None
+   quota_ABS                  O 99  N 99  O0 99  N0 99
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_100_st0_senzaABS
+   metri                      O 35.3  N 35.9  O0 35.3  N0 35.9
+   traverso_prima             O 0  N 0  O0 0  N0 0
+   traverso_max               O 0  N 0  O0 0  N0 0
+   rotazione_prima            O 0  N 0  O0 0  N0 0
+   rotazione_max              O 0  N 0  O0 0  N0 0
+   primo_blocco_davanti_s     O 0.10416666666666667  N 0.1125  O0 0.10416666666666667  N0 0.1125
+   primo_blocco_dietro_s      O 0.18333333333333332  N 0.15  O0 0.18333333333333332  N0 0.15
+   quota_ABS                  O 0  N 0  O0 0  N0 0
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_100_st10_senzaABS
+   metri                      O 35.4  N 36  O0 35.4  N0 36
+   traverso_prima             O 1.6  N 1.8  O0 1.6  N0 1.8
+   traverso_max               O 5.6  N 6.6  O0 5.6  N0 6.6
+   rotazione_prima            O 15  N 15.8  O0 15  N0 15.8
+   rotazione_max              O 15  N 15.8  O0 15  N0 15.8
+   primo_blocco_davanti_s     O 0.05  N 0.0625  O0 0.05  N0 0.0625
+   primo_blocco_dietro_s      O 0.14166666666666666  N 0.1125  O0 0.14166666666666666  N0 0.1125
+   quota_ABS                  O 0  N 0  O0 0  N0 0
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_100_st20_senzaABS
+   metri                      O 35.4  N 35.7  O0 35.4  N0 35.7
+   traverso_prima             O 2.6  N 3  O0 2.6  N0 3
+   traverso_max               O 11.1  N 12.3  O0 11.1  N0 12.3
+   rotazione_prima            O 18  N 22.2  O0 18  N0 22.2
+   rotazione_max              O 17.9  N 22.1  O0 17.9  N0 22.1
+   primo_blocco_davanti_s     O 0.12083333333333333  N 0.0375  O0 0.12083333333333333  N0 0.0375
+   primo_blocco_dietro_s      O 0.125  N 0.0875  O0 0.125  N0 0.0875
+   quota_ABS                  O 0  N 0  O0 0  N0 0
+   testacoda                  O False  N False  O0 False  N0 False
+## staccata_80_st25_senzaABS
+   metri                      O 22.9  N 23  O0 22.9  N0 23
+   traverso_prima             O 2.5  N 2.8  O0 2.5  N0 2.8
+   traverso_max               O 8.7  N 10.6  O0 8.7  N0 10.6
+   rotazione_prima            O 26  N 29.9  O0 26  N0 29.9
+   rotazione_max              O 26  N 29.8  O0 26  N0 29.8
+   primo_blocco_davanti_s     O 0.1375  N 0.03333333333333333  O0 0.1375  N0 0.03333333333333333
+   primo_blocco_dietro_s      O 0.1125  N 0.08333333333333333  O0 0.1125  N0 0.08333333333333333
+   quota_ABS                  O 0  N 0  O0 0  N0 0
+   testacoda                  O False  N False  O0 False  N0 False
+## bacino_90
+   miglior_giro               O 99.55  N 99.4  O0 99.53  N0 99.39
+   giri_validi                O 2  N 2  O0 2  N0 2
+   giri_non_validi            O 0  N 0  O0 0  N0 0
+   traverso_max               O 6.7  N 5.5  O0 6.6  N0 5.6
+   secondi_fuori              O 0  N 0  O0 0  N0 0
+   colpi_muro                 O 0  N 0  O0 0  N0 0
+   correzioni_al_minuto       O 20.8  N 20.3  O0 21.3  N0 19.5
+   vmax                       O 198  N 198  O0 198  N0 198
+   quota_TC                   O 2.2  N 2.5  O0 0  N0 0
+   secondi_volo               O 0  N 0  O0 0  N0 0
+## bacino_100
+   miglior_giro               O None  N 95.84  O0 None  N0 None
+   giri_validi                O 0  N 2  O0 0  N0 0
+   giri_non_validi            O 2  N 0  O0 2  N0 2
+   traverso_max               O 15.8  N 13.1  O0 26.1  N0 14.1
+   secondi_fuori              O 0.62  N 0  O0 5.47  N0 0.96
+   colpi_muro                 O 0  N 0  O0 0  N0 0
+   correzioni_al_minuto       O 22  N 15.5  O0 32.3  N0 16.8
+   vmax                       O 202  N 202  O0 202  N0 202
+   quota_TC                   O 9.1  N 6.9  O0 0  N0 0
+   secondi_volo               O 0  N 0  O0 0  N0 0
+## originale_100_trevolte
+   miglior_giro               O None  N None  O0 None  N0 None
+   giri_validi                O 0  N 0  O0 0  N0 0
+   giri_non_validi            O 2  N 2  O0 2  N0 2
+   traverso_max               O 44.9  N 46.7  O0 52.7  N0 53.3
+   secondi_fuori              O 21.63  N 18.4  O0 23.77  N0 21.82
+   colpi_muro                 O 0  N 0  O0 0  N0 0.12
+   correzioni_al_minuto       O 22.4  N 24.5  O0 30  N0 32.2
+   vmax                       O 130  N 122  O0 132  N0 126
+   quota_TC                   O 32.8  N 30.5  O0 0  N0 0
+   secondi_volo               O 2.43  N 2.41  O0 2.46  N0 2.44
+
+=== Appoggio con presa pesata sul carico, ingressi a scatto (sterzo e freno)
+## appoggio_60
+   g                O 1.183  N 1.247  O0 1.183  N0 1.247
+   sterzo           O 44  N 44  O0 44  N0 44
+   presaF_pesata    O 100  N 100  O0 100  N0 100
+   presaR_pesata    O 77  N 82  O0 77  N0 82
+   limite_est_F     O 1  N 1.03  O0 1  N0 1.03
+   limite_est_R     O 0.78  N 0.82  O0 0.78  N0 0.82
+   derivaF          O 7.1  N 7.2  O0 7.1  N0 7.2
+   derivaR          O 3.7  N 4.1  O0 3.7  N0 4.1
+## appoggio_90
+   g                O 1.194  N 1.259  O0 1.194  N0 1.259
+   sterzo           O 38  N 33  O0 38  N0 33
+   presaF_pesata    O 100  N 100  O0 100  N0 100
+   presaR_pesata    O 79  N 83  O0 79  N0 83
+   limite_est_F     O 1.09  N 1.01  O0 1.09  N0 1.01
+   limite_est_R     O 0.8  N 0.84  O0 0.8  N0 0.84
+   derivaF          O 7.7  N 7  O0 7.7  N0 7
+   derivaR          O 3.8  N 4.2  O0 3.8  N0 4.2
+## appoggio_120
+   g                O 1.305  N 1.263  O0 1.264  N0 1.263
+   sterzo           O 73  N 32  O0 63  N0 32
+   presaF_pesata    O 98  N 100  O0 99  N0 100
+   presaR_pesata    O 99  N 84  O0 99  N0 84
+   limite_est_F     O 1.94  N 1.01  O0 1.7  N0 1.01
+   limite_est_R     O 0.99  N 0.85  O0 1.12  N0 0.85
+   derivaF          O 13.9  N 6.9  O0 12.2  N0 6.9
+   derivaR          O 6.2  N 4.2  O0 6.1  N0 4.2
+## ingresso_80_st50
+   muso_03          O 9.7  N 9.7  O0 9.7  N0 9.7
+   muso_05          O 19.9  N 20.2  O0 19.9  N0 20.2
+   ruote_05         O 8.1  N 7.8  O0 8.1  N0 7.8
+   derivaF_05       O 10.4  N 10.5  O0 10.4  N0 10.5
+   derivaR_05       O 7.8  N 8.2  O0 7.8  N0 8.2
+   traverso_max     O 9.7  N 12.6  O0 9.7  N0 12.6
+   kmh_fine         O 64  N 62  O0 64  N0 62
+## ingresso_80_st100
+   muso_03          O 9.2  N 9.3  O0 9.2  N0 9.3
+   muso_05          O 18.2  N 19  O0 18.2  N0 19
+   ruote_05         O 18.1  N 17.7  O0 18.1  N0 17.7
+   derivaF_05       O 19.8  N 20  O0 19.8  N0 20
+   derivaR_05       O 6.2  N 7.2  O0 6.2  N0 7.2
+   traverso_max     O 5  N 6.6  O0 5  N0 6.6
+   kmh_fine         O 63  N 62  O0 63  N0 62
+## ingresso_110_st100
+   muso_03          O 9.2  N 9.3  O0 9.2  N0 9.3
+   muso_05          O 18.2  N 19  O0 18.2  N0 19
+   ruote_05         O 12.7  N 12.3  O0 12.7  N0 12.3
+   derivaF_05       O 18.4  N 18.7  O0 18.4  N0 18.7
+   derivaR_05       O 9.1  N 10.1  O0 9.1  N0 10.1
+   traverso_max     O 13.5  N 26.3  O0 13.5  N0 26.3
+   kmh_fine         O 86  N 82  O0 86  N0 82
+## ingresso_60_st100_gas
+   muso_03          O 6.1  N 6.2  O0 6  N0 6
+   muso_05          O 11.9  N 12.3  O0 11.4  N0 11.6
+   ruote_05         O 19.1  N 19.1  O0 19.1  N0 19.1
+   derivaF_05       O 18.7  N 18.7  O0 18.8  N0 18.8
+   derivaR_05       O 2.8  N 3.1  O0 2.6  N0 2.9
+   traverso_max     O 3.8  N 3.8  O0 5.2  N0 5.4
+   kmh_fine         O 71  N 70  O0 73  N0 72
+## ingresso_100_st100_freno50
+   muso_03          O 6.4  N 6.6  O0 6.4  N0 6.6
+   muso_05          O 12.9  N 12.8  O0 12.9  N0 12.8
+   ruote_05         O 16.7  N 16.8  O0 16.7  N0 16.8
+   derivaF_05       O 19.9  N 20  O0 19.9  N0 20
+   derivaR_05       O 5.7  N 5.5  O0 5.7  N0 5.5
+   traverso_max     O 4.9  N 4.6  O0 4.9  N0 4.6
+   kmh_fine         O 49  N 50  O0 49  N0 50
+## ingresso_100_st100_freno100
+   muso_03          O 2.6  N 2.3  O0 2.6  N0 2.3
+   muso_05          O 4.2  N 3.6  O0 4.2  N0 3.6
+   ruote_05         O 18.5  N 18.4  O0 18.5  N0 18.4
+   derivaF_05       O 19.4  N 19.1  O0 19.4  N0 19.1
+   derivaR_05       O 1.4  N 1.1  O0 1.4  N0 1.1
+   traverso_max     O 1.3  N 0.9  O0 1.3  N0 0.9
+   kmh_fine         O 30  N 32  O0 30  N0 32
+## ingresso_120_st60_freno100
+   muso_03          O 3.5  N 3.3  O0 3.5  N0 3.3
+   muso_05          O 6.5  N 5.9  O0 6.5  N0 5.9
+   ruote_05         O 9.7  N 9.8  O0 9.7  N0 9.8
+   derivaF_05       O 12  N 11.7  O0 12  N0 11.7
+   derivaR_05       O 3.2  N 2.7  O0 3.2  N0 2.7
+   traverso_max     O 2.9  N 2.4  O0 2.9  N0 2.4
+   kmh_fine         O 51  N 52  O0 51  N0 52
+
+=== Ingresso a scatto senza gas, sterzo tenuto fisso 2,5 s (serie = aiuti di serie, senza = nessun aiuto). Traverso massimo
+v/sterzo        O serie  O senza  N serie  N senza
+  80 50%   10 9 13 11
+  80 100%   5 5 7 6
+  95 50%   18 14 34 21
+  95 100%   8 8 13 11
+  110 50%   33 21 41 37
+  110 100%   13 11 29 18
+  125 50%   22 17 37 23
+  125 100%   12 11 17 14
+  140 50%   32 21 41 32
+  140 100%   17 13 31 19
+  nessun testacoda in 2,5 s
+
+=== Barra dietro (arbR) sulla nuova, una prova ciascuna
+arbR 0 (resto nuova):  tenuta100 1.234g sterzo 84% sottost 11.2 | gas curva TC0 24.5° 59kmh, TC 3.2° | rilascio100 +1.3° chiude 0% | riprendi senza aiuti parte 60 gira 24 trav 42 | curvone190 116.9°
+arbR 22000:            tenuta100 1.25g sterzo 33% sottost 2.9 | gas curva TC0 35.2° 48kmh, TC 3.2° | rilascio100 +3.9° chiude 45% | riprendi senza aiuti parte 56 gira 18 trav 36 | curvone190 3.6°
+arbR 33000:            tenuta100 1.253g sterzo 31% sottost 2.6 | gas curva TC0 36.9° 47kmh, TC 3.1° | rilascio100 +6.6° chiude 56% | riprendi senza aiuti parte 53 gira 20 trav 38 | curvone190 3.8°
+arbR 44000 (nuova):    tenuta100 1.26g sterzo 32% sottost 2.8 | gas curva TC0 38.2° 47kmh, TC 3° | rilascio100 +8.9° chiude 65% | riprendi senza aiuti parte 60 gira 20 trav 35 | curvone190 5°
+arbR 44000 convR 0.15: tenuta100 1.26g sterzo 33% sottost 2.8 | gas curva TC0 38° 47kmh | rilascio100 +8.5° chiude 63% | riprendi senza aiuti parte 56 gira 20 trav 37 | curvone190 3.9°
+arbR 22000 convR 0.15: tenuta100 1.249g sterzo 33% sottost 3 | gas curva TC0 35° 48kmh | rilascio100 +4.4° chiude 53% | riprendi senza aiuti parte 56 gira 16 trav 34 | curvone190 3.5°
+arbR 22000, giri: tc 0.6 Bacino al 100% 95.47 s validi 2/2, Originale 90% 34.94 s 3 validi · tc 0 Bacino al 100% 0/2 validi (1.2 s fuori, 11.5°), Originale 90% 34.91 s 3 validi
+
+=== Registrazione di Lorenzo 2026-12-18_104634 (Originale, tastiera, aiuti di serie): A = assetto originale 78 s, K = nuovo 144 s
+A: in curva pulita 28%, muso largo 69%, di traverso 5%; sbandate oltre 15° 0/min; passaggi muso-retro 3.8/min; traverso max 14°
+K: in curva pulita 25%, muso largo 69%, di traverso 9%; sbandate oltre 15° 1.7/min; passaggi muso-retro 9.6/min; traverso max 48°; giri 34.39 e 32.47 validi
+Appoggio (|g lato|>0.9, |g avanti|<0.3, >40 km/h): deriva davanti 16.2° in entrambe, dietro 5.4 -> 7.1°; tempo con almeno una ruota oltre il limite: davanti 86 -> 88%, dietro 18 -> 27%

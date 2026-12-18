@@ -30,7 +30,7 @@ scritte. Sono i file ufficiali del pacchetto npm `three@0.187.0`, non modificati
 `three.module.js` e `three.core.js`, poi confrontare le immagini prima e dopo (luci e colori cambiano spesso).
 
 **Comandi:** frecce o WASD · spazio freno a mano · R riparti · M audio · T telemetria · Esc pausa (anche col pulsante ❚❚ e col tasto Menu del
-controller) · **P prestazioni** (nascosto). **F schermo intero** · **C modello di guida successivo** · **V registra** · **N segna un momento**. Dal controller: croce destra/sinistra modello di guida, Vista registra, X segna. Le sezioni del pannello si aprono e chiudono con la freccia. Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
+controller) · **P prestazioni** (nascosto). **F schermo intero** · **C modello di guida successivo** · **V registra** · **N segna un momento**. Dal controller: croce destra/sinistra modello di guida, Vista registra, X segna. Le sezioni del pannello si aprono e chiudono con la freccia e sono raccolte in sei macro categorie (Guida, Auto, Assetto, Aiuti e stile di guida, Schermo e suono, **Solo sviluppatore**). In «Solo sviluppatore», arancione, stanno i cursori che il cliente finale non potrà toccare (`SOLO_SVILUPPO` in `parametri.js`), in sezioni «… · sviluppo», più «Di serie». Ogni riquadro si chiude con la sua × e si riapre dal menu ☰; la linguetta sul
 bordo destro apre e chiude le regolazioni. Il controller Xbox
 funziona con l'API Gamepad del browser (premi un tasto per collegarlo) e ha la vibrazione.
 
@@ -77,7 +77,7 @@ all'indietro. Lo controlla `tests/dipendenze.py`.
 | `registratore.js` | registra video leggero e telemetria di chi guida (tasto V); i file vanno in `registrazioni/` tramite `avvia.py`, e si leggono con `strumenti/leggi_guida.py` |
 | `contagiri.js` | marcia, giri e marcia consigliata per la curva (`marciaPer` in `motore.js`, urgenza in `linea`) |
 | `prestazioni.js` | contatore nascosto (tasto P): immagini al secondo, ms a fotogramma di fisica, audio, disegno e scheda video; **qualità grafica** (`LIVELLI`, automatica in `controllaQualita`) |
-| `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli; sezioni richiudibili del pannello (ogni `h2` lo diventa da solo) e schermo intero |
+| `schermo.js` | pausa (`stato.pausa`: si ferma il tempo della simulazione, non il disegno), riquadri chiudibili (`RIQ`) e menu per riaprirli; sezioni richiudibili del pannello (ogni `h2` lo diventa da solo), macro categorie (`MACRO`: quali sezioni vanno dove; una sezione non elencata finisce in «Solo sviluppatore») e schermo intero |
 | `main.js` | `frame` (il ciclo: fisica a 1/240 s, disegno a ogni fotogramma), avvio, **`window.__sim`** e `window.__freeze` |
 
 Due regole per aggiungere codice:
@@ -281,7 +281,7 @@ Ogni test accende da solo un server locale. Per provare un'altra copia del gioco
 | `screenshot_gara.py` | foto di griglia su tre piste, gruppo, 2D, plastico, risultato, pannello, telefono; stampa le sovrapposizioni dei riquadri sul telefono | per il controllo visivo |
 | `screenshot_salto.py`, `screenshot_scintille.py`, `screenshot_auto.py` | foto 3D e 2D in `tests/output/` | per il controllo visivo |
 | `telefono_fluido.py` | schermo da iPhone Pro Max, processore rallentato (es. `16`): immagini al secondo e dove va il tempo | a 16×: 60 al secondo (prima dell'audio a parte 37) |
-| `sezioni_e_schermo.py` | sezioni del pannello, schermo intero, pulsante e tasto F | A POSTO |
+| `sezioni_e_schermo.py` | macro categorie e sezioni del pannello, cursori da sviluppatore al loro posto, schermo intero, pulsante e tasto F | una verifica fallisce anche sulla 11 («F in un nome è una lettera»), poi il test si ferma prima delle prove sul telefono |
 | `qualita.py` | audio su filo a parte, livelli di qualità, automatismo | A POSTO |
 | `bordi_3d.py` | su tutte le piste: i cordoli che si vedono nel 3D sono quelli che sente la fisica, stanno esattamente sul terreno e non si accavallano (se no sfarfallano) | `A POSTO`: zero punti mancanti, zero di troppo, stacco sotto il decimo di millimetro |
 | `assetto_di_serie.py` | la sezione «Di serie»: due versioni dell'assetto della Porchetta, ricarica, ripresa di una versione vecchia, «Carica sull'auto», ritorno all'originale; stile di guida di serie (vale da browser pulito, grip dietro con le gomme di ogni auto, «Versione 3» non toccata); il server rifiuta richieste sbagliate. Il file `js/assetti_serie.js` torna sempre com'era | `A POSTO` (23 controlli) |

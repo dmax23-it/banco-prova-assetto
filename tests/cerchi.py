@@ -62,7 +62,7 @@ async def main():
         ok('solo estetica: nessun parametro cambiato', s['P'] == s0['P']); ok('stesso numero di assetto, modello acceso, assetto ancora di fabbrica', s['n'] == s0['n'] and s['modello'] == ['porchetta'] and 'Assetto di fabbrica' in s['info'], s)
         fis = "()=>{ const S=__sim,r=Math.random; let x=1; Math.random=()=>(x=x*16807%2147483647)/2147483647; S.setMode('piazzale'); Object.assign(S.car,{vx:20,vy:0,r:0}); for(let i=0;i<1500;i++){ S.input.gas=.6; S.input.left=.3; S.step(1/240); } Math.random=r; S.input.gas=S.input.left=0; return JSON.stringify([S.car,S.tel.vx]); }"
         a1 = await g.evaluate(fis); await cer(g, 'piatto'); ok('stessa manovra con due cerchi: numeri identici', a1 == await g.evaluate(fis))
-        ok('il pannello dice che è solo estetica', 'Solo estetica' in await g.evaluate("()=>document.querySelector('#groups').textContent"))
+        ok('il pannello dice che è solo estetica', 'Solo estetica' in await g.evaluate("()=>document.querySelector('#panel').textContent"))
         for a in AUTO:
             await auto(g, a); s = await st(g)
             if s['on'] != ['serie'] or s['monta'] != SERIE[a]: ok(f'{a}: cambiando modello torna il suo', False, s)
